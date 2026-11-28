@@ -14,8 +14,10 @@ class WebXRApp {
         this.isAudioMuted = false;
         this.devPanelOpen = false;
         this.receptionChroUnlocked = false;
+        this.receptionChroArrived = false;
         this.receptionRightUnlocked = false;
         this.receptionRightArrived = false;
+        this.receptionLeftArrived = false;
         this.receptionVmvEntryUnlocked = false;
         this.receptionLiftAreaArrived = false;
         this.receptionLiftUnlocked = false;
@@ -27,27 +29,28 @@ class WebXRApp {
             { id: 'approach', label: '01 Approach', kind: 'scene', scene: 'approach' },
             { id: 'welcome', label: '02 Welcome ENTER', kind: 'scene', scene: 'welcome', gates: { welcomeModal: true, welcomePortal: false } },
             { id: 'welcome_portal', label: '03 Welcome → Reception', kind: 'scene', scene: 'welcome', gates: { welcomeModal: false, welcomePortal: true } },
-            { id: 'reception_ceo', label: '04 Reception CEO', kind: 'scene', scene: 'reception', gates: { chro: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'ceo' } },
-            { id: 'reception_chro', label: '05 Reception CHRO', kind: 'scene', scene: 'reception', gates: { chro: true, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'chro' } },
-            { id: 'reception_who_arrow', label: '06 Who We Are arrow', kind: 'scene', scene: 'reception', gates: { chro: true, right: true, rightArrived: false, vmv: false, liftArea: false, lift: false } },
-            { id: 'reception_tv', label: '07 TV Play Who We Are', kind: 'scene', scene: 'reception', gates: { chro: true, right: true, rightArrived: true, vmv: false, liftArea: false, lift: false } },
-            { id: 'timeline', label: '08 Timeline', kind: 'cinematic', mode: 'timeline' },
-            { id: 'people', label: '09 People', kind: 'cinematic', mode: 'people' },
-            { id: 'footprint', label: '10 Footprint', kind: 'cinematic', mode: 'footprint' },
-            { id: 'scale', label: '11 Scale', kind: 'cinematic', mode: 'scale' },
-            { id: 'reception_guides', label: '12 Discover guides arrow', kind: 'scene', scene: 'reception', gates: { chro: true, right: true, rightArrived: true, vmv: true, liftArea: false, lift: false } },
-            { id: 'reception_lift_vmv', label: '13 Lift area · VMV hotspot', kind: 'scene', scene: 'reception', gates: { chro: true, right: true, rightArrived: true, vmv: true, liftArea: true, lift: false } },
-            { id: 'vision', label: '14 Vision', kind: 'values', mode: 'vision' },
-            { id: 'mission', label: '15 Mission', kind: 'values', mode: 'mission' },
-            { id: 'values', label: '16 Values intro', kind: 'values', mode: 'values' },
-            { id: 'vault', label: '17 Vault intro', kind: 'values', mode: 'vault' },
-            { id: 'scenario1', label: '18 Vault scenario 1', kind: 'values', mode: 'scenario:0' },
-            { id: 'scenario2', label: '19 Vault scenario 2', kind: 'values', mode: 'scenario:1' },
-            { id: 'scenario3', label: '20 Vault scenario 3', kind: 'values', mode: 'scenario:2' },
-            { id: 'scenario4', label: '21 Vault scenario 4', kind: 'values', mode: 'scenario:3' },
-            { id: 'summary', label: '22 Summary → Level 2', kind: 'values', mode: 'summary' },
-            { id: 'reception_lift', label: '23 Lift unlocked', kind: 'scene', scene: 'reception', gates: { chro: true, right: true, rightArrived: true, vmv: true, liftArea: true, lift: true } },
-            { id: 'reception_level2', label: '24 Level 2 reception · kiosk', kind: 'scene', scene: 'reception', gates: { chro: true, right: true, rightArrived: true, vmv: true, liftArea: true, lift: true, level2: true } }
+            { id: 'reception_left_arrow', label: '04 Reception left arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: false, chro: false, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'left' } },
+            { id: 'reception_ceo', label: '05 Reception CEO', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: false, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'ceo' } },
+            { id: 'reception_chro_arrow', label: '06 CHRO Follow arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false } },
+            { id: 'reception_chro', label: '07 Reception CHRO TV', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'chro' } },
+            { id: 'reception_who_play', label: '08 Who We Are play', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: false, liftArea: false, lift: false } },
+            { id: 'timeline', label: '09 Timeline', kind: 'cinematic', mode: 'timeline' },
+            { id: 'people', label: '10 People', kind: 'cinematic', mode: 'people' },
+            { id: 'footprint', label: '11 Footprint', kind: 'cinematic', mode: 'footprint' },
+            { id: 'scale', label: '12 Scale', kind: 'cinematic', mode: 'scale' },
+            { id: 'reception_guides', label: '13 Discover guides arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, liftArea: false, lift: false } },
+            { id: 'reception_lift_vmv', label: '14 Lift area · VMV hotspot', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, liftArea: true, lift: false } },
+            { id: 'vision', label: '15 Vision', kind: 'values', mode: 'vision' },
+            { id: 'mission', label: '16 Mission', kind: 'values', mode: 'mission' },
+            { id: 'values', label: '17 Values intro', kind: 'values', mode: 'values' },
+            { id: 'vault', label: '18 Vault intro', kind: 'values', mode: 'vault' },
+            { id: 'scenario1', label: '19 Vault scenario 1', kind: 'values', mode: 'scenario:0' },
+            { id: 'scenario2', label: '20 Vault scenario 2', kind: 'values', mode: 'scenario:1' },
+            { id: 'scenario3', label: '21 Vault scenario 3', kind: 'values', mode: 'scenario:2' },
+            { id: 'scenario4', label: '22 Vault scenario 4', kind: 'values', mode: 'scenario:3' },
+            { id: 'summary', label: '23 Summary → Level 2', kind: 'values', mode: 'summary' },
+            { id: 'reception_lift', label: '24 Lift unlocked', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, liftArea: true, lift: true } },
+            { id: 'reception_level2', label: '25 Level 2 reception · kiosk', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, liftArea: true, lift: true, level2: true } }
         ];
         this.welcomePortalUnlocked = false;
         this._receptionTipTimer = null;
@@ -57,6 +60,10 @@ class WebXRApp {
         this._tipAvatarRaf = null;
         this._tipAvatarKeying = false;
         this._sceneTransitioning = false;
+        this._flowMediaSig = null;
+        this._flowMediaKey = null;
+        this._flowOrientGen = 0;
+        this._flowPendingOrient = null;
         this._timelineBeatTimers = [];
         this._cinematicSpeech = null;
         this._cinematicSpeechGen = 0;
@@ -260,19 +267,60 @@ class WebXRApp {
     }
 
     bindUI() {
-        // 3-dots Quick Menu Toggle
+        // Center Navigate FAB → full-flow jump drawer
         const menuBtn = document.getElementById('menu-toggle-btn');
         const drawer = document.getElementById('quick-menu-drawer');
         const drawerClose = document.getElementById('menu-drawer-close');
 
-        if (menuBtn && drawer) {
-            menuBtn.addEventListener('click', () => {
-                this.playTone(520, 'sine', 0.1);
-                drawer.classList.toggle('active');
+        if (menuBtn) {
+            // pointerup (not click) — WebGL look-drag often cancels click on overlapping UI
+            menuBtn.addEventListener('pointerdown', (e) => {
+                if (e.button != null && e.button !== 0) return;
+                this._navFabArmed = true;
+                this._navFabX = e.clientX;
+                this._navFabY = e.clientY;
             });
+            menuBtn.addEventListener('pointermove', (e) => {
+                if (!this._navFabArmed) return;
+                if (Math.abs(e.clientX - this._navFabX) > 12 || Math.abs(e.clientY - this._navFabY) > 12) {
+                    this._navFabArmed = false;
+                }
+            });
+            menuBtn.addEventListener('pointerup', (e) => {
+                if (!this._navFabArmed) return;
+                this._navFabArmed = false;
+                e.preventDefault();
+                e.stopPropagation();
+                this.playTone(520, 'sine', 0.1);
+                this.toggleFlowNavigator();
+            });
+            menuBtn.addEventListener('pointercancel', () => { this._navFabArmed = false; });
+            menuBtn.addEventListener('click', (e) => {
+                // Swallow leftover click so it doesn't double-toggle
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        }
+        if (drawer) {
             if (drawerClose) {
-                drawerClose.addEventListener('click', () => drawer.classList.remove('active'));
+                drawerClose.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.closeFlowNavigator();
+                });
             }
+            drawer.addEventListener('click', (e) => {
+                const btn = e.target && e.target.closest ? e.target.closest('[data-flow-step]') : null;
+                if (!btn || !drawer.contains(btn)) return;
+                if (this._flowNavDidDrag) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
+                const step = btn.getAttribute('data-flow-step');
+                if (step) this.jumpToFlowStep(step);
+            });
+            this._bindFlowNavDragScroll();
         }
 
         // Gyroscope toggle
@@ -414,6 +462,7 @@ class WebXRApp {
         const labelY = document.getElementById('dev-label-y');
         const labelX = document.getElementById('dev-label-x');
         const playY = document.getElementById('dev-play-y');
+        const promptWidthEl = document.getElementById('dev-prompt-width');
         const promptGap = document.getElementById('dev-prompt-gap');
         const arrowScaleEl = document.getElementById('dev-arrow-scale');
         const kioskPromptX = document.getElementById('dev-kiosk-prompt-x');
@@ -562,19 +611,22 @@ class WebXRApp {
             if (!hotSelect || !hotSelect.value || !labelY || !labelX) return;
             const id = hotSelect.value;
             const h = this.hotspots.getHotspotById(id);
-            // Tablets only — not Level 2 kiosk (glue portal image)
+            // Tablets / CEO TV play only — not Level 2 kiosk (glue portal image)
             if (!h || !(h.icon === 'monitor' || h.icon === 'ipad')) return;
             const labelOffsetY = Number(labelY.value);
             const labelOffsetX = Number(labelX.value);
             const playOffsetY = playY ? Number(playY.value) : -48;
-            this.hotspots.setLabelOffset(id, { labelOffsetY, labelOffsetX, playOffsetY });
-            this.persistTabletLabelOffset(id, { labelOffsetY, labelOffsetX, playOffsetY });
+            const promptWidth = promptWidthEl ? Number(promptWidthEl.value) : 160;
+            this.hotspots.setLabelOffset(id, { labelOffsetY, labelOffsetX, playOffsetY, promptWidth });
+            this.persistTabletLabelOffset(id, { labelOffsetY, labelOffsetX, playOffsetY, promptWidth });
             const yVal = document.getElementById('dev-label-y-val');
             const xVal = document.getElementById('dev-label-x-val');
             const pVal = document.getElementById('dev-play-y-val');
+            const wVal = document.getElementById('dev-prompt-width-val');
             if (yVal) yVal.textContent = `${Math.round(labelOffsetY)}px`;
             if (xVal) xVal.textContent = `${Math.round(labelOffsetX)}px`;
             if (pVal) pVal.textContent = `${Math.round(playOffsetY)}px`;
+            if (wVal) wVal.textContent = `${Math.round(promptWidth)}px`;
             this.updateDevOrientationReadout();
         };
 
@@ -617,6 +669,37 @@ class WebXRApp {
             this.persistArrowPromptOffset(id, { arrowScale });
             const sVal = document.getElementById('dev-arrow-scale-val');
             if (sVal) sVal.textContent = `${Math.round(arrowScale * 100)}%`;
+            this.updateDevOrientationReadout();
+        };
+
+        const arrowYawEl = document.getElementById('dev-arrow-yaw');
+        const arrowCountEl = document.getElementById('dev-arrow-count');
+        const arrowCurveEl = document.getElementById('dev-arrow-curve');
+        const applyArrowYaw = () => {
+            if (!hotSelect || !hotSelect.value || !arrowYawEl) return;
+            const id = hotSelect.value;
+            const h = this.hotspots.getHotspotById(id);
+            if (!h || h.type !== 'portal') return;
+            const arrowYaw = Number(arrowYawEl.value);
+            this.hotspots.setArrowYaw(id, arrowYaw);
+            this.persistArrowPromptOffset(id, { arrowYaw });
+            const yVal = document.getElementById('dev-arrow-yaw-val');
+            if (yVal) yVal.textContent = `${Math.round(arrowYaw)}°`;
+            this.updateDevOrientationReadout();
+        };
+        const applyArrowCurveLayout = () => {
+            if (!hotSelect || !hotSelect.value) return;
+            const id = hotSelect.value;
+            const h = this.hotspots.getHotspotById(id);
+            if (!h || h.type !== 'portal' || h.arrowVersion !== 'v2') return;
+            const arrowCount = arrowCountEl ? Number(arrowCountEl.value) : 6;
+            const arrowCurve = arrowCurveEl ? Number(arrowCurveEl.value) : 100;
+            this.hotspots.setArrowCurveLayout(id, { arrowCount, arrowCurve });
+            this.persistArrowPromptOffset(id, { arrowCount, arrowCurve });
+            const cVal = document.getElementById('dev-arrow-count-val');
+            const uVal = document.getElementById('dev-arrow-curve-val');
+            if (cVal) cVal.textContent = String(Math.round(arrowCount));
+            if (uVal) uVal.textContent = `${Math.round(arrowCurve)}%`;
             this.updateDevOrientationReadout();
         };
 
@@ -720,10 +803,14 @@ class WebXRApp {
         if (labelY) labelY.addEventListener('input', applyTabletLabelOffset);
         if (labelX) labelX.addEventListener('input', applyTabletLabelOffset);
         if (playY) playY.addEventListener('input', applyTabletLabelOffset);
+        if (promptWidthEl) promptWidthEl.addEventListener('input', applyTabletLabelOffset);
         if (promptGap) promptGap.addEventListener('input', applyArrowPromptGap);
         if (kioskPromptX) kioskPromptX.addEventListener('input', applyKioskPromptBox);
         if (kioskPromptY) kioskPromptY.addEventListener('input', applyKioskPromptBox);
         if (arrowScaleEl) arrowScaleEl.addEventListener('input', applyArrowScale);
+        if (arrowYawEl) arrowYawEl.addEventListener('input', applyArrowYaw);
+        if (arrowCountEl) arrowCountEl.addEventListener('input', applyArrowCurveLayout);
+        if (arrowCurveEl) arrowCurveEl.addEventListener('input', applyArrowCurveLayout);
 
         if (hotSelect) {
             hotSelect.addEventListener('change', () => {
@@ -852,6 +939,84 @@ class WebXRApp {
         this.applyTipPlacementStyles();
         this.bindDevSlideNav();
         this.bindDevFootprintPins();
+        this.bindWhoWeAreBackdropDev();
+    }
+
+    /** DEV: live-tune Who We Are popup backdrop blur / dim over the 360. */
+    bindWhoWeAreBackdropDev() {
+        const blurEl = document.getElementById('dev-who-blur');
+        const dimEl = document.getElementById('dev-who-dim');
+        const blurVal = document.getElementById('dev-who-blur-val');
+        const dimVal = document.getElementById('dev-who-dim-val');
+        const overlay = document.getElementById('timeline-cinematic-overlay');
+        if (!overlay) return;
+
+        const apply = () => {
+            const blur = blurEl ? Number(blurEl.value) : 4;
+            const dimPct = dimEl ? Number(dimEl.value) : 36;
+            overlay.style.setProperty('--who-backdrop-blur', `${blur}px`);
+            overlay.style.setProperty('--who-backdrop-dim', String(dimPct / 100));
+            if (blurVal) blurVal.textContent = `${blur}px`;
+            if (dimVal) dimVal.textContent = `${dimPct}%`;
+        };
+
+        if (blurEl) blurEl.addEventListener('input', apply);
+        if (dimEl) dimEl.addEventListener('input', apply);
+        apply();
+    }
+
+    /** Click-drag (and touch) to slide the Navigate thumbnail rail. */
+    _bindFlowNavDragScroll() {
+        const rail = document.getElementById('flow-nav-list');
+        if (!rail || rail.dataset.dragBound === '1') return;
+        rail.dataset.dragBound = '1';
+
+        let active = false;
+        let startX = 0;
+        let startScroll = 0;
+        let dragging = false;
+
+        const onMove = (clientX) => {
+            if (!active) return;
+            const dx = clientX - startX;
+            if (!dragging && Math.abs(dx) > 6) {
+                dragging = true;
+                rail.classList.add('is-dragging');
+            }
+            if (!dragging) return;
+            rail.scrollLeft = startScroll - dx;
+        };
+
+        const onEnd = () => {
+            if (!active) return;
+            active = false;
+            rail.classList.remove('is-dragging');
+            window.removeEventListener('pointermove', onWinMove);
+            window.removeEventListener('pointerup', onEnd);
+            window.removeEventListener('pointercancel', onEnd);
+            if (dragging) {
+                this._flowNavDidDrag = true;
+                window.setTimeout(() => { this._flowNavDidDrag = false; }, 150);
+            }
+            dragging = false;
+        };
+
+        const onWinMove = (e) => {
+            if (e.cancelable) e.preventDefault();
+            onMove(e.clientX);
+        };
+
+        rail.addEventListener('pointerdown', (e) => {
+            if (e.button != null && e.button !== 0) return;
+            active = true;
+            dragging = false;
+            this._flowNavDidDrag = false;
+            startX = e.clientX;
+            startScroll = rail.scrollLeft;
+            window.addEventListener('pointermove', onWinMove, { passive: false });
+            window.addEventListener('pointerup', onEnd);
+            window.addEventListener('pointercancel', onEnd);
+        });
     }
 
     bindDevSlideNav() {
@@ -931,17 +1096,23 @@ class WebXRApp {
         this.stopTipAvatar();
     }
 
-    _devApplyGates(gates = {}) {
+    _devApplyGates(gates = {}, opts = {}) {
         if (typeof gates.welcomePortal === 'boolean') {
             this.welcomePortalUnlocked = gates.welcomePortal;
         }
         if (typeof gates.chro === 'boolean') this.receptionChroUnlocked = gates.chro;
         if (typeof gates.right === 'boolean') this.receptionRightUnlocked = gates.right;
         if (typeof gates.rightArrived === 'boolean') this.receptionRightArrived = gates.rightArrived;
+        // DEV / Navigate jumps — default off unless explicitly set
+        this.receptionLeftArrived = typeof gates.leftArrived === 'boolean' ? gates.leftArrived : false;
+        this.receptionChroArrived = typeof gates.chroArrived === 'boolean' ? gates.chroArrived : false;
         if (typeof gates.vmv === 'boolean') this.receptionVmvEntryUnlocked = gates.vmv;
         if (typeof gates.liftArea === 'boolean') this.receptionLiftAreaArrived = gates.liftArea;
         if (typeof gates.lift === 'boolean') this.receptionLiftUnlocked = gates.lift;
         if (typeof gates.level2 === 'boolean') this.receptionLevel2Active = gates.level2;
+
+        // Always restore correct 360 media + look for this gate set
+        this._syncReceptionFlowMedia(gates, opts);
 
         const welcomeOverlay = document.getElementById('welcome-modal-overlay');
         if (welcomeOverlay && typeof gates.welcomeModal === 'boolean') {
@@ -962,7 +1133,14 @@ class WebXRApp {
             this.refreshDevScreenOverlayList();
         }
 
-        if (gates.tip === 'ceo') {
+        if (gates.tip === 'left') {
+            this.showReceptionTip(
+                'Follow the arrow to continue into reception.',
+                { showAvatar: false }
+            );
+            this.stopCeoIntroAudio();
+            this.stopChroIntroAudio();
+        } else if (gates.tip === 'ceo') {
             this.showReceptionTip(
                 'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
                 { showAvatar: false }
@@ -978,40 +1156,231 @@ class WebXRApp {
             this.stopChroIntroAudio();
         }
 
-        // DEV: when Discover guides arrow is shown, face 1° / 188°
-        if (
-            this.currentSceneId === 'reception'
-            && gates.vmv
-            && !gates.liftArea
-            && !gates.lift
-            && scene
-        ) {
-            this._lookAtGuidesHotspotReveal(scene);
+    }
+
+    /**
+     * Resolve reception 360 media + look from gate flags / Navigate slide id.
+     * Shared by Navigate jumps and goToScene so orientation / image / video stay in sync.
+     */
+    _resolveReceptionFlowMedia(gates = {}, opts = {}) {
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
+        if (!scene) return null;
+
+        const hotspots = scene.hotspots || [];
+        const find = (id) => hotspots.find((h) => h.id === id);
+        const left = find('enter_hq');
+        const chroArrow = find('video_chro_welcome');
+        const ceo = find('video_welcome');
+        const chroPlay = find('video_chro');
+        const whoPlay = find('reception_right_video');
+        const standee = find('who_we_are_standee');
+        const guides = find('discover_what_guides');
+        const vmv = find('vision_mission_values');
+        const kiosk = find('level2_kiosk');
+        const orient = {
+            pitch: typeof scene.initialPitch === 'number' ? scene.initialPitch : -1,
+            yaw: typeof scene.initialYaw === 'number' ? scene.initialYaw : 180,
+            sphereYaw: typeof scene.sphereYaw === 'number' ? scene.sphereYaw : 101
+        };
+
+        const leftArrived = !!gates.leftArrived;
+        const chroArrived = !!gates.chroArrived;
+        const chroUnlocked = !!gates.chro;
+        const rightUnlocked = !!gates.right;
+        const vmvUnlocked = !!gates.vmv;
+        const liftArea = !!gates.liftArea;
+        const level2 = !!gates.level2;
+        const slideId = opts.slideId || '';
+
+        let mediaType = 'image';
+        let mediaUrl = scene.bgImage;
+        let sphereYaw = orient.sphereYaw;
+        let lookPitch = orient.pitch;
+        let lookYaw = orient.yaw;
+
+        if (liftArea || level2) {
+            // Lift 360 video (natural arrive uses sphereYaw 0)
+            mediaType = 'video';
+            mediaUrl = (guides && guides.transitionVideo) || 'Videos/Lift_4k.mov';
+            sphereYaw = 0;
+            if (level2 && kiosk) {
+                lookPitch = typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : (kiosk.pitch || 0);
+                lookYaw = typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : (kiosk.yaw || -92);
+            } else if (guides) {
+                lookPitch = typeof guides.lookPitch === 'number' ? guides.lookPitch : 1;
+                lookYaw = typeof guides.lookYaw === 'number' ? guides.lookYaw : 164;
+            } else if (vmv) {
+                lookPitch = vmv.pitch || 1;
+                lookYaw = vmv.yaw || 164;
+            }
+        } else if (chroArrived && chroArrow) {
+            mediaUrl = chroArrow.transitionImage || mediaUrl;
+            sphereYaw = typeof chroArrow.sphereYaw === 'number' ? chroArrow.sphereYaw : sphereYaw;
+            lookPitch = typeof chroArrow.lookPitch === 'number' ? chroArrow.lookPitch : lookPitch;
+            lookYaw = typeof chroArrow.lookYaw === 'number' ? chroArrow.lookYaw : lookYaw;
+            if (slideId === 'reception_who_play' || rightUnlocked) {
+                const focus = whoPlay || standee;
+                if (focus) {
+                    lookPitch = focus.pitch;
+                    lookYaw = focus.yaw;
+                }
+            } else if (chroPlay) {
+                lookPitch = chroPlay.pitch;
+                lookYaw = chroPlay.yaw;
+            }
+        } else if (leftArrived && left) {
+            mediaUrl = left.transitionImage || mediaUrl;
+            sphereYaw = typeof left.sphereYaw === 'number' ? left.sphereYaw : sphereYaw;
+            lookPitch = typeof left.lookPitch === 'number' ? left.lookPitch : lookPitch;
+            lookYaw = typeof left.lookYaw === 'number' ? left.lookYaw : lookYaw;
+            if (chroUnlocked && !chroArrived && chroArrow) {
+                lookPitch = chroArrow.pitch;
+                lookYaw = chroArrow.yaw;
+            } else if (ceo) {
+                lookPitch = ceo.pitch;
+                lookYaw = ceo.yaw;
+            }
+        } else if (left) {
+            lookPitch = left.pitch;
+            lookYaw = left.yaw;
+        }
+
+        // Guides arrow still on 60_D (before lift video)
+        if (vmvUnlocked && !liftArea && !level2 && guides) {
+            if (chroArrived && chroArrow) {
+                mediaUrl = chroArrow.transitionImage || mediaUrl;
+                sphereYaw = typeof chroArrow.sphereYaw === 'number' ? chroArrow.sphereYaw : sphereYaw;
+            }
+            lookPitch = typeof guides.revealPitch === 'number' ? guides.revealPitch : guides.pitch;
+            lookYaw = typeof guides.revealYaw === 'number' ? guides.revealYaw : guides.yaw;
+        }
+
+        return { mediaType, mediaUrl, sphereYaw, lookPitch, lookYaw };
+    }
+
+    _receptionGatesSnapshot() {
+        return {
+            leftArrived: !!this.receptionLeftArrived,
+            chroArrived: !!this.receptionChroArrived,
+            chro: !!this.receptionChroUnlocked,
+            right: !!this.receptionRightUnlocked,
+            rightArrived: !!this.receptionRightArrived,
+            vmv: !!this.receptionVmvEntryUnlocked,
+            liftArea: !!this.receptionLiftAreaArrived,
+            lift: !!this.receptionLiftUnlocked,
+            level2: !!this.receptionLevel2Active
+        };
+    }
+
+    /** Apply reception flow sphere + look immediately (cancels in-flight camera anims). */
+    _applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw) {
+        if (!this.viewer) return;
+        this._flowPendingOrient = { sphereYaw, lookPitch, lookYaw };
+        if (typeof this.viewer.setSphereRotationY === 'function') {
+            this.viewer.setSphereRotationY(sphereYaw);
+        }
+        if (typeof this.viewer.setLookAt === 'function') {
+            this.viewer.setLookAt(lookPitch, lookYaw);
+        }
+        this.syncDevOrientationPanel();
+    }
+
+    /**
+     * Force the reception 360 (still or lift video) + camera look for Navigate / DEV jumps.
+     * Look/sphereYaw always apply immediately — even when media is unchanged.
+     */
+    _syncReceptionFlowMedia(gates = {}, opts = {}) {
+        if (this.currentSceneId !== 'reception' || !this.viewer) return;
+        const resolvedMedia = this._resolveReceptionFlowMedia(gates, opts);
+        if (!resolvedMedia || !resolvedMedia.mediaUrl) return;
+
+        const { mediaType, mediaUrl, sphereYaw, lookPitch, lookYaw } = resolvedMedia;
+        const resolved = (this.assets && typeof this.assets.getUrl === 'function')
+            ? this.assets.getUrl(mediaUrl)
+            : mediaUrl;
+        const mediaKey = `${mediaType}|${resolved}`;
+        const sig = `${mediaKey}|${sphereYaw}|${lookPitch}|${lookYaw}`;
+        // Capture navigate generation (bumped in _devGotoScene) — do not bump here
+        const orientGen = this._flowOrientGen || 0;
+
+        // Always snap camera/sphere for this step first (don't wait on dissolve)
+        this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
+
+        if (this._flowMediaSig === sig && !opts.force) {
+            return;
+        }
+
+        // Same 360 media — only orientation changed; skip reload so look isn't raced by dissolve
+        if (this._flowMediaKey === mediaKey && !opts.force) {
+            this._flowMediaSig = sig;
+            return;
+        }
+
+        this._flowMediaKey = mediaKey;
+        this._flowMediaSig = sig;
+
+        const mediaOpts = {
+            sphereYaw,
+            targetPitch: lookPitch,
+            targetYaw: lookYaw,
+            targetFov: this.viewer.maxFov
+        };
+        const onReady = () => {
+            if (orientGen !== this._flowOrientGen) return;
+            const pending = this._flowPendingOrient;
+            if (pending) {
+                this._applyReceptionFlowOrientation(
+                    pending.sphereYaw,
+                    pending.lookPitch,
+                    pending.lookYaw
+                );
+            } else {
+                this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
+            }
+            if (mediaType === 'video' && typeof this.viewer.setMinZoom === 'function') {
+                this.viewer.setMinZoom();
+            }
+        };
+
+        if (mediaType === 'video' && typeof this.viewer.loadVideo === 'function') {
+            this.viewer.loadVideo(resolved, onReady, mediaOpts);
+        } else if (typeof this.viewer.loadTexture === 'function') {
+            this.viewer.loadTexture(resolved, onReady, mediaOpts);
         }
     }
 
-    _devGotoScene(sceneId, gates = {}) {
+    _devGotoScene(sceneId, gates = {}, opts = {}) {
         this._devCloseExperiences();
-        // Pre-set gates so _finishSceneUI tip logic sees them when landing on reception
-        if (gates.chro !== undefined || gates.right !== undefined || gates.lift !== undefined || gates.liftArea !== undefined || gates.level2 !== undefined) {
-            this._devApplyGates({
-                chro: !!gates.chro,
-                right: !!gates.right,
-                rightArrived: !!gates.rightArrived,
-                vmv: !!gates.vmv,
-                liftArea: !!gates.liftArea,
-                lift: !!gates.lift,
-                level2: !!gates.level2
-            });
+        this._flowMediaSig = null;
+        this._flowMediaKey = null;
+        this._flowOrientGen = (this._flowOrientGen || 0) + 1;
+        // Pre-set gates so goToScene / _finishSceneUI see the target step state
+        if (gates.chro !== undefined || gates.right !== undefined || gates.lift !== undefined
+            || gates.liftArea !== undefined || gates.level2 !== undefined
+            || gates.leftArrived !== undefined || gates.chroArrived !== undefined
+            || gates.vmv !== undefined) {
+            if (typeof gates.welcomePortal === 'boolean') {
+                this.welcomePortalUnlocked = gates.welcomePortal;
+            }
+            if (typeof gates.chro === 'boolean') this.receptionChroUnlocked = gates.chro;
+            if (typeof gates.right === 'boolean') this.receptionRightUnlocked = gates.right;
+            if (typeof gates.rightArrived === 'boolean') this.receptionRightArrived = gates.rightArrived;
+            this.receptionLeftArrived = typeof gates.leftArrived === 'boolean' ? gates.leftArrived : false;
+            this.receptionChroArrived = typeof gates.chroArrived === 'boolean' ? gates.chroArrived : false;
+            if (typeof gates.vmv === 'boolean') this.receptionVmvEntryUnlocked = gates.vmv;
+            if (typeof gates.liftArea === 'boolean') this.receptionLiftAreaArrived = gates.liftArea;
+            if (typeof gates.lift === 'boolean') this.receptionLiftUnlocked = gates.lift;
+            if (typeof gates.level2 === 'boolean') this.receptionLevel2Active = gates.level2;
         }
         const alreadyThere = this.currentSceneId === sceneId;
         if (!alreadyThere) {
-            this.goToScene(sceneId);
+            this.goToScene(sceneId, { flowJump: true, slideId: opts.slideId });
         }
-        // Re-apply after HUD defaults so DEV gates win
+        // Re-apply after HUD so Navigate / DEV gates win (hotspots + media + look).
+        // force:false — look always snaps inside _sync; media reloads only when needed.
         requestAnimationFrame(() => {
-            this._devApplyGates(gates);
-            setTimeout(() => this._devApplyGates(gates), 80);
+            this._devApplyGates(gates, opts);
+            setTimeout(() => this._devApplyGates(gates, opts), 220);
         });
     }
 
@@ -1034,27 +1403,135 @@ class WebXRApp {
         if (!slide) return;
         this._devSlideIndex = index;
         this._updateDevSlideLabel();
+        const slideOpts = { slideId: slide.id };
 
         if (slide.kind === 'scene') {
-            this._devGotoScene(slide.scene, slide.gates || {});
+            this._devGotoScene(slide.scene, slide.gates || {}, slideOpts);
             return;
         }
 
         if (slide.kind === 'cinematic') {
             this._devCloseExperiences();
-            this._devShowCinematicSlide(slide.mode);
+            // Keep Who We Are 60_D under the blurred popup
+            this._devGotoScene('reception', {
+                leftArrived: true,
+                chro: true,
+                chroArrived: true,
+                right: true,
+                rightArrived: true,
+                vmv: false,
+                liftArea: false,
+                lift: false
+            }, { slideId: 'reception_who_play' });
+            setTimeout(() => this._devShowCinematicSlide(slide.mode), 140);
             return;
         }
 
         if (slide.kind === 'values') {
             this._devCloseExperiences();
-            if (this.valuesExperience) {
-                if (!this.valuesExperience.isOpen) {
-                    this.valuesExperience.open({ devJump: slide.mode });
-                } else {
-                    this.valuesExperience.devJump(slide.mode, { silent: true });
+            // Values open from lift area 360
+            this._devGotoScene('reception', {
+                leftArrived: true,
+                chro: true,
+                chroArrived: true,
+                right: true,
+                rightArrived: true,
+                vmv: true,
+                liftArea: true,
+                lift: false
+            }, { slideId: 'reception_lift_vmv' });
+            setTimeout(() => {
+                if (this.valuesExperience) {
+                    if (!this.valuesExperience.isOpen) {
+                        this.valuesExperience.open({ devJump: slide.mode });
+                    } else {
+                        this.valuesExperience.devJump(slide.mode, { silent: true });
+                    }
                 }
+            }, 160);
+        }
+    }
+
+    toggleFlowNavigator() {
+        const drawer = document.getElementById('quick-menu-drawer');
+        if (!drawer) return;
+        if (drawer.classList.contains('active')) this.closeFlowNavigator();
+        else this.openFlowNavigator();
+    }
+
+    openFlowNavigator() {
+        const drawer = document.getElementById('quick-menu-drawer');
+        const menuBtn = document.getElementById('menu-toggle-btn');
+        if (!drawer) return;
+        drawer.classList.add('active');
+        drawer.setAttribute('aria-hidden', 'false');
+        if (menuBtn) {
+            menuBtn.classList.add('is-open');
+            menuBtn.setAttribute('aria-expanded', 'true');
+        }
+        this._syncFlowNavigatorCurrent();
+        // Scroll current step into view after paint
+        requestAnimationFrame(() => {
+            const current = drawer.querySelector('.scene-nav-item.is-current');
+            if (current && typeof current.scrollIntoView === 'function') {
+                current.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
             }
+        });
+    }
+
+    closeFlowNavigator() {
+        const drawer = document.getElementById('quick-menu-drawer');
+        const menuBtn = document.getElementById('menu-toggle-btn');
+        if (drawer) {
+            drawer.classList.remove('active');
+            drawer.setAttribute('aria-hidden', 'true');
+        }
+        if (menuBtn) {
+            menuBtn.classList.remove('is-open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    _syncFlowNavigatorCurrent() {
+        const drawer = document.getElementById('quick-menu-drawer');
+        if (!drawer) return;
+        const currentId = (this._devSlides[this._devSlideIndex] && this._devSlides[this._devSlideIndex].id)
+            || this.currentSceneId
+            || '';
+        let currentBtn = null;
+        drawer.querySelectorAll('[data-flow-step]').forEach((btn) => {
+            const step = btn.getAttribute('data-flow-step');
+            const isCurrent = step === currentId;
+            btn.classList.toggle('is-current', isCurrent);
+            if (isCurrent) currentBtn = btn;
+        });
+        if (currentBtn && typeof currentBtn.scrollIntoView === 'function') {
+            requestAnimationFrame(() => {
+                currentBtn.scrollIntoView({
+                    behavior: 'smooth',
+                    inline: 'center',
+                    block: 'nearest'
+                });
+            });
+        }
+    }
+
+    /** Jump to a full-flow step from the center Navigate menu. */
+    jumpToFlowStep(stepId) {
+        if (!stepId) return;
+        this.closeFlowNavigator();
+        this.playTone(560, 'sine', 0.1);
+
+        const idx = (this._devSlides || []).findIndex((s) => s.id === stepId);
+        if (idx >= 0) {
+            this.devGotoSlide(idx);
+            this._syncFlowNavigatorCurrent();
+            return;
+        }
+
+        // Fallback for plain scene ids not listed as scrubber slides
+        if (window.COURSE_DATA && window.COURSE_DATA.scenes && window.COURSE_DATA.scenes[stepId]) {
+            this.goToScene(stepId);
         }
     }
 
@@ -1078,6 +1555,8 @@ class WebXRApp {
 
         overlay.hidden = false;
         overlay.className = 'timeline-cinematic is-open';
+        document.body.classList.add('is-who-we-are-open');
+        this.closeFlowNavigator();
         overlay.querySelectorAll('.people-purpose-photo, .footprint-map').forEach((photo) => {
             const path = photo.getAttribute('src') || '';
             const bare = path.split('?')[0];
@@ -1794,7 +2273,7 @@ class WebXRApp {
         });
     }
 
-    persistTabletLabelOffset(id, { labelOffsetY, labelOffsetX, playOffsetY }) {
+    persistTabletLabelOffset(id, { labelOffsetY, labelOffsetX, playOffsetY, promptWidth }) {
         const scene = window.COURSE_DATA.scenes[this.currentSceneId];
         if (!scene || !scene.hotspots) return;
         const source = scene.hotspots.find((h) => h.id === id);
@@ -1804,10 +2283,13 @@ class WebXRApp {
             if (typeof labelOffsetY === 'number') h.labelOffsetY = labelOffsetY;
             if (typeof labelOffsetX === 'number') h.labelOffsetX = labelOffsetX;
             if (typeof playOffsetY === 'number') h.playOffsetY = playOffsetY;
+            if (typeof promptWidth === 'number') h.promptWidth = promptWidth;
         });
     }
 
-    persistArrowPromptOffset(id, { promptOffsetX, promptOffsetY, arrowScale } = {}) {
+    persistArrowPromptOffset(id, {
+        promptOffsetX, promptOffsetY, arrowScale, arrowYaw, arrowCount, arrowCurve
+    } = {}) {
         const scene = window.COURSE_DATA.scenes[this.currentSceneId];
         if (!scene || !scene.hotspots) return;
         const source = scene.hotspots.find((h) => h.id === id);
@@ -1817,6 +2299,9 @@ class WebXRApp {
             if (typeof promptOffsetX === 'number') h.promptOffsetX = promptOffsetX;
             if (typeof promptOffsetY === 'number') h.promptOffsetY = promptOffsetY;
             if (typeof arrowScale === 'number') h.arrowScale = arrowScale;
+            if (typeof arrowYaw === 'number') h.arrowYaw = arrowYaw;
+            if (typeof arrowCount === 'number') h.arrowCount = arrowCount;
+            if (typeof arrowCurve === 'number') h.arrowCurve = arrowCurve;
         });
     }
 
@@ -1992,7 +2477,13 @@ class WebXRApp {
     refreshDevHotspotList() {
         const hotSelect = document.getElementById('dev-hotspot-select');
         if (!hotSelect || !this.hotspots) return;
-        const list = this.hotspots.hotspots || [];
+        // Full course list so gated hotspots (e.g. Who We Are play) stay selectable in DEV
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+        const courseList = (scene && scene.hotspots) || [];
+        const live = this.hotspots.hotspots || [];
+        const list = courseList.length
+            ? courseList.map((h) => live.find((x) => x.id === h.id) || h)
+            : live;
         const prev = hotSelect.value;
         hotSelect.innerHTML = '';
 
@@ -2015,15 +2506,20 @@ class WebXRApp {
                     ? 'name'
                     : h.glue
                         ? 'tablet'
-                        : (h.type || 'hotspot');
-            opt.textContent = `${h.label || h.id} [${kind}]`;
+                        : (h.icon === 'monitor' || h.icon === 'ipad')
+                            ? 'play'
+                            : (h.type || 'hotspot');
+            const hiddenTag = h.hidden ? ' (hidden)' : '';
+            opt.textContent = `${h.label || h.id} [${kind}]${hiddenTag}`;
             hotSelect.appendChild(opt);
         });
         if (prev && list.some((h) => h.id === prev)) {
             hotSelect.value = prev;
         } else {
+            const play = list.find((h) => h.id === 'reception_right_video');
             const avatar = list.find((h) => h.type === 'avatar');
-            if (avatar) hotSelect.value = avatar.id;
+            if (play && !play.hidden) hotSelect.value = play.id;
+            else if (avatar) hotSelect.value = avatar.id;
         }
         this.refreshDevModelList();
         this.loadSelectedHotspotIntoDevSliders();
@@ -2119,23 +2615,42 @@ class WebXRApp {
         const hotSelect = document.getElementById('dev-hotspot-select');
         const promptGap = document.getElementById('dev-prompt-gap');
         const arrowScaleEl = document.getElementById('dev-arrow-scale');
+        const arrowYawEl = document.getElementById('dev-arrow-yaw');
+        const arrowCountEl = document.getElementById('dev-arrow-count');
+        const arrowCurveEl = document.getElementById('dev-arrow-curve');
         const gVal = document.getElementById('dev-prompt-gap-val');
         const sVal = document.getElementById('dev-arrow-scale-val');
-        if (!promptGap && !arrowScaleEl) return;
+        const yVal = document.getElementById('dev-arrow-yaw-val');
+        const cVal = document.getElementById('dev-arrow-count-val');
+        const uVal = document.getElementById('dev-arrow-curve-val');
+        if (!promptGap && !arrowScaleEl && !arrowYawEl && !arrowCountEl) return;
 
         const h = hotSelect && hotSelect.value && this.hotspots
             ? this.hotspots.getHotspotById(hotSelect.value)
             : null;
-        const isArrowPortal = !!(h && h.type === 'portal' && !(h.glue && h.image));
+        const isArrowPortal = !!(h && h.type === 'portal' && !(h.glue && h.image) && !h.hideArrow);
+        const isCurveV2 = !!(isArrowPortal && h.arrowVersion === 'v2');
         if (promptGap) promptGap.disabled = !isArrowPortal;
         if (arrowScaleEl) arrowScaleEl.disabled = !isArrowPortal;
+        if (arrowYawEl) arrowYawEl.disabled = !isArrowPortal;
+        if (arrowCountEl) arrowCountEl.disabled = !isCurveV2;
+        if (arrowCurveEl) arrowCurveEl.disabled = !isCurveV2;
 
         const promptOffsetY = isArrowPortal && typeof h.promptOffsetY === 'number' ? h.promptOffsetY : 6;
         const arrowScale = isArrowPortal && typeof h.arrowScale === 'number' ? h.arrowScale : 1;
+        const arrowYaw = isArrowPortal && typeof h.arrowYaw === 'number' ? h.arrowYaw : 0;
+        const arrowCount = isCurveV2 && typeof h.arrowCount === 'number' ? h.arrowCount : 6;
+        const arrowCurve = isCurveV2 && typeof h.arrowCurve === 'number' ? h.arrowCurve : 100;
         if (promptGap) promptGap.value = String(Math.round(promptOffsetY));
         if (arrowScaleEl) arrowScaleEl.value = String(Math.round(arrowScale * 100));
+        if (arrowYawEl) arrowYawEl.value = String(Math.round(arrowYaw));
+        if (arrowCountEl) arrowCountEl.value = String(Math.round(arrowCount));
+        if (arrowCurveEl) arrowCurveEl.value = String(Math.round(arrowCurve));
         if (gVal) gVal.textContent = `${Math.round(promptOffsetY)}px`;
         if (sVal) sVal.textContent = `${Math.round(arrowScale * 100)}%`;
+        if (yVal) yVal.textContent = `${Math.round(arrowYaw)}°`;
+        if (cVal) cVal.textContent = String(Math.round(arrowCount));
+        if (uVal) uVal.textContent = `${Math.round(arrowCurve)}%`;
     }
 
     loadKioskPromptBoxIntoDevSliders() {
@@ -2166,9 +2681,11 @@ class WebXRApp {
         const labelY = document.getElementById('dev-label-y');
         const labelX = document.getElementById('dev-label-x');
         const playY = document.getElementById('dev-play-y');
+        const promptWidthEl = document.getElementById('dev-prompt-width');
         const yVal = document.getElementById('dev-label-y-val');
         const xVal = document.getElementById('dev-label-x-val');
         const pVal = document.getElementById('dev-play-y-val');
+        const wVal = document.getElementById('dev-prompt-width-val');
         if (!labelY || !labelX) return;
 
         const h = hotSelect && hotSelect.value && this.hotspots
@@ -2178,16 +2695,20 @@ class WebXRApp {
         labelY.disabled = !isTablet;
         labelX.disabled = !isTablet;
         if (playY) playY.disabled = !isTablet;
+        if (promptWidthEl) promptWidthEl.disabled = !isTablet;
 
         const labelOffsetY = isTablet && typeof h.labelOffsetY === 'number' ? h.labelOffsetY : -36;
         const labelOffsetX = isTablet && typeof h.labelOffsetX === 'number' ? h.labelOffsetX : 0;
         const playOffsetY = isTablet && typeof h.playOffsetY === 'number' ? h.playOffsetY : -48;
+        const promptWidth = isTablet && typeof h.promptWidth === 'number' ? h.promptWidth : 160;
         labelY.value = String(Math.round(labelOffsetY));
         labelX.value = String(Math.round(labelOffsetX));
         if (playY) playY.value = String(Math.round(playOffsetY));
+        if (promptWidthEl) promptWidthEl.value = String(Math.round(promptWidth));
         if (yVal) yVal.textContent = `${Math.round(labelOffsetY)}px`;
         if (xVal) xVal.textContent = `${Math.round(labelOffsetX)}px`;
         if (pVal) pVal.textContent = `${Math.round(playOffsetY)}px`;
+        if (wVal) wVal.textContent = `${Math.round(promptWidth)}px`;
     }
 
     loadAvatarImageSettingsIntoDevSliders() {
@@ -2342,6 +2863,13 @@ class WebXRApp {
                     if (live && live.type === 'nametag') {
                         return `  - ${h.id}: pitch ${h.pitch}, yaw ${h.yaw}, rot ${Math.round(live.rot || 0)}`;
                     }
+                    if (live && (live.icon === 'monitor' || live.icon === 'ipad')) {
+                        return (
+                            `  - ${h.id}: pitch ${h.pitch}, yaw ${h.yaw}` +
+                            `, playOffsetY ${Math.round(typeof live.playOffsetY === 'number' ? live.playOffsetY : 0)}` +
+                            `, promptWidth ${Math.round(typeof live.promptWidth === 'number' ? live.promptWidth : 160)}`
+                        );
+                    }
                     if (live && live.type === 'portal') {
                         const gap = typeof live.promptOffsetY === 'number' ? live.promptOffsetY : 6;
                         const ox = typeof live.promptOffsetX === 'number' ? live.promptOffsetX : 0;
@@ -2354,10 +2882,12 @@ class WebXRApp {
                                 (live.flipX ? ', flipX true' : '')
                             );
                         }
+                        const aYaw = typeof live.arrowYaw === 'number' ? live.arrowYaw : 0;
                         return (
                             `  - ${h.id}: pitch ${h.pitch}, yaw ${h.yaw}` +
                             `, promptOffsetY ${Math.round(gap)}` +
-                            `, arrowScale ${Math.round(scale * 100) / 100}`
+                            `, arrowScale ${Math.round(scale * 100) / 100}` +
+                            `, arrowYaw ${Math.round(aYaw)}`
                         );
                     }
                     return `  - ${h.id}: pitch ${h.pitch}, yaw ${h.yaw}`;
@@ -2452,29 +2982,61 @@ class WebXRApp {
                 });
             } else {
             hotspotList = hotspotList.map((h) => {
+                // CEO welcome only on left 65_D (before CHRO land)
                 if (h.id === 'video_welcome') {
-                    return { ...h, hidden: this.receptionRightArrived };
-                }
-                if (h.id === 'video_chro_welcome') {
-                    return { ...h, hidden: !this.receptionChroUnlocked || this.receptionRightArrived };
-                }
-                // Guide, name, and left arrow stay as they were until the right 360
-                if (h.id === 'enter_hq') {
-                    return { ...h, hidden: this.receptionRightArrived, locked: true };
-                }
-                if (h.id === 'reception_right_video') {
-                    // Who We Are TV — hide once guides arrow unlocks
                     return {
                         ...h,
-                        hidden: !this.receptionRightArrived || this.receptionVmvEntryUnlocked
+                        hidden: !this.receptionLeftArrived
+                            || this.receptionChroArrived
+                            || this.receptionRightArrived
                     };
                 }
-                // Right-reception arrow after CHRO close, before the lift
-                if (h.id === 'next_reception_right') {
+                // Follow the arrow → 60_D after CEO close
+                if (h.id === 'video_chro_welcome') {
                     return {
                         ...h,
-                        hidden: !this.receptionRightUnlocked || this.receptionRightArrived,
-                        locked: !this.receptionRightUnlocked
+                        hidden: !this.receptionLeftArrived
+                            || !this.receptionChroUnlocked
+                            || this.receptionChroArrived
+                            || this.receptionRightArrived
+                    };
+                }
+                // CHRO play stays on 60_D with Who We Are standee; hide when leaving that context
+                if (h.id === 'video_chro') {
+                    return {
+                        ...h,
+                        hidden: !this.receptionChroArrived
+                            || this.receptionVmvEntryUnlocked
+                            || this.receptionLiftAreaArrived
+                            || this.receptionLevel2Active
+                    };
+                }
+                // Left arrow first — Next to reception on left → 65_D
+                if (h.id === 'enter_hq') {
+                    return {
+                        ...h,
+                        hidden: this.receptionLeftArrived
+                            || this.receptionChroArrived
+                            || this.receptionRightArrived,
+                        locked: false
+                    };
+                }
+                if (h.id === 'reception_right_video') {
+                    // Standee play → Who We Are popup — after CHRO, until guides unlock
+                    return {
+                        ...h,
+                        hidden: !this.receptionRightUnlocked || this.receptionVmvEntryUnlocked
+                    };
+                }
+                // Legacy right arrow removed — standee play is the Who We Are entry
+                if (h.id === 'next_reception_right') {
+                    return { ...h, hidden: true, locked: true };
+                }
+                // Digital standee — after CHRO, through Who We Are (before lift area)
+                if (h.id === 'who_we_are_standee') {
+                    return {
+                        ...h,
+                        hidden: !this.receptionRightUnlocked || this.receptionLiftAreaArrived
                     };
                 }
                 // After Who We Are — arrow walks you into the lift area
@@ -2513,12 +3075,25 @@ class WebXRApp {
         if (!scene || !scene.screenOverlays) return [];
         if (scene.id !== 'reception') return scene.screenOverlays;
 
-        // Who We Are TV on the reception wall screen until VMV / Level 2
-        // VMV iceberg board only on the lift-area step
+        // CEO / CHRO / Who We Are TV plates until later steps; VMV board only on lift-area step
         return scene.screenOverlays.filter((overlay) => {
-            if (overlay.id === 'who_we_are_tv') {
-                return !this.receptionLiftAreaArrived
+            if (overlay.id === 'ceo_welcome_tv') {
+                // Only on 65_D after left arrow (with CEO play)
+                return this.receptionLeftArrived
+                    && !this.receptionChroArrived
+                    && !this.receptionRightArrived
+                    && !this.receptionLiftAreaArrived
                     && !this.receptionLevel2Active;
+            }
+            if (overlay.id === 'chro_welcome_tv') {
+                // Stay on 60_D through Who We Are standee (until lift / level2)
+                return this.receptionChroArrived
+                    && !this.receptionLiftAreaArrived
+                    && !this.receptionLevel2Active;
+            }
+            if (overlay.id === 'who_we_are_tv') {
+                // Outline corner overlay removed — portrait lives on standee Screen_2 only
+                return false;
             }
             if (overlay.id === 'vmv_board') {
                 return this.receptionLiftAreaArrived
@@ -2549,27 +3124,49 @@ class WebXRApp {
 
     _sceneOrientation(scene) {
         if (scene && scene.id === 'reception') {
-            // Level 2 — scene look for the digital kiosk (revealPitch / revealYaw)
-            if (this.receptionLevel2Active) {
+            // Level 2 / lift video — sphereYaw 0 (not the still-reception 101)
+            if (this.receptionLevel2Active || this.receptionLiftAreaArrived) {
                 const kiosk = (scene.hotspots || []).find((h) => h.id === 'level2_kiosk');
+                const guides = (scene.hotspots || []).find((h) => h.id === 'discover_what_guides');
+                if (this.receptionLevel2Active && kiosk) {
+                    return {
+                        pitch: typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : 0,
+                        yaw: typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : -92,
+                        sphereYaw: 0
+                    };
+                }
                 return {
-                    pitch: kiosk && typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : 0,
-                    yaw: kiosk && typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : -92,
-                    sphereYaw: typeof scene.sphereYaw === 'number' ? scene.sphereYaw : 0
+                    pitch: guides && typeof guides.lookPitch === 'number' ? guides.lookPitch : 1,
+                    yaw: guides && typeof guides.lookYaw === 'number' ? guides.lookYaw : 164,
+                    sphereYaw: 0
                 };
             }
-            // When Discover guides arrow is active, face its reveal view (1 / 188)
+            // When Discover guides arrow is active, face its reveal view
             if (
                 this.receptionVmvEntryUnlocked
                 && !this.receptionLiftAreaArrived
                 && !this.receptionLiftUnlocked
             ) {
                 const guides = (scene.hotspots || []).find((h) => h.id === 'discover_what_guides');
+                const chroArrow = (scene.hotspots || []).find((h) => h.id === 'video_chro_welcome');
                 return {
                     pitch: guides && typeof guides.revealPitch === 'number' ? guides.revealPitch : 1,
                     yaw: guides && typeof guides.revealYaw === 'number' ? guides.revealYaw : 188,
-                    sphereYaw: typeof scene.sphereYaw === 'number' ? scene.sphereYaw : 0
+                    sphereYaw: (this.receptionChroArrived && chroArrow && typeof chroArrow.sphereYaw === 'number')
+                        ? chroArrow.sphereYaw
+                        : (typeof scene.sphereYaw === 'number' ? scene.sphereYaw : 101)
                 };
+            }
+            // Prefer gate-resolved step look when Navigate / flow left gates set
+            if (this.receptionLeftArrived || this.receptionChroArrived) {
+                const flow = this._resolveReceptionFlowMedia(this._receptionGatesSnapshot());
+                if (flow) {
+                    return {
+                        pitch: flow.lookPitch,
+                        yaw: flow.lookYaw,
+                        sphereYaw: flow.sphereYaw
+                    };
+                }
             }
         }
         return {
@@ -2611,7 +3208,8 @@ class WebXRApp {
             return;
         }
 
-        if (this._sceneTransitioning || (this.viewer && this.viewer.isTransitioning())) {
+        // Navigate / DEV flow jumps must always land — don't block on an in-flight dissolve
+        if (!options.flowJump && (this._sceneTransitioning || (this.viewer && this.viewer.isTransitioning()))) {
             return;
         }
 
@@ -2634,8 +3232,7 @@ class WebXRApp {
         }
 
         // Close any open menu drawer
-        const drawer = document.getElementById('quick-menu-drawer');
-        if (drawer) drawer.classList.remove('active');
+        this.closeFlowNavigator();
 
         const fromHotspot = options.fromHotspot || null;
         const useForwardTransition = !!(fromHotspot && fromHotspot.type === 'portal' && this.viewer);
@@ -2680,26 +3277,78 @@ class WebXRApp {
             return;
         }
 
-        // Instant path (menu / first launch) — pass orientation into dissolve so
+        // Instant path (menu / first launch / Navigate) — pass orientation into dissolve so
         // look-at is correct when the new panorama appears (not after it finishes).
-        const { pitch, yaw, sphereYaw } = this._sceneOrientation(scene);
-        const hasExistingMedia = !!(this.viewer.sphere?.material?.map || this.viewer.activeVideo);
-        // First launch: no media yet — set look-at now so we never flash 0°/0°.
-        if (!hasExistingMedia) {
-            this.viewer.setSphereRotationY(sphereYaw);
-            this.viewer.setLookAt(pitch, yaw);
+        let pitch;
+        let yaw;
+        let sphereYaw;
+        let mediaType = scene.bgVideo ? 'video' : 'image';
+        let mediaUrl = scene.bgVideo || scene.bgImage;
+
+        // Reception Navigate / DEV jumps — use gate-resolved 360 + look (0057 / 65 / 60 / Lift)
+        const flowOrientGen = this._flowOrientGen || 0;
+        if (sceneId === 'reception' && options.flowJump) {
+            const flow = this._resolveReceptionFlowMedia(
+                this._receptionGatesSnapshot(),
+                { slideId: options.slideId || '' }
+            );
+            if (flow) {
+                mediaType = flow.mediaType;
+                mediaUrl = flow.mediaUrl;
+                pitch = flow.lookPitch;
+                yaw = flow.lookYaw;
+                sphereYaw = flow.sphereYaw;
+                const resolved = (this.assets && typeof this.assets.getUrl === 'function')
+                    ? this.assets.getUrl(mediaUrl)
+                    : mediaUrl;
+                this._flowMediaKey = `${mediaType}|${resolved}`;
+                this._flowMediaSig = `${this._flowMediaKey}|${sphereYaw}|${pitch}|${yaw}`;
+                this._applyReceptionFlowOrientation(sphereYaw, pitch, yaw);
+            }
+        }
+        if (typeof pitch !== 'number') {
+            const orient = this._sceneOrientation(scene);
+            pitch = orient.pitch;
+            yaw = orient.yaw;
+            sphereYaw = orient.sphereYaw;
         }
 
-        const onMediaReady = () => this._applySceneMediaReady(scene);
+        // Snap look immediately (before async dissolve) so Navigate never lands on the old angle
+        if (this.viewer) {
+            this.viewer.setSphereRotationY(sphereYaw);
+            this.viewer.setLookAt(pitch, yaw);
+            if (options.flowJump && sceneId === 'reception') {
+                this._flowPendingOrient = { sphereYaw, lookPitch: pitch, lookYaw: yaw };
+            }
+        }
+
+        const onMediaReady = () => {
+            if (!this.viewer) return;
+            // Ignore stale load callbacks after a newer Navigate jump
+            if (options.flowJump && flowOrientGen !== this._flowOrientGen) return;
+            const pending = (options.flowJump && this._flowPendingOrient)
+                ? this._flowPendingOrient
+                : null;
+            const p = pending ? pending.lookPitch : pitch;
+            const y = pending ? pending.lookYaw : yaw;
+            const s = pending ? pending.sphereYaw : sphereYaw;
+            this.viewer.setSphereRotationY(s);
+            this.viewer.setLookAt(p, y);
+            if (mediaType === 'video') this.viewer.setMinZoom();
+            this.syncDevOrientationPanel();
+        };
+        const resolvedUrl = (this.assets && typeof this.assets.getUrl === 'function')
+            ? this.assets.getUrl(mediaUrl)
+            : mediaUrl;
         const orientOpts = { sphereYaw, targetPitch: pitch, targetYaw: yaw };
         this.viewer.setMinZoom();
-        if (scene.bgVideo) {
-            this.viewer.loadVideo(scene.bgVideo, onMediaReady, {
+        if (mediaType === 'video') {
+            this.viewer.loadVideo(resolvedUrl, onMediaReady, {
                 ...orientOpts,
                 targetFov: this.viewer.maxFov
             });
         } else {
-            this.viewer.loadTexture(scene.bgImage, onMediaReady, {
+            this.viewer.loadTexture(resolvedUrl, onMediaReady, {
                 ...orientOpts,
                 targetFov: this.viewer.maxFov
             });
@@ -2714,13 +3363,13 @@ class WebXRApp {
 
         if (profile.id === 'ceo') {
             if (this.receptionChroUnlocked) return;
-            // Unlock CHRO on any CEO close (even before video ends)
-            this.startChroIntroSequence();
+            // Unlock Follow-the-arrow only; CHRO tip waits until 60_D land
+            this.unlockChroHotspot();
             return;
         }
 
         if (profile.id === 'chro') {
-            // Right-reception arrow after CHRO close (even if closed early)
+            // Right-reception Who We Are arrow after CHRO close (even if closed early)
             this.unlockReceptionRightHotspot();
         }
     }
@@ -2728,25 +3377,78 @@ class WebXRApp {
     unlockReceptionRightHotspot() {
         if (this.receptionRightUnlocked) return;
         this.receptionRightUnlocked = true;
+        // Standee play is the entry — no Follow-the-arrow step
+        this.receptionRightArrived = true;
         if (this.currentSceneId !== 'reception' || !this.hotspots) return;
 
         const scene = window.COURSE_DATA.scenes.reception;
         if (scene) {
             this.hotspots.setHotspots(this._buildHotspotList(scene));
+            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+            }
+            // Face the Who We Are standee
+            const play = (scene.hotspots || []).find((h) => h.id === 'reception_right_video');
+            if (play && this.viewer && typeof this.viewer.setLookAt === 'function') {
+                this.viewer.setLookAt(
+                    typeof play.pitch === 'number' ? play.pitch : -26,
+                    typeof play.yaw === 'number' ? play.yaw : 161
+                );
+            }
         }
         if (this.devPanelOpen) {
             this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
         }
-        // Slide 8 — post-CHRO bridge tip before Who We Are
         this.showReceptionTip(
-            'Discover our story and our presence across the region.<br><em>Follow the arrow to discover who we are.</em>',
+            'Discover our story and our presence across the region.<br><em>Click on play to discover who we are.</em>',
             { showAvatar: false }
         );
         this._speakCinematicLine(
-            'Now that you have heard from our leaders, let\'s take a closer look at Tabuk. Follow the arrow to discover our story and our presence across the region.',
+            'Now that you have heard from our leaders, let\'s take a closer look at Tabuk. Click play to discover who we are.',
             null,
             { avatar: true }
         );
+    }
+
+    revealReceptionLeftArrival() {
+        this.receptionLeftArrived = true;
+        const scene = window.COURSE_DATA.scenes.reception;
+        if (!scene || this.currentSceneId !== 'reception' || !this.hotspots) return;
+
+        this.hotspots.setHotspots(this._buildHotspotList(scene));
+        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+            this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        }
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
+        this.syncDevOrientationPanel();
+        // CEO welcome starts here (after left next-360)
+        this.showReceptionTip(
+            'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
+            { showAvatar: false }
+        );
+        this.playCeoIntroAudio();
+    }
+
+    /** Land on 60_D — CHRO tip + play control (after Follow the arrow). */
+    revealReceptionChroArrival() {
+        this.receptionChroArrived = true;
+        const scene = window.COURSE_DATA.scenes.reception;
+        if (!scene || this.currentSceneId !== 'reception' || !this.hotspots) return;
+
+        this.hotspots.setHotspots(this._buildHotspotList(scene));
+        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+            this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        }
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
+        this.syncDevOrientationPanel();
+        this.startChroIntroSequence();
     }
 
     revealReceptionRightArrival() {
@@ -2800,13 +3502,61 @@ class WebXRApp {
         }
     }
 
+    /** Swap reception to a still next-360 (e.g. left arrow → 65_D). */
+    _playPortalTransitionImage(hotspot) {
+        if (!hotspot || !hotspot.transitionImage || !this.viewer) return;
+        if (this._sceneTransitioning || this.viewer.isTransitioning()) return;
+
+        this._sceneTransitioning = true;
+        this.hotspots.setHotspots([]);
+        if (typeof this.viewer.syncScreenOverlays === 'function') {
+            this.viewer.syncScreenOverlays([]);
+        }
+        this.hideReceptionTip();
+        this.stopWelcomeEnterAudio();
+        this.stopCeoIntroAudio();
+        this.stopChroIntroAudio();
+
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+        const orient = scene ? this._sceneOrientation(scene) : { pitch: -1, yaw: 179, sphereYaw: 101 };
+        const lookPitch = typeof hotspot.lookPitch === 'number' ? hotspot.lookPitch : orient.pitch;
+        const lookYaw = typeof hotspot.lookYaw === 'number' ? hotspot.lookYaw : orient.yaw;
+        const sphereYaw = typeof hotspot.sphereYaw === 'number' ? hotspot.sphereYaw : orient.sphereYaw;
+        const imageUrl = (this.assets && typeof this.assets.getUrl === 'function')
+            ? this.assets.getUrl(hotspot.transitionImage)
+            : hotspot.transitionImage;
+
+        this.viewer.setMinZoom();
+        this.viewer.loadTexture(imageUrl, () => {
+            this._sceneTransitioning = false;
+            if (hotspot.id === 'enter_hq' || hotspot.arriveReceptionLeft) {
+                this.revealReceptionLeftArrival();
+            } else if (hotspot.id === 'video_chro_welcome' || hotspot.arriveReceptionChro) {
+                this.revealReceptionChroArrival();
+            } else if (hotspot.stayInScene) {
+                this.revealReceptionRightArrival();
+            }
+        }, {
+            sphereYaw,
+            targetPitch: lookPitch,
+            targetYaw: lookYaw,
+            targetFov: this.viewer.maxFov
+        });
+    }
+
     /**
-     * Plays hotspot.transitionVideo as a 360 panorama (e.g. Lift_4k.mov).
+     * Portal transition — still image (e.g. 65_D) or video (e.g. Lift_4k.mov).
      * Stays on that 360 — does not auto-advance to another scene.
      */
     playPortalTransitionVideo(hotspot) {
         if (!hotspot) return;
         if (this._sceneTransitioning || (this.viewer && this.viewer.isTransitioning())) return;
+
+        // Still next-360 swap (left reception → 65_D)
+        if (hotspot.transitionImage) {
+            this._playPortalTransitionImage(hotspot);
+            return;
+        }
 
         // Stay on current 360 — no media swap (only when there is no transition video)
         if ((hotspot.stayInScene || hotspot.arriveLiftVmv) && !hotspot.transitionVideo) {
@@ -3155,10 +3905,8 @@ class WebXRApp {
         });
     }
 
+    /** Tip + VO on 60_D land — does not unlock another arrow. */
     startChroIntroSequence() {
-        if (this.receptionChroUnlocked) return;
-
-        // Tip + VO; reveal CHRO hotspot when intro audio ends
         this.stopCeoIntroAudio();
         this.showReceptionTip('And now, a personal welcome from our CHRO.', {
             showAvatar: false
@@ -3174,28 +3922,33 @@ class WebXRApp {
         const finish = () => {
             if (this._chroIntroAudio !== audio) return;
             this._chroIntroAudio = null;
-            this.unlockChroHotspot();
         };
 
         audio.addEventListener('ended', finish);
         audio.addEventListener('error', finish);
         audio.play().catch(() => {
-            // If autoplay fails, still unlock after tip is shown briefly
-            this._receptionTipTimer = setTimeout(finish, 4000);
+            // Autoplay may be blocked until a further gesture
         });
     }
 
+    /** After CEO close — reveal Follow the arrow to 60_D (no CHRO tip yet). */
     unlockChroHotspot() {
         if (this.receptionChroUnlocked) return;
         this.receptionChroUnlocked = true;
-        this.stopChroIntroAudio();
+        this.stopCeoIntroAudio();
+        this.hideReceptionTip();
         if (this.currentSceneId !== 'reception' || !this.hotspots) return;
 
-        // Keep CEO visible; reveal CHRO after the intro tip
-        this.hotspots.setHotspotHidden('video_welcome', false);
-        this.hotspots.setHotspotHidden('video_chro_welcome', false);
+        const scene = window.COURSE_DATA.scenes.reception;
+        if (scene) {
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+            }
+        }
         if (this.devPanelOpen) {
             this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
         }
     }
 
@@ -3244,30 +3997,43 @@ class WebXRApp {
             this.syncDevOrientationPanel();
         }
 
-        // Reception welcome glass tip (third screen)
+        // Reception welcome glass tip
         this.stopChroIntroAudio();
         this.stopCeoIntroAudio();
         if (scene.id === 'reception') {
             if (this.receptionLevel2Active) {
                 this.hideReceptionTip();
+            } else if (!this.receptionLeftArrived) {
+                // First: left arrow → 65_D, then CEO welcome
+                this.showReceptionTip(
+                    'Follow the arrow to continue into reception.',
+                    { showAvatar: false }
+                );
             } else if (!this.receptionChroUnlocked) {
                 this.showReceptionTip(
                     'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
                     { showAvatar: false }
                 );
                 this.playCeoIntroAudio();
-            } else {
+            } else if (!this.receptionChroArrived) {
+                // Follow the arrow to 60_D — CHRO tip waits until land
+                this.hideReceptionTip();
+            } else if (!this.receptionRightUnlocked) {
                 this.showReceptionTip(
                     'And now, a personal welcome from our CHRO.',
                     { animate: true, showAvatar: false }
                 );
+            } else {
+                this.hideReceptionTip();
             }
         } else {
             this.hideReceptionTip();
             // Reset reception progress when leaving so revisit starts with CEO again
             this.receptionChroUnlocked = false;
+            this.receptionChroArrived = false;
             this.receptionRightUnlocked = false;
             this.receptionRightArrived = false;
+            this.receptionLeftArrived = false;
             this.receptionVmvEntryUnlocked = false;
             this.receptionLiftAreaArrived = false;
             this.receptionLiftUnlocked = false;
@@ -3350,6 +4116,8 @@ class WebXRApp {
 
         overlay.hidden = false;
         overlay.className = 'timeline-cinematic';
+        document.body.classList.add('is-who-we-are-open');
+        this.closeFlowNavigator();
         this._alignTimelineLineSoon();
         overlay.querySelectorAll('.people-purpose-photo, .footprint-map').forEach((photo) => {
             const path = photo.getAttribute('src') || '';
@@ -3406,14 +4174,18 @@ class WebXRApp {
 
         // Force-load reception 360 even if we were still on Lift_4k
         this.viewer.setMinZoom();
-        this.viewer.loadVideo(scene.bgVideo || 'Videos/51_D_4k.mov', () => {
-            this._applySceneMediaReady(scene);
-        }, {
+        const onReceptionReady = () => this._applySceneMediaReady(scene);
+        const receptionOpts = {
             sphereYaw,
             targetPitch: lookPitch,
             targetYaw: lookYaw,
             targetFov: this.viewer.maxFov
-        });
+        };
+        if (scene.bgVideo) {
+            this.viewer.loadVideo(scene.bgVideo, onReceptionReady, receptionOpts);
+        } else {
+            this.viewer.loadTexture(scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.JPG', onReceptionReady, receptionOpts);
+        }
 
         this._finishSceneUI(scene);
         this.hideGuideCharacter(false);
@@ -3474,6 +4246,7 @@ class WebXRApp {
             overlay.className = 'timeline-cinematic';
             overlay.hidden = true;
         }
+        document.body.classList.remove('is-who-we-are-open');
         this._syncDevFootprintClass();
         if (!restoreScene) return;
 
@@ -3804,8 +4577,8 @@ class WebXRApp {
                 this.playPortalTransitionVideo(hotspot);
                 return;
             }
-            // Stay in reception (e.g. right-side Who We Are) — no white_360
-            if (hotspot.stayInScene || hotspot.transitionVideo) {
+            // Stay in reception (right Who We Are / left 65_D / lift video)
+            if (hotspot.stayInScene || hotspot.transitionVideo || hotspot.transitionImage) {
                 this.playPortalTransitionVideo(hotspot);
                 return;
             }
@@ -3820,6 +4593,7 @@ class WebXRApp {
                 this.stopTipAvatar();
             }
             if (hotspot.id === 'reception_right_video') {
+                // Standee play → Who We Are popup (timeline → people → footprint → scale)
                 this.showTimelineCinematic();
                 return;
             }

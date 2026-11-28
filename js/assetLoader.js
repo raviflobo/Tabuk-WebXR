@@ -8,8 +8,11 @@
     const MEDIA_ASSETS = [
         { url: 'Videos/far_from_building_4k.mov', type: 'video', label: 'Approach 360' },
         { url: 'Videos/welcome_360_4k.mov', type: 'video', label: 'Welcome 360' },
-        { url: 'Videos/51_D_4k.mov', type: 'video', label: 'Reception 360' },
+        { url: 'assets/images/CAM_20261123095205_0057_D.JPG', type: 'image', label: 'Reception 360' },
         { url: 'Videos/Lift_4k.mov', type: 'video', label: 'Lift transition' },
+        { url: 'assets/images/CAM_20261123095600_0065_D.JPG', type: 'image', label: 'Reception left 65_D' },
+        { url: 'assets/images/CAM_20261123095308_0060_D.JPG', type: 'image', label: 'Reception right 60_D' },
+        { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'CEO TV panel' },
         // Preloaded as a blob so seeking always works (no HTTP Range support needed)
         { url: 'assets/video/Video1.mp4', type: 'video', label: 'CEO welcome video' },
         { url: 'Audios/Welcome_Enter.mp3', type: 'audio', label: 'Welcome enter' },
@@ -22,6 +25,9 @@
         { url: 'assets/images/welcome_tip_avatar.png', type: 'image', label: 'Welcome guide PNG' },
         { url: 'assets/images/level2_kiosk.png', type: 'image', label: 'Level 2 kiosk' },
         { url: 'assets/models/welcome_guide.glb', type: 'model', label: 'Welcome guide 3D' },
+        { url: 'assets/models/digital_display_standee_sketchfab_export.glb', type: 'model', label: 'Who We Are standee' },
+        { url: 'assets/images/who_we_are_portrait.jpg', type: 'image', label: 'Who We Are portrait' },
+        { url: 'assets/images/who_we_are_outline.png', type: 'image', label: 'Who We Are outline plate' },
         { url: 'assets/images/video_chro_welcome.png', type: 'image', label: 'CEO welcome portrait' },
         { url: 'assets/images/video_executive_welcome.png', type: 'image', label: 'CHRO welcome portrait' },
         { url: 'assets/images/timeline_beat_1994.png', type: 'image', label: 'Timeline 1994 graphic' },

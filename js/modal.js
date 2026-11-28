@@ -339,47 +339,50 @@ class ModalManager {
                 : `<img src="${portraitSrc}" alt="${profile.label}" class="deck-video-visual" />`;
             innerHtml = `
                 <div class="deck-modal-video-player">
-                    <div class="video-close-instruction" role="group" aria-label="Close video">
-                        <p class="video-close-instruction-text">Tap <span class="video-close-key" aria-hidden="true">×</span> to continue exploring</p>
-                        <button type="button" class="video-close-btn" onclick="window.modalManager.closeVideoPlayer()" aria-label="Close video">&times;</button>
+                    <div class="deck-video-top-bar" role="group" aria-label="Video header">
+                        <div class="deck-video-brand" aria-label="Tabuk Pharmaceuticals">
+                            <img class="deck-video-brand-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="160" height="42">
+                        </div>
+                        <div class="video-close-instruction">
+                            <p class="video-close-instruction-text">Click the close button to continue exploring.</p>
+                            <button type="button" class="video-close-btn" onclick="window.modalManager.closeVideoPlayer()" aria-label="Close video">&times;</button>
+                        </div>
                     </div>
+
                     <div class="deck-video-curved-viewport">
                         ${visualHtml}
-                        
                         <div class="deck-video-overlay-gradient"></div>
+                    </div>
 
-                        <div class="deck-video-speaker-title" id="video-speaker-title">
-                            ${profile.speakerTitle || ''}
-                        </div>
-                        
-                        <!-- Floating Closed Captions -->
-                        <div class="deck-video-subtitles" id="video-subtitles-box">
-                            ${firstCaption}
-                        </div>
-                        
-                        <!-- Video Controls Bar matching Slide 5 -->
-                        <div class="deck-video-controls">
-                            <button id="video-play-btn" class="video-play-toggle" onclick="window.modalManager.toggleVideoPlay()" title="Play / Pause">
-                                <svg id="video-play-icon-svg" viewBox="0 0 24 24" width="22" height="22" fill="#ffffff">
-                                    <rect x="6" y="4" width="4" height="16" rx="1"/>
-                                    <rect x="14" y="4" width="4" height="16" rx="1"/>
-                                </svg>
-                            </button>
-                            
-                            <div class="video-timeline-wrapper" onpointerdown="window.modalManager.startSeekDrag(event)">
-                                <div class="video-timeline-track">
-                                    <div id="video-progress-bar" class="video-timeline-fill" style="width: 0%;"></div>
-                                </div>
+                    <div class="deck-video-speaker-title" id="video-speaker-title">
+                        ${profile.speakerTitle || ''}
+                    </div>
+
+                    <div class="deck-video-subtitles" id="video-subtitles-box">
+                        ${firstCaption}
+                    </div>
+
+                    <div class="deck-video-controls">
+                        <button id="video-play-btn" class="video-play-toggle" onclick="window.modalManager.toggleVideoPlay()" title="Play / Pause">
+                            <svg id="video-play-icon-svg" viewBox="0 0 24 24" width="22" height="22" fill="#ffffff">
+                                <rect x="6" y="4" width="4" height="16" rx="1"/>
+                                <rect x="14" y="4" width="4" height="16" rx="1"/>
+                            </svg>
+                        </button>
+
+                        <div class="video-timeline-wrapper" onpointerdown="window.modalManager.startSeekDrag(event)">
+                            <div class="video-timeline-track">
+                                <div id="video-progress-bar" class="video-timeline-fill" style="width: 0%;"></div>
                             </div>
-                            
-                            <div id="video-timer-label" class="video-timer-label">00:00 / 00:00</div>
-                            
-                            <button id="video-audio-toggle" class="video-audio-btn" onclick="window.modalManager.toggleVideoAudio()" title="Audio Narration On/Off">
-                                <svg id="video-audio-icon" viewBox="0 0 24 24" width="20" height="20" fill="#ffffff">
-                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-                                </svg>
-                            </button>
                         </div>
+
+                        <div id="video-timer-label" class="video-timer-label">00:00 / 00:00</div>
+
+                        <button id="video-audio-toggle" class="video-audio-btn" onclick="window.modalManager.toggleVideoAudio()" title="Audio Narration On/Off">
+                            <svg id="video-audio-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                            </svg>
+                        </button>
                     </div>
                 </div>
             `;

@@ -15,6 +15,47 @@ class HotspotManager {
         this.viewer.onSceneRendered = () => this.updatePositions();
     }
 
+    /**
+     * Place N chevrons along a forward→right curve.
+     * @param {number} count 3–12
+     * @param {number} curvePct 0 = straight, 100 = full 90° right bend
+     */
+    static layoutArrowCurve(count = 6, curvePct = 100) {
+        const n = Math.max(3, Math.min(12, Math.round(count)));
+        const bend = Math.max(0, Math.min(100, Number(curvePct) || 0)) / 100;
+        const pathLen = 150;
+        const startY = 82;
+        const slots = [];
+        for (let i = 0; i < n; i += 1) {
+            const t = n === 1 ? 0 : i / (n - 1);
+            let tx;
+            let ty;
+            let rotz;
+            if (bend < 0.02) {
+                tx = 0;
+                ty = startY - t * pathLen;
+                rotz = 0;
+            } else {
+                const totalRad = (Math.PI / 2) * bend;
+                const radius = pathLen / Math.max(totalRad, 0.001);
+                const a = t * totalRad;
+                tx = radius * (1 - Math.cos(a));
+                ty = startY - radius * Math.sin(a);
+                rotz = (a * 180) / Math.PI;
+            }
+            const delay = (t * 0.55).toFixed(2);
+            slots.push({
+                style: [
+                    `--tx:${tx.toFixed(1)}px`,
+                    `--ty:${ty.toFixed(1)}px`,
+                    `--rotz:${rotz.toFixed(1)}deg`,
+                    `animation-delay:${delay}s`
+                ].join(';')
+            });
+        }
+        return slots;
+    }
+
     setHotspots(hotspotDataList) {
         // Clean up previous DOM markers + 3D gum-stuck avatars
         this.container.innerHTML = '';
@@ -79,12 +120,16 @@ class HotspotManager {
                 <div class="hotspot-nametag-pill">${data.label || ''}</div>
             `;
         } else if (data.type === 'portal') {
-            // 3 stacked 3D chevrons — angle via arrowYaw (0 = straight)
+            // 3 stacked 3D chevrons — arrowYaw 0 = straight, 90 = right, -90 = left
             const yawRot = typeof data.arrowYaw === 'number' ? data.arrowYaw : 0;
             const promptGap = typeof data.promptOffsetY === 'number' ? data.promptOffsetY : 6;
             const arrowScale = typeof data.arrowScale === 'number' ? data.arrowScale : 1;
+            const arrowVersion = data.arrowVersion === 'v2' ? 'v2' : 'v1';
+            const arrowCount = Math.max(3, Math.min(12, Math.round(Number(data.arrowCount) || 6)));
+            const arrowCurve = Math.max(0, Math.min(100, Number(data.arrowCurve) || 100));
             wrapper.style.setProperty('--arrow-prompt-gap', `${promptGap}px`);
             wrapper.style.setProperty('--arrow-scale', String(arrowScale));
+            if (arrowVersion === 'v2') wrapper.classList.add('hotspot-portal-arrow-v2');
             // Solid closed chevron (reference shape) — fixed colors, no color picker
             const chevronSvg = (key) => `
                 <div class="portal-chevron portal-chevron-${key}" aria-hidden="true">
@@ -95,6 +140,25 @@ class HotspotManager {
                               stroke-width="3"
                               stroke-linejoin="round"/>
                     </svg>
+                </div>`;
+
+            // v2: N chevrons on a smooth forward→right curve (arrowCurve 0–100)
+            const curveChevron = (i, style) => `
+                <div class="portal-curve-chevron" data-curve-i="${i}" style="${style}" aria-hidden="true">
+                    <svg viewBox="0 0 120 72" width="72" height="44">
+                        <path d="M8 60 L60 8 L112 60 L88 60 L60 32 L32 60 Z"
+                              fill="#2F8FD6"
+                              stroke="#7EC8F0"
+                              stroke-width="3"
+                              stroke-linejoin="round"/>
+                    </svg>
+                </div>`;
+            const curveSlots = HotspotManager.layoutArrowCurve(arrowCount, arrowCurve);
+            const curveArrowHtml = () => `
+                <div class="portal-arrow-stage portal-arrow-stage-curve">
+                    <div class="portal-arrow-curve" data-arrow-count="${arrowCount}" data-arrow-curve="${arrowCurve}" style="--arrow-yaw: ${yawRot}deg;">
+                        ${curveSlots.map((slot, i) => curveChevron(i, slot.style)).join('')}
+                    </div>
                 </div>`;
 
             // Default stays "Follow the arrow"; CEO/CHRO set an explicit prompt
@@ -115,14 +179,16 @@ class HotspotManager {
             // Play-only portal (e.g. Vision / Mission / Values) — same marker as play hotspots
             } else if (data.showPlay && data.hideArrow) {
                 wrapper.classList.add('hotspot-portal-play-only');
+                if (data.playOnWhite) wrapper.classList.add('hotspot-portal-play-white');
                 wrapper.setAttribute('data-icon', 'play');
+                const playFill = data.playOnWhite ? '#0072CE' : '#ffffff';
                 wrapper.innerHTML = `
                     <div class="portal-indicator portal-play-only-indicator">
                         <div class="hotspot-marker">
                             <div class="hotspot-pulse-ring" aria-hidden="true"></div>
                             <div class="hotspot-pulse-ring-outer" aria-hidden="true"></div>
                             <div class="hotspot-inner-circle">
-                                <svg class="hotspot-play-icon" viewBox="0 0 24 24" width="20" height="20" fill="#ffffff" aria-hidden="true">
+                                <svg class="hotspot-play-icon" viewBox="0 0 24 24" width="20" height="20" fill="${playFill}" aria-hidden="true">
                                     <path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/>
                                 </svg>
                             </div>
@@ -138,11 +204,9 @@ class HotspotManager {
                             </svg>
                        </div>`
                     : '';
-                wrapper.innerHTML = `
-                    <div class="portal-indicator" style="--arrow-yaw: ${yawRot}deg;">
-                        ${playBtn}
-                        <div class="portal-arrow-prompt">${promptText}</div>
-                        <div class="portal-arrow-stage">
+                const arrowBody = arrowVersion === 'v2'
+                    ? curveArrowHtml()
+                    : `<div class="portal-arrow-stage">
                             <div class="portal-arrow-3d">
                                 <div class="portal-arrow-motion">
                                     ${chevronSvg('a')}
@@ -150,7 +214,12 @@ class HotspotManager {
                                     ${chevronSvg('c')}
                                 </div>
                             </div>
-                        </div>
+                        </div>`;
+                wrapper.innerHTML = `
+                    <div class="portal-indicator" style="--arrow-yaw: ${yawRot}deg;">
+                        ${playBtn}
+                        <div class="portal-arrow-prompt">${promptText}</div>
+                        ${arrowBody}
                     </div>
                 `;
             }
@@ -159,26 +228,59 @@ class HotspotManager {
             const labelY = typeof data.labelOffsetY === 'number' ? data.labelOffsetY : -36;
             const labelX = typeof data.labelOffsetX === 'number' ? data.labelOffsetX : 0;
             const playY = typeof data.playOffsetY === 'number' ? data.playOffsetY : -48;
+            const promptWidth = typeof data.promptWidth === 'number' ? data.promptWidth : 160;
             wrapper.style.setProperty('--label-offset-y', `${labelY}px`);
             wrapper.style.setProperty('--label-offset-x', `${labelX}px`);
             wrapper.style.setProperty('--play-offset-y', `${playY}px`);
+            wrapper.style.setProperty('--prompt-width', `${promptWidth}px`);
+            if (data.playOnWhite) wrapper.classList.add('hotspot-monitor-play-white');
+            if (data.hitOnly) wrapper.classList.add('hotspot-monitor-hit-only');
+            if (data.outlineHit) wrapper.classList.add('hotspot-monitor-outline-hit');
             const tooltip = data.hideLabel
                 ? ''
                 : `<div class="hotspot-tooltip"><span class="tooltip-title">${data.label}</span></div>`;
-            const promptHtml = data.prompt
-                ? `<div class="hotspot-monitor-prompt">${data.prompt}</div>`
-                : '';
-            wrapper.innerHTML = `
-                <div class="hotspot-monitor-hit" aria-hidden="true">
-                    <div class="hotspot-monitor-play">
-                        <svg class="hotspot-play-icon" viewBox="0 0 24 24" width="14" height="14" fill="#ffffff" aria-hidden="true">
-                            <path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/>
-                        </svg>
-                    </div>
-                </div>
-                ${promptHtml}
-                ${tooltip}
-            `;
+            // Hit-only: play/text are baked into the glued TV panel (no floating HTML chrome)
+            if (data.hitOnly) {
+                wrapper.innerHTML = `
+                    <div class="hotspot-monitor-hit hotspot-monitor-hit-area" aria-hidden="true"></div>
+                    ${tooltip}
+                `;
+            } else {
+                const promptHtml = data.prompt
+                    ? `<div class="hotspot-monitor-prompt">${data.prompt}</div>`
+                    : '';
+                const playFill = '#ffffff';
+                // Outline hit: transparent shell — only the play control receives clicks
+                const playClick = data.outlineHit ? ' hotspot-monitor-play-click' : '';
+                // No glued TV (Who We Are) — white plate behind prompt TEXT only; play sits above it
+                const needsWhitePlate = !!(data.playOnWhite && data.outlineHit);
+                if (needsWhitePlate) wrapper.classList.add('hotspot-monitor-has-plate');
+                const playBlock = `
+                    <div class="hotspot-monitor-hit" aria-hidden="true">
+                        <div class="hotspot-monitor-play${playClick}">
+                            <svg class="hotspot-play-icon" viewBox="0 0 24 24" width="14" height="14" fill="${playFill}" aria-hidden="true">
+                                <path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/>
+                            </svg>
+                        </div>
+                    </div>`;
+                if (needsWhitePlate) {
+                    wrapper.innerHTML = `
+                        <div class="hotspot-monitor-plate-stack">
+                            ${playBlock}
+                            <div class="hotspot-monitor-white-plate">
+                                ${promptHtml}
+                            </div>
+                        </div>
+                        ${tooltip}
+                    `;
+                } else {
+                    wrapper.innerHTML = `
+                        ${playBlock}
+                        ${promptHtml}
+                        ${tooltip}
+                    `;
+                }
+            }
         } else {
             // Concentric pulsing circular marker — rings + icon share one center stack
             const iconSvg = this.getIconSvg(data.icon || 'info');
@@ -204,12 +306,15 @@ class HotspotManager {
                 }
             };
 
-            wrapper.addEventListener('pointerdown', (e) => {
+            const clickTarget = (data.outlineHit && wrapper.querySelector('.hotspot-monitor-play-click'))
+                || wrapper;
+
+            clickTarget.addEventListener('pointerdown', (e) => {
                 if (this.viewer && typeof this.viewer.onPointerDown === 'function') {
                     this.viewer.onPointerDown(e);
                 }
             });
-            wrapper.addEventListener('click', (e) => {
+            clickTarget.addEventListener('click', (e) => {
                 if (this.viewer && typeof this.viewer.didLookDrag === 'function' && this.viewer.didLookDrag()) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -217,12 +322,21 @@ class HotspotManager {
                 }
                 handleTrigger(e);
             });
-            wrapper.addEventListener('keydown', (e) => {
-                // Space is reserved for DEV panel toggle — use Enter to activate
-                if (e.key === 'Enter') {
-                    handleTrigger(e);
-                }
-            });
+            if (clickTarget === wrapper) {
+                wrapper.addEventListener('keydown', (e) => {
+                    // Space is reserved for DEV panel toggle — use Enter to activate
+                    if (e.key === 'Enter') {
+                        handleTrigger(e);
+                    }
+                });
+            } else {
+                clickTarget.setAttribute('role', 'button');
+                clickTarget.setAttribute('tabindex', '0');
+                clickTarget.setAttribute('aria-label', data.label || 'Play');
+                clickTarget.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') handleTrigger(e);
+                });
+            }
         }
 
         return wrapper;
@@ -340,13 +454,73 @@ class HotspotManager {
         return true;
     }
 
-    setLabelOffset(id, { labelOffsetY, labelOffsetX, playOffsetY } = {}) {
+    /** Floor arrow turn: 0 = straight, 90 = right, -90 = left (also rotates v2 curve path) */
+    setArrowYaw(id, arrowYaw) {
+        const hotspot = this.getHotspotById(id);
+        const entry = this.elements.find((e) => e.data.id === id);
+        if (!hotspot || hotspot.type !== 'portal') return false;
+        if (typeof arrowYaw !== 'number' || Number.isNaN(arrowYaw)) return false;
+        let yaw = ((arrowYaw % 360) + 360) % 360;
+        if (yaw > 180) yaw -= 360;
+        yaw = Math.round(yaw * 10) / 10;
+        hotspot.arrowYaw = yaw;
+        if (entry) {
+            entry.data.arrowYaw = yaw;
+            const yawTargets = entry.el.querySelectorAll('.portal-indicator, .portal-arrow-curve');
+            yawTargets.forEach((node) => node.style.setProperty('--arrow-yaw', `${yaw}deg`));
+        }
+        return true;
+    }
+
+    /** v2 curve: chevron count + bend amount (0 straight → 100 full right curve) */
+    setArrowCurveLayout(id, { arrowCount, arrowCurve } = {}) {
+        const hotspot = this.getHotspotById(id);
+        const entry = this.elements.find((e) => e.data.id === id);
+        if (!hotspot || hotspot.type !== 'portal' || hotspot.arrowVersion !== 'v2') return false;
+
+        if (typeof arrowCount === 'number') {
+            hotspot.arrowCount = Math.max(3, Math.min(12, Math.round(arrowCount)));
+        }
+        if (typeof arrowCurve === 'number') {
+            hotspot.arrowCurve = Math.max(0, Math.min(100, Math.round(arrowCurve)));
+        }
+        const count = typeof hotspot.arrowCount === 'number' ? hotspot.arrowCount : 6;
+        const curve = typeof hotspot.arrowCurve === 'number' ? hotspot.arrowCurve : 100;
+        const yaw = typeof hotspot.arrowYaw === 'number' ? hotspot.arrowYaw : 0;
+
+        if (entry) {
+            entry.data.arrowCount = count;
+            entry.data.arrowCurve = curve;
+            const host = entry.el.querySelector('.portal-arrow-curve');
+            if (host) {
+                host.setAttribute('data-arrow-count', String(count));
+                host.setAttribute('data-arrow-curve', String(curve));
+                host.style.setProperty('--arrow-yaw', `${yaw}deg`);
+                const slots = HotspotManager.layoutArrowCurve(count, curve);
+                host.innerHTML = slots.map((slot, i) => `
+                    <div class="portal-curve-chevron" data-curve-i="${i}" style="${slot.style}" aria-hidden="true">
+                        <svg viewBox="0 0 120 72" width="72" height="44">
+                            <path d="M8 60 L60 8 L112 60 L88 60 L60 32 L32 60 Z"
+                                  fill="#2F8FD6"
+                                  stroke="#7EC8F0"
+                                  stroke-width="3"
+                                  stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                `).join('');
+            }
+        }
+        return true;
+    }
+
+    setLabelOffset(id, { labelOffsetY, labelOffsetX, playOffsetY, promptWidth } = {}) {
         const hotspot = this.getHotspotById(id);
         const entry = this.elements.find((e) => e.data.id === id);
         if (!hotspot) return false;
         if (typeof labelOffsetY === 'number') hotspot.labelOffsetY = labelOffsetY;
         if (typeof labelOffsetX === 'number') hotspot.labelOffsetX = labelOffsetX;
         if (typeof playOffsetY === 'number') hotspot.playOffsetY = playOffsetY;
+        if (typeof promptWidth === 'number') hotspot.promptWidth = promptWidth;
         if (entry) {
             if (typeof labelOffsetY === 'number') {
                 entry.data.labelOffsetY = labelOffsetY;
@@ -359,6 +533,10 @@ class HotspotManager {
             if (typeof playOffsetY === 'number') {
                 entry.data.playOffsetY = playOffsetY;
                 entry.el.style.setProperty('--play-offset-y', `${playOffsetY}px`);
+            }
+            if (typeof promptWidth === 'number') {
+                entry.data.promptWidth = promptWidth;
+                entry.el.style.setProperty('--prompt-width', `${promptWidth}px`);
             }
         }
         return true;

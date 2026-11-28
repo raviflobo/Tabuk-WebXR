@@ -188,6 +188,10 @@
 
             this.root.hidden = false;
             this.root.classList.remove('is-open', 'is-summary', 'is-vault', 'is-values', 'is-vault-complete', 'is-expanding');
+            document.body.classList.add('is-vmv-open');
+            if (this.app && typeof this.app.closeFlowNavigator === 'function') {
+                this.app.closeFlowNavigator();
+            }
             requestAnimationFrame(() => {
                 this.root.classList.add('is-open', 'is-expanding');
                 setTimeout(() => this.root && this.root.classList.remove('is-expanding'), 700);
@@ -292,6 +296,7 @@
                 this.root.classList.remove('is-open', 'is-summary', 'is-vault', 'is-values', 'is-vault-complete', 'is-expanding');
                 this.root.hidden = true;
             }
+            document.body.classList.remove('is-vmv-open');
             if (restore) this._setSceneChromeHidden(false);
         }
 

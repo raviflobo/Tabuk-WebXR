@@ -52,6 +52,7 @@ class PanoramaViewer {
 
         this.onSceneRendered = null;
         this._transitioning = false;
+        this._mediaLoadSeq = 0;
         this._cameraAnimRaf = null;
         this._sceneAvatars = [];
         this._screenOverlays = [];
@@ -89,19 +90,24 @@ class PanoramaViewer {
         this.sphereRotationY = 0;
         this.scene.add(this.sphere);
 
-        // Soft lights for cloth/shoes only (skin stays MeshBasic / unlit)
+        // Soft lights for cloth/shoes + lit props (skin stays MeshBasic / unlit)
         this.avatarAmbient = new THREE.AmbientLight(0xfff6ee, 0.45);
         this.avatarHemi = new THREE.HemisphereLight(0xfff2e4, 0x2c3544, 0.55);
         this.avatarKeyLight = new THREE.DirectionalLight(0xfff5e8, 0.95);
         this.avatarKeyLight.position.set(0.25, 1.8, 0.9);
         this.avatarFillLight = new THREE.DirectionalLight(0xe8f0ff, 0.28);
         this.avatarFillLight.position.set(-0.55, 0.6, -0.35);
+        // Rim for standee/prop edges (avoids flat black silhouettes)
+        this.avatarRimLight = new THREE.DirectionalLight(0xe8f2ff, 0.4);
+        this.avatarRimLight.position.set(-0.8, 1.2, -0.6);
         this.scene.add(this.avatarAmbient);
         this.scene.add(this.avatarHemi);
         this.scene.add(this.avatarKeyLight);
         this.scene.add(this.avatarFillLight);
+        this.scene.add(this.avatarRimLight);
         this.scene.add(this.avatarKeyLight.target);
         this.scene.add(this.avatarFillLight.target);
+        this.scene.add(this.avatarRimLight.target);
 
         // WebGL Renderer — original video colors, no tone-mapping darkening
         this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -420,6 +426,12 @@ class PanoramaViewer {
             requestAnimationFrame(step);
         });
 
+        // Re-assert look after dissolve in case a Navigate jump set it mid-blend
+        this.setSphereRotationY(sphereYaw || 0);
+        if (typeof targetPitch === 'number' && typeof targetYaw === 'number') {
+            this.setLookAt(targetPitch, targetYaw);
+        }
+
         this.scene.remove(outgoing);
         outMat.map = null;
         outMat.dispose();
@@ -624,9 +636,12 @@ class PanoramaViewer {
         const targetPitch = typeof options.targetPitch === 'number' ? options.targetPitch : null;
         const targetYaw = typeof options.targetYaw === 'number' ? options.targetYaw : null;
         const targetFov = typeof options.targetFov === 'number' ? options.targetFov : null;
+        const loadId = ++this._mediaLoadSeq;
 
         this.preloadTexture(imageUrl)
             .then(async (texture) => {
+                // A newer Navigate / scene load superseded this one — don't clobber look or media
+                if (loadId !== this._mediaLoadSeq) return;
                 await this.dissolveToMedia({
                     mediaType: 'image',
                     media: texture,
@@ -636,10 +651,12 @@ class PanoramaViewer {
                     targetFov,
                     duration: 550
                 });
+                if (loadId !== this._mediaLoadSeq) return;
                 if (onComplete) onComplete();
             })
             .catch((err) => {
                 console.error("Error loading texture:", imageUrl, err);
+                if (loadId !== this._mediaLoadSeq) return;
                 this.sphere.material.opacity = 1;
                 if (onComplete) onComplete();
             });
@@ -688,7 +705,9 @@ class PanoramaViewer {
         return JSON.stringify([
             h.type, h.model || null, h.image || null, h.glue || null, h.anchor || null,
             h.pitch, h.yaw, h.radius, h.worldHeight, h.worldWidth, h.modelScale,
-            h.worldRot, h.worldRotX, h.worldRotZ, h.offsetY, !!h.flipX
+            h.worldRot, h.worldRotX, h.worldRotZ, h.offsetY, !!h.flipX, !!h.lit,
+            !!h.metallicFrame, h.faceCamera !== false, !!h.compensateViewTilt,
+            h.displayImage || null
         ]);
     }
 
@@ -862,6 +881,10 @@ class PanoramaViewer {
             isModel: true,
             // Ground = model feet sit on pitch/yaw mark (local y=0 after fit)
             anchor: data.anchor || 'ground',
+            // Default: face camera (avatars). Props set faceCamera: false → worldRot = up-axis turn
+            faceCamera: data.faceCamera !== false,
+            // Counter object pitch so a standee looks upright when viewed front-on from center
+            compensateViewTilt: !!data.compensateViewTilt,
             worldRot: typeof data.worldRot === 'number' ? data.worldRot : 0,
             worldRotX: typeof data.worldRotX === 'number' ? data.worldRotX : 0,
             worldRotZ: typeof data.worldRotZ === 'number' ? data.worldRotZ : 0,
@@ -892,6 +915,9 @@ class PanoramaViewer {
                     return;
                 }
 
+                const forceLit = !!data.lit;
+                const metallicFrame = !!data.metallicFrame;
+                entry.lit = forceLit;
                 model.traverse((child) => {
                     if (!child.isMesh) return;
                     child.frustumCulled = false;
@@ -900,9 +926,9 @@ class PanoramaViewer {
                     child.renderOrder = 10;
                     const meshHint = child.name || '';
                     if (Array.isArray(child.material)) {
-                        child.material = child.material.map((m) => this._prepareAvatarMaterial(m, meshHint));
+                        child.material = child.material.map((m) => this._prepareAvatarMaterial(m, meshHint, { forceLit, metallicFrame }));
                     } else {
-                        child.material = this._prepareAvatarMaterial(child.material, meshHint);
+                        child.material = this._prepareAvatarMaterial(child.material, meshHint, { forceLit, metallicFrame });
                     }
                 });
 
@@ -911,6 +937,9 @@ class PanoramaViewer {
                 this._fitAvatarModel(entry);
                 this._placeSceneAvatar(entry);
                 root.visible = !data.hidden;
+                if (data.displayImage) {
+                    this._applyModelDisplayImage(model, data.displayImage);
+                }
 
                 if (gltf.animations && gltf.animations.length) {
                     entry.mixer = new THREE.AnimationMixer(model);
@@ -940,11 +969,104 @@ class PanoramaViewer {
         return entry;
     }
 
+    /** Read TEXCOORD_0 bounds so a full image can fit a cropped screen UV island. */
+    _meshUvBounds(mesh) {
+        if (!mesh || !mesh.geometry) return null;
+        const uvAttr = mesh.geometry.getAttribute('uv');
+        if (!uvAttr || !uvAttr.count) return null;
+        let uMin = Infinity;
+        let uMax = -Infinity;
+        let vMin = Infinity;
+        let vMax = -Infinity;
+        for (let i = 0; i < uvAttr.count; i += 1) {
+            const u = uvAttr.getX(i);
+            const v = uvAttr.getY(i);
+            if (u < uMin) uMin = u;
+            if (u > uMax) uMax = u;
+            if (v < vMin) vMin = v;
+            if (v > vMax) vMax = v;
+        }
+        if (!Number.isFinite(uMin) || uMax - uMin < 0.01 || vMax - vMin < 0.01) return null;
+        return { uMin, uMax, vMin, vMax };
+    }
+
+    /**
+     * Swap a GLB screen/display material map (e.g. standee Screen_2 → Who We Are portrait).
+     * Fits the full image into the mesh UV island, then uses an unlit LED-style material
+     * so the panel stays bright regardless of scene lights.
+     */
+    _applyModelDisplayImage(model, imageUrl) {
+        if (!model || !imageUrl || !this.textureLoader) return;
+        const url = this._resolveMediaUrl(imageUrl);
+        this.textureLoader.load(
+            url,
+            (texture) => {
+                // Match GLTF UV orientation
+                texture.flipY = false;
+                texture.generateMipmaps = true;
+                texture.minFilter = THREE.LinearMipmapLinearFilter;
+                texture.magFilter = THREE.LinearFilter;
+                texture.wrapS = THREE.ClampToEdgeWrapping;
+                texture.wrapT = THREE.ClampToEdgeWrapping;
+                if (this.renderer && this.renderer.capabilities) {
+                    texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+                }
+                if (THREE.sRGBEncoding !== undefined) texture.encoding = THREE.sRGBEncoding;
+                if ('colorSpace' in texture && THREE.SRGBColorSpace !== undefined) {
+                    texture.colorSpace = THREE.SRGBColorSpace;
+                }
+
+                model.traverse((child) => {
+                    if (!child.isMesh) return;
+                    const mats = Array.isArray(child.material) ? child.material : [child.material];
+                    const nextMats = mats.map((mat) => {
+                        if (!mat) return mat;
+                        const hint = `${mat.name || ''} ${child.name || ''}`;
+                        if (!/screen|display|monitor|lcd|panel/i.test(hint)) return mat;
+
+                        // Map full texture 0..1 into the mesh UV island (fixes side clipping)
+                        const bounds = this._meshUvBounds(child);
+                        const tex = texture.clone();
+                        tex.needsUpdate = true;
+                        if (bounds) {
+                            const ru = 1 / (bounds.uMax - bounds.uMin);
+                            const rv = 1 / (bounds.vMax - bounds.vMin);
+                            tex.repeat.set(ru, rv);
+                            tex.offset.set(-bounds.uMin * ru, -bounds.vMin * rv);
+                        }
+
+                        const hasAlpha = !!tex.format && tex.format !== THREE.RGBFormat;
+                        const useAlpha = hasAlpha || /\.png(\?|$)/i.test(String(imageUrl));
+
+                        // LED panel: unlit MeshBasic — always bright, slight cool tint
+                        const led = new THREE.MeshBasicMaterial({
+                            name: mat.name || 'led-screen',
+                            map: tex,
+                            color: new THREE.Color(0xf4f8ff),
+                            transparent: useAlpha,
+                            alphaTest: useAlpha ? 0.08 : 0,
+                            depthWrite: !useAlpha,
+                            depthTest: true,
+                            side: THREE.FrontSide,
+                            toneMapped: false
+                        });
+                        try { mat.dispose(); } catch (e) { /* ignore */ }
+                        return led;
+                    });
+                    child.material = Array.isArray(child.material) ? nextMats : nextMats[0];
+                });
+            },
+            undefined,
+            (err) => console.warn('Model display image failed:', url, err)
+        );
+    }
+
     /**
      * Body + cloth + shoes: lit Standard (keeps base/normal/metal/rough maps).
      * Head / eyes / teeth stay unlit MeshBasic.
+     * Props with hotspot.lit keep PBR so scene lights shade them.
      */
-    _prepareAvatarMaterial(mat, meshHint = '') {
+    _prepareAvatarMaterial(mat, meshHint = '', opts = {}) {
         if (!mat) return mat;
         const needsSkin = !!mat.skinning;
         const needsMorph = !!mat.morphTargets;
@@ -955,7 +1077,8 @@ class PanoramaViewer {
         const nameHint = `${mat.name || ''} ${meshHint}`;
         const isCloth = /look|cloth|outfit|garment|shoe|avaturn_look|avaturn_shoes/i.test(nameHint);
         const isBody = /(^|[^a-z])body([^a-z]|$)|Body_Mesh/i.test(nameHint);
-        const useLit = isCloth || isBody;
+        const forceLit = !!opts.forceLit;
+        const useLit = forceLit || isCloth || isBody;
         const isTransparent = !!mat.transparent || opacity < 0.98
             || /eyelash|eyeao|hair|alpha/i.test(nameHint);
         const isHair = /hair/i.test(nameHint);
@@ -969,11 +1092,35 @@ class PanoramaViewer {
             map.needsUpdate = true;
         }
 
-        // Body / cloth / shoes — keep lit PBR so all authored maps are used
+        // Body / cloth / shoes / lit props — keep lit PBR so all authored maps are used
         if (useLit) {
+            const metallicFrame = !!opts.metallicFrame;
+            const isPropShell = forceLit && !isBody && !isCloth
+                && !/screen|display|monitor|lcd|panel/i.test(nameHint);
+            // Standee chassis: brushed metallic black, or acrylic charcoal lift for soft plastic
+            if (isPropShell && mat.color) {
+                if (metallicFrame) {
+                    mat.color.setRGB(0.039, 0.039, 0.039); // ~#0a0a0a
+                } else {
+                    const lum = mat.color.r * 0.2126 + mat.color.g * 0.7152 + mat.color.b * 0.0722;
+                    if (lum < 0.1) mat.color.setRGB(0.22, 0.23, 0.25);
+                }
+            }
             if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
-                // Skin / fabric should not read as metal
-                if (isBody) {
+                // Skin / fabric should not read as metal; frame = metal black or soft acrylic
+                if (isPropShell) {
+                    if (metallicFrame) {
+                        // Drop acrylic PBR maps so forced black-metal values stick
+                        mat.map = null;
+                        mat.metalnessMap = null;
+                        mat.roughnessMap = null;
+                        mat.metalness = 0.92;
+                        mat.roughness = 0.34;
+                    } else {
+                        mat.metalness = 0.08;
+                        mat.roughness = 0.38;
+                    }
+                } else if (isBody) {
                     mat.metalness = 0;
                     mat.roughness = Math.max(typeof mat.roughness === 'number' ? mat.roughness : 0.85, 0.7);
                 } else {
@@ -983,34 +1130,44 @@ class PanoramaViewer {
                 mat.envMapIntensity = 0;
                 mat.depthTest = true;
                 mat.depthWrite = !isTransparent;
-                mat.side = isTransparent ? THREE.DoubleSide : (isBody ? THREE.DoubleSide : THREE.FrontSide);
+                mat.side = isTransparent || forceLit ? THREE.DoubleSide : (isBody ? THREE.DoubleSide : THREE.FrontSide);
                 mat.transparent = isTransparent;
                 if (isTransparent && alphaTest < 0.01) mat.alphaTest = 0.12;
                 mat.needsUpdate = true;
                 return mat;
             }
+            const propColor = isPropShell
+                ? (metallicFrame
+                    ? new THREE.Color(0.039, 0.039, 0.039)
+                    : new THREE.Color(0.22, 0.23, 0.25))
+                : color;
+            const usePropMaps = !(isPropShell && metallicFrame);
             const lit = new THREE.MeshStandardMaterial({
-                map,
-                color,
-                metalness: 0,
-                roughness: isBody ? 0.85 : 0.78,
+                map: usePropMaps ? map : null,
+                color: propColor,
+                metalness: isPropShell
+                    ? (metallicFrame ? 0.92 : 0.08)
+                    : (forceLit && !isBody ? 0.2 : 0),
+                roughness: isBody
+                    ? 0.85
+                    : (isPropShell ? (metallicFrame ? 0.34 : 0.38) : (forceLit ? 0.55 : 0.78)),
                 transparent: isTransparent,
                 opacity,
                 alphaTest: isTransparent ? Math.max(alphaTest, 0.12) : alphaTest,
-                side: isTransparent || isBody ? THREE.DoubleSide : THREE.FrontSide,
+                side: isTransparent || isBody || forceLit ? THREE.DoubleSide : THREE.FrontSide,
                 depthTest: true,
                 depthWrite: !isTransparent,
                 skinning: needsSkin,
                 morphTargets: needsMorph
             });
-            if (mat.normalMap) lit.normalMap = mat.normalMap;
-            if (mat.roughnessMap) lit.roughnessMap = mat.roughnessMap;
-            if (mat.metalnessMap) lit.metalnessMap = mat.metalnessMap;
+            if (usePropMaps && mat.normalMap) lit.normalMap = mat.normalMap;
+            if (usePropMaps && mat.roughnessMap) lit.roughnessMap = mat.roughnessMap;
+            if (usePropMaps && mat.metalnessMap) lit.metalnessMap = mat.metalnessMap;
             if (mat.aoMap) {
                 lit.aoMap = mat.aoMap;
                 lit.aoMapIntensity = typeof mat.aoMapIntensity === 'number' ? mat.aoMapIntensity : 1;
             }
-            lit.name = mat.name || (isBody ? 'avatar-body-lit' : 'avatar-cloth-lit');
+            lit.name = mat.name || (forceLit ? 'prop-lit' : (isBody ? 'avatar-body-lit' : 'avatar-cloth-lit'));
             try { mat.dispose(); } catch (e) { /* ignore */ }
             return lit;
         }
@@ -1042,7 +1199,7 @@ class PanoramaViewer {
         return basic;
     }
 
-    /** Aim cloth key/fill at the avatar chest so fabric shading stays on-character. */
+    /** Aim cloth/prop key/fill at the mesh so PBR shading stays on-character. */
     _aimAvatarLights(entry) {
         if (!entry || !entry.mesh || !this.avatarKeyLight) return;
         const chest = entry.mesh.position.clone();
@@ -1053,10 +1210,29 @@ class PanoramaViewer {
             this.avatarFillLight.target.position.copy(chest);
             this.avatarFillLight.target.updateMatrixWorld();
         }
-        // Keep lights near the avatar so intensity doesn't fall off oddly
+        // Keep lights near the mesh so intensity doesn't fall off oddly
         const root = entry.mesh.position;
-        this.avatarKeyLight.position.set(root.x + 40, root.y + 120, root.z + 70);
-        this.avatarFillLight.position.set(root.x - 55, root.y + 50, root.z - 40);
+        this.avatarKeyLight.position.set(root.x + 55, root.y + 140, root.z + 85);
+        this.avatarFillLight.position.set(root.x - 70, root.y + 60, root.z - 50);
+        if (this.avatarRimLight) {
+            this.avatarRimLight.target.position.copy(chest);
+            this.avatarRimLight.target.updateMatrixWorld();
+            this.avatarRimLight.position.set(root.x - 90, root.y + 100, root.z - 75);
+        }
+        // Lit props (standee) — brighter fill + rim so metal/acrylic edges catch light
+        if (entry.lit) {
+            if (this.avatarAmbient) this.avatarAmbient.intensity = 0.95;
+            if (this.avatarHemi) this.avatarHemi.intensity = 1.05;
+            this.avatarKeyLight.intensity = 1.55;
+            if (this.avatarFillLight) this.avatarFillLight.intensity = 0.75;
+            if (this.avatarRimLight) this.avatarRimLight.intensity = 0.85;
+        } else {
+            if (this.avatarAmbient) this.avatarAmbient.intensity = 0.45;
+            if (this.avatarHemi) this.avatarHemi.intensity = 0.55;
+            this.avatarKeyLight.intensity = 0.95;
+            if (this.avatarFillLight) this.avatarFillLight.intensity = 0.28;
+            if (this.avatarRimLight) this.avatarRimLight.intensity = 0.15;
+        }
     }
 
     _fitAvatarModel(entry) {
@@ -1144,10 +1320,17 @@ class PanoramaViewer {
         const rotZ = typeof entry.worldRotZ === 'number' ? entry.worldRotZ : 0;
 
         if (entry.isModel) {
-            // Upright only — yaw toward camera. Never pitch/roll via lookAt.
-            const faceYaw = Math.atan2(pos.x, pos.z) + Math.PI;
+            // Avatars: yaw toward camera. Fixed props (faceCamera: false): worldRot = up-axis turn only.
+            // compensateViewTilt: nudge Rot X by -pitch so front-on view isn't keystone-tilted.
+            const faceCamera = entry.faceCamera !== false;
+            const faceYaw = faceCamera ? (Math.atan2(pos.x, pos.z) + Math.PI) : 0;
+            const viewTilt = entry.compensateViewTilt ? -(entry.pitch || 0) : 0;
             entry.mesh.rotation.order = 'YXZ';
-            const own = [THREE.MathUtils.degToRad(rotX), THREE.MathUtils.degToRad(rotY), THREE.MathUtils.degToRad(rotZ)];
+            const own = [
+                THREE.MathUtils.degToRad(rotX + viewTilt),
+                THREE.MathUtils.degToRad(rotY),
+                THREE.MathUtils.degToRad(rotZ)
+            ];
             if (entry.pivot) {
                 entry.mesh.rotation.set(0, faceYaw, 0);
                 entry.pivot.rotation.set(own[0], own[1], own[2]);
@@ -1309,6 +1492,7 @@ class PanoramaViewer {
             color: 0xffffff,
             map: null,
             transparent: true,
+            alphaTest: 0.05,
             depthWrite: false,
             depthTest: false,
             side: THREE.DoubleSide,
@@ -1429,12 +1613,14 @@ class PanoramaViewer {
         const targetPitch = typeof options.targetPitch === 'number' ? options.targetPitch : null;
         const targetYaw = typeof options.targetYaw === 'number' ? options.targetYaw : null;
         const targetFov = typeof options.targetFov === 'number' ? options.targetFov : null;
+        const loadId = ++this._mediaLoadSeq;
 
         this.preloadVideo(videoUrl, {
             loop: options.loop !== false,
             muted: options.muted !== false
         })
             .then(async (video) => {
+                if (loadId !== this._mediaLoadSeq) return;
                 await this.dissolveToMedia({
                     mediaType: 'video',
                     media: video,
@@ -1444,10 +1630,12 @@ class PanoramaViewer {
                     targetFov,
                     duration: 550
                 });
+                if (loadId !== this._mediaLoadSeq) return;
                 if (onComplete) onComplete(video);
             })
             .catch((err) => {
                 console.error(err);
+                if (loadId !== this._mediaLoadSeq) return;
                 this.sphere.material.opacity = 1;
                 if (onComplete) onComplete(null);
             });
@@ -1616,6 +1804,7 @@ class PanoramaViewer {
     }
 
     setLookAt(pitch, yaw) {
+        this._cancelCameraAnim();
         this.pitch = pitch;
         this.yaw = yaw;
         this.targetPitch = pitch;

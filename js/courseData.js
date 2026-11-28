@@ -65,23 +65,49 @@ window.COURSE_DATA = {
             title: "Corporate Reception",
             subtitle: "Riyadh HQ Arrival",
             envType: "intro",
-            bgVideo: "Videos/51_D_4k.mov",
-            bgImage: "assets/images/scene0_exterior.jpg",
+            // Replaced Videos/51_D_4k.mov with still 360
+            // bgVideo: "Videos/51_D_4k.mov",
+            bgImage: "assets/images/CAM_20261123095205_0057_D.JPG",
             initialPitch: -1,
-            initialYaw: 176,
-            sphereYaw: 0,
+            initialYaw: 180,
+            sphereYaw: 101,
             cardText: "Corporate Reception\nFind the marker to continue",
             // Glue panels onto screens in the 360 — pin 4 corners in DEV
             screenOverlays: [
                 {
-                    id: "who_we_are_tv",
-                    image: "assets/images/modal_who_we_are.jpg",
+                    // CEO TV — white plate (sticks with 4 corners)
+                    id: "ceo_welcome_tv",
+                    image: "assets/images/ceo_tv_plate_white.png",
                     radius: 370.0,
                     corners: {
-                        tl: { pitch: 2.2, yaw: 207.0 },
-                        tr: { pitch: 2.1, yaw: 216.2 },
-                        br: { pitch: -3.9, yaw: 216.3 },
-                        bl: { pitch: -4.6, yaw: 207.0 }
+                        tl: { pitch: 4.9, yaw: 105.7 },
+                        tr: { pitch: 5.5, yaw: 144.8 },
+                        br: { pitch: -18.7, yaw: 144.6 },
+                        bl: { pitch: -15.1, yaw: 105.4 }
+                    }
+                },
+                {
+                    // CHRO TV on 60_D — white plate (sticks with 4 corners)
+                    id: "chro_welcome_tv",
+                    image: "assets/images/ceo_tv_plate_white.png",
+                    radius: 370.0,
+                    corners: {
+                        tl: { pitch: 8.0, yaw: 187.2 },
+                        tr: { pitch: 7.2, yaw: 231.0 },
+                        br: { pitch: -15.1, yaw: 231.1 },
+                        bl: { pitch: -18.0, yaw: 187.6 }
+                    }
+                },
+                {
+                    // Outline frame over standee screen — transparent inside; play hotspot is clickable
+                    id: "who_we_are_tv",
+                    image: "assets/images/who_we_are_outline.png",
+                    radius: 370.0,
+                    corners: {
+                        tl: { pitch: 0.6, yaw: 148.0 },
+                        tr: { pitch: 1.2, yaw: 161.3 },
+                        br: { pitch: -26.3, yaw: 161.7 },
+                        bl: { pitch: -22.2, yaw: 148.5 }
                     }
                 },
                 {
@@ -98,63 +124,87 @@ window.COURSE_DATA = {
                 }
             ],
             hotspots: [
+                // Hidden for now — 3D welcome guide avatar
+                // {
+                //     id: "welcome_guide",
+                //     type: "avatar",
+                //     model: "assets/models/welcome_guide.glb?v=6",
+                //     // PNG fallback if GLB fails to load
+                //     image: "assets/images/welcome_tip_avatar.png?v=4",
+                //     label: "Welcome Guide",
+                //     // Level 1 — centered on welcome-guide spot
+                //     pitch: -27.5,
+                //     yaw: 118.5,
+                //     // Level 2 start — feet on floor by reception desk
+                //     level2Pitch: -27.5,
+                //     level2Yaw: 126.5,                    interactive: false,
+                //     radius: 291,
+                //     offsetY: 3,
+                //     worldHeight: 128,
+                //     worldWidth: 20,
+                //     modelScale: 0.89,
+                //     worldRotX: 0,
+                //     worldRot: 26,
+                //     worldRotZ: 0
+                // },
+                // {
+                //     id: "welcome_guide_name",
+                //     type: "nametag",
+                //     label: "Tariq",
+                //     // Floating HTML name pill — follows look L/R like hotspots
+                //     pitch: -18,
+                //     yaw: 124,
+                //     level2Pitch: -18,
+                //     level2Yaw: 130,                    rot: 0,
+                //     interactive: false
+                // },
                 {
-                    id: "welcome_guide",
-                    type: "avatar",
-                    model: "assets/models/welcome_guide.glb?v=6",
-                    // PNG fallback if GLB fails to load
-                    image: "assets/images/welcome_tip_avatar.png?v=4",
-                    label: "Welcome Guide",
-                    // Level 1 — centered on welcome-guide spot
-                    pitch: -27.5,
-                    yaw: 118.5,
-                    // Level 2 start — feet on floor by reception desk
-                    level2Pitch: -27.5,
-                    level2Yaw: 126.5,                    interactive: false,
-                    radius: 291,
-                    offsetY: 3,
-                    worldHeight: 128,
-                    worldWidth: 20,
-                    modelScale: 0.89,
-                    worldRotX: 0,
-                    worldRot: 26,
-                    worldRotZ: 0
-                },
-                {
-                    id: "welcome_guide_name",
-                    type: "nametag",
-                    label: "Tariq",
-                    // Floating HTML name pill — follows look L/R like hotspots
-                    pitch: -18,
-                    yaw: 124,
-                    level2Pitch: -18,
-                    level2Yaw: 130,                    rot: 0,
-                    interactive: false
-                },
-                {
+                    // Live play + text over glued white CEO TV panel
                     id: "video_welcome",
-                    type: "portal",
-                    icon: "arrow",
+                    type: "modal",
+                    icon: "monitor",
+                    hideLabel: true,
                     label: "CEO Welcome",
-                    prompt: "Follow the arrow to view the CEO message",
-                    pitch: -23,
-                    yaw: 153,
-                    arrowYaw: 0,
-                    promptOffsetY: 6,
-                    arrowScale: 0.7,
+                    prompt: "Click on play to<br>view the CEO message",
+                    pitch: 1,
+                    yaw: 123,
+                    playOffsetY: 0,
+                    promptWidth: 160,
+                    playOnWhite: true,
                     modalId: "modal_video_welcome"
                 },
                 {
+                    // After CEO — Follow the arrow → 60_D right reception
                     id: "video_chro_welcome",
                     type: "portal",
                     icon: "arrow",
-                    label: "CHRO Welcome",
-                    prompt: "Follow the arrow to view the CHRO message",
-                    pitch: -23,
-                    yaw: 199,
+                    label: "Next to reception on right",
+                    prompt: "Follow the arrow",
+                    pitch: -14,
+                    yaw: 224,
                     arrowYaw: 0,
-                    promptOffsetY: 6,
-                    arrowScale: 0.7,
+                    promptOffsetY: 1,
+                    arrowScale: 0.76,
+                    stayInScene: true,
+                    transitionImage: "assets/images/CAM_20261123095308_0060_D.JPG",
+                    sphereYaw: 155,
+                    lookPitch: 0,
+                    lookYaw: 199,
+                    arriveReceptionChro: true
+                },
+                {
+                    // Live play + text over glued white CHRO TV panel (60_D)
+                    id: "video_chro",
+                    type: "modal",
+                    icon: "monitor",
+                    hideLabel: true,
+                    label: "CHRO Welcome",
+                    prompt: "Click on play to<br>view the CHRO message",
+                    pitch: 2,
+                    yaw: 211,
+                    playOffsetY: 0,
+                    promptWidth: 170,
+                    playOnWhite: true,
                     modalId: "modal_video_chro"
                 },
                 {
@@ -162,39 +212,61 @@ window.COURSE_DATA = {
                     type: "portal",
                     icon: "arrow",
                     label: "Next to reception on left",
-                    pitch: -17,
-                    yaw: 132,
+                    prompt: "Follow the arrow",
+                    pitch: -15,
+                    yaw: 144,
                     arrowYaw: 0,
-                    targetScene: "riyadh_hq"
-                },
-                {
-                    // After CHRO close — placeholder 360 until the real right-reception video lands
-                    id: "next_reception_right",
-                    type: "portal",
-                    icon: "arrow",
-                    label: "Next to reception on right",
-                    prompt: "Follow the arrow to discover who we are",
-                    pitch: -11,
-                    yaw: 217,
-                    arrowYaw: 0,
-                    promptOffsetY: 6,
-                    arrowScale: 0.7,
-                    // Stay on reception 51_D — no white_360 swap
+                    promptOffsetY: -15,
+                    arrowScale: 0.81,
+                    // Left path — swap to 65_D still 360 (arrival look)
                     stayInScene: true,
-                    lookPitch: -1,
-                    lookYaw: 212
+                    transitionImage: "assets/images/CAM_20261123095600_0065_D.JPG",
+                    sphereYaw: 101,
+                    lookPitch: -3,
+                    lookYaw: 141,
+                    arriveReceptionLeft: true
                 },
                 {
-                    // Play control on the reception TV — Slide 9 Who We Are entry
+                    // Digital standee after CHRO → Who We Are
+                    id: "who_we_are_standee",
+                    type: "avatar",
+                    model: "assets/models/digital_display_standee_sketchfab_export.glb",
+                    // Who We Are portrait on Screen_2 (LED-style unlit panel)
+                    displayImage: "assets/images/who_we_are_portrait.jpg?v=5",
+                    label: "Who We Are standee",
+                    interactive: false,
+                    lit: true,
+                    ledScreen: true,
+                    // Chassis / frame: brushed metallic black (Screen_2 stays LED portrait)
+                    metallicFrame: true,
+                    // World-locked upright — no camera face / view-tilt (those tip when off-front)
+                    faceCamera: false,
+                    compensateViewTilt: false,
+                    pitch: -19.6,
+                    yaw: 162.3,
+                    radius: 294,
+                    offsetY: -120,
+                    worldHeight: 202,
+                    worldWidth: 60,
+                    modelScale: 1.04,
+                    worldRotX: -1,
+                    worldRot: -110,
+                    worldRotZ: -1
+                },
+                {
+                    // Play on standee → Who We Are popup (modal card over blurred 360)
                     id: "reception_right_video",
                     type: "modal",
                     icon: "monitor",
                     hideLabel: true,
-                    label: "Who We Are",
-                    prompt: "Click Play to discover who we are.",
-                    pitch: -1,
-                    yaw: 212,
-                    playOffsetY: 0
+                    label: "Who We Are play",
+                    prompt: "Click on play to<br>discover who we are",
+                    pitch: -26,
+                    yaw: 161,
+                    playOffsetY: 0,
+                    promptWidth: 170,
+                    playOnWhite: true,
+                    outlineHit: true
                 },
                 {
                     // After Who We Are — turn to VMV board in reception 51_D_4k
@@ -203,8 +275,12 @@ window.COURSE_DATA = {
                     icon: "arrow",
                     label: "Discover what guides us",
                     prompt: "Follow the arrow to discover what guides us.",
-                    pitch: -3,
-                    yaw: 177,
+                    pitch: -18,
+                    yaw: 117,
+                    // v2 curve path — DEV: arrowCount + arrowCurve (0–100)
+                    arrowVersion: "v2",
+                    arrowCount: 6,
+                    arrowCurve: 100,
                     arrowYaw: 0,
                     promptOffsetY: 6,
                     arrowScale: 0.7,
@@ -213,8 +289,8 @@ window.COURSE_DATA = {
                     transitionIs360: true,
                     arriveLiftVmv: true,
                     // Camera when this arrow appears (after Who We Are)
-                    revealPitch: -1,
-                    revealYaw: 176,
+                    revealPitch: -18,
+                    revealYaw: 117,
                     // Camera after click — lift / VMV board view
                     lookPitch: 1,
                     lookYaw: 164
@@ -354,33 +430,34 @@ window.COURSE_DATA = {
             cardText: "Work in Action\nDammam Plant",
             // Level 2 drop — reception area with 3D guide + name only
             hotspots: [
-                {
-                    id: "dammam_guide",
-                    type: "avatar",
-                    model: "assets/models/welcome_guide.glb?v=6",
-                    image: "assets/images/welcome_tip_avatar.png?v=4",
-                    label: "Site Guide",
-                    pitch: -22,
-                    yaw: 8,
-                    interactive: false,
-                    radius: 280,
-                    offsetY: 3,
-                    worldHeight: 128,
-                    worldWidth: 20,
-                    modelScale: 0.89,
-                    worldRotX: 0,
-                    worldRot: 0,
-                    worldRotZ: 0
-                },
-                {
-                    id: "dammam_guide_name",
-                    type: "nametag",
-                    label: "Tariq",
-                    pitch: -12,
-                    yaw: 10,
-                    rot: 0,
-                    interactive: false
-                }
+                // Hidden for now — 3D site guide avatar
+                // {
+                //     id: "dammam_guide",
+                //     type: "avatar",
+                //     model: "assets/models/welcome_guide.glb?v=6",
+                //     image: "assets/images/welcome_tip_avatar.png?v=4",
+                //     label: "Site Guide",
+                //     pitch: -22,
+                //     yaw: 8,
+                //     interactive: false,
+                //     radius: 280,
+                //     offsetY: 3,
+                //     worldHeight: 128,
+                //     worldWidth: 20,
+                //     modelScale: 0.89,
+                //     worldRotX: 0,
+                //     worldRot: 0,
+                //     worldRotZ: 0
+                // },
+                // {
+                //     id: "dammam_guide_name",
+                //     type: "nametag",
+                //     label: "Tariq",
+                //     pitch: -12,
+                //     yaw: 10,
+                //     rot: 0,
+                //     interactive: false
+                // }
             ]
         },
         "dammam_lab": {

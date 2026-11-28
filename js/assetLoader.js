@@ -3,13 +3,15 @@
  * Skips assets already cached; only retries failed URLs.
  */
 (function () {
-    const CACHE_NAME = 'tabuk-webxr-media-v1';
+    const CACHE_NAME = 'tabuk-webxr-media-v2';
 
     const MEDIA_ASSETS = [
         { url: 'Videos/far_from_building_4k.mov', type: 'video', label: 'Approach 360' },
         { url: 'Videos/welcome_360_4k.mov', type: 'video', label: 'Welcome 360' },
-        { url: 'assets/images/CAM_20261123095205_0057_D.JPG', type: 'image', label: 'Reception 360' },
-        { url: 'Videos/Lift_4k.mov', type: 'video', label: 'Lift transition' },
+        // Default reception + Level 2 standee sphere
+        { url: 'assets/images/CAM_20261123095205_0057_D.JPG', type: 'image', label: 'Reception 57_D (Level 2)' },
+        { url: 'assets/images/CAM_20261123095413_0062_D.JPG', type: 'image', label: 'Guides corridor 0062' },
+        { url: 'assets/images/CAM_20261123095509_0063_D.JPG', type: 'image', label: 'Near lift 0063' },
         { url: 'assets/images/CAM_20261123095600_0065_D.JPG', type: 'image', label: 'Reception left 65_D' },
         { url: 'assets/images/CAM_20261123095308_0060_D.JPG', type: 'image', label: 'Reception right 60_D' },
         { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'CEO TV panel' },
@@ -23,10 +25,11 @@
         { url: 'assets/images/tablet_ceo.png', type: 'image', label: 'CEO tablet' },
         { url: 'assets/images/tablet_chro.png', type: 'image', label: 'CHRO tablet' },
         { url: 'assets/images/welcome_tip_avatar.png', type: 'image', label: 'Welcome guide PNG' },
-        { url: 'assets/images/level2_kiosk.png', type: 'image', label: 'Level 2 kiosk' },
         { url: 'assets/models/welcome_guide.glb', type: 'model', label: 'Welcome guide 3D' },
-        { url: 'assets/models/digital_display_standee_sketchfab_export.glb', type: 'model', label: 'Who We Are standee' },
+        { url: 'assets/models/digital_display_standee_sketchfab_export.glb', type: 'model', label: 'Digital display standee' },
         { url: 'assets/images/who_we_are_portrait.jpg', type: 'image', label: 'Who We Are portrait' },
+        // Level 2 standee portrait (shown with 57_D)
+        { url: 'assets/images/level2_standee_portrait.jpg', type: 'image', label: 'Level 2 standee portrait' },
         { url: 'assets/images/who_we_are_outline.png', type: 'image', label: 'Who We Are outline plate' },
         { url: 'assets/images/video_chro_welcome.png', type: 'image', label: 'CEO welcome portrait' },
         { url: 'assets/images/video_executive_welcome.png', type: 'image', label: 'CHRO welcome portrait' },

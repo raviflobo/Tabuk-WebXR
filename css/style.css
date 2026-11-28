@@ -557,6 +557,11 @@ html, body {
     fill: #ffffff;
 }
 
+.hotspot-item.hotspot-monitor-play-white.hotspot-monitor-has-plate .hotspot-monitor-play-click .hotspot-navigate-icon {
+    fill: none;
+    stroke: #ffffff;
+}
+
 .hotspot-item.hotspot-monitor-play-white.hotspot-monitor-has-plate:hover .hotspot-monitor-play-click,
 .hotspot-item.hotspot-monitor-play-white.hotspot-monitor-has-plate .hotspot-monitor-play-click:hover {
     animation: none;
@@ -569,6 +574,12 @@ html, body {
 .hotspot-item.hotspot-monitor-play-white.hotspot-monitor-has-plate:hover .hotspot-monitor-play-click .hotspot-play-icon,
 .hotspot-item.hotspot-monitor-play-white.hotspot-monitor-has-plate .hotspot-monitor-play-click:hover .hotspot-play-icon {
     fill: #ffffff;
+}
+
+.hotspot-item.hotspot-monitor-play-white.hotspot-monitor-has-plate:hover .hotspot-monitor-play-click .hotspot-navigate-icon,
+.hotspot-item.hotspot-monitor-play-white.hotspot-monitor-has-plate .hotspot-monitor-play-click:hover .hotspot-navigate-icon {
+    fill: none;
+    stroke: #ffffff;
 }
 
 .hotspot-item.hotspot-monitor-has-plate .hotspot-monitor-prompt {

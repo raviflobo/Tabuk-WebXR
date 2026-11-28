@@ -19,11 +19,13 @@ class HotspotManager {
      * Place N chevrons along a forward→right curve.
      * @param {number} count 3–12
      * @param {number} curvePct 0 = straight, 100 = full 90° right bend
+     * @param {number} spacing 0.4–2.0 path-length multiplier (1 = current default spread)
      */
-    static layoutArrowCurve(count = 6, curvePct = 100) {
+    static layoutArrowCurve(count = 6, curvePct = 100, spacing = 1) {
         const n = Math.max(3, Math.min(12, Math.round(count)));
         const bend = Math.max(0, Math.min(100, Number(curvePct) || 0)) / 100;
-        const pathLen = 150;
+        const space = Math.max(0.4, Math.min(2, Number(spacing) || 1));
+        const pathLen = 150 * space;
         const startY = 82;
         const slots = [];
         for (let i = 0; i < n; i += 1) {
@@ -127,6 +129,7 @@ class HotspotManager {
             const arrowVersion = data.arrowVersion === 'v2' ? 'v2' : 'v1';
             const arrowCount = Math.max(3, Math.min(12, Math.round(Number(data.arrowCount) || 6)));
             const arrowCurve = Math.max(0, Math.min(100, Number(data.arrowCurve) || 100));
+            const arrowSpacing = Math.max(0.4, Math.min(2, Number(data.arrowSpacing) || 1));
             wrapper.style.setProperty('--arrow-prompt-gap', `${promptGap}px`);
             wrapper.style.setProperty('--arrow-scale', String(arrowScale));
             if (arrowVersion === 'v2') wrapper.classList.add('hotspot-portal-arrow-v2');
@@ -142,7 +145,7 @@ class HotspotManager {
                     </svg>
                 </div>`;
 
-            // v2: N chevrons on a smooth forward→right curve (arrowCurve 0–100)
+            // v2: N chevrons on a smooth forward→right curve (arrowCurve 0–100, spacing 0.4–2)
             const curveChevron = (i, style) => `
                 <div class="portal-curve-chevron" data-curve-i="${i}" style="${style}" aria-hidden="true">
                     <svg viewBox="0 0 120 72" width="72" height="44">
@@ -153,10 +156,10 @@ class HotspotManager {
                               stroke-linejoin="round"/>
                     </svg>
                 </div>`;
-            const curveSlots = HotspotManager.layoutArrowCurve(arrowCount, arrowCurve);
+            const curveSlots = HotspotManager.layoutArrowCurve(arrowCount, arrowCurve, arrowSpacing);
             const curveArrowHtml = () => `
                 <div class="portal-arrow-stage portal-arrow-stage-curve">
-                    <div class="portal-arrow-curve" data-arrow-count="${arrowCount}" data-arrow-curve="${arrowCurve}" style="--arrow-yaw: ${yawRot}deg;">
+                    <div class="portal-arrow-curve" data-arrow-count="${arrowCount}" data-arrow-curve="${arrowCurve}" data-arrow-spacing="${arrowSpacing}" style="--arrow-yaw: ${yawRot}deg;">
                         ${curveSlots.map((slot, i) => curveChevron(i, slot.style)).join('')}
                     </div>
                 </div>`;
@@ -250,17 +253,24 @@ class HotspotManager {
                     ? `<div class="hotspot-monitor-prompt">${data.prompt}</div>`
                     : '';
                 const playFill = '#ffffff';
-                // Outline hit: transparent shell — only the play control receives clicks
+                // Outline hit: transparent shell — only the play/navigate control receives clicks
                 const playClick = data.outlineHit ? ' hotspot-monitor-play-click' : '';
-                // No glued TV (Who We Are) — white plate behind prompt TEXT only; play sits above it
+                // No glued TV (Who We Are) — white plate behind prompt TEXT only; icon sits above it
                 const needsWhitePlate = !!(data.playOnWhite && data.outlineHit);
                 if (needsWhitePlate) wrapper.classList.add('hotspot-monitor-has-plate');
+                // Navigate FAB compass, or default play triangle
+                const markerIcon = data.promptIcon === 'navigate'
+                    ? `<svg class="hotspot-play-icon hotspot-navigate-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${playFill}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+                       </svg>`
+                    : `<svg class="hotspot-play-icon" viewBox="0 0 24 24" width="14" height="14" fill="${playFill}" aria-hidden="true">
+                            <path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/>
+                       </svg>`;
                 const playBlock = `
                     <div class="hotspot-monitor-hit" aria-hidden="true">
                         <div class="hotspot-monitor-play${playClick}">
-                            <svg class="hotspot-play-icon" viewBox="0 0 24 24" width="14" height="14" fill="${playFill}" aria-hidden="true">
-                                <path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/>
-                            </svg>
+                            ${markerIcon}
                         </div>
                     </div>`;
                 if (needsWhitePlate) {
@@ -332,7 +342,7 @@ class HotspotManager {
             } else {
                 clickTarget.setAttribute('role', 'button');
                 clickTarget.setAttribute('tabindex', '0');
-                clickTarget.setAttribute('aria-label', data.label || 'Play');
+                clickTarget.setAttribute('aria-label', data.label || (data.promptIcon === 'navigate' ? 'Navigate' : 'Play'));
                 clickTarget.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') handleTrigger(e);
                 });
@@ -346,6 +356,8 @@ class HotspotManager {
         switch (type) {
             case 'play':
                 return `<svg class="hotspot-play-icon" viewBox="0 0 24 24" width="20" height="20" fill="#ffffff" aria-hidden="true"><path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/></svg>`;
+            case 'navigate':
+                return `<svg class="hotspot-play-icon hotspot-navigate-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
             case 'info':
                 return `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`;
             case 'eye':
@@ -472,8 +484,8 @@ class HotspotManager {
         return true;
     }
 
-    /** v2 curve: chevron count + bend amount (0 straight → 100 full right curve) */
-    setArrowCurveLayout(id, { arrowCount, arrowCurve } = {}) {
+    /** v2 curve: chevron count + bend (0–100) + spacing (0.4–2 path multiplier) */
+    setArrowCurveLayout(id, { arrowCount, arrowCurve, arrowSpacing } = {}) {
         const hotspot = this.getHotspotById(id);
         const entry = this.elements.find((e) => e.data.id === id);
         if (!hotspot || hotspot.type !== 'portal' || hotspot.arrowVersion !== 'v2') return false;
@@ -484,19 +496,25 @@ class HotspotManager {
         if (typeof arrowCurve === 'number') {
             hotspot.arrowCurve = Math.max(0, Math.min(100, Math.round(arrowCurve)));
         }
+        if (typeof arrowSpacing === 'number') {
+            hotspot.arrowSpacing = Math.max(0.4, Math.min(2, Math.round(arrowSpacing * 100) / 100));
+        }
         const count = typeof hotspot.arrowCount === 'number' ? hotspot.arrowCount : 6;
         const curve = typeof hotspot.arrowCurve === 'number' ? hotspot.arrowCurve : 100;
+        const spacing = typeof hotspot.arrowSpacing === 'number' ? hotspot.arrowSpacing : 1;
         const yaw = typeof hotspot.arrowYaw === 'number' ? hotspot.arrowYaw : 0;
 
         if (entry) {
             entry.data.arrowCount = count;
             entry.data.arrowCurve = curve;
+            entry.data.arrowSpacing = spacing;
             const host = entry.el.querySelector('.portal-arrow-curve');
             if (host) {
                 host.setAttribute('data-arrow-count', String(count));
                 host.setAttribute('data-arrow-curve', String(curve));
+                host.setAttribute('data-arrow-spacing', String(spacing));
                 host.style.setProperty('--arrow-yaw', `${yaw}deg`);
-                const slots = HotspotManager.layoutArrowCurve(count, curve);
+                const slots = HotspotManager.layoutArrowCurve(count, curve, spacing);
                 host.innerHTML = slots.map((slot, i) => `
                     <div class="portal-curve-chevron" data-curve-i="${i}" style="${slot.style}" aria-hidden="true">
                         <svg viewBox="0 0 120 72" width="72" height="44">

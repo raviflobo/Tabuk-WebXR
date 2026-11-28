@@ -113,13 +113,13 @@ window.COURSE_DATA = {
                 {
                     // Behind Vision / Mission / Values play hotspot (lift area)
                     id: "vmv_board",
-                    image: "assets/images/vmv_iceberg_board.png",
+                    image: "assets/images/vmv_iceberg_board.jpg?v=5",
                     radius: 272.5,
                     corners: {
-                        tl: { pitch: 5.8, yaw: 137.4 },
-                        tr: { pitch: 6.2, yaw: 193.3 },
-                        br: { pitch: -31.0, yaw: 194.8 },
-                        bl: { pitch: -31.6, yaw: 137.7 }
+                        tl: { pitch: 0.4, yaw: 154.2 },
+                        tr: { pitch: 1.3, yaw: 181.1 },
+                        br: { pitch: -30.9, yaw: 180.5 },
+                        bl: { pitch: -19.5, yaw: 153.9 }
                     }
                 }
             ],
@@ -269,7 +269,7 @@ window.COURSE_DATA = {
                     outlineHit: true
                 },
                 {
-                    // After Who We Are — turn to VMV board in reception 51_D_4k
+                    // After Who We Are — guide-us corridor 360 (0062)
                     id: "discover_what_guides",
                     type: "portal",
                     icon: "arrow",
@@ -277,64 +277,104 @@ window.COURSE_DATA = {
                     prompt: "Follow the arrow to discover what guides us.",
                     pitch: -18,
                     yaw: 117,
-                    // v2 curve path — DEV: arrowCount + arrowCurve (0–100)
+                    // v2 curve path — DEV: arrowCount + arrowCurve (0–100) + arrowSpacing (0.4–2)
                     arrowVersion: "v2",
                     arrowCount: 6,
                     arrowCurve: 100,
+                    arrowSpacing: 1,
                     arrowYaw: 0,
                     promptOffsetY: 6,
                     arrowScale: 0.7,
-                    // Play lift 360, then show VMV board + play hotspot
-                    transitionVideo: "Videos/Lift_4k.mov",
-                    transitionIs360: true,
-                    arriveLiftVmv: true,
+                    stayInScene: true,
+                    transitionImage: "assets/images/CAM_20261123095413_0062_D.JPG",
+                    arriveGuidesCorridor: true,
+                    sphereYaw: 101,
                     // Camera when this arrow appears (after Who We Are)
                     revealPitch: -18,
                     revealYaw: 117,
-                    // Camera after click — lift / VMV board view
-                    lookPitch: 1,
-                    lookYaw: 164
+                    // Camera after click — guide-us corridor view
+                    lookPitch: 0,
+                    lookYaw: 357
                 },
                 {
-                    // At the lift area — single entry into Vision → Mission → Values
+                    // From guide-us corridor → near-lift 360 (0063) for VMV
+                    id: "near_lift_for_vmv",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "Near lift · VMV",
+                    prompt: "Follow the arrow to the lift area.",
+                    pitch: -25,
+                    yaw: 356,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.72,
+                    stayInScene: true,
+                    transitionImage: "assets/images/CAM_20261123095509_0063_D.JPG",
+                    arriveLiftVmv: true,
+                    sphereYaw: 0,
+                    lookPitch: -1,
+                    lookYaw: 217
+                },
+                {
+                    // At the near-lift 360 — visual play affordance over in-sphere vmv_board
+                    // (floating #values-experience Excellence/Collaboration cards removed)
                     id: "vision_mission_values",
                     type: "portal",
                     icon: "arrow",
                     label: "Vision, Mission & Values",
-                    prompt: "Tap to explore Vision, Mission & Values",
-                    pitch: -15,
-                    yaw: 127,
+                    prompt: "Vision, Mission & Values",
+                    pitch: -29,
+                    yaw: 163,
                     arrowYaw: 0,
                     promptOffsetY: 6,
                     arrowScale: 0.7,
                     showPlay: true,
-                    hideArrow: true,
-                    openValuesExperience: true
+                    hideArrow: true
                 },
                 {
-                    // Level 2 reception — digital kiosk (journey ends here for now)
-                    id: "level2_kiosk",
-                    type: "portal",
-                    glue: true,
-                    image: "assets/images/level2_kiosk.png",
-                    label: "Level 2",
-                    prompt: "Select the marked location to move to Level 2.",
-                    pitch: -19.5,
+                    // Level 2 on 57_D (scene.bgImage) — metallic standee (Who We Are GLB treatment)
+                    id: "level2_standee",
+                    type: "avatar",
+                    model: "assets/models/digital_display_standee_sketchfab_export.glb",
+                    displayImage: "assets/images/level2_standee_portrait.jpg?v=2",
+                    label: "Level 2 standee",
+                    interactive: false,
+                    lit: true,
+                    ledScreen: true,
+                    metallicFrame: true,
+                    faceCamera: false,
+                    compensateViewTilt: false,
+                    // Placed on 57_D; standee sizing/rot from Who We Are template
+                    pitch: -19,
                     yaw: 268,
-                    // Scene 360 look when Level 2 / kiosk is active
-                    revealPitch: 0,
-                    revealYaw: -92,
                     radius: 266,
-                    offsetY: -20,
-                    worldHeight: 150,
-                    worldWidth: 127,
-                    modelScale: 1.92,
-                    worldRotX: 0,
-                    worldRot: 0,
-                    worldRotZ: 0,
-                    flipX: true,
-                    promptOffsetX: -74,
-                    promptOffsetY: -32
+                    offsetY: -120,
+                    worldHeight: 202,
+                    worldWidth: 60,
+                    modelScale: 1.04,
+                    worldRotX: -1,
+                    // Face inward at yaw 268 (Who We Are: yaw 162 → worldRot -110; +106° yaw → ~-4°)
+                    worldRot: -4,
+                    worldRotZ: -1
+                },
+                {
+                    // Navigate prompt on Level 2 standee (57_D — Who We Are prompt pattern)
+                    id: "level2_kiosk",
+                    type: "modal",
+                    icon: "monitor",
+                    promptIcon: "navigate",
+                    hideLabel: true,
+                    label: "Level 2",
+                    prompt: "Select to move to level 2",
+                    pitch: -26,
+                    yaw: 268,
+                    playOffsetY: 0,
+                    promptWidth: 170,
+                    playOnWhite: true,
+                    outlineHit: true,
+                    // Camera look when 57_D Level 2 standee is active
+                    revealPitch: 0,
+                    revealYaw: -92
                 }
             ]
         },

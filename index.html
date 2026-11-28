@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=21.93">
+    <link rel="stylesheet" href="css/style.css?v=21.94">
 </head>
 <body>
 
@@ -382,11 +382,11 @@
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-flow-step="reception_level2"
-                style="--thumb: url('assets/images/reception_51_d.jpg'); --look-x: 74%; --look-y: 48%;">
+                style="--thumb: url('assets/images/CAM_20261123095205_0057_D.JPG'); --look-x: 74%; --look-y: 48%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">15 Level 2</span>
-                    <span class="scene-nav-sub">Lift · kiosk</span>
+                    <span class="scene-nav-sub">57_D · standee</span>
                 </span>
             </button>
         </div>
@@ -448,7 +448,7 @@
         <button type="button" id="dev-place-at-view" class="dev-secondary-btn">Place hotspot at view center</button>
 
         <div class="dev-section-title">Arrow Size & Prompt</div>
-        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Select a portal arrow — curve v2: count + bend</p>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Select a portal arrow — curve v2: count + bend + spacing</p>
         <label class="dev-orientation-label">
             Arrow Scale <strong id="dev-arrow-scale-val">100%</strong>
             <input type="range" id="dev-arrow-scale" min="25" max="150" step="1" value="100">
@@ -466,12 +466,16 @@
             <input type="range" id="dev-arrow-curve" min="0" max="100" step="1" value="100">
         </label>
         <label class="dev-orientation-label">
+            Arrow Spacing <strong id="dev-arrow-spacing-val">1.00</strong>
+            <input type="range" id="dev-arrow-spacing" min="0.4" max="2" step="0.05" value="1">
+        </label>
+        <label class="dev-orientation-label">
             Prompt Gap Y <strong id="dev-prompt-gap-val">6px</strong>
             <input type="range" id="dev-prompt-gap" min="-40" max="80" step="1" value="6">
         </label>
 
         <div class="dev-section-title">Kiosk Prompt Box</div>
-        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Select Level 2 kiosk — move the text box</p>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Legacy glue-kiosk prompt box (unused — Level 2 is a standee now)</p>
         <label class="dev-orientation-label">
             Prompt Box X <strong id="dev-kiosk-prompt-x-val">0px</strong>
             <input type="range" id="dev-kiosk-prompt-x" min="-200" max="200" step="1" value="0">
@@ -642,7 +646,7 @@
         </label>
 
         <div class="dev-section-title">Full flow · Prev / Next</div>
-        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">01 Approach → 25 Level 2 kiosk · ← → when DEV open</p>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">01 Approach → 26 Level 2 standee · ← → when DEV open</p>
         <div class="dev-slide-label" id="dev-slide-label">Slide: —</div>
         <label class="dev-orientation-label">
             Jump to
@@ -731,16 +735,16 @@ tipAvatar: —</pre>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=21.17"></script>
-    <script src="js/assetLoader.js?v=20.24"></script>
+    <script src="js/courseData.js?v=21.29"></script>
+    <script src="js/assetLoader.js?v=20.27"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
     <script src="js/viewer.js?v=20.86"></script>
-    <script src="js/hotspots.js?v=20.33"></script>
+    <script src="js/hotspots.js?v=20.35"></script>
     <script src="js/modal.js?v=14.7"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=39"></script>
-    <script src="js/app.js?v=21.19"></script>
+    <script src="js/app.js?v=21.25"></script>
 
 </body>
 </html>

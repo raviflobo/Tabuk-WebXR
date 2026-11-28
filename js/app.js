@@ -2883,11 +2883,16 @@ class WebXRApp {
                             );
                         }
                         const aYaw = typeof live.arrowYaw === 'number' ? live.arrowYaw : 0;
+                        const aCount = typeof live.arrowCount === 'number' ? live.arrowCount : '';
+                        const aCurve = typeof live.arrowCurve === 'number' ? live.arrowCurve : '';
                         return (
                             `  - ${h.id}: pitch ${h.pitch}, yaw ${h.yaw}` +
                             `, promptOffsetY ${Math.round(gap)}` +
                             `, arrowScale ${Math.round(scale * 100) / 100}` +
-                            `, arrowYaw ${Math.round(aYaw)}`
+                            `, arrowYaw ${Math.round(aYaw)}` +
+                            (live.arrowVersion === 'v2'
+                                ? `, arrowCount ${aCount || 6}, arrowCurve ${aCurve === '' ? 100 : aCurve}`
+                                : '')
                         );
                     }
                     return `  - ${h.id}: pitch ${h.pitch}, yaw ${h.yaw}`;

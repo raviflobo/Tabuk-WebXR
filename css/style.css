@@ -2157,7 +2157,7 @@ html, body {
     align-items: stretch;
     justify-content: center;
     gap: 0;
-    padding: clamp(28px, 5vh, 56px) clamp(22px, 3vw, 44px);
+    padding: clamp(16px, 2.4vh, 28px) clamp(16px, 2.2vw, 28px);
     text-align: left;
     border-radius: 0 24px 24px 0;
     overflow: visible;
@@ -2196,17 +2196,17 @@ html, body {
     align-items: center;
     justify-content: flex-start;
     gap: clamp(10px, 2vw, 16px);
-    margin: 0 0 clamp(20px, 4vh, 42px);
+    margin: 0 0 clamp(12px, 2vh, 22px);
     flex-shrink: 0;
 }
 
 .welcome-side-title {
     font-family: var(--font-heading);
-    font-size: clamp(22px, 2.8vw + 0.6rem, 40px);
+    font-size: clamp(34px, 4vw + 0.8rem, 56px);
     font-weight: 800;
     color: var(--tabuk-ink);
     letter-spacing: -0.02em;
-    line-height: 1.15;
+    line-height: 1.1;
     margin: 0;
     text-align: left;
     flex: 1 1 auto;
@@ -2227,14 +2227,14 @@ html, body {
 .welcome-side-body {
     max-width: none;
     font-family: var(--font-body);
-    font-size: clamp(13px, 0.9vw + 0.55rem, 16px);
-    line-height: 1.6;
+    font-size: clamp(17px, 1.35vw + 0.6rem, 22px);
+    line-height: 1.5;
     color: var(--tabuk-ink);
     margin: 0;
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: clamp(14px, 2.4vh, 26px);
+    gap: clamp(10px, 1.6vh, 18px);
     min-height: 0;
 }
 
@@ -2265,8 +2265,8 @@ html, body {
     width: max-content;
     max-width: 100%;
     min-width: 58px;
-    margin: 12px 0 0;
-    padding: 10px 24px 11px calc(23px + 1.42857em);
+    margin: 14px 0 0;
+    padding: 12px 28px 13px calc(26px + 1.42857em);
     border-width: var(--button-border-width);
     border-style: solid;
     border-color: transparent;
@@ -2275,9 +2275,9 @@ html, body {
     background-origin: border-box !important;
     box-shadow: none;
     font-family: var(--font-body);
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.92857em;
+    font-size: clamp(16px, 1.1vw + 0.45rem, 19px);
+    font-weight: 600;
+    line-height: 1.6em;
     letter-spacing: normal;
     text-align: center;
     text-decoration: none;
@@ -2459,7 +2459,7 @@ html, body {
         height: auto;
         max-height: min(88vh, calc(100dvh - 72px));
         margin: 0 auto;
-        padding: 24px 20px 44px;
+        padding: 16px 16px 28px;
         justify-content: flex-start;
         border-radius: 20px;
         transform: none;
@@ -2517,7 +2517,7 @@ html, body {
     }
 
     .welcome-side-title {
-        font-size: clamp(20px, 6.2vw, 24px);
+        font-size: clamp(28px, 7.5vw, 34px);
     }
 
     .welcome-side-logo {
@@ -2526,8 +2526,12 @@ html, body {
     }
 
     .welcome-side-body {
-        font-size: 13px;
-        gap: 12px;
+        font-size: 16px;
+        gap: 10px;
+    }
+
+    .welcome-side-closer.neuros-button {
+        font-size: 16px;
     }
 
     .welcome-side-closer {
@@ -4723,9 +4727,9 @@ body.is-dragging-avatar * {
     z-index: 1;
     display: flex;
     flex-direction: column;
-    width: min(1080px, 94vw);
-    height: min(88vh, 900px);
-    max-height: min(88vh, 900px);
+    width: min(1480px, 97vw);
+    height: min(90vh, 960px);
+    max-height: min(90vh, 960px);
     overflow: hidden;
     border-radius: 18px;
     border: 1px solid rgba(255, 255, 255, 0.22);
@@ -5217,13 +5221,17 @@ body.is-dragging-avatar * {
     border-left: 11px solid #1a1a1a;
 }
 
-/* Level 2 CTA — label + trailing arrow */
+/* Continue to reception CTA — label + trailing arrow */
 .vmv-lift.vmv-level2-btn {
     flex-direction: row-reverse;
     gap: 10px;
     padding: 12px 22px 12px 26px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    white-space: normal;
+    max-width: min(420px, 92vw);
+    text-align: center;
+    line-height: 1.25;
 }
 
 .vmv-lift.vmv-level2-btn::before {

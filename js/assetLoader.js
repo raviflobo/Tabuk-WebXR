@@ -3,7 +3,7 @@
  * Skips assets already cached; only retries failed URLs.
  */
 (function () {
-    const CACHE_NAME = 'tabuk-webxr-media-v2';
+    const CACHE_NAME = 'tabuk-webxr-media-v3';
 
     const MEDIA_ASSETS = [
         { url: 'Videos/far_from_building_4k.mov', type: 'video', label: 'Approach 360' },
@@ -14,6 +14,7 @@
         { url: 'assets/images/CAM_20261123095509_0063_D.JPG', type: 'image', label: 'Near lift 0063' },
         { url: 'assets/images/CAM_20261123095600_0065_D.JPG', type: 'image', label: 'Reception left 65_D' },
         { url: 'assets/images/CAM_20261123095308_0060_D.JPG', type: 'image', label: 'Reception right 60_D' },
+        { url: 'assets/images/CAM_20261123095245_0059_D.JPG', type: 'image', label: 'Reception right 0059_D (return path)' },
         { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'CEO TV panel' },
         // Preloaded as a blob so seeking always works (no HTTP Range support needed)
         { url: 'assets/video/Video1.mp4', type: 'video', label: 'CEO welcome video' },

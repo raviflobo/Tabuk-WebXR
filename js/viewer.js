@@ -350,13 +350,15 @@ class PanoramaViewer {
     }
 
     /**
-     * Transparent merge dissolve: both panoramas overlap and blend together (never black).
+     * Crossfade: current 360 fades out while the next fades in (overlap, no black).
+     * Incoming sphere uses next-scene sphereYaw + look from the start of the blend
+     * (no camera pan animation — orientation snaps under the crossfade).
      */
     async dissolveToMedia({
         mediaType = 'video',
         media,
         sphereYaw = 0,
-        duration = 750,
+        duration = 900,
         targetPitch = null,
         targetYaw = null,
         targetFov = null,
@@ -367,8 +369,10 @@ class PanoramaViewer {
         const oldVideo = this.activeVideo;
         const oldVideoTexture = this.activeVideoTexture;
         const oldMap = this.sphere.material.map;
+        const blendMs = Math.max(280, Number(duration) || 900);
+        const nextSphereYaw = typeof sphereYaw === 'number' ? sphereYaw : this.sphereRotationY;
 
-        // Outgoing layer stays transparent so the next scene can show through
+        // Freeze outgoing panorama at the pose the user is currently seeing
         const outMat = new THREE.MeshBasicMaterial({
             map: oldMap || null,
             color: 0xffffff,
@@ -377,28 +381,31 @@ class PanoramaViewer {
             depthWrite: false,
             depthTest: false,
             blending: THREE.NormalBlending,
-            side: THREE.FrontSide
+            side: THREE.FrontSide,
+            toneMapped: false
         });
         const outgoing = new THREE.Mesh(this.sphere.geometry, outMat);
         outgoing.rotation.copy(this.sphere.rotation);
         outgoing.scale.copy(this.sphere.scale);
-        outgoing.renderOrder = 2;
+        outgoing.renderOrder = 3;
         this.scene.add(outgoing);
 
-        // Incoming starts slightly visible so merge begins immediately
         if (resetScale) this._setSphereScale(1);
-        this.setSphereRotationY(sphereYaw || 0);
+
+        // Incoming: next-scene rotation + look under the fade (hotspot / scene orient)
+        this.setSphereRotationY(nextSphereYaw);
         if (typeof targetPitch === 'number' && typeof targetYaw === 'number') {
             this.setLookAt(targetPitch, targetYaw);
         }
         if (typeof targetFov === 'number') {
             this.setFov(targetFov, true);
         }
-        this.sphere.renderOrder = 1;
+
+        this.sphere.renderOrder = 2;
         if (mediaType === 'video') {
-            this._applyVideo(media, { opacity: 0.15, keepOldMedia: true });
+            this._applyVideo(media, { opacity: 0, keepOldMedia: true });
         } else {
-            this._applyTexture(media, { opacity: 0.15, keepOldMedia: true });
+            this._applyTexture(media, { opacity: 0, keepOldMedia: true });
         }
         this.sphere.material.transparent = true;
         this.sphere.material.depthWrite = false;
@@ -409,12 +416,11 @@ class PanoramaViewer {
         const start = performance.now();
         await new Promise((resolve) => {
             const step = (now) => {
-                const t = Math.min(1, (now - start) / duration);
-                // Soft merge curves: both stay transparent & overlapping through the middle
-                const fadeOut = Math.cos(t * Math.PI * 0.5);          // 1 → 0
-                const fadeIn = 0.15 + 0.85 * Math.sin(t * Math.PI * 0.5); // 0.15 → 1
-                outMat.opacity = fadeOut;
-                this.sphere.material.opacity = fadeIn;
+                const t = Math.min(1, (now - start) / blendMs);
+                // Smoothstep crossfade — equal blend at mid-point
+                const e = t * t * (3 - 2 * t);
+                outMat.opacity = 1 - e;
+                this.sphere.material.opacity = e;
                 this.sphere.material.transparent = true;
                 this.sphere.material.depthWrite = false;
                 if (t < 1) {
@@ -425,12 +431,6 @@ class PanoramaViewer {
             };
             requestAnimationFrame(step);
         });
-
-        // Re-assert look after dissolve in case a Navigate jump set it mid-blend
-        this.setSphereRotationY(sphereYaw || 0);
-        if (typeof targetPitch === 'number' && typeof targetYaw === 'number') {
-            this.setLookAt(targetPitch, targetYaw);
-        }
 
         this.scene.remove(outgoing);
         outMat.map = null;
@@ -445,6 +445,15 @@ class PanoramaViewer {
             oldVideoTexture.dispose();
         } else if (oldMap && oldMap !== this.activeVideoTexture && oldMap !== this.sphere.material.map) {
             oldMap.dispose();
+        }
+
+        // Ensure next-scene orientation sticks after the blend
+        this.setSphereRotationY(nextSphereYaw);
+        if (typeof targetPitch === 'number' && typeof targetYaw === 'number') {
+            this.setLookAt(targetPitch, targetYaw);
+        }
+        if (typeof targetFov === 'number') {
+            this.setFov(targetFov, true);
         }
 
         this.sphere.material.opacity = 1;
@@ -546,82 +555,57 @@ class PanoramaViewer {
     }
 
     /**
-     * Portal transition:
-     * On hotspot click → current view starts transparent + zooms forward immediately.
-     * Next scene is set up still underneath; it never moves.
+     * Sphere → sphere transition — crossfade only (no camera pan).
+     * Incoming uses next-scene sphereYaw + targetPitch/Yaw under the dissolve.
      */
-    async transitionForward({
-        mediaType = 'video',
+    async transitionSphere({
+        mediaType = 'image',
         url,
-        lookPitch,
-        lookYaw,
         targetPitch = 0,
         targetYaw = 0,
-        targetFov = 75,
+        targetFov = null,
         sphereYaw = 0,
-        duration = 800,
+        dissolveDuration = 900,
         onSwapped = null
     } = {}) {
         if (this._transitioning) return;
         this._transitioning = true;
 
+        const endFov = typeof targetFov === 'number' ? targetFov : this.maxFov;
+
         try {
-            // Look toward the hotspot instantly so the freeze matches the click target
-            if (typeof lookPitch === 'number' && typeof lookYaw === 'number') {
-                this.setLookAt(lookPitch, lookYaw);
-                this.pitch = lookPitch;
-                this.yaw = lookYaw;
-            }
-
-            // Transparent starts from the click — freeze current frame and begin fade+zoom now
-            this._captureFreezeOverlay();
-            const fadePromise = this._fadeFreezeOverlay(duration, { continueZoom: true, peakScale: 1.28 });
-
-            const preloadPromise = mediaType === 'video'
-                ? this.preloadVideo(url)
-                : this.preloadTexture(url);
+            this._cancelCameraAnim();
+            this._setSphereScale(1);
 
             let media = null;
             try {
-                media = await preloadPromise;
+                media = mediaType === 'video'
+                    ? await this.preloadVideo(url)
+                    : await this.preloadTexture(url);
             } catch (err) {
-                console.error(err);
+                console.error('transitionSphere media failed:', url, err);
             }
-
-            // Setup next scene still under the fading freeze (no movement on next)
-            this._setSphereScale(1);
-            this.setSphereRotationY(sphereYaw || 0);
-            this.setLookAt(targetPitch, targetYaw);
-            this.setFov(targetFov, true);
-            this.pitch = targetPitch;
-            this.yaw = targetYaw;
-            this.targetPitch = targetPitch;
-            this.targetYaw = targetYaw;
-            this.fov = targetFov;
-            this.targetFov = targetFov;
-            this.camera.fov = targetFov;
-            this.camera.updateProjectionMatrix();
 
             if (media) {
-                if (mediaType === 'video') {
-                    this._applyVideo(media, { opacity: 1 });
-                } else {
-                    this._applyTexture(media, { opacity: 1 });
-                }
+                await this.dissolveToMedia({
+                    mediaType,
+                    media,
+                    sphereYaw,
+                    targetPitch,
+                    targetYaw,
+                    targetFov: endFov,
+                    duration: dissolveDuration,
+                    resetScale: true
+                });
+            } else {
+                this.setSphereRotationY(sphereYaw || 0);
+                this.setLookAt(targetPitch, targetYaw);
+                this.setFov(endFov, true);
             }
-            this.sphere.material.transparent = false;
-            this.sphere.material.opacity = 1;
-            this.sphere.material.depthWrite = true;
-            this.sphere.material.depthTest = true;
-            this.sphere.material.needsUpdate = true;
-            this.renderer.render(this.scene, this.camera);
 
+            this._setSphereScale(1);
             if (typeof onSwapped === 'function') onSwapped();
-
-            // Wait until click-started transparent fade finishes
-            await fadePromise;
         } finally {
-            this._removeFreezeOverlay();
             this._setSphereScale(1);
             this.sphere.material.opacity = 1;
             this.sphere.material.transparent = false;
@@ -629,6 +613,31 @@ class PanoramaViewer {
             this.sphere.material.depthTest = true;
             this._transitioning = false;
         }
+    }
+
+    /**
+     * Portal / scene handoff — crossfade only (no camera move).
+     */
+    async transitionForward({
+        mediaType = 'video',
+        url,
+        targetPitch = 0,
+        targetYaw = 0,
+        targetFov = 75,
+        sphereYaw = 0,
+        duration = 900,
+        onSwapped = null
+    } = {}) {
+        return this.transitionSphere({
+            mediaType,
+            url,
+            targetPitch,
+            targetYaw,
+            targetFov,
+            sphereYaw,
+            dissolveDuration: Math.max(600, Number(duration) || 900),
+            onSwapped
+        });
     }
 
     loadTexture(imageUrl, onComplete, options = {}) {
@@ -649,7 +658,7 @@ class PanoramaViewer {
                     targetPitch,
                     targetYaw,
                     targetFov,
-                    duration: 550
+                    duration: 900
                 });
                 if (loadId !== this._mediaLoadSeq) return;
                 if (onComplete) onComplete();
@@ -705,7 +714,7 @@ class PanoramaViewer {
         return JSON.stringify([
             h.type, h.model || null, h.image || null, h.glue || null, h.anchor || null,
             h.pitch, h.yaw, h.radius, h.worldHeight, h.worldWidth, h.modelScale,
-            h.worldRot, h.worldRotX, h.worldRotZ, h.offsetX, h.offsetY, !!h.flipX, !!h.lit,
+            h.worldRot, h.worldRotX, h.worldRotZ, h.offsetX, h.offsetY, !!h.flipX, !!h.flipY, !!h.lit,
             !!h.metallicFrame, !!h.goldenFrame, !!h.emissiveDisplay,
             h.frameMetalness, h.frameRoughness, h.frameEmissive, h.frameLightWrap,
             h.posterBrightness, h.faceCamera !== false, !!h.compensateViewTilt,
@@ -807,6 +816,7 @@ class PanoramaViewer {
             offsetX: typeof data.offsetX === 'number' ? data.offsetX : 0,
             offsetY: typeof data.offsetY === 'number' ? data.offsetY : 0,
             flipX: !!data.flipX,
+            flipY: !!data.flipY,
             mesh
         };
 
@@ -830,11 +840,16 @@ class PanoramaViewer {
                 } else if ('colorSpace' in texture && THREE.LinearSRGBColorSpace !== undefined) {
                     texture.colorSpace = THREE.LinearSRGBColorSpace;
                 }
-                // Horizontal mirror for glued props (e.g. Level 2 kiosk)
+                // Horizontal / vertical mirror for glued props (e.g. Level 2 kiosk)
                 if (entry.flipX) {
                     texture.wrapS = THREE.RepeatWrapping;
                     texture.repeat.x = -1;
                     texture.offset.x = 1;
+                }
+                if (entry.flipY) {
+                    texture.wrapT = THREE.RepeatWrapping;
+                    texture.repeat.y = -1;
+                    texture.offset.y = 1;
                 }
                 material.color.set(0xffffff);
                 material.map = texture;
@@ -995,7 +1010,8 @@ class PanoramaViewer {
                 }
                 if (data.displayImage) {
                     this._applyModelDisplayImage(model, data.displayImage, {
-                        flipX: !!data.flipX
+                        flipX: !!data.flipX,
+                        flipY: !!data.flipY
                     });
                 }
 
@@ -1097,6 +1113,7 @@ class PanoramaViewer {
     _applyModelDisplayImage(model, imageUrl, opts = {}) {
         if (!model || !imageUrl || !this.textureLoader) return;
         const flipX = !!opts.flipX;
+        const flipY = !!opts.flipY;
         const url = this._resolveMediaUrl(imageUrl);
         this.textureLoader.load(
             url,
@@ -1107,9 +1124,9 @@ class PanoramaViewer {
                 texture.generateMipmaps = true;
                 texture.minFilter = THREE.LinearMipmapLinearFilter;
                 texture.magFilter = THREE.LinearFilter;
-                // Negative repeat needs RepeatWrapping (e.g. kiosk panel flipX)
+                // Negative repeat needs RepeatWrapping (e.g. kiosk panel flipX / flipY)
                 texture.wrapS = flipX ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-                texture.wrapT = THREE.ClampToEdgeWrapping;
+                texture.wrapT = flipY ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
                 if (this.renderer && this.renderer.capabilities) {
                     texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
                 }
@@ -1140,6 +1157,7 @@ class PanoramaViewer {
                         const tex = texture.clone();
                         tex.needsUpdate = true;
                         if (flipX) tex.wrapS = THREE.RepeatWrapping;
+                        if (flipY) tex.wrapT = THREE.RepeatWrapping;
 
                         if (bounds) {
                             const uSpan = bounds.uMax - bounds.uMin;
@@ -1167,24 +1185,39 @@ class PanoramaViewer {
                                     uOff = uOff + ru;
                                     ru = -ru;
                                 }
+                                if (flipY) {
+                                    // Vertical flip across the fitted island
+                                    vOff = vOff + rv;
+                                    rv = -rv;
+                                }
                                 tex.repeat.set(ru, rv);
                                 tex.offset.set(uOff, vOff);
                             } else {
                                 // Standee / kiosk screens: fill UV island
                                 let ru = 1 / uSpan;
-                                const rv = 1 / vSpan;
+                                let rv = 1 / vSpan;
                                 let uOff = -bounds.uMin * ru;
-                                const vOff = -bounds.vMin * rv;
+                                let vOff = -bounds.vMin * rv;
                                 if (flipX) {
                                     uOff = bounds.uMax * ru;
                                     ru = -ru;
                                 }
+                                if (flipY) {
+                                    vOff = bounds.vMax * rv;
+                                    rv = -rv;
+                                }
                                 tex.repeat.set(ru, rv);
                                 tex.offset.set(uOff, vOff);
                             }
-                        } else if (flipX) {
-                            tex.repeat.x = -1;
-                            tex.offset.x = 1;
+                        } else {
+                            if (flipX) {
+                                tex.repeat.x = -1;
+                                tex.offset.x = 1;
+                            }
+                            if (flipY) {
+                                tex.repeat.y = -1;
+                                tex.offset.y = 1;
+                            }
                         }
 
                         const hasAlpha = !!tex.format && tex.format !== THREE.RGBFormat;
@@ -2037,6 +2070,7 @@ class PanoramaViewer {
         const targetPitch = typeof options.targetPitch === 'number' ? options.targetPitch : null;
         const targetYaw = typeof options.targetYaw === 'number' ? options.targetYaw : null;
         const targetFov = typeof options.targetFov === 'number' ? options.targetFov : null;
+        const keepLookDuringFade = !!options.keepLookDuringFade;
         const loadId = ++this._mediaLoadSeq;
 
         this.preloadVideo(videoUrl, {
@@ -2049,10 +2083,10 @@ class PanoramaViewer {
                     mediaType: 'video',
                     media: video,
                     sphereYaw,
-                    targetPitch,
-                    targetYaw,
+                    targetPitch: keepLookDuringFade ? null : targetPitch,
+                    targetYaw: keepLookDuringFade ? null : targetYaw,
                     targetFov,
-                    duration: 550
+                    duration: 900
                 });
                 if (loadId !== this._mediaLoadSeq) return;
                 if (onComplete) onComplete(video);

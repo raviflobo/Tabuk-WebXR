@@ -358,32 +358,96 @@ window.COURSE_DATA = {
                     hideArrow: true
                 },
                 {
+                    // After Values close/end — return to reception back on corridor 0062
+                    id: "follow_arrow_level2",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "Return to the reception back",
+                    prompt: "Return to the reception back",
+                    pitch: -31,
+                    yaw: 307,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.72,
+                    stayInScene: true,
+                    transitionImage: "assets/images/CAM_20261123095413_0062_D.JPG",
+                    // Arrival on 0062 — sphereYaw, pitch, yaw
+                    sphereYaw: 101,
+                    lookPitch: 0,
+                    lookYaw: 173,
+                    arriveReturnFromVmv: true,
+                    // Keep camera on the photo frame when this arrow appears (on 0063)
+                    revealPitch: -15,
+                    revealYaw: 187
+                },
+                {
+                    // On 0062 after return — Follow the arrow to right to reception (0059_D)
+                    id: "follow_to_reception_right",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "Follow the arrow to right to reception",
+                    prompt: "Follow the arrow to right to reception",
+                    pitch: -18,
+                    yaw: 143,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.72,
+                    stayInScene: true,
+                    transitionImage: "assets/images/CAM_20261123095245_0059_D.JPG?v=2",
+                    // Arrival on 0059_D — sphereYaw, pitch, yaw
+                    sphereYaw: 0,
+                    lookPitch: 2,
+                    lookYaw: 91,
+                    arriveReceptionRightFromVmv: true
+                },
+                {
+                    // On 0059_D entrance right — Main entrance (return) → Level 2 reception (57_D)
+                    id: "follow_to_level2_reception",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "Main entrance",
+                    prompt: "Main entrance",
+                    pitch: -23,
+                    yaw: 156,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.98,
+                    stayInScene: true,
+                    transitionImage: "assets/images/CAM_20261123095205_0057_D.JPG",
+                    // Level 2 arrival on return — sphereYaw, pitch, yaw
+                    sphereYaw: 101,
+                    lookPitch: 1,
+                    lookYaw: 90,
+                    arriveLevel2Reception: true
+                },
+                {
                     // Level 2 on 57_D (scene.bgImage) — electronic kiosk GLB
                     id: "level2_standee",
                     type: "avatar",
                     model: "assets/models/electronic_kiosk.glb?v=1",
-                    displayImage: "assets/images/level2_standee_portrait.jpg?v=4",
+                    displayImage: "assets/images/level2_standee_portrait.jpg?v=5",
                     label: "Level 2 kiosk",
                     interactive: false,
                     lit: true,
                     ledScreen: true,
                     metallicFrame: true,
-                    // Panel UV faces the wrong way after kiosk worldRot — mirror the portrait
-                    flipX: true,
+                    // Panel UV — horizontal mirror off (was flipped); keep vertical flip
+                    flipX: false,
+                    flipY: true,
                     faceCamera: false,
                     compensateViewTilt: false,
                     // Placed on 57_D — chassis lit metal; panel = pure unlit JPG
-                    pitch: 0.5,
-                    yaw: 236,
-                    radius: 251,
-                    offsetX: -23,
-                    offsetY: -108,
-                    worldHeight: 240,
-                    worldWidth: 99,
-                    modelScale: 0.43,
-                    worldRotX: 10,
-                    worldRot: 16,
-                    worldRotZ: 2,
+                    pitch: -9.5,
+                    yaw: 280,
+                    radius: 288,
+                    offsetX: 120,
+                    offsetY: -120,
+                    worldHeight: 194,
+                    worldWidth: 130,
+                    modelScale: 0.69,
+                    worldRotX: 11,
+                    worldRot: 8,
+                    worldRotZ: -1,
                     frameMetalness: 0.72,
                     frameRoughness: 0.42,
                     frameEmissive: 0.34,
@@ -399,15 +463,15 @@ window.COURSE_DATA = {
                     hideLabel: true,
                     label: "Level 2",
                     prompt: "Select to move to level 2",
-                    pitch: -23,
-                    yaw: 240,
+                    pitch: -19,
+                    yaw: 257,
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,
                     outlineHit: true,
-                    // Camera look when 57_D Level 2 kiosk is active
-                    revealPitch: -23,
-                    revealYaw: -120
+                    // Camera look when 57_D Level 2 kiosk is active (main entrance return)
+                    revealPitch: 1,
+                    revealYaw: 90
                 }
             ]
         },

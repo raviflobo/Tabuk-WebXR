@@ -279,19 +279,27 @@
                 this.root.hidden = true;
             }
             document.body.classList.remove('is-vmv-open');
-            if (restore) this._setSceneChromeHidden(false);
+            if (restore) {
+                this._setSceneChromeHidden(false);
+                // Stay on VMV photo frame + reveal Follow the arrow
+                if (this.app && typeof this.app.exitValuesExperienceToFrame === 'function') {
+                    this.app.exitValuesExperienceToFrame();
+                }
+            }
         }
 
         goToLift() {
             this.goToLevel2Reception();
         }
 
-        /** Level 2 CTA — send to reception portal (Tariq + name only) */
+        /** Level 2 / end CTA — return to VMV frame with Follow the arrow (not jump to 57_D yet) */
         goToLevel2Reception() {
             this.close({ restore: false });
             this._setSceneChromeHidden(false);
             if (!this.app) return;
-            if (typeof this.app.enterLevel2Reception === 'function') {
+            if (typeof this.app.exitValuesExperienceToFrame === 'function') {
+                this.app.exitValuesExperienceToFrame();
+            } else if (typeof this.app.enterLevel2Reception === 'function') {
                 this.app.enterLevel2Reception();
             } else if (typeof this.app.goToScene === 'function') {
                 this.app.goToScene('reception');
@@ -698,8 +706,7 @@
                             </article>`).join('')}
                     </div>
                     <p class="vmv-dots" aria-hidden="true">\u25CF \u25CF \u25CF \u25CF</p>
-                    <p class="vmv-level2-cue">Continue to the reception area to begin Level 2.</p>
-                    <button type="button" class="vmv-lift vmv-level2-btn" data-action="level2">Level 2</button>
+                    <button type="button" class="vmv-lift vmv-level2-btn" data-action="level2">Continue to the reception area</button>
                 </div>`;
         }
 

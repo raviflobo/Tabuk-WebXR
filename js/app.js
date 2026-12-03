@@ -22,6 +22,8 @@ class WebXRApp {
         this.receptionGuidesCorridorArrived = false;
         this.receptionLiftAreaArrived = false;
         this.receptionLiftUnlocked = false;
+        this.receptionReturnFromVmv = false;
+        this.receptionEntranceRightArrived = false;
         this.receptionLevel2Active = false;
         this._devSlideIndex = -1;
         this._devModelPlaceMode = false;
@@ -51,8 +53,9 @@ class WebXRApp {
             { id: 'scenario3', label: '22 Vault scenario 3', kind: 'values', mode: 'scenario:2' },
             { id: 'scenario4', label: '23 Vault scenario 4', kind: 'values', mode: 'scenario:3' },
             { id: 'summary', label: '24 Summary → Level 2', kind: 'values', mode: 'summary' },
-            { id: 'reception_lift', label: '25 Lift unlocked', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: true, lift: true } },
-            { id: 'reception_level2', label: '26 Level 2 · 57_D standee', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: true, lift: true, level2: true } }
+            { id: 'reception_return_back', label: '25 Return to reception back · 0062', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: false, lift: true, returnFromVmv: true, entranceRight: false, level2: false } },
+            { id: 'reception_entrance_right', label: '26 Main entrance · 0059_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: false, lift: true, returnFromVmv: false, entranceRight: true, level2: false } },
+            { id: 'reception_level2', label: '27 Level 2 · 57_D standee', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true } }
         ];
         this.welcomePortalUnlocked = false;
         this._receptionTipTimer = null;
@@ -1138,6 +1141,12 @@ class WebXRApp {
             : false;
         if (typeof gates.liftArea === 'boolean') this.receptionLiftAreaArrived = gates.liftArea;
         if (typeof gates.lift === 'boolean') this.receptionLiftUnlocked = gates.lift;
+        this.receptionReturnFromVmv = typeof gates.returnFromVmv === 'boolean'
+            ? gates.returnFromVmv
+            : false;
+        this.receptionEntranceRightArrived = typeof gates.entranceRight === 'boolean'
+            ? gates.entranceRight
+            : false;
         if (typeof gates.level2 === 'boolean') this.receptionLevel2Active = gates.level2;
 
         // Always restore correct 360 media + look for this gate set
@@ -1213,7 +1222,12 @@ class WebXRApp {
         const vmvUnlocked = !!gates.vmv;
         const guidesCorridor = !!gates.guidesCorridor;
         const liftArea = !!gates.liftArea;
+        const entranceRight = !!gates.entranceRight;
+        const returnFromVmv = !!gates.returnFromVmv;
         const level2 = !!gates.level2;
+
+        const rightEntrance = find('follow_to_reception_right');
+        const returnBack = find('follow_arrow_level2');
 
         let mediaType = 'image';
         let mediaUrl = scene.bgImage;
@@ -1231,6 +1245,20 @@ class WebXRApp {
                 lookPitch = typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : lookPitch;
                 lookYaw = typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : lookYaw;
             }
+        } else if (entranceRight && rightEntrance) {
+            // Reception right entrance 0059_D
+            mediaUrl = rightEntrance.transitionImage
+                || 'assets/images/CAM_20261123095245_0059_D.JPG';
+            sphereYaw = typeof rightEntrance.sphereYaw === 'number' ? rightEntrance.sphereYaw : 0;
+            if (typeof rightEntrance.lookPitch === 'number') lookPitch = rightEntrance.lookPitch;
+            if (typeof rightEntrance.lookYaw === 'number') lookYaw = rightEntrance.lookYaw;
+        } else if (returnFromVmv && returnBack) {
+            // Return-to-reception-back corridor 0062
+            mediaUrl = returnBack.transitionImage
+                || 'assets/images/CAM_20261123095413_0062_D.JPG';
+            sphereYaw = typeof returnBack.sphereYaw === 'number' ? returnBack.sphereYaw : 101;
+            if (typeof returnBack.lookPitch === 'number') lookPitch = returnBack.lookPitch;
+            if (typeof returnBack.lookYaw === 'number') lookYaw = returnBack.lookYaw;
         } else if (liftArea) {
             // Near-lift 360 (0063) — navigation point rotation only
             const liftHs = nearLift || guides;
@@ -1280,6 +1308,8 @@ class WebXRApp {
             guidesCorridor: !!this.receptionGuidesCorridorArrived,
             liftArea: !!this.receptionLiftAreaArrived,
             lift: !!this.receptionLiftUnlocked,
+            returnFromVmv: !!this.receptionReturnFromVmv,
+            entranceRight: !!this.receptionEntranceRightArrived,
             level2: !!this.receptionLevel2Active
         };
     }
@@ -1371,6 +1401,7 @@ class WebXRApp {
             || gates.liftArea !== undefined || gates.level2 !== undefined
             || gates.leftArrived !== undefined || gates.chroArrived !== undefined
             || gates.guidesCorridor !== undefined
+            || gates.returnFromVmv !== undefined || gates.entranceRight !== undefined
             || gates.vmv !== undefined) {
             if (typeof gates.welcomePortal === 'boolean') {
                 this.welcomePortalUnlocked = gates.welcomePortal;
@@ -1386,6 +1417,12 @@ class WebXRApp {
                 : false;
             if (typeof gates.liftArea === 'boolean') this.receptionLiftAreaArrived = gates.liftArea;
             if (typeof gates.lift === 'boolean') this.receptionLiftUnlocked = gates.lift;
+            this.receptionReturnFromVmv = typeof gates.returnFromVmv === 'boolean'
+                ? gates.returnFromVmv
+                : false;
+            this.receptionEntranceRightArrived = typeof gates.entranceRight === 'boolean'
+                ? gates.entranceRight
+                : false;
             if (typeof gates.level2 === 'boolean') this.receptionLevel2Active = gates.level2;
         }
         const alreadyThere = this.currentSceneId === sceneId;
@@ -3169,6 +3206,7 @@ class WebXRApp {
                         hidden: !this.receptionChroArrived
                             || this.receptionVmvEntryUnlocked
                             || this.receptionLiftAreaArrived
+                            || this.receptionEntranceRightArrived
                             || this.receptionLevel2Active
                     };
                 }
@@ -3186,20 +3224,23 @@ class WebXRApp {
                     // Standee play → Who We Are popup — after CHRO, until guides unlock
                     return {
                         ...h,
-                        hidden: !this.receptionRightUnlocked || this.receptionVmvEntryUnlocked
+                        hidden: !this.receptionRightUnlocked
+                            || this.receptionVmvEntryUnlocked
+                            || this.receptionEntranceRightArrived
                     };
                 }
                 // Legacy right arrow removed — standee play is the Who We Are entry
                 if (h.id === 'next_reception_right') {
                     return { ...h, hidden: true, locked: true };
                 }
-                // Who We Are banner — keep visible once on CHRO 60_D (until guides / lift)
+                // Who We Are banner — keep visible once on CHRO 60_D (until guides / lift / entrance right)
                 if (h.id === 'who_we_are_standee') {
                     return {
                         ...h,
                         hidden: !this.receptionChroArrived
                             || this.receptionGuidesCorridorArrived
                             || this.receptionLiftAreaArrived
+                            || this.receptionEntranceRightArrived
                             || this.receptionLevel2Active
                     };
                 }
@@ -3222,18 +3263,52 @@ class WebXRApp {
                             || this.receptionLiftUnlocked
                     };
                 }
-                // Near-lift — photo frame + play affordance over VMV board
-                if (h.id === 'vmv_board_frame' || h.id === 'vision_mission_values') {
+                // Near-lift — photo frame until return path / Level 2
+                if (h.id === 'vmv_board_frame') {
+                    return {
+                        ...h,
+                        hidden: !this.receptionLiftAreaArrived
+                            || this.receptionReturnFromVmv
+                            || this.receptionLevel2Active
+                    };
+                }
+                if (h.id === 'vision_mission_values') {
                     return {
                         ...h,
                         hidden: !this.receptionLiftAreaArrived || this.receptionLiftUnlocked
                     };
                 }
-                // Hide Tariq + name while on guides / lift steps
+                // After Values close/end — Return to the reception back → 0062
+                if (h.id === 'follow_arrow_level2') {
+                    return {
+                        ...h,
+                        hidden: !this.receptionLiftUnlocked
+                            || this.receptionReturnFromVmv
+                            || this.receptionEntranceRightArrived
+                            || this.receptionLevel2Active
+                    };
+                }
+                // On 0062 return screen — Follow the arrow to right to reception (0059_D)
+                if (h.id === 'follow_to_reception_right') {
+                    return {
+                        ...h,
+                        hidden: !this.receptionReturnFromVmv || this.receptionLevel2Active
+                    };
+                }
+                // On 0059_D entrance right — Follow the arrow → Level 2 reception (57_D)
+                if (h.id === 'follow_to_level2_reception') {
+                    return {
+                        ...h,
+                        hidden: !this.receptionEntranceRightArrived || this.receptionLevel2Active
+                    };
+                }
+                // Hide Tariq + name while on guides / lift / return steps
                 if (h.id === 'welcome_guide' || h.id === 'welcome_guide_name') {
                     return {
                         ...h,
-                        hidden: !!this.receptionGuidesCorridorArrived || !!this.receptionLiftAreaArrived
+                        hidden: !!this.receptionGuidesCorridorArrived
+                            || !!this.receptionLiftAreaArrived
+                            || !!this.receptionReturnFromVmv
                     };
                 }
                 // Level 2 standee + navigate prompt only with 57_D Level 2 step
@@ -3263,10 +3338,11 @@ class WebXRApp {
                     && !this.receptionLevel2Active;
             }
             if (overlay.id === 'chro_welcome_tv') {
-                // Stay on 60_D through Who We Are standee (until guides / lift / level2)
+                // Stay on 60_D through Who We Are standee (until guides / lift / entrance right / level2)
                 return this.receptionChroArrived
                     && !this.receptionGuidesCorridorArrived
                     && !this.receptionLiftAreaArrived
+                    && !this.receptionEntranceRightArrived
                     && !this.receptionLevel2Active;
             }
             if (overlay.id === 'who_we_are_tv') {
@@ -3302,17 +3378,49 @@ class WebXRApp {
                 const kiosk = (scene.hotspots || []).find((h) => h.id === 'level2_kiosk');
                 return {
                     pitch: kiosk && typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : 0,
-                    yaw: kiosk && typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : -92,
+                    yaw: kiosk && typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : 90,
                     sphereYaw: typeof scene.sphereYaw === 'number' ? scene.sphereYaw : 101
                 };
             }
-            // Near-lift 0063 — screen 15 navigation-point rotation
+            // Near-lift 0063 — after Values, hold look on the VMV photo frame
             if (this.receptionLiftAreaArrived) {
                 const nearLift = (scene.hotspots || []).find((h) => h.id === 'near_lift_for_vmv');
+                const frame = (scene.hotspots || []).find((h) => h.id === 'vmv_board_frame');
+                const follow = (scene.hotspots || []).find((h) => h.id === 'follow_arrow_level2');
+                const sphereYaw = typeof (nearLift && nearLift.sphereYaw) === 'number' ? nearLift.sphereYaw : 0;
+                if (this.receptionLiftUnlocked && !this.receptionLevel2Active) {
+                    return {
+                        pitch: (follow && typeof follow.revealPitch === 'number')
+                            ? follow.revealPitch
+                            : (frame && typeof frame.pitch === 'number' ? frame.pitch : -15),
+                        yaw: (follow && typeof follow.revealYaw === 'number')
+                            ? follow.revealYaw
+                            : (frame && typeof frame.yaw === 'number' ? frame.yaw : 187),
+                        sphereYaw
+                    };
+                }
                 return {
                     pitch: (nearLift && typeof nearLift.lookPitch === 'number') ? nearLift.lookPitch : 0,
                     yaw: (nearLift && typeof nearLift.lookYaw === 'number') ? nearLift.lookYaw : 128,
-                    sphereYaw: typeof (nearLift && nearLift.sphereYaw) === 'number' ? nearLift.sphereYaw : 0
+                    sphereYaw
+                };
+            }
+            // Reception right entrance (0059_D) after return — 0, 2, 91
+            if (this.receptionEntranceRightArrived) {
+                const right = (scene.hotspots || []).find((h) => h.id === 'follow_to_reception_right');
+                return {
+                    pitch: (right && typeof right.lookPitch === 'number') ? right.lookPitch : 2,
+                    yaw: (right && typeof right.lookYaw === 'number') ? right.lookYaw : 91,
+                    sphereYaw: typeof (right && right.sphereYaw) === 'number' ? right.sphereYaw : 0
+                };
+            }
+            // Return-from-VMV on 0062 — 101, 0, 173
+            if (this.receptionReturnFromVmv) {
+                const back = (scene.hotspots || []).find((h) => h.id === 'follow_arrow_level2');
+                return {
+                    pitch: (back && typeof back.lookPitch === 'number') ? back.lookPitch : 0,
+                    yaw: (back && typeof back.lookYaw === 'number') ? back.lookYaw : 173,
+                    sphereYaw: typeof (back && back.sphereYaw) === 'number' ? back.sphereYaw : 101
                 };
             }
             // Guide-us corridor 0062 — screen 14 navigation-point rotation
@@ -3437,17 +3545,16 @@ class WebXRApp {
             this.viewer.setMinZoom();
             const targetFov = this.viewer.maxFov;
 
+            // Portal → next scene: crossfade into next-scene rotation (sphereYaw + look)
             const { pitch, yaw, sphereYaw } = this._sceneOrientation(scene);
             this.viewer.transitionForward({
                 mediaType: scene.bgVideo ? 'video' : 'image',
                 url: scene.bgVideo || scene.bgImage,
-                lookPitch: fromHotspot.pitch,
-                lookYaw: fromHotspot.yaw,
                 targetPitch: pitch,
                 targetYaw: yaw,
                 targetFov,
                 sphereYaw,
-                duration: 800,
+                duration: 900,
                 onSwapped: () => this.syncDevOrientationPanel()
             }).then(() => {
                 this._sceneTransitioning = false;
@@ -3680,6 +3787,53 @@ class WebXRApp {
         }
     }
 
+    /**
+     * Values panel close / "Continue to the reception area" — close popup only.
+     * Do not move camera / sphereYaw; keep the user's current look and reveal Follow the arrow.
+     */
+    exitValuesExperienceToFrame() {
+        this.receptionGuidesCorridorArrived = true;
+        this.receptionLiftAreaArrived = true;
+        this.receptionRightArrived = true;
+        this.receptionLiftUnlocked = true;
+        this.receptionReturnFromVmv = false;
+        this.receptionEntranceRightArrived = false;
+        this.receptionLevel2Active = false;
+        this._sceneTransitioning = false;
+        if (this.viewer) this.viewer._transitioning = false;
+
+        this.hideReceptionTip();
+        this.hideGuideCharacter(true);
+
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
+        if (!scene) return;
+
+        this.currentSceneId = 'reception';
+        this.visitedScenes.add('reception');
+
+        // Keep current camera — no setLookAt / sphereYaw snap on close
+        if (this.viewer) {
+            const sphereYaw = this.viewer.sphereRotationY;
+            const lookPitch = this.viewer.targetPitch;
+            const lookYaw = this.viewer.targetYaw;
+            this._flowPendingOrient = { sphereYaw, lookPitch, lookYaw };
+            this._flowMediaSig = `${this._flowMediaKey || ''}|${sphereYaw}|${lookPitch}|${lookYaw}`;
+        }
+
+        if (this.hotspots) {
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+        }
+        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+            this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        }
+        this.updateHUD(scene);
+        this.syncDevOrientationPanel();
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
+    }
+
     /** Swap reception to a still next-360 (e.g. left arrow → 65_D). */
     _playPortalTransitionImage(hotspot) {
         if (!hotspot || !hotspot.transitionImage || !this.viewer) return;
@@ -3697,6 +3851,7 @@ class WebXRApp {
 
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
         const orient = scene ? this._sceneOrientation(scene) : { pitch: -1, yaw: 179, sphereYaw: 101 };
+        // Next-scene rotation under the crossfade (hotspot look + sphereYaw)
         const lookPitch = typeof hotspot.lookPitch === 'number' ? hotspot.lookPitch : orient.pitch;
         const lookYaw = typeof hotspot.lookYaw === 'number' ? hotspot.lookYaw : orient.yaw;
         const sphereYaw = typeof hotspot.sphereYaw === 'number' ? hotspot.sphereYaw : orient.sphereYaw;
@@ -3704,8 +3859,7 @@ class WebXRApp {
             ? this.assets.getUrl(hotspot.transitionImage)
             : hotspot.transitionImage;
 
-        this.viewer.setMinZoom();
-        this.viewer.loadTexture(imageUrl, () => {
+        const finish = () => {
             this._sceneTransitioning = false;
             if (hotspot.id === 'enter_hq' || hotspot.arriveReceptionLeft) {
                 this.revealReceptionLeftArrival();
@@ -3715,14 +3869,28 @@ class WebXRApp {
                 this.revealGuidesCorridor(hotspot);
             } else if (hotspot.id === 'near_lift_for_vmv' || hotspot.arriveLiftVmv) {
                 this.revealLiftAreaForVmv(hotspot);
+            } else if (hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv) {
+                this.revealReturnFromVmv(hotspot);
+            } else if (hotspot.id === 'follow_to_reception_right' || hotspot.arriveReceptionRightFromVmv) {
+                this.revealReceptionRightFromVmv(hotspot);
             } else if (hotspot.stayInScene) {
                 this.revealReceptionRightArrival();
             }
-        }, {
-            sphereYaw,
+        };
+
+        this.viewer.setMinZoom();
+        this.viewer.transitionSphere({
+            mediaType: 'image',
+            url: imageUrl,
             targetPitch: lookPitch,
             targetYaw: lookYaw,
-            targetFov: this.viewer.maxFov
+            sphereYaw,
+            targetFov: this.viewer.maxFov,
+            dissolveDuration: 900,
+            onSwapped: () => this.syncDevOrientationPanel()
+        }).then(finish).catch((err) => {
+            console.error('Portal sphere transition failed:', err);
+            finish();
         });
     }
 
@@ -3740,7 +3908,7 @@ class WebXRApp {
             return;
         }
 
-        // Stay on current 360 — no media swap (only when there is no transition video)
+        // Stay on current 360 — no media swap; still aim at hotspot next-scene look
         if ((hotspot.stayInScene || hotspot.arriveLiftVmv) && !hotspot.transitionVideo) {
             const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
             const orient = scene ? this._sceneOrientation(scene) : null;
@@ -3862,17 +4030,7 @@ class WebXRApp {
         this.receptionGuidesCorridorArrived = true;
         this.receptionRightArrived = true;
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
-        const guides = scene && (scene.hotspots || []).find((h) => h.id === 'discover_what_guides');
-        if (this.viewer && typeof this.viewer.setLookAt === 'function') {
-            // Arrival rotation from the navigation point only (not next arrow hotspot pitch/yaw)
-            const pitch = typeof hotspot?.lookPitch === 'number'
-                ? hotspot.lookPitch
-                : (guides && typeof guides.lookPitch === 'number' ? guides.lookPitch : 0);
-            const yaw = typeof hotspot?.lookYaw === 'number'
-                ? hotspot.lookYaw
-                : (guides && typeof guides.lookYaw === 'number' ? guides.lookYaw : 263);
-            this.viewer.setLookAt(pitch, yaw);
-        }
+        // Look already settled by transitionSphere — do not snap
         if (scene && this.hotspots) {
             this.hotspots.setHotspots(this._buildHotspotList(scene));
         }
@@ -3894,17 +4052,7 @@ class WebXRApp {
         this.receptionLiftAreaArrived = true;
         this.receptionRightArrived = true;
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
-        const nearLift = scene && (scene.hotspots || []).find((h) => h.id === 'near_lift_for_vmv');
-        if (this.viewer && typeof this.viewer.setLookAt === 'function') {
-            // Arrival rotation from the navigation point only
-            const pitch = typeof hotspot?.lookPitch === 'number'
-                ? hotspot.lookPitch
-                : (nearLift && typeof nearLift.lookPitch === 'number' ? nearLift.lookPitch : 0);
-            const yaw = typeof hotspot?.lookYaw === 'number'
-                ? hotspot.lookYaw
-                : (nearLift && typeof nearLift.lookYaw === 'number' ? nearLift.lookYaw : 128);
-            this.viewer.setLookAt(pitch, yaw);
-        }
+        // Look already settled by transitionSphere — do not snap
         if (scene && this.hotspots) {
             // Hide Tariq + name while the VMV play hotspot is on screen
             const list = this._buildHotspotList(scene).map((h) => {
@@ -3925,6 +4073,101 @@ class WebXRApp {
         }
         this.syncDevOrientationPanel();
         this.hideReceptionTip();
+    }
+
+    /**
+     * After "Return to the reception back" — land on corridor 0062 and show
+     * Follow the arrow (same spot as lift-area follow) toward reception right.
+     */
+    revealReturnFromVmv(hotspot) {
+        this.receptionGuidesCorridorArrived = true;
+        this.receptionLiftAreaArrived = false;
+        this.receptionLiftUnlocked = true;
+        this.receptionReturnFromVmv = true;
+        this.receptionEntranceRightArrived = false;
+        this.receptionLevel2Active = false;
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
+        if (scene && this.hotspots) {
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+        }
+        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function' && scene) {
+            this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        }
+        this.hideGuideCharacter(true);
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
+        this.syncDevOrientationPanel();
+        this.hideReceptionTip();
+    }
+
+    /**
+     * Follow the arrow from 0062 → reception right entrance (0059_D).
+     * Entrance lobby only — no Who We Are standee / CHRO screens.
+     */
+    revealReceptionRightFromVmv(hotspot) {
+        this.receptionReturnFromVmv = false;
+        this.receptionEntranceRightArrived = true;
+        this.receptionGuidesCorridorArrived = false;
+        this.receptionLiftAreaArrived = false;
+        this.receptionLiftUnlocked = true;
+        // Not the CHRO / Who We Are 60_D beat
+        this.receptionChroArrived = false;
+        this.receptionRightArrived = true;
+        this.receptionRightUnlocked = true;
+        this.receptionVmvEntryUnlocked = true;
+        this.receptionLevel2Active = false;
+
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
+        const rightHs = hotspot
+            || ((scene && scene.hotspots) || []).find((h) => h.id === 'follow_to_reception_right');
+        const mediaUrl = (rightHs && rightHs.transitionImage)
+            || 'assets/images/CAM_20261123095245_0059_D.JPG';
+        const sphereYaw = typeof (rightHs && rightHs.sphereYaw) === 'number' ? rightHs.sphereYaw : 0;
+        const lookPitch = typeof (rightHs && rightHs.lookPitch) === 'number' ? rightHs.lookPitch : 2;
+        const lookYaw = typeof (rightHs && rightHs.lookYaw) === 'number' ? rightHs.lookYaw : 91;
+        const resolvedUrl = (this.assets && typeof this.assets.getUrl === 'function')
+            ? this.assets.getUrl(mediaUrl)
+            : mediaUrl;
+
+        // Keep flow media on 0059_D (do not fall back to 57_D / 60_D)
+        this._flowMediaKey = `image|${resolvedUrl}`;
+        this._flowMediaSig = `${this._flowMediaKey}|${sphereYaw}|${lookPitch}|${lookYaw}`;
+        this._flowPendingOrient = { sphereYaw, lookPitch, lookYaw };
+
+        if (this.viewer) {
+            if (typeof this.viewer.setSphereRotationY === 'function') {
+                this.viewer.setSphereRotationY(sphereYaw);
+            }
+            if (typeof this.viewer.setLookAt === 'function') {
+                this.viewer.setLookAt(lookPitch, lookYaw);
+            }
+            // Ensure full 0059_D is on the sphere (covers stale preview / missed portal swap)
+            if (typeof this.viewer.loadTexture === 'function') {
+                this.viewer.loadTexture(resolvedUrl, () => this.syncDevOrientationPanel(), {
+                    sphereYaw,
+                    targetPitch: lookPitch,
+                    targetYaw: lookYaw,
+                    targetFov: this.viewer.maxFov
+                });
+            }
+        }
+
+        if (scene && this.hotspots) {
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+        }
+        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function' && scene) {
+            this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        }
+        this.hideGuideCharacter(false);
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
+        this.syncDevOrientationPanel();
+        this.hideReceptionTip();
+        this.updateHUD(scene);
     }
 
     showReceptionTip(html, { animate = true, showAvatar = false } = {}) {
@@ -4253,6 +4496,8 @@ class WebXRApp {
             this.receptionGuidesCorridorArrived = false;
             this.receptionLiftAreaArrived = false;
             this.receptionLiftUnlocked = false;
+            this.receptionReturnFromVmv = false;
+            this.receptionEntranceRightArrived = false;
             this.receptionLevel2Active = false;
         }
 
@@ -4350,6 +4595,8 @@ class WebXRApp {
         this.receptionLevel2Active = true;
         this.receptionLiftUnlocked = true;
         this.receptionLiftAreaArrived = true;
+        this.receptionReturnFromVmv = false;
+        this.receptionEntranceRightArrived = false;
         this._sceneTransitioning = false;
         if (this.viewer) this.viewer._transitioning = false;
 
@@ -4786,6 +5033,19 @@ class WebXRApp {
                 this.hideReceptionTip();
                 this.hideGuideCharacter(true);
                 if (this.valuesExperience) this.valuesExperience.open({ start: 'vision' });
+                return;
+            }
+            // On 0059_D entrance — Follow the arrow → Level 2 reception (57_D)
+            if (hotspot.id === 'follow_to_level2_reception' || hotspot.arriveLevel2Reception) {
+                this.enterLevel2Reception();
+                return;
+            }
+            // Return path: 0062 → 0059 entrance
+            if (hotspot.id === 'follow_arrow_level2'
+                || hotspot.arriveReturnFromVmv
+                || hotspot.id === 'follow_to_reception_right'
+                || hotspot.arriveReceptionRightFromVmv) {
+                this.playPortalTransitionVideo(hotspot);
                 return;
             }
             // Guides corridor (0062) or near-lift (0063) still-360 transitions

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=21.94">
+    <link rel="stylesheet" href="css/style.css?v=22.05">
 </head>
 <body>
 
@@ -135,7 +135,15 @@
                 <button type="button" id="timeline-cinematic-close" class="timeline-cinematic-close" aria-label="Close Who We Are">&times;</button>
             </header>
             <div class="timeline-cinematic-popup-body">
-                <div class="timeline-cinematic-stage">
+                <!-- 09–12 Timeline / People / Footprint / Scale — WIP placeholder -->
+                <section class="who-wip-screen" aria-label="Who We Are animation — work in progress">
+                    <div class="who-wip-card">
+                        <p class="who-wip-badge">WIP</p>
+                        <h2 class="who-wip-title">Animation in progress</h2>
+                        <p class="who-wip-copy">Timeline, People, Footprint, and Scale screens are being rebuilt. Close to continue your journey.</p>
+                    </div>
+                </section>
+                <div class="timeline-cinematic-stage" hidden aria-hidden="true">
                     <div class="timeline-beats">
                         <div class="timeline-line-draw" aria-hidden="true"></div>
                         <article class="timeline-beat" data-col="1">
@@ -167,7 +175,7 @@
                         </article>
                     </div>
                 </div>
-                <section class="people-purpose-screen" aria-label="People and Purpose">
+                <section class="people-purpose-screen" hidden aria-hidden="true" aria-label="People and Purpose">
                     <article class="people-panel" data-people-col="1">
                         <img class="people-purpose-photo" src="assets/images/people_purpose_line.jpg" alt="">
                         <div class="people-purpose-dim" aria-hidden="true"></div>
@@ -179,7 +187,7 @@
                         <p class="people-ost-line" data-people-beat="2">Supporting patients, communities</p>
                     </article>
                 </section>
-                <section class="footprint-screen" aria-label="Regional footprint">
+                <section class="footprint-screen" hidden aria-hidden="true" aria-label="Regional footprint">
                     <div class="footprint-map-wrap">
                         <img class="footprint-map" src="assets/images/image15.png" alt="">
                         <div class="footprint-layer">
@@ -213,7 +221,7 @@
                     </div>
                 </section>
                 <!-- E1-S2 Slide 13 — Scale & Impact -->
-                <section class="scale-impact-screen" aria-label="Scale and Impact">
+                <section class="scale-impact-screen" hidden aria-hidden="true" aria-label="Scale and Impact">
                     <div class="scale-impact-dim" aria-hidden="true"></div>
                     <div class="scale-impact-cards">
                         <article class="scale-impact-card is-countries" data-scale-card="countries">
@@ -326,35 +334,35 @@
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-flow-step="timeline"
-                style="--thumb: url('assets/images/timeline_riyadh_skyline.png'); --look-x: 50%; --look-y: 40%;">
+                style="--thumb: url('assets/images/who_we_are_portrait.jpg'); --look-x: 50%; --look-y: 40%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">08 Timeline</span>
-                    <span class="scene-nav-sub">1994 → Today</span>
+                    <span class="scene-nav-name">08 Who We Are · WIP</span>
+                    <span class="scene-nav-sub">Animation placeholder</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-flow-step="people"
-                style="--thumb: url('assets/images/people_purpose_line.jpg'); --look-x: 50%; --look-y: 42%;">
+                style="--thumb: url('assets/images/who_we_are_portrait.jpg'); --look-x: 50%; --look-y: 42%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">09 People</span>
-                    <span class="scene-nav-sub">Purpose story</span>
+                    <span class="scene-nav-name">09 Who We Are · WIP</span>
+                    <span class="scene-nav-sub">Animation placeholder</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-flow-step="footprint"
-                style="--thumb: url('assets/images/timeline_ksa_map.png'); --look-x: 50%; --look-y: 48%;">
+                style="--thumb: url('assets/images/who_we_are_portrait.jpg'); --look-x: 50%; --look-y: 48%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">10 Footprint</span>
-                    <span class="scene-nav-sub">Regional map</span>
+                    <span class="scene-nav-name">10 Who We Are · WIP</span>
+                    <span class="scene-nav-sub">Animation placeholder</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-flow-step="scale"
-                style="--thumb: url('assets/images/modal_scale_and_sites.jpg'); --look-x: 50%; --look-y: 45%;">
+                style="--thumb: url('assets/images/who_we_are_portrait.jpg'); --look-x: 50%; --look-y: 45%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">11 Scale</span>
-                    <span class="scene-nav-sub">Impact numbers</span>
+                    <span class="scene-nav-name">11 Who We Are · WIP</span>
+                    <span class="scene-nav-sub">Animation placeholder</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-flow-step="reception_guides"
@@ -531,6 +539,10 @@
             <input type="range" id="dev-avatar-radius" min="120" max="490" step="1" value="345">
         </label>
         <label class="dev-orientation-label">
+            Offset X <strong id="dev-avatar-offset-x-val">0</strong>
+            <input type="range" id="dev-avatar-offset-x" min="-120" max="120" step="1" value="0">
+        </label>
+        <label class="dev-orientation-label">
             Offset Y <strong id="dev-avatar-offset-y-val">0</strong>
             <input type="range" id="dev-avatar-offset-y" min="-120" max="120" step="1" value="0">
         </label>
@@ -561,6 +573,29 @@
         <pre id="dev-model-export" class="dev-orientation-values" style="max-height:110px;">model: —</pre>
         <button type="button" id="dev-model-copy" class="dev-copy-btn">Copy model values</button>
 
+        <div class="dev-section-title">Frame / Poster Look (VMV)</div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Gold rim + poster backlight — auto-targets VMV photo frame</p>
+        <label class="dev-orientation-label">
+            Frame Metalness <strong id="dev-frame-metal-val">72%</strong>
+            <input type="range" id="dev-frame-metal" min="0" max="100" step="1" value="72">
+        </label>
+        <label class="dev-orientation-label">
+            Frame Roughness <strong id="dev-frame-rough-val">42%</strong>
+            <input type="range" id="dev-frame-rough" min="0" max="100" step="1" value="42">
+        </label>
+        <label class="dev-orientation-label">
+            Frame Glow <strong id="dev-frame-emissive-val">34%</strong>
+            <input type="range" id="dev-frame-emissive" min="0" max="100" step="1" value="34">
+        </label>
+        <label class="dev-orientation-label">
+            Frame Light Wrap <strong id="dev-frame-wrap-val">170%</strong>
+            <input type="range" id="dev-frame-wrap" min="40" max="220" step="5" value="170">
+        </label>
+        <label class="dev-orientation-label">
+            Poster Brightness <strong id="dev-poster-bright-val">125%</strong>
+            <input type="range" id="dev-poster-bright" min="50" max="160" step="1" value="125">
+        </label>
+
         <div class="dev-section-title">Name Tag (Tariq)</div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Floating — pitch/yaw/rotation like a hotspot</p>
         <label class="dev-orientation-label">
@@ -578,7 +613,7 @@
         <button type="button" id="dev-place-name-at-view" class="dev-secondary-btn">Place name tag at view center</button>
 
         <div class="dev-section-title">TV Screen Overlay (4 corners)</div>
-        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Pin CEO TV, Who We Are, or VMV iceberg board — pick overlay, aim view, place each corner</p>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Pin CEO / CHRO TV plates — pick overlay, aim view, place each corner</p>
         <label class="dev-orientation-label">
             Overlay
             <select id="dev-screen-select" class="dev-select"></select>
@@ -735,16 +770,16 @@ tipAvatar: —</pre>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=21.29"></script>
-    <script src="js/assetLoader.js?v=20.27"></script>
+    <script src="js/courseData.js?v=21.49"></script>
+    <script src="js/assetLoader.js?v=20.31"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
-    <script src="js/viewer.js?v=20.86"></script>
+    <script src="js/viewer.js?v=21.02"></script>
     <script src="js/hotspots.js?v=20.35"></script>
-    <script src="js/modal.js?v=14.7"></script>
+    <script src="js/modal.js?v=15.1"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=39"></script>
-    <script src="js/app.js?v=21.25"></script>
+    <script src="js/app.js?v=21.37"></script>
 
 </body>
 </html>

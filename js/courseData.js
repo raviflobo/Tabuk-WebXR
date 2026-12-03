@@ -109,18 +109,6 @@ window.COURSE_DATA = {
                         br: { pitch: -26.3, yaw: 161.7 },
                         bl: { pitch: -22.2, yaw: 148.5 }
                     }
-                },
-                {
-                    // Behind Vision / Mission / Values play hotspot (lift area)
-                    id: "vmv_board",
-                    image: "assets/images/vmv_iceberg_board.jpg?v=5",
-                    radius: 272.5,
-                    corners: {
-                        tl: { pitch: 0.4, yaw: 154.2 },
-                        tr: { pitch: 1.3, yaw: 181.1 },
-                        br: { pitch: -30.9, yaw: 180.5 },
-                        bl: { pitch: -19.5, yaw: 153.9 }
-                    }
                 }
             ],
             hotspots: [
@@ -189,7 +177,7 @@ window.COURSE_DATA = {
                     transitionImage: "assets/images/CAM_20261123095308_0060_D.JPG",
                     sphereYaw: 155,
                     lookPitch: 0,
-                    lookYaw: 199,
+                    lookYaw: 289,
                     arriveReceptionChro: true
                 },
                 {
@@ -242,9 +230,10 @@ window.COURSE_DATA = {
                     // World-locked upright — no camera face / view-tilt (those tip when off-front)
                     faceCamera: false,
                     compensateViewTilt: false,
-                    pitch: -19.6,
-                    yaw: 162.3,
+                    pitch: -20,
+                    yaw: 162,
                     radius: 294,
+                    offsetX: 0,
                     offsetY: -120,
                     worldHeight: 202,
                     worldWidth: 60,
@@ -288,16 +277,16 @@ window.COURSE_DATA = {
                     stayInScene: true,
                     transitionImage: "assets/images/CAM_20261123095413_0062_D.JPG",
                     arriveGuidesCorridor: true,
+                    // Screen 14 — corridor 0062 arrival (sphereYaw, pitch, yaw)
                     sphereYaw: 101,
-                    // Camera when this arrow appears (after Who We Are)
-                    revealPitch: -18,
-                    revealYaw: 117,
-                    // Camera after click — guide-us corridor view
                     lookPitch: 0,
-                    lookYaw: 357
+                    lookYaw: 263,
+                    // Camera when this arrow appears (after Who We Are) — screen 13
+                    revealPitch: -18,
+                    revealYaw: 117
                 },
                 {
-                    // From guide-us corridor → near-lift 360 (0063) for VMV
+                    // From guide-us corridor → near-lift 360 (0063) for VMV — screen 15
                     id: "near_lift_for_vmv",
                     type: "portal",
                     icon: "arrow",
@@ -311,13 +300,50 @@ window.COURSE_DATA = {
                     stayInScene: true,
                     transitionImage: "assets/images/CAM_20261123095509_0063_D.JPG",
                     arriveLiftVmv: true,
+                    // Screen 15 — 0, 0, 128
                     sphereYaw: 0,
-                    lookPitch: -1,
-                    lookYaw: 217
+                    lookPitch: 0,
+                    lookYaw: 128
                 },
                 {
-                    // At the near-lift 360 — visual play affordance over in-sphere vmv_board
-                    // (floating #values-experience Excellence/Collaboration cards removed)
+                    // Photo frame GLB — wall-mounted on near-lift wood panel (stays glued while looking)
+                    id: "vmv_board_frame",
+                    type: "avatar",
+                    model: "assets/models/photo_frame.glb?v=3",
+                    // Image is already authored on the GLB Paper mesh — do not swap displayImage
+                    label: "VMV photo frame",
+                    interactive: false,
+                    lit: true,
+                    metallicFrame: false,
+                    goldenFrame: true,
+                    // Poster stays unlit MeshBasic (no backlight lift)
+                    emissiveDisplay: false,
+                    hideGlass: true,
+                    // DEV-tunable look (Frame / Poster Look panel)
+                    frameMetalness: 0.85,
+                    frameRoughness: 0.62,
+                    frameEmissive: 0.28,
+                    frameLightWrap: 1.6,
+                    posterBrightness: 1,
+                    // Face sphere center + parent to pano — fixed on wall from every look angle
+                    wallMount: true,
+                    faceCamera: false,
+                    compensateViewTilt: false,
+                    anchor: "center",
+                    pitch: -15,
+                    yaw: 187,
+                    radius: 288,
+                    offsetX: 120,
+                    offsetY: -120,
+                    worldHeight: 356,
+                    worldWidth: 130,
+                    modelScale: 4,
+                    worldRotX: -17,
+                    worldRot: -55,
+                    worldRotZ: 25
+                },
+                {
+                    // At the near-lift 360 — play affordance over photo-frame board
                     id: "vision_mission_values",
                     type: "portal",
                     icon: "arrow",
@@ -332,33 +358,40 @@ window.COURSE_DATA = {
                     hideArrow: true
                 },
                 {
-                    // Level 2 on 57_D (scene.bgImage) — metallic standee (Who We Are GLB treatment)
+                    // Level 2 on 57_D (scene.bgImage) — electronic kiosk GLB
                     id: "level2_standee",
                     type: "avatar",
-                    model: "assets/models/digital_display_standee_sketchfab_export.glb",
-                    displayImage: "assets/images/level2_standee_portrait.jpg?v=2",
-                    label: "Level 2 standee",
+                    model: "assets/models/electronic_kiosk.glb?v=1",
+                    displayImage: "assets/images/level2_standee_portrait.jpg?v=4",
+                    label: "Level 2 kiosk",
                     interactive: false,
                     lit: true,
                     ledScreen: true,
                     metallicFrame: true,
+                    // Panel UV faces the wrong way after kiosk worldRot — mirror the portrait
+                    flipX: true,
                     faceCamera: false,
                     compensateViewTilt: false,
-                    // Placed on 57_D; standee sizing/rot from Who We Are template
-                    pitch: -19,
-                    yaw: 268,
-                    radius: 266,
-                    offsetY: -120,
-                    worldHeight: 202,
-                    worldWidth: 60,
-                    modelScale: 1.04,
-                    worldRotX: -1,
-                    // Face inward at yaw 268 (Who We Are: yaw 162 → worldRot -110; +106° yaw → ~-4°)
-                    worldRot: -4,
-                    worldRotZ: -1
+                    // Placed on 57_D — chassis lit metal; panel = pure unlit JPG
+                    pitch: 0.5,
+                    yaw: 236,
+                    radius: 251,
+                    offsetX: -23,
+                    offsetY: -108,
+                    worldHeight: 240,
+                    worldWidth: 99,
+                    modelScale: 0.43,
+                    worldRotX: 10,
+                    worldRot: 16,
+                    worldRotZ: 2,
+                    frameMetalness: 0.72,
+                    frameRoughness: 0.42,
+                    frameEmissive: 0.34,
+                    frameLightWrap: 1.7,
+                    posterBrightness: 1
                 },
                 {
-                    // Navigate prompt on Level 2 standee (57_D — Who We Are prompt pattern)
+                    // Navigate prompt on Level 2 kiosk (57_D)
                     id: "level2_kiosk",
                     type: "modal",
                     icon: "monitor",
@@ -366,15 +399,15 @@ window.COURSE_DATA = {
                     hideLabel: true,
                     label: "Level 2",
                     prompt: "Select to move to level 2",
-                    pitch: -26,
-                    yaw: 268,
+                    pitch: -23,
+                    yaw: 240,
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,
                     outlineHit: true,
-                    // Camera look when 57_D Level 2 standee is active
-                    revealPitch: 0,
-                    revealYaw: -92
+                    // Camera look when 57_D Level 2 kiosk is active
+                    revealPitch: -23,
+                    revealYaw: -120
                 }
             ]
         },

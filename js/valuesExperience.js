@@ -20,24 +20,6 @@
         { id: 'lab', label: 'Quality / lab', image: 'assets/images/vmv_lab.png' }
     ];
 
-    const HOTSPOTS = [
-        {
-            lead: 'Aim for',
-            title: 'EXCELLENCE',
-            points: ['Set high standards', 'Drive accountability', 'Execute flawlessly']
-        },
-        {
-            lead: 'Win through',
-            title: 'COLLABORATION',
-            points: ['Communicate well', 'Build relationships', 'Influence']
-        },
-        {
-            lead: 'Have a',
-            title: 'BUSINESS MINDSET',
-            points: ['Know our business', 'Think analytically', 'Be open to change']
-        }
-    ];
-
     const VALUES = [
         {
             id: 'integrity',
@@ -337,15 +319,8 @@
             this._render();
         }
 
-        _revealHotspot(index) {
-            if (this.phase !== 'mission') return;
-            if (index !== this.missionRevealed) return;
-            this.missionRevealed = index + 1;
-            this._render();
-        }
-
         _enterValues() {
-            if (this.phase !== 'mission' || this.missionRevealed < 3) return;
+            if (this.phase !== 'mission') return;
             this.phase = 'values';
             this.vo = VALUES_VO;
             this._speak(VALUES_VO);
@@ -455,7 +430,7 @@
 
         _slideNumber() {
             if (this.phase === 'vision') return 15 + this.visionStep;
-            if (this.phase === 'mission') return 17 + this.missionRevealed;
+            if (this.phase === 'mission') return 17;
             if (this.phase === 'values') return 21;
             if (this.phase === 'vault-intro') return 22;
             if (this.phase === 'summary') return 35;
@@ -569,25 +544,6 @@
         }
 
         _htmlMission() {
-            const revealed = this.missionRevealed;
-            const hotspots = HOTSPOTS.map((hotspot, index) => {
-                const state = index < revealed - 1 ? 'is-done' : index === revealed - 1 ? 'is-active' : 'is-dim';
-                const title = `<span class="vmv-hotspot-lead">${esc(hotspot.lead)}</span> <strong>${esc(hotspot.title)}</strong>`;
-                const points = state === 'is-active'
-                    ? `<ul>${hotspot.points.map((point) => `<li>${esc(point)}</li>`).join('')}</ul>`
-                    : '';
-                const mark = state === 'is-done' ? '✓' : state === 'is-active' ? '●' : '○';
-                const actionable = index === revealed;
-                const nextLabel = actionable ? ' aria-label="Reveal the next mission action"' : '';
-                return `<button type="button" class="vmv-hotspot ${state}" data-action="hotspot" data-index="${index}"${nextLabel} ${actionable ? '' : 'disabled'}>
-                    <span class="vmv-mark" aria-hidden="true">${mark}</span>
-                    <span>${title}${points}</span>
-                </button>`;
-            }).join('');
-            const below = revealed >= 3
-                ? `<button type="button" class="vmv-below" data-action="below">Look below the surface  ↓  Our Values</button>
-                   <p class="vmv-below-q">What truly drives everything we do?</p>`
-                : '';
             return `
                 <div class="vmv-board is-mission">
                     <div class="vmv-waterline" aria-hidden="true"></div>
@@ -608,8 +564,8 @@
                         </h2>
                         <p class="vmv-statement">${esc(MISSION_FULL)}</p>
                     </article>
-                    <div class="vmv-hotspots">${hotspots}</div>
-                    ${below}
+                    <button type="button" class="vmv-below" data-action="below">Look below the surface  ↓  Our Values</button>
+                    <p class="vmv-below-q">What truly drives everything we do?</p>
                 </div>`;
         }
 
@@ -753,7 +709,6 @@
             if (this._drag && this._drag.moved) return;
             const action = el.getAttribute('data-action');
             if (action === 'mission') this._enterMission();
-            else if (action === 'hotspot') this._revealHotspot(Number(el.getAttribute('data-index')));
             else if (action === 'below') this._enterValues();
             else if (action === 'vault') this._showVaultIntro();
             else if (action === 'begin') this._beginScenario(0);

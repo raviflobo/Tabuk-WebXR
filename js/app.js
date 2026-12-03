@@ -35,10 +35,10 @@ class WebXRApp {
             { id: 'reception_chro_arrow', label: '06 CHRO Follow arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false } },
             { id: 'reception_chro', label: '07 Reception CHRO TV', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'chro' } },
             { id: 'reception_who_play', label: '08 Who We Are play', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: false, liftArea: false, lift: false } },
-            { id: 'timeline', label: '09 Timeline', kind: 'cinematic', mode: 'timeline' },
-            { id: 'people', label: '10 People', kind: 'cinematic', mode: 'people' },
-            { id: 'footprint', label: '11 Footprint', kind: 'cinematic', mode: 'footprint' },
-            { id: 'scale', label: '12 Scale', kind: 'cinematic', mode: 'scale' },
+            { id: 'timeline', label: '09 Who We Are · WIP', kind: 'cinematic', mode: 'wip' },
+            { id: 'people', label: '10 Who We Are · WIP', kind: 'cinematic', mode: 'wip' },
+            { id: 'footprint', label: '11 Who We Are · WIP', kind: 'cinematic', mode: 'wip' },
+            { id: 'scale', label: '12 Who We Are · WIP', kind: 'cinematic', mode: 'wip' },
             { id: 'reception_guides', label: '13 Discover guides arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: false, lift: false } },
             { id: 'reception_guides_corridor', label: '14 Guides corridor 0062', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: false, lift: false } },
             { id: 'reception_lift_vmv', label: '15 Near lift 0063 · VMV', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: true, lift: false } },
@@ -121,14 +121,22 @@ class WebXRApp {
         this.bindAssetLoadingUI();
         const cinematicMode = new URLSearchParams(window.location.search).get('cinematic');
         if (
-            cinematicMode === 'timeline'
+            cinematicMode === 'wip'
+            || cinematicMode === 'timeline'
             || cinematicMode === 'people'
             || cinematicMode === 'footprint'
             || cinematicMode === 'scale'
             || cinematicMode === 'closing'
         ) {
             this.hideAssetLoadingScreen();
-            this._openCinematicPreview(cinematicMode);
+            // 09–12 animations collapsed to WIP placeholder
+            const previewMode = (
+                cinematicMode === 'timeline'
+                || cinematicMode === 'people'
+                || cinematicMode === 'footprint'
+                || cinematicMode === 'scale'
+            ) ? 'wip' : cinematicMode;
+            this._openCinematicPreview(previewMode);
             return;
         }
         if (cinematicMode === 'values' || cinematicMode === 'vault') {
@@ -438,6 +446,7 @@ class WebXRApp {
         const avatarHeight = document.getElementById('dev-avatar-height');
         const avatarWidth = document.getElementById('dev-avatar-width');
         const avatarRadius = document.getElementById('dev-avatar-radius');
+        const avatarOffsetX = document.getElementById('dev-avatar-offset-x');
         const avatarOffsetY = document.getElementById('dev-avatar-offset-y');
         const avatarRot = document.getElementById('dev-avatar-rot');
         const avatarRotX = document.getElementById('dev-avatar-rot-x');
@@ -517,6 +526,7 @@ class WebXRApp {
             const worldHeight = avatarHeight ? Number(avatarHeight.value) : undefined;
             const worldWidth = avatarWidth ? Number(avatarWidth.value) : undefined;
             const radius = Number(avatarRadius.value);
+            const offsetX = avatarOffsetX ? Number(avatarOffsetX.value) : 0;
             const offsetY = avatarOffsetY ? Number(avatarOffsetY.value) : 0;
             const worldRot = avatarRot ? Number(avatarRot.value) : 0;
             const worldRotX = avatarRotX ? Number(avatarRotX.value) : 0;
@@ -529,11 +539,11 @@ class WebXRApp {
             }
             this.viewer.setSceneAvatarTransform(id, {
                 pitch, yaw, worldHeight, worldWidth, radius,
-                worldRot, worldRotX, worldRotZ, modelScale, offsetY
+                worldRot, worldRotX, worldRotZ, modelScale, offsetX, offsetY
             });
             this.persistAvatarImageSettings(id, {
                 pitch, yaw, worldHeight, worldWidth, radius,
-                worldRot, worldRotX, worldRotZ, modelScale, offsetY
+                worldRot, worldRotX, worldRotZ, modelScale, offsetX, offsetY
             });
 
             const setTxt = (elId, text) => {
@@ -543,6 +553,7 @@ class WebXRApp {
             setTxt('dev-model-pitch-val', `${Math.round(pitch * 10) / 10}°`);
             setTxt('dev-model-yaw-val', `${Math.round(yaw * 10) / 10}°`);
             setTxt('dev-avatar-radius-val', String(Math.round(radius)));
+            setTxt('dev-avatar-offset-x-val', String(Math.round(offsetX)));
             setTxt('dev-avatar-offset-y-val', String(Math.round(offsetY)));
             setTxt('dev-avatar-rot-val', `${Math.round(worldRot)}°`);
             setTxt('dev-avatar-rot-x-val', `${Math.round(worldRotX)}°`);
@@ -719,6 +730,7 @@ class WebXRApp {
         if (avatarHeight) avatarHeight.addEventListener('input', applySceneAvatarImage);
         if (avatarWidth) avatarWidth.addEventListener('input', applySceneAvatarImage);
         if (avatarRadius) avatarRadius.addEventListener('input', applySceneAvatarImage);
+        if (avatarOffsetX) avatarOffsetX.addEventListener('input', applySceneAvatarImage);
         if (avatarOffsetY) avatarOffsetY.addEventListener('input', applySceneAvatarImage);
         if (avatarRot) avatarRot.addEventListener('input', applySceneAvatarImage);
         if (avatarRotX) avatarRotX.addEventListener('input', applySceneAvatarImage);
@@ -770,6 +782,13 @@ class WebXRApp {
                 }
             });
         }
+
+        const applyFrameLook = () => this.applyDevFrameLook();
+        ['dev-frame-metal', 'dev-frame-rough', 'dev-frame-emissive', 'dev-frame-wrap', 'dev-poster-bright']
+            .forEach((elId) => {
+                const el = document.getElementById(elId);
+                if (el) el.addEventListener('input', applyFrameLook);
+            });
 
         this._onDevModelPlaceClick = (event) => {
             if (!this._devModelPlaceMode || !this.viewer) return;
@@ -1180,13 +1199,8 @@ class WebXRApp {
         const find = (id) => hotspots.find((h) => h.id === id);
         const left = find('enter_hq');
         const chroArrow = find('video_chro_welcome');
-        const ceo = find('video_welcome');
-        const chroPlay = find('video_chro');
-        const whoPlay = find('reception_right_video');
-        const standee = find('who_we_are_standee');
         const guides = find('discover_what_guides');
         const nearLift = find('near_lift_for_vmv');
-        const vmv = find('vision_mission_values');
         const kiosk = find('level2_kiosk');
         const orient = {
             pitch: typeof scene.initialPitch === 'number' ? scene.initialPitch : -1,
@@ -1196,13 +1210,10 @@ class WebXRApp {
 
         const leftArrived = !!gates.leftArrived;
         const chroArrived = !!gates.chroArrived;
-        const chroUnlocked = !!gates.chro;
-        const rightUnlocked = !!gates.right;
         const vmvUnlocked = !!gates.vmv;
         const guidesCorridor = !!gates.guidesCorridor;
         const liftArea = !!gates.liftArea;
         const level2 = !!gates.level2;
-        const slideId = opts.slideId || '';
 
         let mediaType = 'image';
         let mediaUrl = scene.bgImage;
@@ -1210,77 +1221,49 @@ class WebXRApp {
         let lookPitch = orient.pitch;
         let lookYaw = orient.yaw;
 
+        // Camera look = only the rotation authored on each 360 / navigation point
+        // (lookPitch / lookYaw / sphereYaw / reveal*). Never aim at play/standee hotspot pitch/yaw.
         if (level2) {
-            // Level 2 standee lives on default reception 57_D (not near-lift 0063)
+            // Level 2 on default reception 57_D
             mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.JPG';
             sphereYaw = orient.sphereYaw;
             if (kiosk) {
-                lookPitch = typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : (kiosk.pitch || 0);
-                lookYaw = typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : (kiosk.yaw || -92);
+                lookPitch = typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : lookPitch;
+                lookYaw = typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : lookYaw;
             }
         } else if (liftArea) {
-            // Near-lift 360 (0063) with VMV hotspot
+            // Near-lift 360 (0063) — navigation point rotation only
             const liftHs = nearLift || guides;
             mediaUrl = (liftHs && liftHs.transitionImage) || 'assets/images/CAM_20261123095509_0063_D.JPG';
             sphereYaw = typeof (liftHs && liftHs.sphereYaw) === 'number' ? liftHs.sphereYaw : 0;
-            if (vmv) {
-                lookPitch = vmv.pitch || -1;
-                lookYaw = vmv.yaw || 100;
-            } else if (liftHs) {
-                lookPitch = typeof liftHs.lookPitch === 'number' ? liftHs.lookPitch : 1;
-                lookYaw = typeof liftHs.lookYaw === 'number' ? liftHs.lookYaw : 90;
-            }
+            if (liftHs && typeof liftHs.lookPitch === 'number') lookPitch = liftHs.lookPitch;
+            if (liftHs && typeof liftHs.lookYaw === 'number') lookYaw = liftHs.lookYaw;
         } else if (guidesCorridor && guides) {
             // Guide-us corridor 360 (0062)
             mediaUrl = guides.transitionImage || mediaUrl;
             sphereYaw = typeof guides.sphereYaw === 'number' ? guides.sphereYaw : sphereYaw;
-            if (nearLift) {
-                lookPitch = nearLift.pitch;
-                lookYaw = nearLift.yaw;
-            } else {
-                lookPitch = typeof guides.lookPitch === 'number' ? guides.lookPitch : lookPitch;
-                lookYaw = typeof guides.lookYaw === 'number' ? guides.lookYaw : lookYaw;
-            }
+            if (typeof guides.lookPitch === 'number') lookPitch = guides.lookPitch;
+            if (typeof guides.lookYaw === 'number') lookYaw = guides.lookYaw;
         } else if (chroArrived && chroArrow) {
             mediaUrl = chroArrow.transitionImage || mediaUrl;
             sphereYaw = typeof chroArrow.sphereYaw === 'number' ? chroArrow.sphereYaw : sphereYaw;
-            lookPitch = typeof chroArrow.lookPitch === 'number' ? chroArrow.lookPitch : lookPitch;
-            lookYaw = typeof chroArrow.lookYaw === 'number' ? chroArrow.lookYaw : lookYaw;
-            if (slideId === 'reception_who_play' || rightUnlocked) {
-                const focus = whoPlay || standee;
-                if (focus) {
-                    lookPitch = focus.pitch;
-                    lookYaw = focus.yaw;
-                }
-            } else if (chroPlay) {
-                lookPitch = chroPlay.pitch;
-                lookYaw = chroPlay.yaw;
-            }
+            if (typeof chroArrow.lookPitch === 'number') lookPitch = chroArrow.lookPitch;
+            if (typeof chroArrow.lookYaw === 'number') lookYaw = chroArrow.lookYaw;
         } else if (leftArrived && left) {
             mediaUrl = left.transitionImage || mediaUrl;
             sphereYaw = typeof left.sphereYaw === 'number' ? left.sphereYaw : sphereYaw;
-            lookPitch = typeof left.lookPitch === 'number' ? left.lookPitch : lookPitch;
-            lookYaw = typeof left.lookYaw === 'number' ? left.lookYaw : lookYaw;
-            if (chroUnlocked && !chroArrived && chroArrow) {
-                lookPitch = chroArrow.pitch;
-                lookYaw = chroArrow.yaw;
-            } else if (ceo) {
-                lookPitch = ceo.pitch;
-                lookYaw = ceo.yaw;
-            }
-        } else if (left) {
-            lookPitch = left.pitch;
-            lookYaw = left.yaw;
+            if (typeof left.lookPitch === 'number') lookPitch = left.lookPitch;
+            if (typeof left.lookYaw === 'number') lookYaw = left.lookYaw;
         }
 
-        // Guides arrow still on 60_D (before corridor / lift stills)
+        // Guides arrow still on 60_D — use that step's reveal rotation only
         if (vmvUnlocked && !guidesCorridor && !liftArea && !level2 && guides) {
             if (chroArrived && chroArrow) {
                 mediaUrl = chroArrow.transitionImage || mediaUrl;
                 sphereYaw = typeof chroArrow.sphereYaw === 'number' ? chroArrow.sphereYaw : sphereYaw;
             }
-            lookPitch = typeof guides.revealPitch === 'number' ? guides.revealPitch : guides.pitch;
-            lookYaw = typeof guides.revealYaw === 'number' ? guides.revealYaw : guides.yaw;
+            if (typeof guides.revealPitch === 'number') lookPitch = guides.revealPitch;
+            if (typeof guides.revealYaw === 'number') lookYaw = guides.revealYaw;
         }
 
         return { mediaType, mediaUrl, sphereYaw, lookPitch, lookYaw };
@@ -1586,35 +1569,12 @@ class WebXRApp {
         const posterHotspot = document.getElementById('vmv-poster-hotspot');
         if (posterHotspot) posterHotspot.hidden = true;
 
+        // 09–12 Timeline / People / Footprint / Scale → WIP placeholder
         overlay.hidden = false;
-        overlay.className = 'timeline-cinematic is-open';
+        overlay.className = 'timeline-cinematic is-open is-wip';
         document.body.classList.add('is-who-we-are-open');
         this.closeFlowNavigator();
-        overlay.querySelectorAll('.people-purpose-photo, .footprint-map').forEach((photo) => {
-            const path = photo.getAttribute('src') || '';
-            const bare = path.split('?')[0];
-            if (bare) photo.src = this.resolveMediaUrl(bare);
-        });
-        this.applyFootprintPins();
-
-        // Full timeline beats unlocked for static preview
-        overlay.classList.add(
-            'is-beat-1', 'is-beat-2', 'is-beat-3', 'is-beat-4',
-            'is-node-1', 'is-node-2', 'is-node-3', 'is-node-4',
-            'is-draw-4'
-        );
-        this._alignTimelineLineSoon();
-
-        if (mode === 'people') {
-            overlay.classList.add('is-people', 'is-people-beat-1', 'is-people-beat-2');
-        } else if (mode === 'footprint') {
-            overlay.classList.add('is-people', 'is-footprint', 'is-foot-out');
-            this._syncDevFootprintClass();
-        } else if (mode === 'scale') {
-            overlay.classList.add('is-people', 'is-footprint', 'is-scale');
-            this._runScaleImpactCounts();
-        }
-        // mode === 'timeline' keeps timeline stage only
+        this._syncDevFootprintClass();
     }
 
     syncDevTipPlacementSliders() {
@@ -2285,7 +2245,7 @@ class WebXRApp {
 
     persistAvatarImageSettings(id, {
         pitch, yaw, worldHeight, worldWidth, radius,
-        worldRot, worldRotX, worldRotZ, modelScale, offsetY
+        worldRot, worldRotX, worldRotZ, modelScale, offsetX, offsetY
     } = {}) {
         const scene = window.COURSE_DATA.scenes[this.currentSceneId];
         if (!scene || !scene.hotspots) return;
@@ -2302,6 +2262,7 @@ class WebXRApp {
             if (typeof worldRotX === 'number') h.worldRotX = worldRotX;
             if (typeof worldRotZ === 'number') h.worldRotZ = worldRotZ;
             if (typeof modelScale === 'number') h.modelScale = modelScale;
+            if (typeof offsetX === 'number') h.offsetX = offsetX;
             if (typeof offsetY === 'number') h.offsetY = offsetY;
         });
     }
@@ -2400,7 +2361,14 @@ class WebXRApp {
     refreshDevModelList() {
         const modelSelect = document.getElementById('dev-model-select');
         if (!modelSelect || !this.hotspots) return;
-        const list = (this.hotspots.hotspots || []).filter((h) => h.type === 'avatar' || h.glue);
+        // Prefer live hotspots; also include course-data avatars (e.g. VMV frame) for DEV
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+        const live = this.hotspots.hotspots || [];
+        const course = ((scene && scene.hotspots) || []).filter((h) => h.type === 'avatar' || h.glue);
+        const byId = new Map();
+        course.forEach((h) => byId.set(h.id, h));
+        live.filter((h) => h.type === 'avatar' || h.glue).forEach((h) => byId.set(h.id, h));
+        const list = Array.from(byId.values());
         const prev = modelSelect.value;
         modelSelect.innerHTML = '';
         if (!list.length) {
@@ -2420,7 +2388,10 @@ class WebXRApp {
                 : `${h.label || h.id} [${h.glue ? 'tablet' : 'image'}]`;
             modelSelect.appendChild(opt);
         });
-        const prefer = list.find((h) => h.model) || list[0];
+        const prefer = list.find((h) => h.id === 'vmv_board_frame')
+            || list.find((h) => h.wallMount || h.goldenFrame)
+            || list.find((h) => h.model)
+            || list[0];
         if (prev && list.some((h) => h.id === prev)) modelSelect.value = prev;
         else if (prefer) modelSelect.value = prefer.id;
     }
@@ -2467,6 +2438,108 @@ class WebXRApp {
         this.playTone(520, 'sine', 0.1);
     }
 
+    getFrameLookTargetId() {
+        if (!this.viewer) return null;
+        const selected = this.getSelectedModelHotspotId();
+        if (typeof this.viewer.findFrameLookAvatarId === 'function') {
+            return this.viewer.findFrameLookAvatarId(selected);
+        }
+        return selected;
+    }
+
+    applyDevFrameLook() {
+        if (!this.viewer) return;
+        const id = this.getFrameLookTargetId();
+        if (!id) return;
+        const metalEl = document.getElementById('dev-frame-metal');
+        const roughEl = document.getElementById('dev-frame-rough');
+        const emisEl = document.getElementById('dev-frame-emissive');
+        const wrapEl = document.getElementById('dev-frame-wrap');
+        const brightEl = document.getElementById('dev-poster-bright');
+        const frameMetalness = metalEl ? Number(metalEl.value) / 100 : 0.72;
+        const frameRoughness = roughEl ? Number(roughEl.value) / 100 : 0.42;
+        const frameEmissive = emisEl ? Number(emisEl.value) / 100 : 0.34;
+        const frameLightWrap = wrapEl ? Number(wrapEl.value) / 100 : 1.7;
+        const posterBrightness = brightEl ? Number(brightEl.value) / 100 : 1.25;
+
+        const setTxt = (elId, text) => {
+            const el = document.getElementById(elId);
+            if (el) el.textContent = text;
+        };
+        setTxt('dev-frame-metal-val', `${Math.round(frameMetalness * 100)}%`);
+        setTxt('dev-frame-rough-val', `${Math.round(frameRoughness * 100)}%`);
+        setTxt('dev-frame-emissive-val', `${Math.round(frameEmissive * 100)}%`);
+        setTxt('dev-frame-wrap-val', `${Math.round(frameLightWrap * 100)}%`);
+        setTxt('dev-poster-bright-val', `${Math.round(posterBrightness * 100)}%`);
+
+        const ok = this.viewer.setSceneAvatarFrameLook(id, {
+            frameMetalness, frameRoughness, frameEmissive, frameLightWrap, posterBrightness
+        });
+        if (!ok) return;
+        // Keep model dropdown on the frame so Copy values matches what you tuned
+        const modelSelect = document.getElementById('dev-model-select');
+        if (modelSelect && modelSelect.value !== id) {
+            const opt = Array.from(modelSelect.options || []).find((o) => o.value === id);
+            if (opt) modelSelect.value = id;
+        }
+        this.persistAvatarFrameLook(id, {
+            frameMetalness, frameRoughness, frameEmissive, frameLightWrap, posterBrightness
+        });
+        this.updateDevModelExport();
+    }
+
+    persistAvatarFrameLook(id, {
+        frameMetalness, frameRoughness, frameEmissive, frameLightWrap, posterBrightness
+    } = {}) {
+        const scene = window.COURSE_DATA.scenes[this.currentSceneId];
+        if (!scene || !scene.hotspots) return;
+        const source = scene.hotspots.find((h) => h.id === id);
+        const live = this.hotspots ? this.hotspots.getHotspotById(id) : null;
+        [source, live].forEach((h) => {
+            if (!h) return;
+            if (typeof frameMetalness === 'number') h.frameMetalness = frameMetalness;
+            if (typeof frameRoughness === 'number') h.frameRoughness = frameRoughness;
+            if (typeof frameEmissive === 'number') h.frameEmissive = frameEmissive;
+            if (typeof frameLightWrap === 'number') h.frameLightWrap = frameLightWrap;
+            if (typeof posterBrightness === 'number') h.posterBrightness = posterBrightness;
+        });
+    }
+
+    loadFrameLookIntoDevSliders() {
+        const id = this.getSelectedModelHotspotId();
+        const h = id && this.hotspots ? this.hotspots.getHotspotById(id) : null;
+        const s = id && this.viewer ? this.viewer.getSceneAvatarSettings(id) : null;
+        const pick = (key, fallback) => {
+            if (s && typeof s[key] === 'number') return s[key];
+            if (h && typeof h[key] === 'number') return h[key];
+            return fallback;
+        };
+        const metal = pick('frameMetalness', 0.72);
+        const rough = pick('frameRoughness', 0.42);
+        const emis = pick('frameEmissive', 0.34);
+        const wrap = pick('frameLightWrap', 1.7);
+        const bright = pick('posterBrightness', 1.25);
+        const metalEl = document.getElementById('dev-frame-metal');
+        const roughEl = document.getElementById('dev-frame-rough');
+        const emisEl = document.getElementById('dev-frame-emissive');
+        const wrapEl = document.getElementById('dev-frame-wrap');
+        const brightEl = document.getElementById('dev-poster-bright');
+        if (metalEl) metalEl.value = String(Math.round(metal * 100));
+        if (roughEl) roughEl.value = String(Math.round(rough * 100));
+        if (emisEl) emisEl.value = String(Math.round(emis * 100));
+        if (wrapEl) wrapEl.value = String(Math.round(wrap * 100));
+        if (brightEl) brightEl.value = String(Math.round(bright * 100));
+        const setTxt = (elId, text) => {
+            const el = document.getElementById(elId);
+            if (el) el.textContent = text;
+        };
+        setTxt('dev-frame-metal-val', `${Math.round(metal * 100)}%`);
+        setTxt('dev-frame-rough-val', `${Math.round(rough * 100)}%`);
+        setTxt('dev-frame-emissive-val', `${Math.round(emis * 100)}%`);
+        setTxt('dev-frame-wrap-val', `${Math.round(wrap * 100)}%`);
+        setTxt('dev-poster-bright-val', `${Math.round(bright * 100)}%`);
+    }
+
     updateDevModelExport() {
         const pre = document.getElementById('dev-model-export');
         if (!pre) return;
@@ -2480,6 +2553,7 @@ class WebXRApp {
         const pitch = (s && s.pitch) ?? h.pitch;
         const yaw = (s && s.yaw) ?? h.yaw;
         const radius = (s && s.radius) ?? h.radius ?? 345;
+        const offsetX = (s && s.offsetX) ?? h.offsetX ?? 0;
         const offsetY = (s && s.offsetY) ?? h.offsetY ?? 0;
         const worldHeight = (s && s.worldHeight) ?? h.worldHeight ?? 162;
         const worldWidth = (s && s.worldWidth) ?? h.worldWidth ?? Math.round(worldHeight * 0.35);
@@ -2487,19 +2561,30 @@ class WebXRApp {
         const worldRotX = (s && s.worldRotX) ?? h.worldRotX ?? 0;
         const worldRot = (s && s.worldRot) ?? h.worldRot ?? 0;
         const worldRotZ = (s && s.worldRotZ) ?? h.worldRotZ ?? 0;
+        const frameMetalness = (s && s.frameMetalness) ?? h.frameMetalness ?? 0.72;
+        const frameRoughness = (s && s.frameRoughness) ?? h.frameRoughness ?? 0.42;
+        const frameEmissive = (s && s.frameEmissive) ?? h.frameEmissive ?? 0.34;
+        const frameLightWrap = (s && s.frameLightWrap) ?? h.frameLightWrap ?? 1.7;
+        const posterBrightness = (s && s.posterBrightness) ?? h.posterBrightness ?? 1.25;
         pre.textContent =
             `id: ${id}\n` +
             `model: "${h && h.model ? h.model : ''}"\n` +
             `pitch: ${Math.round(pitch * 10) / 10}\n` +
             `yaw: ${Math.round(yaw * 10) / 10}\n` +
             `radius: ${Math.round(radius)}\n` +
+            `offsetX: ${Math.round(offsetX)}\n` +
             `offsetY: ${Math.round(offsetY)}\n` +
             `worldHeight: ${Math.round(worldHeight)}\n` +
             `worldWidth: ${Math.round(worldWidth)}\n` +
             `modelScale: ${Math.round(modelScale * 100) / 100}\n` +
             `worldRotX: ${Math.round(worldRotX)}\n` +
             `worldRot: ${Math.round(worldRot)}\n` +
-            `worldRotZ: ${Math.round(worldRotZ)}`;
+            `worldRotZ: ${Math.round(worldRotZ)}\n` +
+            `frameMetalness: ${Math.round(frameMetalness * 100) / 100}\n` +
+            `frameRoughness: ${Math.round(frameRoughness * 100) / 100}\n` +
+            `frameEmissive: ${Math.round(frameEmissive * 100) / 100}\n` +
+            `frameLightWrap: ${Math.round(frameLightWrap * 100) / 100}\n` +
+            `posterBrightness: ${Math.round(posterBrightness * 100) / 100}`;
     }
 
     getNameTagHotspotId() {
@@ -2758,6 +2843,7 @@ class WebXRApp {
         const heightEl = document.getElementById('dev-avatar-height');
         const widthEl = document.getElementById('dev-avatar-width');
         const radiusEl = document.getElementById('dev-avatar-radius');
+        const offsetXEl = document.getElementById('dev-avatar-offset-x');
         const offsetEl = document.getElementById('dev-avatar-offset-y');
         const rotEl = document.getElementById('dev-avatar-rot');
         const rotXEl = document.getElementById('dev-avatar-rot-x');
@@ -2778,6 +2864,7 @@ class WebXRApp {
         const worldHeight = pick('worldHeight', (h && h.worldHeight) || 162);
         const worldWidth = pick('worldWidth', (h && h.worldWidth) || Math.round(worldHeight * 0.35));
         const radius = pick('radius', (h && h.radius) || 345);
+        const offsetX = pick('offsetX', (h && h.offsetX) || 0);
         const offsetY = pick('offsetY', (h && h.offsetY) || 0);
         const worldRot = pick('worldRot', (h && h.worldRot) || 0);
         const worldRotX = pick('worldRotX', (h && h.worldRotX) || 0);
@@ -2789,6 +2876,7 @@ class WebXRApp {
         if (heightEl) heightEl.value = String(Math.round(worldHeight));
         if (widthEl) widthEl.value = String(Math.round(worldWidth));
         radiusEl.value = String(Math.round(radius));
+        if (offsetXEl) offsetXEl.value = String(Math.round(offsetX));
         if (offsetEl) offsetEl.value = String(Math.round(offsetY));
         if (rotEl) rotEl.value = String(Math.round(worldRot));
         if (rotXEl) rotXEl.value = String(Math.round(worldRotX));
@@ -2804,11 +2892,13 @@ class WebXRApp {
         setTxt('dev-avatar-height-val', String(Math.round(worldHeight)));
         setTxt('dev-avatar-width-val', String(Math.round(worldWidth)));
         setTxt('dev-avatar-radius-val', String(Math.round(radius)));
+        setTxt('dev-avatar-offset-x-val', String(Math.round(offsetX)));
         setTxt('dev-avatar-offset-y-val', String(Math.round(offsetY)));
         setTxt('dev-avatar-rot-val', `${Math.round(worldRot)}°`);
         setTxt('dev-avatar-rot-x-val', `${Math.round(worldRotX)}°`);
         setTxt('dev-avatar-rot-z-val', `${Math.round(worldRotZ)}°`);
         setTxt('dev-avatar-scale-val', `${Math.round(modelScale * 100)}%`);
+        this.loadFrameLookIntoDevSliders();
         this.updateDevModelExport();
     }
 
@@ -2870,21 +2960,36 @@ class WebXRApp {
         if (pitchVal) pitchVal.textContent = `${o.initialPitch}°`;
         if (yawVal) yawVal.textContent = `${o.initialYaw}°`;
         if (pre) {
+            const courseScene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+            const courseHs = (id) => ((courseScene && courseScene.hotspots) || []).find((x) => x.id === id) || null;
             const hotLines = hotspots.length
                 ? hotspots.map((h) => {
                     const live = this.hotspots.getHotspotById(h.id);
+                    const src = courseHs(h.id);
                     if (live && live.type === 'avatar') {
                         const s = this.viewer.getSceneAvatarSettings(h.id) || {};
                         const scale = typeof s.modelScale === 'number' ? s.modelScale : (live.modelScale || 1);
+                        const isFrame = !!(live.goldenFrame || (src && src.goldenFrame) || h.id === 'vmv_board_frame');
+                        const frameBits = isFrame
+                            ? (
+                                `, frameMetalness ${Math.round(((s.frameMetalness ?? live.frameMetalness ?? src?.frameMetalness ?? 0.72) * 100)) / 100}` +
+                                `, frameRoughness ${Math.round(((s.frameRoughness ?? live.frameRoughness ?? src?.frameRoughness ?? 0.42) * 100)) / 100}` +
+                                `, frameEmissive ${Math.round(((s.frameEmissive ?? live.frameEmissive ?? src?.frameEmissive ?? 0.34) * 100)) / 100}` +
+                                `, frameLightWrap ${Math.round(((s.frameLightWrap ?? live.frameLightWrap ?? src?.frameLightWrap ?? 1.7) * 100)) / 100}` +
+                                `, posterBrightness ${Math.round(((s.posterBrightness ?? live.posterBrightness ?? src?.posterBrightness ?? 1.25) * 100)) / 100}`
+                            )
+                            : '';
                         return (
                             `  - ${h.id}: pitch ${s.pitch ?? h.pitch}, yaw ${s.yaw ?? h.yaw}` +
                             `, radius ${Math.round(s.radius || live.radius || 345)}` +
+                            `, offsetX ${Math.round(typeof s.offsetX === 'number' ? s.offsetX : (live.offsetX || 0))}` +
                             `, offsetY ${Math.round(typeof s.offsetY === 'number' ? s.offsetY : (live.offsetY || 0))}` +
                             `, worldHeight ${Math.round(s.worldHeight || live.worldHeight || 162)}` +
                             `, modelScale ${Math.round(scale * 100) / 100}` +
                             `, worldRotX ${Math.round(typeof s.worldRotX === 'number' ? s.worldRotX : (live.worldRotX || 0))}` +
                             `, worldRot ${Math.round(typeof s.worldRot === 'number' ? s.worldRot : (live.worldRot || 0))}` +
-                            `, worldRotZ ${Math.round(typeof s.worldRotZ === 'number' ? s.worldRotZ : (live.worldRotZ || 0))}`
+                            `, worldRotZ ${Math.round(typeof s.worldRotZ === 'number' ? s.worldRotZ : (live.worldRotZ || 0))}` +
+                            frameBits
                         );
                     }
                     if (live && live.glue) {
@@ -2926,6 +3031,15 @@ class WebXRApp {
                         const aCount = typeof live.arrowCount === 'number' ? live.arrowCount : '';
                         const aCurve = typeof live.arrowCurve === 'number' ? live.arrowCurve : '';
                         const aSpacing = typeof live.arrowSpacing === 'number' ? live.arrowSpacing : '';
+                        const lp = typeof live.lookPitch === 'number'
+                            ? live.lookPitch
+                            : (src && typeof src.lookPitch === 'number' ? src.lookPitch : null);
+                        const ly = typeof live.lookYaw === 'number'
+                            ? live.lookYaw
+                            : (src && typeof src.lookYaw === 'number' ? src.lookYaw : null);
+                        const lookBits = (typeof lp === 'number' && typeof ly === 'number')
+                            ? `, lookPitch ${Math.round(lp)}, lookYaw ${Math.round(ly)}`
+                            : '';
                         return (
                             `  - ${h.id}: pitch ${h.pitch}, yaw ${h.yaw}` +
                             `, promptOffsetY ${Math.round(gap)}` +
@@ -2933,7 +3047,8 @@ class WebXRApp {
                             `, arrowYaw ${Math.round(aYaw)}` +
                             (live.arrowVersion === 'v2'
                                 ? `, arrowCount ${aCount || 6}, arrowCurve ${aCurve === '' ? 100 : aCurve}, arrowSpacing ${aSpacing === '' ? 1 : aSpacing}`
-                                : '')
+                                : '') +
+                            lookBits
                         );
                     }
                     return `  - ${h.id}: pitch ${h.pitch}, yaw ${h.yaw}`;
@@ -3078,13 +3193,14 @@ class WebXRApp {
                 if (h.id === 'next_reception_right') {
                     return { ...h, hidden: true, locked: true };
                 }
-                // Digital standee — after CHRO, through Who We Are (before guides corridor)
+                // Who We Are banner — keep visible once on CHRO 60_D (until guides / lift)
                 if (h.id === 'who_we_are_standee') {
                     return {
                         ...h,
-                        hidden: !this.receptionRightUnlocked
+                        hidden: !this.receptionChroArrived
                             || this.receptionGuidesCorridorArrived
                             || this.receptionLiftAreaArrived
+                            || this.receptionLevel2Active
                     };
                 }
                 // After Who We Are — arrow into guide-us corridor (0062)
@@ -3106,8 +3222,8 @@ class WebXRApp {
                             || this.receptionLiftUnlocked
                     };
                 }
-                // At near-lift — play affordance over in-sphere vmv_board
-                if (h.id === 'vision_mission_values') {
+                // Near-lift — photo frame + play affordance over VMV board
+                if (h.id === 'vmv_board_frame' || h.id === 'vision_mission_values') {
                     return {
                         ...h,
                         hidden: !this.receptionLiftAreaArrived || this.receptionLiftUnlocked
@@ -3157,11 +3273,6 @@ class WebXRApp {
                 // Outline corner overlay removed — portrait lives on standee Screen_2 only
                 return false;
             }
-            if (overlay.id === 'vmv_board') {
-                return this.receptionLiftAreaArrived
-                    && !this.receptionLiftUnlocked
-                    && !this.receptionLevel2Active;
-            }
             return true;
         });
     }
@@ -3195,23 +3306,21 @@ class WebXRApp {
                     sphereYaw: typeof scene.sphereYaw === 'number' ? scene.sphereYaw : 101
                 };
             }
-            // Near-lift 0063 · VMV
+            // Near-lift 0063 — screen 15 navigation-point rotation
             if (this.receptionLiftAreaArrived) {
                 const nearLift = (scene.hotspots || []).find((h) => h.id === 'near_lift_for_vmv');
-                const vmv = (scene.hotspots || []).find((h) => h.id === 'vision_mission_values');
                 return {
-                    pitch: vmv ? vmv.pitch : (nearLift && typeof nearLift.lookPitch === 'number' ? nearLift.lookPitch : -1),
-                    yaw: vmv ? vmv.yaw : (nearLift && typeof nearLift.lookYaw === 'number' ? nearLift.lookYaw : 100),
+                    pitch: (nearLift && typeof nearLift.lookPitch === 'number') ? nearLift.lookPitch : 0,
+                    yaw: (nearLift && typeof nearLift.lookYaw === 'number') ? nearLift.lookYaw : 128,
                     sphereYaw: typeof (nearLift && nearLift.sphereYaw) === 'number' ? nearLift.sphereYaw : 0
                 };
             }
-            // Guide-us corridor 0062
+            // Guide-us corridor 0062 — screen 14 navigation-point rotation
             if (this.receptionGuidesCorridorArrived) {
                 const guides = (scene.hotspots || []).find((h) => h.id === 'discover_what_guides');
-                const nearLift = (scene.hotspots || []).find((h) => h.id === 'near_lift_for_vmv');
                 return {
-                    pitch: nearLift ? nearLift.pitch : (guides && typeof guides.lookPitch === 'number' ? guides.lookPitch : -2),
-                    yaw: nearLift ? nearLift.yaw : (guides && typeof guides.lookYaw === 'number' ? guides.lookYaw : 40),
+                    pitch: (guides && typeof guides.lookPitch === 'number') ? guides.lookPitch : 0,
+                    yaw: (guides && typeof guides.lookYaw === 'number') ? guides.lookYaw : 263,
                     sphereYaw: typeof (guides && guides.sphereYaw) === 'number' ? guides.sphereYaw : 101
                 };
             }
@@ -3462,14 +3571,7 @@ class WebXRApp {
             if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
                 this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
             }
-            // Face the Who We Are standee
-            const play = (scene.hotspots || []).find((h) => h.id === 'reception_right_video');
-            if (play && this.viewer && typeof this.viewer.setLookAt === 'function') {
-                this.viewer.setLookAt(
-                    typeof play.pitch === 'number' ? play.pitch : -26,
-                    typeof play.yaw === 'number' ? play.yaw : 161
-                );
-            }
+            // Keep the user's last view rotation after closing the video — do not snap look
         }
         if (this.devPanelOpen) {
             this.refreshDevHotspotList();
@@ -3760,14 +3862,15 @@ class WebXRApp {
         this.receptionGuidesCorridorArrived = true;
         this.receptionRightArrived = true;
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
-        const nearLift = scene && (scene.hotspots || []).find((h) => h.id === 'near_lift_for_vmv');
+        const guides = scene && (scene.hotspots || []).find((h) => h.id === 'discover_what_guides');
         if (this.viewer && typeof this.viewer.setLookAt === 'function') {
+            // Arrival rotation from the navigation point only (not next arrow hotspot pitch/yaw)
             const pitch = typeof hotspot?.lookPitch === 'number'
                 ? hotspot.lookPitch
-                : (nearLift ? nearLift.pitch : -2);
+                : (guides && typeof guides.lookPitch === 'number' ? guides.lookPitch : 0);
             const yaw = typeof hotspot?.lookYaw === 'number'
                 ? hotspot.lookYaw
-                : (nearLift ? nearLift.yaw : 40);
+                : (guides && typeof guides.lookYaw === 'number' ? guides.lookYaw : 263);
             this.viewer.setLookAt(pitch, yaw);
         }
         if (scene && this.hotspots) {
@@ -3785,20 +3888,21 @@ class WebXRApp {
         this.hideReceptionTip();
     }
 
-    /** Show Vision / Mission / Values hotspot on near-lift 360 (0063). */
+    /** Show Vision, Mission & Values hotspot on near-lift 360 (0063). */
     revealLiftAreaForVmv(hotspot) {
         this.receptionGuidesCorridorArrived = true;
         this.receptionLiftAreaArrived = true;
         this.receptionRightArrived = true;
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
-        const vmv = scene && (scene.hotspots || []).find((h) => h.id === 'vision_mission_values');
+        const nearLift = scene && (scene.hotspots || []).find((h) => h.id === 'near_lift_for_vmv');
         if (this.viewer && typeof this.viewer.setLookAt === 'function') {
+            // Arrival rotation from the navigation point only
             const pitch = typeof hotspot?.lookPitch === 'number'
                 ? hotspot.lookPitch
-                : (vmv ? vmv.pitch : -1);
+                : (nearLift && typeof nearLift.lookPitch === 'number' ? nearLift.lookPitch : 0);
             const yaw = typeof hotspot?.lookYaw === 'number'
                 ? hotspot.lookYaw
-                : (vmv ? vmv.yaw : 100);
+                : (nearLift && typeof nearLift.lookYaw === 'number' ? nearLift.lookYaw : 128);
             this.viewer.setLookAt(pitch, yaw);
         }
         if (scene && this.hotspots) {
@@ -4207,6 +4311,7 @@ class WebXRApp {
         if (!overlay) return;
 
         this._clearTimelineBeats();
+        this._stopCinematicSpeech();
         this.hideReceptionTip();
         this.stopCeoIntroAudio();
         this.stopChroIntroAudio();
@@ -4226,36 +4331,17 @@ class WebXRApp {
         const posterHotspot = document.getElementById('vmv-poster-hotspot');
         if (posterHotspot) posterHotspot.hidden = true;
 
+        // 09–12 animations removed — show WIP, then bridge VO → continue journey
         overlay.hidden = false;
-        overlay.className = 'timeline-cinematic';
+        overlay.className = 'timeline-cinematic is-wip';
         document.body.classList.add('is-who-we-are-open');
         this.closeFlowNavigator();
-        this._alignTimelineLineSoon();
-        overlay.querySelectorAll('.people-purpose-photo, .footprint-map').forEach((photo) => {
-            const path = photo.getAttribute('src') || '';
-            const bare = path.split('?')[0];
-            if (bare) photo.src = this.resolveMediaUrl(bare);
-        });
-        this.applyFootprintPins();
-        requestAnimationFrame(() => {
-            overlay.classList.add('is-open');
-            this._alignTimelineLineSoon();
-        });
-
-        const beats = [
-            { at: 240, cls: 'is-beat-1 is-node-1' },
-            { at: 1500, cls: 'is-beat-2 is-node-2 is-draw-2' },
-            { at: 2800, cls: 'is-beat-3 is-node-3 is-draw-3' },
-            { at: 4100, cls: 'is-beat-4 is-node-4 is-draw-4' }
-        ];
-        beats.forEach(({ at, cls }) => {
-            const id = setTimeout(() => overlay.classList.add(...cls.split(' ')), at);
-            this._timelineBeatTimers.push(id);
-        });
+        this._syncDevFootprintClass();
+        requestAnimationFrame(() => overlay.classList.add('is-open'));
 
         this._speakCinematicLine(
-            "What began as a family-led vision in Riyadh, KSA, has grown into a company committed to improving patients' lives across the region. At Tabuk, that sense of responsibility continues to guide how we work — with care, integrity, and a focus on quality.",
-            () => this._revealPeoplePurposeScreen(overlay)
+            'You have now had a glimpse of who we are. Look around and follow the directional arrows to continue your learning journey!',
+            () => this._returnToWhoWeAreForVmvEntry()
         );
     }
 
@@ -4343,7 +4429,7 @@ class WebXRApp {
                 if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
                     this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
                 }
-                this._lookAtGuidesHotspotReveal(scene);
+                // Keep the user's last view — do not snap to guides reveal
             }
         }
         this.hideReceptionTip();
@@ -4512,10 +4598,17 @@ class WebXRApp {
         this.receptionLiftAreaArrived = false;
         this.hideTimelineCinematic({ restoreScene: true });
         if (this.currentSceneId !== 'reception') {
+            // Preserve look across scene reload
+            const keepPitch = this.viewer ? this.viewer.targetPitch : undefined;
+            const keepYaw = this.viewer ? this.viewer.targetYaw : undefined;
             this.goToScene('reception');
-            const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
-            // After scene settle, face the guides arrow
-            setTimeout(() => this._lookAtGuidesHotspotReveal(scene), 120);
+            if (this.viewer && typeof keepPitch === 'number' && typeof keepYaw === 'number') {
+                setTimeout(() => {
+                    if (typeof this.viewer.setLookAt === 'function') {
+                        this.viewer.setLookAt(keepPitch, keepYaw);
+                    }
+                }, 120);
+            }
         } else if (this.hotspots && window.COURSE_DATA) {
             const scene = window.COURSE_DATA.scenes.reception;
             if (scene) {
@@ -4523,7 +4616,7 @@ class WebXRApp {
                 if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
                     this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
                 }
-                this._lookAtGuidesHotspotReveal(scene);
+                // Keep the user's last view — do not snap to guides reveal
             }
         }
         this.hideReceptionTip();

@@ -705,9 +705,11 @@ class PanoramaViewer {
         return JSON.stringify([
             h.type, h.model || null, h.image || null, h.glue || null, h.anchor || null,
             h.pitch, h.yaw, h.radius, h.worldHeight, h.worldWidth, h.modelScale,
-            h.worldRot, h.worldRotX, h.worldRotZ, h.offsetY, !!h.flipX, !!h.lit,
-            !!h.metallicFrame, h.faceCamera !== false, !!h.compensateViewTilt,
-            h.displayImage || null
+            h.worldRot, h.worldRotX, h.worldRotZ, h.offsetX, h.offsetY, !!h.flipX, !!h.lit,
+            !!h.metallicFrame, !!h.goldenFrame, !!h.emissiveDisplay,
+            h.frameMetalness, h.frameRoughness, h.frameEmissive, h.frameLightWrap,
+            h.posterBrightness, h.faceCamera !== false, !!h.compensateViewTilt,
+            !!h.wallMount, h.displayImage || null
         ]);
     }
 
@@ -802,6 +804,8 @@ class PanoramaViewer {
             // Monitors / props: center on pitch/yaw. Avatars: feet on mark.
             anchor: data.anchor || (isGluedProp ? 'center' : 'feet'),
             worldRot: typeof data.worldRot === 'number' ? data.worldRot : 0,
+            offsetX: typeof data.offsetX === 'number' ? data.offsetX : 0,
+            offsetY: typeof data.offsetY === 'number' ? data.offsetY : 0,
             flipX: !!data.flipX,
             mesh
         };
@@ -871,6 +875,7 @@ class PanoramaViewer {
         pivot.rotation.order = 'YXZ';
         root.add(pivot);
 
+        const wallMount = !!data.wallMount;
         const entry = {
             id: data.id,
             pitch,
@@ -885,10 +890,13 @@ class PanoramaViewer {
             faceCamera: data.faceCamera !== false,
             // Counter object pitch so a standee looks upright when viewed front-on from center
             compensateViewTilt: !!data.compensateViewTilt,
+            // Wall posters: lookAt center + parent to sphere so they stay glued while looking around
+            wallMount,
             worldRot: typeof data.worldRot === 'number' ? data.worldRot : 0,
             worldRotX: typeof data.worldRotX === 'number' ? data.worldRotX : 0,
             worldRotZ: typeof data.worldRotZ === 'number' ? data.worldRotZ : 0,
             modelScale: typeof data.modelScale === 'number' ? data.modelScale : 1,
+            offsetX: typeof data.offsetX === 'number' ? data.offsetX : 0,
             offsetY: typeof data.offsetY === 'number' ? data.offsetY : 0,
             mesh: root,
             pivot,
@@ -897,7 +905,9 @@ class PanoramaViewer {
             baseModelHeight: 1
         };
 
-        this.scene.add(root);
+        // Parent wall mounts to the pano sphere so sphereYaw + look keep them on the wall
+        if (wallMount && this.sphere) this.sphere.add(root);
+        else this.scene.add(root);
         this._placeSceneAvatar(entry);
         this._sceneAvatars.push(entry);
 
@@ -917,7 +927,19 @@ class PanoramaViewer {
 
                 const forceLit = !!data.lit;
                 const metallicFrame = !!data.metallicFrame;
+                const goldenFrame = !!data.goldenFrame;
+                const emissiveDisplay = !!data.emissiveDisplay;
+                const hideGlass = data.hideGlass !== false;
                 entry.lit = forceLit;
+                entry.goldenFrame = goldenFrame;
+                entry.frameMetalness = typeof data.frameMetalness === 'number' ? data.frameMetalness : 0.72;
+                entry.frameRoughness = typeof data.frameRoughness === 'number' ? data.frameRoughness : 0.42;
+                entry.frameEmissive = typeof data.frameEmissive === 'number' ? data.frameEmissive : 0.34;
+                entry.frameLightWrap = typeof data.frameLightWrap === 'number' ? data.frameLightWrap : 1.7;
+                // LED/displayImage defaults to 1 (natural unlit); emissive paper can lift above 1
+                entry.posterBrightness = typeof data.posterBrightness === 'number'
+                    ? data.posterBrightness
+                    : (emissiveDisplay ? 1.25 : (data.displayImage || data.ledScreen ? 1 : 0.3));
                 model.traverse((child) => {
                     if (!child.isMesh) return;
                     child.frustumCulled = false;
@@ -925,10 +947,34 @@ class PanoramaViewer {
                     child.receiveShadow = false;
                     child.renderOrder = 10;
                     const meshHint = child.name || '';
+                    // Photo-frame plexiglass reads as a soft tilted glow plate — hide it
+                    if (hideGlass && /plexiglass|glass/i.test(meshHint)) {
+                        child.visible = false;
+                        return;
+                    }
+                    child.userData = child.userData || {};
+                    child.userData.vmvPaper = /paper/i.test(meshHint);
+                    child.userData.vmvGoldFrame = goldenFrame
+                        && /frame/i.test(meshHint)
+                        && !/wood|paper|plexiglass|glass/i.test(meshHint);
                     if (Array.isArray(child.material)) {
-                        child.material = child.material.map((m) => this._prepareAvatarMaterial(m, meshHint, { forceLit, metallicFrame }));
+                        child.material = child.material.map((m) => this._prepareAvatarMaterial(m, meshHint, {
+                            forceLit, metallicFrame, goldenFrame,
+                            frameMetalness: entry.frameMetalness,
+                            frameRoughness: entry.frameRoughness,
+                            frameEmissive: entry.frameEmissive
+                        }));
                     } else {
-                        child.material = this._prepareAvatarMaterial(child.material, meshHint, { forceLit, metallicFrame });
+                        child.material = this._prepareAvatarMaterial(child.material, meshHint, {
+                            forceLit, metallicFrame, goldenFrame,
+                            frameMetalness: entry.frameMetalness,
+                            frameRoughness: entry.frameRoughness,
+                            frameEmissive: entry.frameEmissive
+                        });
+                    }
+                    // Poster Paper — clear backlit print (not neon); readable on camera
+                    if (!data.displayImage && child.userData.vmvPaper) {
+                        child.material = this._paperToEmissive(child.material, entry.posterBrightness);
                     }
                 });
 
@@ -937,8 +983,20 @@ class PanoramaViewer {
                 this._fitAvatarModel(entry);
                 this._placeSceneAvatar(entry);
                 root.visible = !data.hidden;
+                // Re-apply authored frame/poster look after materials are ready
+                if (goldenFrame || entry.wallMount) {
+                    this.setSceneAvatarFrameLook(entry.id, {
+                        frameMetalness: entry.frameMetalness,
+                        frameRoughness: entry.frameRoughness,
+                        frameEmissive: entry.frameEmissive,
+                        frameLightWrap: entry.frameLightWrap,
+                        posterBrightness: entry.posterBrightness
+                    });
+                }
                 if (data.displayImage) {
-                    this._applyModelDisplayImage(model, data.displayImage);
+                    this._applyModelDisplayImage(model, data.displayImage, {
+                        flipX: !!data.flipX
+                    });
                 }
 
                 if (gltf.animations && gltf.animations.length) {
@@ -969,6 +1027,46 @@ class PanoramaViewer {
         return entry;
     }
 
+    /**
+     * Photo-frame Paper — MeshBasic white = same look as the source JPG
+     * (no cool tint / emissive bloom that shifts blues).
+     */
+    _paperToEmissive(mat, intensity = 1) {
+        if (!mat) return mat;
+        // Prefer authored albedo; fall back to emissiveMap from emissive screen GLBs
+        const map = mat.map || mat.emissiveMap || null;
+        if (map) {
+            if (THREE.LinearEncoding !== undefined) map.encoding = THREE.LinearEncoding;
+            if ('colorSpace' in map && THREE.NoColorSpace !== undefined) {
+                map.colorSpace = THREE.NoColorSpace;
+            } else if ('colorSpace' in map && THREE.LinearSRGBColorSpace !== undefined) {
+                map.colorSpace = THREE.LinearSRGBColorSpace;
+            }
+            map.generateMipmaps = true;
+            map.minFilter = THREE.LinearMipmapLinearFilter;
+            map.magFilter = THREE.LinearFilter;
+            if (this.renderer && this.renderer.capabilities) {
+                map.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+            }
+            map.needsUpdate = true;
+        }
+        // Brightness 1.0 = exact source; >1 soft lift without hue shift
+        const b = Math.max(0.5, Math.min(1.6, Number(intensity) || 1));
+        const paper = new THREE.MeshBasicMaterial({
+            name: mat.name || 'paper-display',
+            map,
+            color: new THREE.Color(b, b, b),
+            transparent: !!mat.transparent,
+            opacity: typeof mat.opacity === 'number' ? mat.opacity : 1,
+            side: THREE.DoubleSide,
+            depthTest: true,
+            depthWrite: true,
+            toneMapped: false
+        });
+        try { mat.dispose(); } catch (e) { /* ignore */ }
+        return paper;
+    }
+
     /** Read TEXCOORD_0 bounds so a full image can fit a cropped screen UV island. */
     _meshUvBounds(mesh) {
         if (!mesh || !mesh.geometry) return null;
@@ -993,28 +1091,40 @@ class PanoramaViewer {
     /**
      * Swap a GLB screen/display material map (e.g. standee Screen_2 → Who We Are portrait).
      * Fits the full image into the mesh UV island, then uses an unlit LED-style material
-     * so the panel stays bright regardless of scene lights.
+     * so the panel ignores scene lights. Optional brightness scales MeshBasic color.
+     * Paper posters use aspect-preserving "contain" so HD art is not stretched.
      */
-    _applyModelDisplayImage(model, imageUrl) {
+    _applyModelDisplayImage(model, imageUrl, opts = {}) {
         if (!model || !imageUrl || !this.textureLoader) return;
+        const flipX = !!opts.flipX;
         const url = this._resolveMediaUrl(imageUrl);
         this.textureLoader.load(
             url,
             (texture) => {
-                // Match GLTF UV orientation
+                // Match GLTF UV orientation + same linear/NoColorSpace path as flat image props
+                // (sRGB + NoToneMapping was darkening the standee poster)
                 texture.flipY = false;
                 texture.generateMipmaps = true;
                 texture.minFilter = THREE.LinearMipmapLinearFilter;
                 texture.magFilter = THREE.LinearFilter;
-                texture.wrapS = THREE.ClampToEdgeWrapping;
+                // Negative repeat needs RepeatWrapping (e.g. kiosk panel flipX)
+                texture.wrapS = flipX ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
                 texture.wrapT = THREE.ClampToEdgeWrapping;
                 if (this.renderer && this.renderer.capabilities) {
                     texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
                 }
-                if (THREE.sRGBEncoding !== undefined) texture.encoding = THREE.sRGBEncoding;
-                if ('colorSpace' in texture && THREE.SRGBColorSpace !== undefined) {
-                    texture.colorSpace = THREE.SRGBColorSpace;
+                if (THREE.LinearEncoding !== undefined) {
+                    texture.encoding = THREE.LinearEncoding;
                 }
+                if ('colorSpace' in texture && THREE.NoColorSpace !== undefined) {
+                    texture.colorSpace = THREE.NoColorSpace;
+                } else if ('colorSpace' in texture && THREE.LinearSRGBColorSpace !== undefined) {
+                    texture.colorSpace = THREE.LinearSRGBColorSpace;
+                }
+
+                const imgW = (texture.image && (texture.image.naturalWidth || texture.image.width)) || 1;
+                const imgH = (texture.image && (texture.image.naturalHeight || texture.image.height)) || 1;
+                const imgAspect = imgW / Math.max(1, imgH);
 
                 model.traverse((child) => {
                     if (!child.isMesh) return;
@@ -1022,34 +1132,78 @@ class PanoramaViewer {
                     const nextMats = mats.map((mat) => {
                         if (!mat) return mat;
                         const hint = `${mat.name || ''} ${child.name || ''}`;
-                        if (!/screen|display|monitor|lcd|panel/i.test(hint)) return mat;
+                        // Standee Screen_* / photo-frame Paper mesh
+                        if (!/screen|display|monitor|lcd|panel|paper/i.test(hint)) return mat;
 
-                        // Map full texture 0..1 into the mesh UV island (fixes side clipping)
+                        const isPaper = /paper/i.test(hint);
                         const bounds = this._meshUvBounds(child);
                         const tex = texture.clone();
                         tex.needsUpdate = true;
+                        if (flipX) tex.wrapS = THREE.RepeatWrapping;
+
                         if (bounds) {
-                            const ru = 1 / (bounds.uMax - bounds.uMin);
-                            const rv = 1 / (bounds.vMax - bounds.vMin);
-                            tex.repeat.set(ru, rv);
-                            tex.offset.set(-bounds.uMin * ru, -bounds.vMin * rv);
+                            const uSpan = bounds.uMax - bounds.uMin;
+                            const vSpan = bounds.vMax - bounds.vMin;
+                            if (isPaper) {
+                                // Contain: keep HD portrait aspect (no stretch into UV island)
+                                const uvAspect = uSpan / Math.max(1e-6, vSpan);
+                                let ru = 1 / uSpan;
+                                let rv = 1 / vSpan;
+                                let uOff = -bounds.uMin * ru;
+                                let vOff = -bounds.vMin * rv;
+                                if (imgAspect > uvAspect) {
+                                    // Image wider than UV — letterbox vertically
+                                    const scaleV = uvAspect / imgAspect;
+                                    rv *= scaleV;
+                                    vOff = -bounds.vMin * (1 / vSpan) + (1 - scaleV) * 0.5 * (1 / vSpan);
+                                } else {
+                                    // Image taller — pillarbox horizontally
+                                    const scaleU = imgAspect / uvAspect;
+                                    ru *= scaleU;
+                                    uOff = -bounds.uMin * (1 / uSpan) + (1 - scaleU) * 0.5 * (1 / uSpan);
+                                }
+                                if (flipX) {
+                                    // Mirror U across the fitted island
+                                    uOff = uOff + ru;
+                                    ru = -ru;
+                                }
+                                tex.repeat.set(ru, rv);
+                                tex.offset.set(uOff, vOff);
+                            } else {
+                                // Standee / kiosk screens: fill UV island
+                                let ru = 1 / uSpan;
+                                const rv = 1 / vSpan;
+                                let uOff = -bounds.uMin * ru;
+                                const vOff = -bounds.vMin * rv;
+                                if (flipX) {
+                                    uOff = bounds.uMax * ru;
+                                    ru = -ru;
+                                }
+                                tex.repeat.set(ru, rv);
+                                tex.offset.set(uOff, vOff);
+                            }
+                        } else if (flipX) {
+                            tex.repeat.x = -1;
+                            tex.offset.x = 1;
                         }
 
                         const hasAlpha = !!tex.format && tex.format !== THREE.RGBFormat;
                         const useAlpha = hasAlpha || /\.png(\?|$)/i.test(String(imageUrl));
 
-                        // LED panel: unlit MeshBasic — always bright, slight cool tint
+                        // Pure unlit white MeshBasic — no emissive, no brightness tint, no lights
                         const led = new THREE.MeshBasicMaterial({
-                            name: mat.name || 'led-screen',
+                            name: isPaper ? 'vmv-paper-display' : (mat.name || 'led-screen'),
                             map: tex,
-                            color: new THREE.Color(0xf4f8ff),
+                            color: 0xffffff,
                             transparent: useAlpha,
                             alphaTest: useAlpha ? 0.08 : 0,
                             depthWrite: !useAlpha,
                             depthTest: true,
-                            side: THREE.FrontSide,
+                            side: THREE.DoubleSide,
                             toneMapped: false
                         });
+                        if (isPaper) child.userData.vmvPaper = true;
+                        else child.userData.ledScreen = true;
                         try { mat.dispose(); } catch (e) { /* ignore */ }
                         return led;
                     });
@@ -1078,10 +1232,42 @@ class PanoramaViewer {
         const isCloth = /look|cloth|outfit|garment|shoe|avaturn_look|avaturn_shoes/i.test(nameHint);
         const isBody = /(^|[^a-z])body([^a-z]|$)|Body_Mesh/i.test(nameHint);
         const forceLit = !!opts.forceLit;
-        const useLit = forceLit || isCloth || isBody;
+        const isDisplayPanel = /screen|display|monitor|lcd|panel|paper/i.test(nameHint);
+        // Posters / LED panels stay unlit even when the chassis uses forceLit
+        const useLit = !isDisplayPanel && (forceLit || isCloth || isBody);
         const isTransparent = !!mat.transparent || opacity < 0.98
             || /eyelash|eyeao|hair|alpha/i.test(nameHint);
         const isHair = /hair/i.test(nameHint);
+
+        // Screen / poster: strip GLB emissive+clearcoat, MeshBasic + linear colors (no darkening)
+        if (isDisplayPanel) {
+            const panelMap = mat.map || mat.emissiveMap || map;
+            if (panelMap) {
+                if (THREE.LinearEncoding !== undefined) panelMap.encoding = THREE.LinearEncoding;
+                if ('colorSpace' in panelMap && THREE.NoColorSpace !== undefined) {
+                    panelMap.colorSpace = THREE.NoColorSpace;
+                } else if ('colorSpace' in panelMap && THREE.LinearSRGBColorSpace !== undefined) {
+                    panelMap.colorSpace = THREE.LinearSRGBColorSpace;
+                }
+                panelMap.needsUpdate = true;
+            }
+            const basicPanel = new THREE.MeshBasicMaterial({
+                name: mat.name || 'led-screen',
+                map: panelMap,
+                color: 0xffffff,
+                transparent: isTransparent,
+                opacity,
+                alphaTest,
+                side: THREE.DoubleSide,
+                depthTest: true,
+                depthWrite: !isTransparent,
+                toneMapped: false,
+                skinning: needsSkin,
+                morphTargets: needsMorph
+            });
+            try { mat.dispose(); } catch (e) { /* ignore */ }
+            return basicPanel;
+        }
 
         if (map) {
             if (THREE.sRGBEncoding !== undefined) map.encoding = THREE.sRGBEncoding;
@@ -1095,11 +1281,18 @@ class PanoramaViewer {
         // Body / cloth / shoes / lit props — keep lit PBR so all authored maps are used
         if (useLit) {
             const metallicFrame = !!opts.metallicFrame;
+            const goldenFrame = !!opts.goldenFrame;
+            // Only the Frame rim gets gold; Wood stays dark backing (avoids neon yellow slab)
+            const isGoldRim = goldenFrame && /frame/i.test(nameHint) && !/wood|paper|plexiglass|glass/i.test(nameHint);
             const isPropShell = forceLit && !isBody && !isCloth
-                && !/screen|display|monitor|lcd|panel/i.test(nameHint);
-            // Standee chassis: brushed metallic black, or acrylic charcoal lift for soft plastic
+                && !/screen|display|monitor|lcd|panel|paper|plexiglass|glass/i.test(nameHint);
+            // Standee chassis: brushed gold rim / black metal / acrylic charcoal
             if (isPropShell && mat.color) {
-                if (metallicFrame) {
+                if (isGoldRim) {
+                    mat.color.setRGB(0.72, 0.55, 0.22); // antique gold
+                } else if (goldenFrame && /wood/i.test(nameHint)) {
+                    mat.color.setRGB(0.12, 0.10, 0.08); // dark wood backing
+                } else if (metallicFrame) {
                     mat.color.setRGB(0.039, 0.039, 0.039); // ~#0a0a0a
                 } else {
                     const lum = mat.color.r * 0.2126 + mat.color.g * 0.7152 + mat.color.b * 0.0722;
@@ -1107,15 +1300,29 @@ class PanoramaViewer {
                 }
             }
             if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
-                // Skin / fabric should not read as metal; frame = metal black or soft acrylic
+                // Skin / fabric should not read as metal; frame = gold / black metal / soft acrylic
                 if (isPropShell) {
-                    if (metallicFrame) {
-                        // Drop acrylic PBR maps so forced black-metal values stick
+                    if (isGoldRim || metallicFrame) {
+                        // Drop acrylic PBR maps so forced metal values stick
                         mat.map = null;
                         mat.metalnessMap = null;
                         mat.roughnessMap = null;
-                        mat.metalness = 0.92;
-                        mat.roughness = 0.34;
+                        // Lower metal / higher rough = softer even gold (less one-sided specular)
+                        const fm = typeof opts.frameMetalness === 'number' ? opts.frameMetalness : 0.72;
+                        const fr = typeof opts.frameRoughness === 'number' ? opts.frameRoughness : 0.42;
+                        const fe = typeof opts.frameEmissive === 'number' ? opts.frameEmissive : 0.28;
+                        mat.metalness = isGoldRim ? fm : 0.92;
+                        mat.roughness = isGoldRim ? fr : 0.34;
+                        if (isGoldRim) {
+                            // Even soft gold fill — no bright edge / dark edge
+                            mat.emissive = new THREE.Color(0.28, 0.20, 0.06);
+                            mat.emissiveIntensity = fe;
+                        }
+                    } else if (goldenFrame && /wood/i.test(nameHint)) {
+                        mat.map = null;
+                        mat.metalness = 0.15;
+                        mat.roughness = 0.72;
+                        mat.emissiveIntensity = 0;
                     } else {
                         mat.metalness = 0.08;
                         mat.roughness = 0.38;
@@ -1127,7 +1334,7 @@ class PanoramaViewer {
                     mat.metalness = Math.min(typeof mat.metalness === 'number' ? mat.metalness : 0, 0.15);
                     mat.roughness = Math.max(typeof mat.roughness === 'number' ? mat.roughness : 0.75, 0.55);
                 }
-                mat.envMapIntensity = 0;
+                mat.envMapIntensity = isGoldRim ? 0.35 : 0;
                 mat.depthTest = true;
                 mat.depthWrite = !isTransparent;
                 mat.side = isTransparent || forceLit ? THREE.DoubleSide : (isBody ? THREE.DoubleSide : THREE.FrontSide);
@@ -1137,20 +1344,31 @@ class PanoramaViewer {
                 return mat;
             }
             const propColor = isPropShell
-                ? (metallicFrame
-                    ? new THREE.Color(0.039, 0.039, 0.039)
-                    : new THREE.Color(0.22, 0.23, 0.25))
+                ? (isGoldRim
+                    ? new THREE.Color(0.72, 0.55, 0.22)
+                    : (goldenFrame && /wood/i.test(nameHint)
+                        ? new THREE.Color(0.12, 0.10, 0.08)
+                        : (metallicFrame
+                            ? new THREE.Color(0.039, 0.039, 0.039)
+                            : new THREE.Color(0.22, 0.23, 0.25))))
                 : color;
-            const usePropMaps = !(isPropShell && metallicFrame);
+            const usePropMaps = !(isPropShell && (metallicFrame || isGoldRim || (goldenFrame && /wood/i.test(nameHint))));
+            const fm2 = typeof opts.frameMetalness === 'number' ? opts.frameMetalness : 0.72;
+            const fr2 = typeof opts.frameRoughness === 'number' ? opts.frameRoughness : 0.42;
+            const fe2 = typeof opts.frameEmissive === 'number' ? opts.frameEmissive : 0.28;
             const lit = new THREE.MeshStandardMaterial({
                 map: usePropMaps ? map : null,
                 color: propColor,
+                emissive: isGoldRim ? new THREE.Color(0.28, 0.20, 0.06) : new THREE.Color(0, 0, 0),
+                emissiveIntensity: isGoldRim ? fe2 : 0,
                 metalness: isPropShell
-                    ? (metallicFrame ? 0.92 : 0.08)
+                    ? (isGoldRim ? fm2 : (metallicFrame ? 0.92 : (goldenFrame && /wood/i.test(nameHint) ? 0.15 : 0.08)))
                     : (forceLit && !isBody ? 0.2 : 0),
                 roughness: isBody
                     ? 0.85
-                    : (isPropShell ? (metallicFrame ? 0.34 : 0.38) : (forceLit ? 0.55 : 0.78)),
+                    : (isPropShell
+                        ? (isGoldRim ? fr2 : (metallicFrame ? 0.34 : (goldenFrame && /wood/i.test(nameHint) ? 0.72 : 0.38)))
+                        : (forceLit ? 0.55 : 0.78)),
                 transparent: isTransparent,
                 opacity,
                 alphaTest: isTransparent ? Math.max(alphaTest, 0.12) : alphaTest,
@@ -1202,24 +1420,80 @@ class PanoramaViewer {
     /** Aim cloth/prop key/fill at the mesh so PBR shading stays on-character. */
     _aimAvatarLights(entry) {
         if (!entry || !entry.mesh || !this.avatarKeyLight) return;
-        const chest = entry.mesh.position.clone();
-        chest.y += (entry.height || 160) * 0.55;
+        // Always use WORLD position — wall mounts are parented to the sphere (local ≠ world)
+        entry.mesh.updateMatrixWorld(true);
+        const root = new THREE.Vector3();
+        entry.mesh.getWorldPosition(root);
+        const chest = root.clone();
+        chest.y += (entry.height || 160) * 0.35;
+
         this.avatarKeyLight.target.position.copy(chest);
         this.avatarKeyLight.target.updateMatrixWorld();
         if (this.avatarFillLight) {
             this.avatarFillLight.target.position.copy(chest);
             this.avatarFillLight.target.updateMatrixWorld();
         }
-        // Keep lights near the mesh so intensity doesn't fall off oddly
-        const root = entry.mesh.position;
-        this.avatarKeyLight.position.set(root.x + 55, root.y + 140, root.z + 85);
-        this.avatarFillLight.position.set(root.x - 70, root.y + 60, root.z - 50);
         if (this.avatarRimLight) {
             this.avatarRimLight.target.position.copy(chest);
             this.avatarRimLight.target.updateMatrixWorld();
-            this.avatarRimLight.position.set(root.x - 90, root.y + 100, root.z - 75);
         }
-        // Lit props (standee) — brighter fill + rim so metal/acrylic edges catch light
+
+        if (entry.wallMount) {
+            // Even wrap light — soft equal wash from front / left / right (no one-sided gold)
+            const toFrame = root.clone().normalize();
+            const worldUp = new THREE.Vector3(0, 1, 0);
+            let right = new THREE.Vector3().crossVectors(worldUp, toFrame);
+            if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+            else right.normalize();
+            const up = new THREE.Vector3().crossVectors(toFrame, right).normalize();
+            // Front-center key (low intensity), balanced left/right fills
+            this.avatarKeyLight.position.copy(root)
+                .addScaledVector(toFrame, -80)
+                .addScaledVector(up, 20);
+            if (this.avatarFillLight) {
+                this.avatarFillLight.position.copy(root)
+                    .addScaledVector(toFrame, -55)
+                    .addScaledVector(right, -55)
+                    .addScaledVector(up, 15);
+            }
+            if (this.avatarRimLight) {
+                this.avatarRimLight.position.copy(root)
+                    .addScaledVector(toFrame, -55)
+                    .addScaledVector(right, 55)
+                    .addScaledVector(up, 15);
+            }
+            const wrap = typeof entry.frameLightWrap === 'number' ? entry.frameLightWrap : 1.55;
+            if (this.avatarAmbient) {
+                this.avatarAmbient.intensity = wrap;
+                this.avatarAmbient.color.setHex(0xfff6e8);
+            }
+            if (this.avatarHemi) {
+                this.avatarHemi.intensity = wrap * 0.87;
+                this.avatarHemi.color.setHex(0xfff2e0);
+                this.avatarHemi.groundColor.setHex(0x3a3228);
+            }
+            // Matched low directionals so left/right gold rim stay even
+            const dirI = Math.max(0.35, wrap * 0.55);
+            this.avatarKeyLight.intensity = dirI;
+            this.avatarKeyLight.color.setHex(0xfff4e4);
+            if (this.avatarFillLight) {
+                this.avatarFillLight.intensity = dirI;
+                this.avatarFillLight.color.setHex(0xfff4e4);
+            }
+            if (this.avatarRimLight) {
+                this.avatarRimLight.intensity = dirI;
+                this.avatarRimLight.color.setHex(0xfff4e4);
+            }
+            return;
+        }
+
+        // Standing avatars / standees
+        this.avatarKeyLight.position.set(root.x + 55, root.y + 140, root.z + 85);
+        if (this.avatarFillLight) this.avatarFillLight.position.set(root.x - 70, root.y + 60, root.z - 50);
+        if (this.avatarRimLight) this.avatarRimLight.position.set(root.x - 90, root.y + 100, root.z - 75);
+        this.avatarKeyLight.color.setHex(0xfff5e8);
+        if (this.avatarFillLight) this.avatarFillLight.color.setHex(0xe8f0ff);
+        if (this.avatarRimLight) this.avatarRimLight.color.setHex(0xe8f2ff);
         if (entry.lit) {
             if (this.avatarAmbient) this.avatarAmbient.intensity = 0.95;
             if (this.avatarHemi) this.avatarHemi.intensity = 1.05;
@@ -1310,8 +1584,29 @@ class PanoramaViewer {
             pos.y += (entry.height || 150) * 0.48;
         }
 
-        if (typeof entry.offsetY === 'number') {
-            pos.y += entry.offsetY;
+        // Offset X = along wall horizontally (sphere tangent); Offset Y = world up
+        const ox = typeof entry.offsetX === 'number' ? entry.offsetX : 0;
+        const oy = typeof entry.offsetY === 'number' ? entry.offsetY : 0;
+        if (ox) {
+            const radial = pos.clone().normalize();
+            const worldUp = new THREE.Vector3(0, 1, 0);
+            const right = new THREE.Vector3().crossVectors(worldUp, radial);
+            if (right.lengthSq() > 1e-6) {
+                right.normalize();
+                pos.addScaledVector(right, ox);
+            }
+        }
+        if (oy) pos.y += oy;
+
+        // Sphere-parented wall mounts: store position in sphere-local space
+        if (entry.wallMount && entry.mesh.parent === this.sphere && this.sphere) {
+            const invYaw = -THREE.MathUtils.degToRad(this.sphereRotationY || 0);
+            const cos = Math.cos(invYaw);
+            const sin = Math.sin(invYaw);
+            const x = pos.x;
+            const z = pos.z;
+            pos.x = x * cos - z * sin;
+            pos.z = x * sin + z * cos;
         }
         entry.mesh.position.copy(pos);
 
@@ -1319,7 +1614,24 @@ class PanoramaViewer {
         const rotY = typeof entry.worldRot === 'number' ? entry.worldRot : 0;
         const rotZ = typeof entry.worldRotZ === 'number' ? entry.worldRotZ : 0;
 
-        if (entry.isModel) {
+        if (entry.isModel && entry.wallMount) {
+            // Glue to wall like screen overlays — always face sphere center from every look angle
+            entry.mesh.lookAt(0, 0, 0);
+            entry.mesh.rotateY(Math.PI);
+            if (entry.pivot) {
+                entry.pivot.rotation.order = 'YXZ';
+                entry.pivot.rotation.set(
+                    THREE.MathUtils.degToRad(rotX),
+                    THREE.MathUtils.degToRad(rotY),
+                    THREE.MathUtils.degToRad(rotZ)
+                );
+            } else {
+                if (rotX) entry.mesh.rotateX(THREE.MathUtils.degToRad(rotX));
+                if (rotY) entry.mesh.rotateY(THREE.MathUtils.degToRad(rotY));
+                if (rotZ) entry.mesh.rotateZ(THREE.MathUtils.degToRad(rotZ));
+            }
+            this._aimAvatarLights(entry);
+        } else if (entry.isModel) {
             // Avatars: yaw toward camera. Fixed props (faceCamera: false): worldRot = up-axis turn only.
             // compensateViewTilt: nudge Rot X by -pitch so front-on view isn't keystone-tilted.
             const faceCamera = entry.faceCamera !== false;
@@ -1359,7 +1671,7 @@ class PanoramaViewer {
     }
 
     setSceneAvatarSize(id, {
-        worldHeight, worldWidth, radius, worldRot, worldRotX, worldRotZ, modelScale, offsetY
+        worldHeight, worldWidth, radius, worldRot, worldRotX, worldRotZ, modelScale, offsetX, offsetY
     } = {}) {
         const entry = (this._sceneAvatars || []).find((a) => a.id === id);
         if (!entry || !entry.mesh) return false;
@@ -1375,6 +1687,7 @@ class PanoramaViewer {
         if (typeof worldRotX === 'number') entry.worldRotX = worldRotX;
         if (typeof worldRotZ === 'number') entry.worldRotZ = worldRotZ;
         if (typeof modelScale === 'number') entry.modelScale = modelScale;
+        if (typeof offsetX === 'number') entry.offsetX = offsetX;
         if (typeof offsetY === 'number') entry.offsetY = offsetY;
 
         if (entry.isModel) {
@@ -1424,9 +1737,120 @@ class PanoramaViewer {
             worldRotX: typeof entry.worldRotX === 'number' ? entry.worldRotX : 0,
             worldRotZ: typeof entry.worldRotZ === 'number' ? entry.worldRotZ : 0,
             modelScale: typeof entry.modelScale === 'number' ? entry.modelScale : 1,
+            offsetX: typeof entry.offsetX === 'number' ? entry.offsetX : 0,
             offsetY: typeof entry.offsetY === 'number' ? entry.offsetY : 0,
-            isModel: !!entry.isModel
+            frameMetalness: typeof entry.frameMetalness === 'number' ? entry.frameMetalness : 0.72,
+            frameRoughness: typeof entry.frameRoughness === 'number' ? entry.frameRoughness : 0.42,
+            frameEmissive: typeof entry.frameEmissive === 'number' ? entry.frameEmissive : 0.34,
+            frameLightWrap: typeof entry.frameLightWrap === 'number' ? entry.frameLightWrap : 1.7,
+            posterBrightness: typeof entry.posterBrightness === 'number' ? entry.posterBrightness : 1.25,
+            isModel: !!entry.isModel,
+            wallMount: !!entry.wallMount,
+            goldenFrame: !!entry.goldenFrame
         };
+    }
+
+    /** Prefer the live VMV photo-frame avatar for DEV look sliders. */
+    findFrameLookAvatarId(preferredId) {
+        const list = this._sceneAvatars || [];
+        if (preferredId) {
+            const hit = list.find((a) => a.id === preferredId && a.modelRoot);
+            if (hit && (hit.wallMount || hit.goldenFrame || hit.id === 'vmv_board_frame')) return hit.id;
+        }
+        const vmv = list.find((a) => a.id === 'vmv_board_frame' && a.modelRoot);
+        if (vmv) return vmv.id;
+        const tagged = list.find((a) => a.modelRoot && (a.wallMount || a.goldenFrame));
+        return tagged ? tagged.id : null;
+    }
+
+    /**
+     * Live-tune gold frame + poster backlight (DEV Frame / Poster Look panel).
+     */
+    setSceneAvatarFrameLook(id, {
+        frameMetalness, frameRoughness, frameEmissive, frameLightWrap, posterBrightness
+    } = {}) {
+        const resolvedId = this.findFrameLookAvatarId(id) || id;
+        const entry = (this._sceneAvatars || []).find((a) => a.id === resolvedId);
+        if (!entry || !entry.modelRoot) return false;
+        if (typeof frameMetalness === 'number') entry.frameMetalness = frameMetalness;
+        if (typeof frameRoughness === 'number') entry.frameRoughness = frameRoughness;
+        if (typeof frameEmissive === 'number') entry.frameEmissive = frameEmissive;
+        if (typeof frameLightWrap === 'number') entry.frameLightWrap = frameLightWrap;
+        if (typeof posterBrightness === 'number') entry.posterBrightness = posterBrightness;
+
+        const metal = typeof entry.frameMetalness === 'number' ? entry.frameMetalness : 0.72;
+        const rough = typeof entry.frameRoughness === 'number' ? entry.frameRoughness : 0.42;
+        const glow = typeof entry.frameEmissive === 'number' ? entry.frameEmissive : 0.34;
+        const bright = typeof entry.posterBrightness === 'number' ? entry.posterBrightness : 1.25;
+        const b = Math.max(0.5, Math.min(1.6, bright));
+
+        const eachMat = (child, fn) => {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((mat) => { if (mat) fn(mat); });
+        };
+
+        entry.modelRoot.traverse((child) => {
+            if (!child.isMesh || !child.material) return;
+            const hint = `${child.name || ''}`;
+            const matName = Array.isArray(child.material)
+                ? (child.material[0] && child.material[0].name) || ''
+                : (child.material && child.material.name) || '';
+            const isPaper = !!(child.userData && child.userData.vmvPaper)
+                || /paper|vmv-paper-display/i.test(`${hint} ${matName}`);
+            const isLed = !!(child.userData && child.userData.ledScreen)
+                || /screen|display|monitor|lcd|panel|led-screen/i.test(`${hint} ${matName}`);
+            const isGold = !!(child.userData && child.userData.vmvGoldFrame)
+                || (/frame/i.test(hint) && !/wood|paper|plexiglass|glass/i.test(hint));
+            if (/plexiglass|glass/i.test(hint)) return;
+
+            if (isPaper || isLed) {
+                // Keep posters / LED panels on MeshBasic (unlit); only tint brightness
+                eachMat(child, (mat) => {
+                    if (mat.isMeshBasicMaterial) {
+                        mat.color.setRGB(b, b, b);
+                        mat.toneMapped = false;
+                        mat.needsUpdate = true;
+                    } else if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
+                        // Convert any leftover lit poster to unlit
+                        const map = mat.map || null;
+                        const basic = new THREE.MeshBasicMaterial({
+                            name: mat.name || (isLed ? 'led-screen' : 'paper-display'),
+                            map,
+                            color: new THREE.Color(b, b, b),
+                            transparent: !!mat.transparent,
+                            opacity: typeof mat.opacity === 'number' ? mat.opacity : 1,
+                            side: THREE.FrontSide,
+                            depthTest: true,
+                            depthWrite: true,
+                            toneMapped: false
+                        });
+                        try { mat.dispose(); } catch (e) { /* ignore */ }
+                        if (Array.isArray(child.material)) {
+                            const idx = child.material.indexOf(mat);
+                            if (idx >= 0) child.material[idx] = basic;
+                        } else {
+                            child.material = basic;
+                        }
+                    }
+                });
+                return;
+            }
+            if (isGold) {
+                eachMat(child, (mat) => {
+                    if (!(mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial)) return;
+                    mat.metalness = metal;
+                    mat.roughness = rough;
+                    if (!mat.emissive) mat.emissive = new THREE.Color(0.28, 0.20, 0.06);
+                    else mat.emissive.setRGB(0.28, 0.20, 0.06);
+                    mat.emissiveIntensity = glow;
+                    mat.color.setRGB(0.72, 0.55, 0.22);
+                    mat.needsUpdate = true;
+                });
+            }
+        });
+
+        if (entry.wallMount) this._aimAvatarLights(entry);
+        return true;
     }
 
     setSceneAvatarHidden(id, hidden) {
@@ -1920,11 +2344,12 @@ class PanoramaViewer {
         if (this.gestures) {
             this.gestures.update(dt, !!(this.lipsync && this.lipsync.speaking), this.lipsync ? this.lipsync.level : 0);
         }
-        // Perspective widens avatars toward the screen edges; counter it so width stays constant
+        // Perspective widens standing avatars toward the screen edges; counter so width stays constant.
+        // Skip wall-mounted props (VMV frame etc.) — that X-scale squeeze looks like the board flattening.
         if (flatView) {
             const p = this._avatarCamPos || (this._avatarCamPos = new THREE.Vector3());
             avatars.forEach((entry) => {
-                if (!entry.isModel || !entry.mesh) return;
+                if (!entry.isModel || !entry.mesh || entry.wallMount) return;
                 p.copy(entry.mesh.position).applyMatrix4(this.camera.matrixWorldInverse);
                 if (p.z < 0) entry.mesh.scale.x = Math.max(0.6, Math.cos(Math.atan2(p.x, -p.z)));
             });

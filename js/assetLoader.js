@@ -27,9 +27,12 @@
         { url: 'assets/images/welcome_tip_avatar.png', type: 'image', label: 'Welcome guide PNG' },
         { url: 'assets/models/welcome_guide.glb', type: 'model', label: 'Welcome guide 3D' },
         { url: 'assets/models/digital_display_standee_sketchfab_export.glb', type: 'model', label: 'Digital display standee' },
+        { url: 'assets/models/electronic_kiosk.glb', type: 'model', label: 'Level 2 electronic kiosk' },
+        { url: 'assets/models/photo_frame.glb', type: 'model', label: 'VMV photo frame' },
         { url: 'assets/images/who_we_are_portrait.jpg', type: 'image', label: 'Who We Are portrait' },
-        // Level 2 standee portrait (shown with 57_D)
-        { url: 'assets/images/level2_standee_portrait.jpg', type: 'image', label: 'Level 2 standee portrait' },
+        // Level 2 kiosk portrait (shown with 57_D)
+        { url: 'assets/images/level2_standee_portrait.jpg', type: 'image', label: 'Level 2 kiosk portrait' },
+        { url: 'assets/images/vmv_iceberg_board_portrait.jpg', type: 'image', label: 'VMV iceberg portrait' },
         { url: 'assets/images/who_we_are_outline.png', type: 'image', label: 'Who We Are outline plate' },
         { url: 'assets/images/video_chro_welcome.png', type: 'image', label: 'CEO welcome portrait' },
         { url: 'assets/images/video_executive_welcome.png', type: 'image', label: 'CHRO welcome portrait' },

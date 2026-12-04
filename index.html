@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=22.12">
+    <link rel="stylesheet" href="css/style.css?v=22.20">
 </head>
 <body>
 
@@ -136,6 +136,46 @@
             </header>
             <div class="timeline-cinematic-popup-body level2-who-popup-body">
                 <img class="level2-who-map" src="assets/images/Scene 2/OurWorkInAction.png" alt="Tabuk Pharmaceuticals presence across the region">
+            </div>
+        </div>
+    </div>
+
+    <!-- Level 2 Product and Therapeutic Areas — anatomy TV popup -->
+    <div id="level2-product-overlay" class="timeline-cinematic level2-who-cinematic level2-product-cinematic" hidden>
+        <div class="timeline-cinematic-popup level2-who-popup level2-product-popup" role="dialog" aria-modal="true" aria-labelledby="level2-product-popup-title">
+            <header class="timeline-cinematic-popup-header">
+                <div class="timeline-cinematic-popup-brand" aria-label="Tabuk Pharmaceuticals">
+                    <img class="timeline-cinematic-popup-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="160" height="42">
+                    <div class="timeline-cinematic-popup-titles">
+                        <p id="level2-product-popup-title" class="timeline-cinematic-popup-title">Product and Therapeutic Areas</p>
+                        <p class="timeline-cinematic-popup-meta">Human anatomy systems &middot; Induction</p>
+                    </div>
+                </div>
+                <button type="button" id="level2-product-close" class="timeline-cinematic-close" aria-label="Close Product and Therapeutic Areas">&times;</button>
+            </header>
+            <div class="timeline-cinematic-popup-body level2-who-popup-body level2-product-popup-body">
+                <div class="level2-product-stage" id="level2-product-stage">
+                    <img class="level2-who-map level2-product-anatomy" src="assets/images/Scene 2/Interactive Human Anatomy Systems Infographic.png" alt="Interactive Human Anatomy Systems Infographic — Product and Therapeutic Areas" draggable="false">
+                    <!-- Hit panels aligned to the 6 category pills on the infographic -->
+                    <button type="button" class="level2-anatomy-hit" data-anatomy="cns" style="--ax:18%;--ay:6%;--aw:22.5%;--ah:11%;" aria-label="Central Nervous System">
+                        <span class="level2-anatomy-hit-label">Central Nervous System</span>
+                    </button>
+                    <button type="button" class="level2-anatomy-hit" data-anatomy="cardiovascular" style="--ax:15.5%;--ay:24.5%;--aw:20.5%;--ah:11.5%;" aria-label="Cardiovascular">
+                        <span class="level2-anatomy-hit-label">Cardiovascular</span>
+                    </button>
+                    <button type="button" class="level2-anatomy-hit" data-anatomy="musculoskeletal" style="--ax:14%;--ay:44%;--aw:21.5%;--ah:11.5%;" aria-label="Musculoskeletal">
+                        <span class="level2-anatomy-hit-label">Musculoskeletal</span>
+                    </button>
+                    <button type="button" class="level2-anatomy-hit" data-anatomy="infectious" style="--ax:17.5%;--ay:66.5%;--aw:20%;--ah:12.5%;" aria-label="Infectious Diseases">
+                        <span class="level2-anatomy-hit-label">Infectious Diseases</span>
+                    </button>
+                    <button type="button" class="level2-anatomy-hit" data-anatomy="respiratory" style="--ax:64%;--ay:21%;--aw:20%;--ah:11%;" aria-label="Respiratory">
+                        <span class="level2-anatomy-hit-label">Respiratory</span>
+                    </button>
+                    <button type="button" class="level2-anatomy-hit" data-anatomy="gi" style="--ax:65.5%;--ay:46%;--aw:19.5%;--ah:10%;" aria-label="GI and Diabetes">
+                        <span class="level2-anatomy-hit-label">GI &amp; Diabetes</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -465,8 +505,32 @@
                 style="--thumb: url('assets/images/Scene%202/CAM_20261110094133_0011_D.JPG'); --look-x: 58%; --look-y: 48%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">21 Hallway</span>
+                    <span class="scene-nav-name">22 Hallway</span>
                     <span class="scene-nav-sub">0011 · follow arrow</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen23"
+                style="--thumb: url('assets/images/Scene%202/CAM_20261110104633_0018_D.JPG'); --look-x: 50%; --look-y: 48%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">23 · 0018_D</span>
+                    <span class="scene-nav-sub">follow arrow</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen24"
+                style="--thumb: url('assets/images/Scene%202/CAM_20261110105727_0039_D.JPG'); --look-x: 50%; --look-y: 48%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">24 · 0039_D</span>
+                    <span class="scene-nav-sub">follow arrow</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen25"
+                style="--thumb: url('assets/images/Scene%202/CAM_20261110112239_0051_D.JPG'); --look-x: 50%; --look-y: 48%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">25 · 0051_D</span>
+                    <span class="scene-nav-sub">Product areas</span>
                 </span>
             </button>
         </div>
@@ -752,6 +816,47 @@
             <input type="range" id="dev-who-dim" min="0" max="70" step="1" value="36">
         </label>
 
+        <div class="dev-section-title">Product anatomy infographic</div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Opacity / transparency of the Product &amp; Therapeutic Areas TV image</p>
+        <label class="dev-orientation-label">
+            Image Opacity <strong id="dev-product-opacity-val">76%</strong>
+            <input type="range" id="dev-product-opacity" min="0" max="100" step="1" value="76">
+        </label>
+        <label class="dev-orientation-label">
+            Image Transparency <strong id="dev-product-transparency-val">24%</strong>
+            <input type="range" id="dev-product-transparency" min="0" max="100" step="1" value="24">
+        </label>
+        <button type="button" id="dev-product-opacity-reset" class="dev-secondary-btn">Reset opacity</button>
+        <p class="dev-space-hint" style="margin:12px 0 8px;opacity:0.75;">6 category hit panels — open Product popup, then pin each pill</p>
+        <label class="dev-orientation-label">
+            Anatomy hit
+            <select id="dev-anatomy-hit" class="dev-select">
+                <option value="cns">Central Nervous System</option>
+                <option value="cardiovascular">Cardiovascular</option>
+                <option value="musculoskeletal">Musculoskeletal</option>
+                <option value="infectious">Infectious Diseases</option>
+                <option value="respiratory">Respiratory</option>
+                <option value="gi">GI &amp; Diabetes</option>
+            </select>
+        </label>
+        <label class="dev-orientation-label">
+            Left <strong id="dev-anatomy-left-val">0%</strong>
+            <input type="range" id="dev-anatomy-left" min="0" max="95" step="0.5" value="5">
+        </label>
+        <label class="dev-orientation-label">
+            Top <strong id="dev-anatomy-top-val">0%</strong>
+            <input type="range" id="dev-anatomy-top" min="0" max="95" step="0.5" value="14">
+        </label>
+        <label class="dev-orientation-label">
+            Width <strong id="dev-anatomy-w-val">30%</strong>
+            <input type="range" id="dev-anatomy-w" min="8" max="50" step="0.5" value="30">
+        </label>
+        <label class="dev-orientation-label">
+            Height <strong id="dev-anatomy-h-val">10%</strong>
+            <input type="range" id="dev-anatomy-h" min="4" max="25" step="0.5" value="10">
+        </label>
+        <button type="button" id="dev-anatomy-copy" class="dev-secondary-btn">Copy all hit JSON</button>
+
         <div class="dev-section-title">Full flow · Prev / Next</div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">01 Approach → 32 Level 2 hallway · ← → when DEV open</p>
         <div class="dev-slide-label" id="dev-slide-label">Slide: —</div>
@@ -842,16 +947,16 @@ tipAvatar: —</pre>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=21.73"></script>
-    <script src="js/assetLoader.js?v=20.34"></script>
+    <script src="js/courseData.js?v=21.77"></script>
+    <script src="js/assetLoader.js?v=20.36"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
     <script src="js/viewer.js?v=21.11"></script>
-    <script src="js/hotspots.js?v=20.35"></script>
+    <script src="js/hotspots.js?v=20.36"></script>
     <script src="js/modal.js?v=15.1"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=41"></script>
-    <script src="js/app.js?v=21.61"></script>
+    <script src="js/app.js?v=21.68"></script>
 
 </body>
 </html>

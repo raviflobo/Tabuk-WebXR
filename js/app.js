@@ -62,7 +62,10 @@ class WebXRApp {
             { id: 'level2_screen19', label: '29 Level 2 · 18 lobby', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 19 } },
             { id: 'level2_screen20', label: '30 Level 2 · 19 Who We Are', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 20 } },
             { id: 'level2_screen21', label: '31 Level 2 · 20 reception', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 21 } },
-            { id: 'level2_screen22', label: '32 Level 2 · 21 hallway', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 22 } }
+            { id: 'level2_screen22', label: '32 Level 2 · 22 hallway', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 22 } },
+            { id: 'level2_screen23', label: '33 Level 2 · 23 · 0018_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 23 } },
+            { id: 'level2_screen24', label: '34 Level 2 · 24 · 0039_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 24 } },
+            { id: 'level2_screen25', label: '35 Level 2 · 25 Product areas · 0051_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 25 } }
         ];
         this.welcomePortalUnlocked = false;
         this._receptionTipTimer = null;
@@ -372,6 +375,10 @@ class WebXRApp {
         const level2WhoClose = document.getElementById('level2-who-close');
         if (level2WhoClose) {
             level2WhoClose.addEventListener('click', () => this.closeLevel2WhoWeArePopup());
+        }
+        const level2ProductClose = document.getElementById('level2-product-close');
+        if (level2ProductClose) {
+            level2ProductClose.addEventListener('click', () => this.closeLevel2ProductAreasPopup());
         }
 
         const valuesEntry = document.getElementById('values-entry-arrow');
@@ -992,6 +999,8 @@ class WebXRApp {
         this.bindDevSlideNav();
         this.bindDevFootprintPins();
         this.bindWhoWeAreBackdropDev();
+        this.bindProductAnatomyOpacityDev();
+        this.bindProductAnatomyHits();
     }
 
     /** DEV: live-tune Who We Are popup backdrop blur / dim over the 360. */
@@ -1015,6 +1024,205 @@ class WebXRApp {
         if (blurEl) blurEl.addEventListener('input', apply);
         if (dimEl) dimEl.addEventListener('input', apply);
         apply();
+    }
+
+    /** DEV: opacity / transparency for Product & Therapeutic Areas anatomy image. */
+    bindProductAnatomyOpacityDev() {
+        const opacityEl = document.getElementById('dev-product-opacity');
+        const transparencyEl = document.getElementById('dev-product-transparency');
+        const opacityVal = document.getElementById('dev-product-opacity-val');
+        const transparencyVal = document.getElementById('dev-product-transparency-val');
+        const resetBtn = document.getElementById('dev-product-opacity-reset');
+        if (!opacityEl && !transparencyEl) return;
+
+        this._productAnatomyOpacity = 76;
+        let syncing = false;
+
+        const apply = (opacityPct) => {
+            const pct = Math.max(0, Math.min(100, Math.round(Number(opacityPct) || 0)));
+            this._productAnatomyOpacity = pct;
+            const transparencyPct = 100 - pct;
+            document.documentElement.style.setProperty('--level2-product-opacity', String(pct / 100));
+
+            const img = document.querySelector('.level2-product-anatomy');
+            if (img) img.style.opacity = String(pct / 100);
+
+            if (opacityVal) opacityVal.textContent = `${pct}%`;
+            if (transparencyVal) transparencyVal.textContent = `${transparencyPct}%`;
+
+            syncing = true;
+            if (opacityEl && Number(opacityEl.value) !== pct) opacityEl.value = String(pct);
+            if (transparencyEl && Number(transparencyEl.value) !== transparencyPct) {
+                transparencyEl.value = String(transparencyPct);
+            }
+            syncing = false;
+        };
+
+        if (opacityEl) {
+            opacityEl.addEventListener('input', () => {
+                if (syncing) return;
+                apply(opacityEl.value);
+            });
+        }
+        if (transparencyEl) {
+            transparencyEl.addEventListener('input', () => {
+                if (syncing) return;
+                apply(100 - Number(transparencyEl.value));
+            });
+        }
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => apply(76));
+        }
+        apply(76);
+    }
+
+    /** Interactive hit panels over Product anatomy category pills. */
+    bindProductAnatomyHits() {
+        const stage = document.getElementById('level2-product-stage');
+        if (!stage || stage.dataset.hitsBound === '1') return;
+        stage.dataset.hitsBound = '1';
+
+        this._anatomyAreaLabels = {
+            cns: 'Central Nervous System',
+            cardiovascular: 'Cardiovascular',
+            musculoskeletal: 'Musculoskeletal',
+            infectious: 'Infectious Diseases',
+            respiratory: 'Respiratory',
+            gi: 'GI & Diabetes'
+        };
+
+        stage.addEventListener('click', (e) => {
+            const hit = e.target && e.target.closest ? e.target.closest('.level2-anatomy-hit') : null;
+            if (!hit || !stage.contains(hit)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            this.selectProductAnatomyArea(hit.getAttribute('data-anatomy'));
+        });
+
+        this.bindProductAnatomyHitsDev();
+    }
+
+    selectProductAnatomyArea(areaId) {
+        if (!areaId) return;
+        const stage = document.getElementById('level2-product-stage');
+        if (!stage) return;
+        stage.querySelectorAll('.level2-anatomy-hit').forEach((btn) => {
+            btn.classList.toggle('is-active', btn.getAttribute('data-anatomy') === areaId);
+        });
+        this._selectedAnatomyArea = areaId;
+        this.playTone(620, 'sine', 0.1);
+        const label = (this._anatomyAreaLabels && this._anatomyAreaLabels[areaId]) || areaId;
+        // Content panels per area can plug in here later
+        if (this.devPanelOpen) {
+            const sel = document.getElementById('dev-anatomy-hit');
+            if (sel) sel.value = areaId;
+            this._syncDevAnatomyHitSliders();
+        }
+        console.info('[Product anatomy]', label);
+    }
+
+    bindProductAnatomyHitsDev() {
+        const select = document.getElementById('dev-anatomy-hit');
+        const leftEl = document.getElementById('dev-anatomy-left');
+        const topEl = document.getElementById('dev-anatomy-top');
+        const wEl = document.getElementById('dev-anatomy-w');
+        const hEl = document.getElementById('dev-anatomy-h');
+        const leftVal = document.getElementById('dev-anatomy-left-val');
+        const topVal = document.getElementById('dev-anatomy-top-val');
+        const wVal = document.getElementById('dev-anatomy-w-val');
+        const hVal = document.getElementById('dev-anatomy-h-val');
+        const copyBtn = document.getElementById('dev-anatomy-copy');
+        if (!select) return;
+
+        const readHit = (id) => {
+            const hit = document.querySelector(`.level2-anatomy-hit[data-anatomy="${id}"]`);
+            if (!hit) return null;
+            const cs = hit.style;
+            const num = (v, fallback) => {
+                const n = parseFloat(String(v || '').replace('%', ''));
+                return Number.isFinite(n) ? n : fallback;
+            };
+            return {
+                left: num(cs.getPropertyValue('--ax') || hit.style.getPropertyValue('--ax'), 0),
+                top: num(cs.getPropertyValue('--ay') || hit.style.getPropertyValue('--ay'), 0),
+                w: num(cs.getPropertyValue('--aw') || hit.style.getPropertyValue('--aw'), 24),
+                h: num(cs.getPropertyValue('--ah') || hit.style.getPropertyValue('--ah'), 10)
+            };
+        };
+
+        const applyHit = (id, box) => {
+            const hit = document.querySelector(`.level2-anatomy-hit[data-anatomy="${id}"]`);
+            if (!hit || !box) return;
+            hit.style.setProperty('--ax', `${box.left}%`);
+            hit.style.setProperty('--ay', `${box.top}%`);
+            hit.style.setProperty('--aw', `${box.w}%`);
+            hit.style.setProperty('--ah', `${box.h}%`);
+        };
+
+        const fmtPct = (n) => {
+            const v = Math.round(Number(n) * 10) / 10;
+            return Number.isInteger(v) ? String(v) : v.toFixed(1);
+        };
+
+        this._syncDevAnatomyHitSliders = () => {
+            const id = select.value;
+            const box = readHit(id);
+            if (!box) return;
+            if (leftEl) leftEl.value = String(box.left);
+            if (topEl) topEl.value = String(box.top);
+            if (wEl) wEl.value = String(box.w);
+            if (hEl) hEl.value = String(box.h);
+            if (leftVal) leftVal.textContent = `${fmtPct(box.left)}%`;
+            if (topVal) topVal.textContent = `${fmtPct(box.top)}%`;
+            if (wVal) wVal.textContent = `${fmtPct(box.w)}%`;
+            if (hVal) hVal.textContent = `${fmtPct(box.h)}%`;
+        };
+
+        const onSlider = () => {
+            const id = select.value;
+            const box = {
+                left: leftEl ? Number(leftEl.value) : 0,
+                top: topEl ? Number(topEl.value) : 0,
+                w: wEl ? Number(wEl.value) : 24,
+                h: hEl ? Number(hEl.value) : 10
+            };
+            applyHit(id, box);
+            this._syncDevAnatomyHitSliders();
+        };
+
+        select.addEventListener('change', () => this._syncDevAnatomyHitSliders());
+        [leftEl, topEl, wEl, hEl].forEach((el) => {
+            if (el) el.addEventListener('input', onSlider);
+        });
+        if (copyBtn) {
+            copyBtn.addEventListener('click', async () => {
+                const payload = {};
+                const order = ['cns', 'cardiovascular', 'musculoskeletal', 'infectious', 'respiratory', 'gi'];
+                order.forEach((id) => {
+                    const box = readHit(id);
+                    if (!box) return;
+                    payload[id] = {
+                        left: Math.round(box.left * 10) / 10,
+                        top: Math.round(box.top * 10) / 10,
+                        width: Math.round(box.w * 10) / 10,
+                        height: Math.round(box.h * 10) / 10
+                    };
+                });
+                const text = JSON.stringify(payload, null, 2);
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(text);
+                    }
+                } catch (_) { /* ignore */ }
+                console.info('[Anatomy hits JSON]\n' + text);
+                this.playTone(520, 'sine', 0.08);
+                copyBtn.textContent = 'Copied JSON';
+                window.setTimeout(() => {
+                    copyBtn.textContent = 'Copy all hit JSON';
+                }, 1200);
+            });
+        }
+        this._syncDevAnatomyHitSliders();
     }
 
     /** Click-drag (and touch) to slide the Navigate thumbnail rail. */
@@ -1133,6 +1341,7 @@ class WebXRApp {
         }
         this.hideTimelineCinematic({ restoreScene: false });
         this.closeLevel2WhoWeArePopup({ restoreScene: false });
+        this.closeLevel2ProductAreasPopup({ restoreScene: false });
         if (window.modalManager && typeof window.modalManager.close === 'function') {
             window.modalManager.close();
         }
@@ -1262,7 +1471,10 @@ class WebXRApp {
             19: find('level2_follow_19'),
             20: find('level2_follow_20'),
             21: find('level2_follow_21'),
-            22: find('level2_follow_22')
+            22: find('level2_follow_22'),
+            23: find('level2_follow_23'),
+            24: find('level2_follow_24'),
+            25: find('level2_follow_25')
         };
         // 360 look for a Level 2 step = where that step's FAH/play hotspot shows
         const level2ShowByStep = {
@@ -1270,7 +1482,10 @@ class WebXRApp {
             19: find('level2_follow_20'),
             20: find('level2_follow_21'),
             21: find('level2_follow_22'),
-            22: find('level2_follow_next')
+            22: find('level2_follow_23'),
+            23: find('level2_follow_24'),
+            24: find('level2_follow_25'),
+            25: find('level2_product_areas')
         };
 
         let mediaType = 'image';
@@ -2279,6 +2494,7 @@ class WebXRApp {
         if (!panel) return;
         this.devPanelOpen = typeof forceState === 'boolean' ? forceState : !this.devPanelOpen;
         panel.style.display = this.devPanelOpen ? 'block' : 'none';
+        document.body.classList.toggle('is-dev-panel-open', !!this.devPanelOpen);
         if (this.devPanelOpen) {
             this.refreshDevHotspotList();
             this.refreshDevScreenOverlayList();
@@ -2289,6 +2505,7 @@ class WebXRApp {
             this.applyFootprintPins();
             this.applyDevPanelSide();
             this._updateDevSlideLabel();
+            if (typeof this._syncDevAnatomyHitSliders === 'function') this._syncDevAnatomyHitSliders();
         }
         // Re-apply gated overlays when leaving DEV (Who We Are vs VMV board)
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
@@ -3292,7 +3509,10 @@ class WebXRApp {
                     level2_who_we_are: 20,
                     level2_follow_21: 20,
                     level2_follow_22: 21,
-                    level2_follow_next: 22
+                    level2_follow_23: 22,
+                    level2_follow_24: 23,
+                    level2_follow_25: 24,
+                    level2_product_areas: 25
                 };
                 hotspotList = hotspotList.map((h) => {
                     if (h.id === 'welcome_guide' || h.id === 'welcome_guide_name') {
@@ -3445,7 +3665,9 @@ class WebXRApp {
                 if (h.id === 'level2_kiosk' || h.id === 'level2_standee'
                     || h.id === 'level2_follow_19' || h.id === 'level2_follow_20'
                     || h.id === 'level2_who_we_are' || h.id === 'level2_follow_21'
-                    || h.id === 'level2_follow_22' || h.id === 'level2_follow_next') {
+                    || h.id === 'level2_follow_22' || h.id === 'level2_follow_23'
+                    || h.id === 'level2_follow_24' || h.id === 'level2_follow_25'
+                    || h.id === 'level2_product_areas') {
                     return { ...h, hidden: true };
                 }
                 return { ...h };
@@ -3516,7 +3738,10 @@ class WebXRApp {
                         19: 'level2_follow_20',
                         20: 'level2_follow_21',
                         21: 'level2_follow_22',
-                        22: 'level2_follow_next'
+                        22: 'level2_follow_23',
+                        23: 'level2_follow_24',
+                        24: 'level2_follow_25',
+                        25: 'level2_product_areas'
                     }[step];
                     const showHs = (scene.hotspots || []).find((h) => h.id === showId);
                     return {
@@ -4014,7 +4239,10 @@ class WebXRApp {
                 19: 'level2_follow_20',
                 20: 'level2_follow_21',
                 21: 'level2_follow_22',
-                22: 'level2_follow_next'
+                22: 'level2_follow_23',
+                23: 'level2_follow_24',
+                24: 'level2_follow_25',
+                25: 'level2_product_areas'
             }[hotspot.arriveLevel2Step];
             const destShow = destShowId
                 ? (scene.hotspots || []).find((h) => h.id === destShowId)
@@ -4774,6 +5002,7 @@ class WebXRApp {
         this.receptionEntranceRightArrived = false;
         this.hideReceptionTip();
         this.closeLevel2WhoWeArePopup({ restoreScene: false });
+        this.closeLevel2ProductAreasPopup({ restoreScene: false });
 
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
         if (!scene || this.currentSceneId !== 'reception' || !this.hotspots) return;
@@ -4863,6 +5092,67 @@ class WebXRApp {
         }
     }
 
+    /** Level 2 Product and Therapeutic Areas — anatomy infographic on TV popup */
+    showLevel2ProductAreasPopup() {
+        const overlay = document.getElementById('level2-product-overlay');
+        if (!overlay) return;
+
+        this.hideReceptionTip();
+        this.closeFlowNavigator();
+        this.closeLevel2WhoWeArePopup({ restoreScene: false });
+
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        const hud = document.getElementById('hud-layer');
+        if (hotspotsLayer) hotspotsLayer.style.visibility = 'hidden';
+        if (hud) hud.style.visibility = 'hidden';
+        if (this.hotspots) this.hotspots.setHotspots([]);
+        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+            this.viewer.syncScreenOverlays([]);
+        }
+
+        overlay.hidden = false;
+        overlay.className = 'timeline-cinematic level2-who-cinematic level2-product-cinematic';
+        document.body.classList.add('is-who-we-are-open');
+        const img = overlay.querySelector('.level2-product-anatomy');
+        if (img) {
+            const pct = typeof this._productAnatomyOpacity === 'number' ? this._productAnatomyOpacity : 76;
+            img.style.opacity = String(pct / 100);
+        }
+        overlay.querySelectorAll('.level2-anatomy-hit.is-active').forEach((btn) => {
+            btn.classList.remove('is-active');
+        });
+        this._selectedAnatomyArea = null;
+        requestAnimationFrame(() => overlay.classList.add('is-open'));
+    }
+
+    closeLevel2ProductAreasPopup(options = {}) {
+        const restoreScene = options.restoreScene !== false;
+        const overlay = document.getElementById('level2-product-overlay');
+        if (overlay) {
+            overlay.className = 'timeline-cinematic level2-who-cinematic level2-product-cinematic';
+            overlay.hidden = true;
+        }
+        document.body.classList.remove('is-who-we-are-open');
+        if (!restoreScene) return;
+
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        const hud = document.getElementById('hud-layer');
+        if (hotspotsLayer) hotspotsLayer.style.visibility = '';
+        if (hud) hud.style.visibility = '';
+
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+        if (scene && this.hotspots) {
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+            }
+        }
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
+    }
+
     /** Level 2 CTA — drop onto exterior (screen 18 / 0005), not the 57_D kiosk */
     enterLevel2Reception() {
         this.receptionLevel2Active = true;
@@ -4879,6 +5169,7 @@ class WebXRApp {
         this.stopCeoIntroAudio();
         this.stopChroIntroAudio();
         this.closeLevel2WhoWeArePopup({ restoreScene: false });
+        this.closeLevel2ProductAreasPopup({ restoreScene: false });
 
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
         if (!scene || !this.viewer) {
@@ -5309,10 +5600,6 @@ class WebXRApp {
                 window.modalManager.showComplexModal(hotspot.modalId);
                 return;
             }
-            // Level 2 screen 22 — Follow the arrow with no destination yet
-            if (hotspot.id === 'level2_follow_next') {
-                return;
-            }
             // At lift area — open Vision → Mission → Values experience
             if (hotspot.id === 'vision_mission_values' || hotspot.openValuesExperience) {
                 this.hideReceptionTip();
@@ -5369,6 +5656,11 @@ class WebXRApp {
             // Level 2 screen 20 — Who We Are map popup
             if (hotspot.id === 'level2_who_we_are') {
                 this.showLevel2WhoWeArePopup();
+                return;
+            }
+            // Level 2 screen 25 — Product and Therapeutic Areas anatomy TV popup
+            if (hotspot.id === 'level2_product_areas') {
+                this.showLevel2ProductAreasPopup();
                 return;
             }
             if (!hotspot.modalId) return;

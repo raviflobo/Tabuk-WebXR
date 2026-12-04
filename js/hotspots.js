@@ -258,15 +258,27 @@ class HotspotManager {
                 // No glued TV (Who We Are) — white plate behind prompt TEXT only; icon sits above it
                 const needsWhitePlate = !!(data.playOnWhite && data.outlineHit);
                 if (needsWhitePlate) wrapper.classList.add('hotspot-monitor-has-plate');
-                // Navigate FAB compass, or default play triangle
-                const markerIcon = data.promptIcon === 'navigate'
-                    ? `<svg class="hotspot-play-icon hotspot-navigate-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${playFill}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                // Navigate compass, product grid, or default play triangle
+                let markerIcon;
+                if (data.promptIcon === 'navigate') {
+                    markerIcon = `<svg class="hotspot-play-icon hotspot-navigate-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${playFill}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="3"/>
                             <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
-                       </svg>`
-                    : `<svg class="hotspot-play-icon" viewBox="0 0 24 24" width="14" height="14" fill="${playFill}" aria-hidden="true">
+                       </svg>`;
+                } else if (data.promptIcon === 'product') {
+                    // Product / therapeutic areas — capsule + grid (matches play-white theme)
+                    markerIcon = `<svg class="hotspot-play-icon hotspot-product-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${playFill}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                            <path d="M14 17.5h7"/>
+                            <path d="M17.5 14v7"/>
+                       </svg>`;
+                } else {
+                    markerIcon = `<svg class="hotspot-play-icon" viewBox="0 0 24 24" width="14" height="14" fill="${playFill}" aria-hidden="true">
                             <path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/>
                        </svg>`;
+                }
                 const playBlock = `
                     <div class="hotspot-monitor-hit" aria-hidden="true">
                         <div class="hotspot-monitor-play${playClick}">
@@ -342,7 +354,15 @@ class HotspotManager {
             } else {
                 clickTarget.setAttribute('role', 'button');
                 clickTarget.setAttribute('tabindex', '0');
-                clickTarget.setAttribute('aria-label', data.label || (data.promptIcon === 'navigate' ? 'Navigate' : 'Play'));
+                clickTarget.setAttribute(
+                    'aria-label',
+                    data.label
+                        || (data.promptIcon === 'navigate'
+                            ? 'Navigate'
+                            : data.promptIcon === 'product'
+                                ? 'Product and Therapeutic Areas'
+                                : 'Play')
+                );
                 clickTarget.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') handleTrigger(e);
                 });

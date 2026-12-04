@@ -570,21 +570,84 @@ window.COURSE_DATA = {
                     arriveLevel2Step: 22
                 },
                 {
-                    // Screen 22 — Follow the arrow (no destination yet)
-                    id: "level2_follow_next",
+                    // Screen 22 → Follow the arrow → 23 (0018_D)
+                    id: "level2_follow_23",
                     type: "portal",
                     icon: "arrow",
-                    label: "22 Follow the arrow (TBD)",
+                    label: "22 → 23 Follow the arrow",
                     prompt: "Follow the arrow",
                     pitch: -23,
                     yaw: 273,
                     arrowYaw: 0,
                     promptOffsetY: 6,
                     arrowScale: 0.76,
+                    stayInScene: true,
+                    transitionImage: "assets/images/Scene 2/CAM_20261110104633_0018_D.JPG",
                     // 360 look where this hotspot shows (screen 22)
                     sphereYaw: 0,
                     lookPitch: 0,
-                    lookYaw: 271
+                    lookYaw: 271,
+                    arriveLevel2Step: 23
+                },
+                {
+                    // Screen 23 (0018_D) → Follow the arrow → 24 (0039_D)
+                    id: "level2_follow_24",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "23 → 24 Follow the arrow · 0018_D",
+                    prompt: "Follow the arrow",
+                    pitch: -11,
+                    yaw: 185,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.76,
+                    stayInScene: true,
+                    transitionImage: "assets/images/Scene 2/CAM_20261110105727_0039_D.JPG",
+                    // 360 look where this hotspot shows (screen 23)
+                    sphereYaw: 0,
+                    lookPitch: 0,
+                    lookYaw: 180,
+                    arriveLevel2Step: 24
+                },
+                {
+                    // Screen 24 (0039_D) → Follow the arrow → 25 (0051_D)
+                    id: "level2_follow_25",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "24 → 25 Follow the arrow · 0039_D",
+                    prompt: "Follow the arrow",
+                    pitch: -17,
+                    yaw: 185,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.76,
+                    stayInScene: true,
+                    transitionImage: "assets/images/Scene 2/CAM_20261110112239_0051_D.JPG",
+                    // 360 look where this hotspot shows (screen 24)
+                    sphereYaw: 0,
+                    lookPitch: -2,
+                    lookYaw: 188,
+                    arriveLevel2Step: 25
+                },
+                {
+                    // Screen 25 (0051_D) — Product and Therapeutic Areas interactive
+                    id: "level2_product_areas",
+                    type: "modal",
+                    icon: "monitor",
+                    promptIcon: "product",
+                    hideLabel: true,
+                    label: "25 Product and Therapeutic Areas",
+                    prompt: "Product and Therapeutic Areas",
+                    pitch: -17,
+                    yaw: 95,
+                    playOffsetY: 0,
+                    promptWidth: 220,
+                    playOnWhite: true,
+                    outlineHit: true,
+                    // 360 look where this hotspot shows (screen 25)
+                    sphereYaw: 0,
+                    lookPitch: 0,
+                    lookYaw: 98
                 }
             ]
         },

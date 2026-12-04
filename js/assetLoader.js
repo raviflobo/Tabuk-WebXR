@@ -21,7 +21,11 @@
         { url: 'assets/images/Scene 2/CAM_20261110094031_0009_D.JPG', type: 'image', label: 'Level 2 screen 20 lounge' },
         { url: 'assets/images/Scene 2/CAM_20261110094114_0010_D.JPG', type: 'image', label: 'Level 2 screen 21 reception' },
         { url: 'assets/images/Scene 2/CAM_20261110094133_0011_D.JPG', type: 'image', label: 'Level 2 screen 22 hallway' },
+        { url: 'assets/images/Scene 2/CAM_20261110104633_0018_D.JPG', type: 'image', label: 'Level 2 screen 23 · 0018_D' },
+        { url: 'assets/images/Scene 2/CAM_20261110105727_0039_D.JPG', type: 'image', label: 'Level 2 screen 24 · 0039_D' },
+        { url: 'assets/images/Scene 2/CAM_20261110112239_0051_D.JPG', type: 'image', label: 'Level 2 screen 25 · 0051_D' },
         { url: 'assets/images/Scene 2/OurWorkInAction.png', type: 'image', label: 'Level 2 Who We Are map' },
+        { url: 'assets/images/Scene 2/Interactive Human Anatomy Systems Infographic.png', type: 'image', label: 'Level 2 Product anatomy TV' },
         { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'CEO TV panel' },
         // Preloaded as a blob so seeking always works (no HTTP Range support needed)
         { url: 'assets/video/Video1.mp4', type: 'video', label: 'CEO welcome video' },

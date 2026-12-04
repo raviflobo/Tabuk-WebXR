@@ -401,11 +401,11 @@ window.COURSE_DATA = {
                     arriveReceptionRightFromVmv: true
                 },
                 {
-                    // On 0059_D entrance right — Main entrance → Level 2 exterior (0005)
+                    // On 0059_D entrance right — Main entrance → Level 2 reception (57_D kiosk)
                     id: "follow_to_level2_reception",
                     type: "portal",
                     icon: "arrow",
-                    label: "Main entrance → Level 2 exterior",
+                    label: "Main entrance → Level 2 reception",
                     prompt: "Main entrance",
                     pitch: -23,
                     yaw: 156,
@@ -413,8 +413,7 @@ window.COURSE_DATA = {
                     promptOffsetY: 6,
                     arrowScale: 0.98,
                     stayInScene: true,
-                    transitionImage: "assets/images/Scene 2/CAM_20261110093554_0005_D.JPG",
-                    // Level 2 starts on exterior — look matches 18 FAH show view
+                    // Level 2 starts on 57_D with kiosk — media loaded in enterLevel2Reception
                     arriveLevel2Reception: true
                 },
                 {
@@ -645,6 +644,22 @@ window.COURSE_DATA = {
                     playOnWhite: true,
                     outlineHit: true,
                     // 360 look where this hotspot shows (screen 25)
+                    sphereYaw: 0,
+                    lookPitch: 0,
+                    lookYaw: 98
+                },
+                {
+                    // After Product/Therapeutic close — Follow the arrow (no next scene yet)
+                    id: "level2_follow_hq",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "25 Follow the arrow",
+                    prompt: "Follow the arrow",
+                    pitch: -32,
+                    yaw: 148,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.76,
                     sphereYaw: 0,
                     lookPitch: 0,
                     lookYaw: 98

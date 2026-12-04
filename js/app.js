@@ -26,6 +26,7 @@ class WebXRApp {
         this.receptionEntranceRightArrived = false;
         this.receptionLevel2Active = false;
         this.receptionLevel2Step = 0;
+        this.receptionLevel2ProductDone = false;
         this._flowNavLevel = 1;
         this._devSlideIndex = -1;
         this._devModelPlaceMode = false;
@@ -394,16 +395,53 @@ class WebXRApp {
             posterHotspot.addEventListener('click', () => this.openValuesExperienceFromPoster());
         }
 
-        // Fullscreen toggle
+        // Fullscreen toggle — fixed FAB stays on every screen (including popups)
         const fsBtn = document.getElementById('btn-toggle-fullscreen');
         if (fsBtn) {
+            const syncFullscreenUi = () => {
+                const active = !!(
+                    document.fullscreenElement
+                    || document.webkitFullscreenElement
+                    || document.msFullscreenElement
+                );
+                fsBtn.classList.toggle('is-fullscreen', active);
+                fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                fsBtn.title = active ? 'Exit Fullscreen' : 'Enter Fullscreen';
+                fsBtn.setAttribute('aria-label', active ? 'Exit Fullscreen' : 'Enter Fullscreen');
+                const enterIcon = fsBtn.querySelector('.fullscreen-fab-enter');
+                const exitIcon = fsBtn.querySelector('.fullscreen-fab-exit');
+                if (enterIcon) enterIcon.hidden = active;
+                if (exitIcon) exitIcon.hidden = !active;
+            };
+
             fsBtn.addEventListener('click', () => {
-                if (!document.fullscreenElement) {
-                    document.documentElement.requestFullscreen().catch(() => {});
+                const active = !!(
+                    document.fullscreenElement
+                    || document.webkitFullscreenElement
+                    || document.msFullscreenElement
+                );
+                const root = document.documentElement;
+                if (!active) {
+                    const req = root.requestFullscreen
+                        || root.webkitRequestFullscreen
+                        || root.msRequestFullscreen;
+                    if (typeof req === 'function') {
+                        Promise.resolve(req.call(root)).catch(() => {});
+                    }
                 } else {
-                    document.exitFullscreen().catch(() => {});
+                    const exit = document.exitFullscreen
+                        || document.webkitExitFullscreen
+                        || document.msExitFullscreen;
+                    if (typeof exit === 'function') {
+                        Promise.resolve(exit.call(document)).catch(() => {});
+                    }
                 }
             });
+
+            document.addEventListener('fullscreenchange', syncFullscreenUi);
+            document.addEventListener('webkitfullscreenchange', syncFullscreenUi);
+            document.addEventListener('MSFullscreenChange', syncFullscreenUi);
+            syncFullscreenUi();
         }
 
         // Audio toggle
@@ -1385,8 +1423,9 @@ class WebXRApp {
             targetFov: this.viewer.maxFov,
             loop: opts.loop !== false,
             keepLookDuringFade: true,
-            // Hard cut avoids dissolve races that left the sphere stuck at opacity 0
-            hardCut: opts.hardCut !== false
+            // Crossfade between Level 2 / card 360 swaps (safe dissolve with opacity restore)
+            hardCut: opts.hardCut === true,
+            dissolveDuration: typeof opts.dissolveDuration === 'number' ? opts.dissolveDuration : 750
         };
         // Invalidate reception flow cache so later sync can restore Level 2 still
         this._flowMediaKey = null;
@@ -2038,6 +2077,9 @@ class WebXRApp {
             : false;
         if (typeof gates.level2 === 'boolean') this.receptionLevel2Active = gates.level2;
         this.receptionLevel2Step = typeof gates.level2Step === 'number' ? gates.level2Step : 0;
+        this.receptionLevel2ProductDone = typeof gates.level2ProductDone === 'boolean'
+            ? gates.level2ProductDone
+            : false;
 
         // Always restore correct 360 media + look for this gate set
         this._syncReceptionFlowMedia(gates, opts);
@@ -2237,7 +2279,8 @@ class WebXRApp {
             returnFromVmv: !!this.receptionReturnFromVmv,
             entranceRight: !!this.receptionEntranceRightArrived,
             level2: !!this.receptionLevel2Active,
-            level2Step: typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0
+            level2Step: typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0,
+            level2ProductDone: !!this.receptionLevel2ProductDone
         };
     }
 
@@ -2353,6 +2396,9 @@ class WebXRApp {
                 : false;
             if (typeof gates.level2 === 'boolean') this.receptionLevel2Active = gates.level2;
             this.receptionLevel2Step = typeof gates.level2Step === 'number' ? gates.level2Step : 0;
+            this.receptionLevel2ProductDone = typeof gates.level2ProductDone === 'boolean'
+                ? gates.level2ProductDone
+                : false;
         }
         const alreadyThere = this.currentSceneId === sceneId;
         if (!alreadyThere) {
@@ -4179,6 +4225,13 @@ class WebXRApp {
                     if (h.id === 'level2_kiosk' || h.id === 'level2_standee') {
                         return { ...h, hidden: step !== 0 };
                     }
+                    // After Product/Therapeutic close — Follow the arrow to Riyadh HQ
+                    if (h.id === 'level2_follow_hq') {
+                        return {
+                            ...h,
+                            hidden: step !== 25 || !this.receptionLevel2ProductDone
+                        };
+                    }
                     if (Object.prototype.hasOwnProperty.call(level2TourIds, h.id)) {
                         return { ...h, hidden: level2TourIds[h.id] !== step };
                     }
@@ -4323,7 +4376,7 @@ class WebXRApp {
                     || h.id === 'level2_who_we_are' || h.id === 'level2_follow_21'
                     || h.id === 'level2_follow_22' || h.id === 'level2_follow_23'
                     || h.id === 'level2_follow_24' || h.id === 'level2_follow_25'
-                    || h.id === 'level2_product_areas') {
+                    || h.id === 'level2_product_areas' || h.id === 'level2_follow_hq') {
                     return { ...h, hidden: true };
                 }
                 return { ...h };
@@ -5489,15 +5542,22 @@ class WebXRApp {
         }
 
         // Scene Card (frosted card in bottom right) — hide on intro screens
+        // Level 2 Product close shows a custom exit card on reception step 25
         const isIntroScene = scene.id === 'welcome' || scene.id === 'approach' || scene.id === 'reception';
-        if (scene.cardText && !isIntroScene) {
+        if (scene.id === 'reception'
+            && this.receptionLevel2Active
+            && this.receptionLevel2ProductDone
+            && this.receptionLevel2Step === 25) {
+            this.showLevel2ProductExitCard();
+        } else if (scene.cardText && !isIntroScene) {
             const lines = scene.cardText.split('\n');
+            sceneCard.className = 'scene-info-card';
             sceneCard.innerHTML = `
                 <div class="card-headline">${lines[0]}</div>
                 <div class="card-subline">${lines[1] || ''}</div>
             `;
             sceneCard.style.display = 'block';
-        } else {
+        } else if (sceneCard) {
             sceneCard.style.display = 'none';
         }
 
@@ -5558,6 +5618,7 @@ class WebXRApp {
             this.receptionEntranceRightArrived = false;
             this.receptionLevel2Active = false;
             this.receptionLevel2Step = 0;
+            this.receptionLevel2ProductDone = false;
         }
 
         // Welcome / ENTER TABUK screen narration
@@ -5763,6 +5824,12 @@ class WebXRApp {
         }
         this._activeTherapeuticArea = null;
 
+        // Hide exit card while the infographic is open
+        const sceneCard = document.getElementById('scene-info-card');
+        if (sceneCard) {
+            sceneCard.style.display = 'none';
+        }
+
         const hotspotsLayer = document.getElementById('hotspots-layer');
         const hud = document.getElementById('hud-layer');
         if (hotspotsLayer) hotspotsLayer.style.visibility = 'hidden';
@@ -5804,6 +5871,9 @@ class WebXRApp {
         if (!therapeuticOpen) document.body.classList.remove('is-who-we-are-open');
         if (!restoreScene) return;
 
+        // Closing the infographic unlocks Follow the arrow + bottom-right exit copy
+        this.receptionLevel2ProductDone = true;
+
         const hotspotsLayer = document.getElementById('hotspots-layer');
         const hud = document.getElementById('hud-layer');
         if (hotspotsLayer) hotspotsLayer.style.visibility = '';
@@ -5816,16 +5886,37 @@ class WebXRApp {
                 this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
             }
         }
+        this.showLevel2ProductExitCard();
         if (this.devPanelOpen) {
             this.refreshDevHotspotList();
             this.refreshDevScreenOverlayList();
         }
     }
 
-    /** Level 2 CTA — drop onto exterior (screen 18 / 0005), not the 57_D kiosk */
+    /** Bottom-right frosted card after Product/Therapeutic close on screen 25 */
+    showLevel2ProductExitCard() {
+        const sceneCard = document.getElementById('scene-info-card');
+        if (!sceneCard) return;
+        if (!this.receptionLevel2Active
+            || !this.receptionLevel2ProductDone
+            || this.receptionLevel2Step !== 25) {
+            sceneCard.style.display = 'none';
+            sceneCard.innerHTML = '';
+            return;
+        }
+        sceneCard.className = 'scene-info-card';
+        sceneCard.innerHTML = `
+            <div class="card-headline">Behind every medicine are the people who make it possible.</div>
+            <div class="card-subline">Next stop: Riyadh Headquarters</div>
+        `;
+        sceneCard.style.display = 'block';
+    }
+
+    /** Level 2 CTA — drop onto 57_D reception with Level 2 kiosk / standee */
     enterLevel2Reception() {
         this.receptionLevel2Active = true;
-        this.receptionLevel2Step = 18;
+        this.receptionLevel2Step = 0;
+        this.receptionLevel2ProductDone = false;
         this.receptionLiftUnlocked = true;
         this.receptionLiftAreaArrived = true;
         this.receptionReturnFromVmv = false;
@@ -5839,6 +5930,11 @@ class WebXRApp {
         this.stopChroIntroAudio();
         this.closeLevel2WhoWeArePopup({ restoreScene: false });
         this.closeLevel2ProductAreasPopup({ restoreScene: false });
+        const exitCard = document.getElementById('scene-info-card');
+        if (exitCard) {
+            exitCard.style.display = 'none';
+            exitCard.innerHTML = '';
+        }
 
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
         if (!scene || !this.viewer) {
@@ -5849,24 +5945,16 @@ class WebXRApp {
         this.currentSceneId = 'reception';
         this.visitedScenes.add('reception');
 
-        // Exterior 0005 — media from entry portal; look where screen 18 FAH shows
-        const entry = (scene.hotspots || []).find((h) => h.id === 'level2_kiosk');
-        const showHs = (scene.hotspots || []).find((h) => h.id === 'level2_follow_19');
-        const lookPitch = showHs && typeof showHs.lookPitch === 'number' ? showHs.lookPitch : 0;
-        const lookYaw = showHs && typeof showHs.lookYaw === 'number' ? showHs.lookYaw : 75;
-        const sphereYaw = showHs && typeof showHs.sphereYaw === 'number' ? showHs.sphereYaw : 0;
-        const mediaUrl = (entry && entry.transitionImage)
-            || 'assets/images/Scene 2/CAM_20261110093554_0005_D.JPG';
+        // 57_D + kiosk reveal look (pitch/yaw from level2_kiosk)
+        const { pitch: lookPitch, yaw: lookYaw, sphereYaw } = this._sceneOrientation(scene);
+        const mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.JPG';
 
         if (this.viewer && typeof this.viewer.preloadTexture === 'function') {
             this.viewer.preloadTexture(mediaUrl);
         }
 
         this.viewer.setMinZoom();
-        const onReceptionReady = () => {
-            this.revealLevel2Step(18);
-            this._applySceneMediaReady(scene);
-        };
+        const onReceptionReady = () => this._applySceneMediaReady(scene);
         const receptionOpts = {
             sphereYaw,
             targetPitch: lookPitch,
@@ -5879,6 +5967,7 @@ class WebXRApp {
             this.viewer.loadTexture(mediaUrl, onReceptionReady, receptionOpts);
         }
 
+        // Keep Navigate / flow media signature in sync with 57_D Level 2
         const resolved = (this.assets && typeof this.assets.getUrl === 'function')
             ? this.assets.getUrl(mediaUrl)
             : mediaUrl;
@@ -5887,7 +5976,7 @@ class WebXRApp {
         this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
 
         this._finishSceneUI(scene);
-        this.hideGuideCharacter(true);
+        this.hideGuideCharacter(false);
     }
 
     /** Hide / show Tariq 3D guide + name tag (HTML pin + GLB) */

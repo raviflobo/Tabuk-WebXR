@@ -408,12 +408,17 @@ class PanoramaViewer {
         const blendMs = Math.max(280, Number(duration) || 900);
         const nextSphereYaw = typeof sphereYaw === 'number' ? sphereYaw : this.sphereRotationY;
 
+        // If sphere was left invisible, snap opaque so the freeze-frame fade is visible
+        if (this.sphere.material.opacity < 0.99) {
+            this._finishSphereOpaque();
+        }
+
         // Freeze outgoing panorama at the pose the user is currently seeing
         const outMat = new THREE.MeshBasicMaterial({
             map: oldMap || null,
             color: 0xffffff,
             transparent: true,
-            opacity: Math.max(0.001, this.sphere.material.opacity || 1),
+            opacity: 1,
             depthWrite: false,
             depthTest: false,
             blending: THREE.NormalBlending,
@@ -689,6 +694,7 @@ class PanoramaViewer {
         const targetFov = typeof options.targetFov === 'number' ? options.targetFov : null;
         const keepLookDuringFade = !!options.keepLookDuringFade;
         const hardCut = !!options.hardCut;
+        const dissolveDuration = typeof options.dissolveDuration === 'number' ? options.dissolveDuration : 900;
         const loadId = ++this._mediaLoadSeq;
 
         this.preloadTexture(imageUrl)
@@ -717,7 +723,7 @@ class PanoramaViewer {
                         targetPitch: keepLookDuringFade ? null : targetPitch,
                         targetYaw: keepLookDuringFade ? null : targetYaw,
                         targetFov,
-                        duration: 900
+                        duration: dissolveDuration
                     });
                 }
                 if (loadId !== this._mediaLoadSeq) return;
@@ -2133,6 +2139,7 @@ class PanoramaViewer {
         const targetFov = typeof options.targetFov === 'number' ? options.targetFov : null;
         const keepLookDuringFade = !!options.keepLookDuringFade;
         const hardCut = !!options.hardCut;
+        const dissolveDuration = typeof options.dissolveDuration === 'number' ? options.dissolveDuration : 900;
         const loadId = ++this._mediaLoadSeq;
 
         this.preloadVideo(videoUrl, {
@@ -2162,7 +2169,7 @@ class PanoramaViewer {
                         targetPitch: keepLookDuringFade ? null : targetPitch,
                         targetYaw: keepLookDuringFade ? null : targetYaw,
                         targetFov,
-                        duration: 900
+                        duration: dissolveDuration
                     });
                 }
                 if (loadId !== this._mediaLoadSeq) return;

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=22.20">
+    <link rel="stylesheet" href="css/style.css?v=22.51">
 </head>
 <body>
 
@@ -155,28 +155,99 @@
             </header>
             <div class="timeline-cinematic-popup-body level2-who-popup-body level2-product-popup-body">
                 <div class="level2-product-stage" id="level2-product-stage">
-                    <img class="level2-who-map level2-product-anatomy" src="assets/images/Scene 2/Interactive Human Anatomy Systems Infographic.png" alt="Interactive Human Anatomy Systems Infographic — Product and Therapeutic Areas" draggable="false">
-                    <!-- Hit panels aligned to the 6 category pills on the infographic -->
-                    <button type="button" class="level2-anatomy-hit" data-anatomy="cns" style="--ax:18%;--ay:6%;--aw:22.5%;--ah:11%;" aria-label="Central Nervous System">
-                        <span class="level2-anatomy-hit-label">Central Nervous System</span>
-                    </button>
-                    <button type="button" class="level2-anatomy-hit" data-anatomy="cardiovascular" style="--ax:15.5%;--ay:24.5%;--aw:20.5%;--ah:11.5%;" aria-label="Cardiovascular">
-                        <span class="level2-anatomy-hit-label">Cardiovascular</span>
-                    </button>
-                    <button type="button" class="level2-anatomy-hit" data-anatomy="musculoskeletal" style="--ax:14%;--ay:44%;--aw:21.5%;--ah:11.5%;" aria-label="Musculoskeletal">
-                        <span class="level2-anatomy-hit-label">Musculoskeletal</span>
-                    </button>
-                    <button type="button" class="level2-anatomy-hit" data-anatomy="infectious" style="--ax:17.5%;--ay:66.5%;--aw:20%;--ah:12.5%;" aria-label="Infectious Diseases">
-                        <span class="level2-anatomy-hit-label">Infectious Diseases</span>
-                    </button>
-                    <button type="button" class="level2-anatomy-hit" data-anatomy="respiratory" style="--ax:64%;--ay:21%;--aw:20%;--ah:11%;" aria-label="Respiratory">
-                        <span class="level2-anatomy-hit-label">Respiratory</span>
-                    </button>
-                    <button type="button" class="level2-anatomy-hit" data-anatomy="gi" style="--ax:65.5%;--ay:46%;--aw:19.5%;--ah:10%;" aria-label="GI and Diabetes">
-                        <span class="level2-anatomy-hit-label">GI &amp; Diabetes</span>
-                    </button>
+                    <img class="level2-who-map level2-product-anatomy" src="assets/images/Scene 2/Human/Full Body.png" alt="Human anatomy — Product and Therapeutic Areas" draggable="false">
+                    <svg class="level2-anatomy-connectors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        <line class="level2-anatomy-line" data-anatomy="cns" x1="0" y1="0" x2="0" y2="0"></line>
+                        <line class="level2-anatomy-line" data-anatomy="cardiovascular" x1="0" y1="0" x2="0" y2="0"></line>
+                        <line class="level2-anatomy-line" data-anatomy="musculoskeletal" x1="0" y1="0" x2="0" y2="0"></line>
+                        <line class="level2-anatomy-line" data-anatomy="infectious" x1="0" y1="0" x2="0" y2="0"></line>
+                        <line class="level2-anatomy-line" data-anatomy="respiratory" x1="0" y1="0" x2="0" y2="0"></line>
+                        <line class="level2-anatomy-line" data-anatomy="gi" x1="0" y1="0" x2="0" y2="0"></line>
+                    </svg>
+
+                    <!-- Left column pills → body pin -->
+                    <div class="level2-anatomy-hotspot is-left" data-anatomy="cns" data-side="left" style="--ax:16%;--ay:10%;--ah:6%;--px:49%;--py:8.5%;--accent:#1e5bb8;">
+                        <button type="button" class="level2-anatomy-hit" aria-label="Central Nervous System">
+                            <span class="level2-anatomy-hit-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M9.5 3.2c.7-1 2-1.6 3.4-1.4 1.5.2 2.7 1.3 3.1 2.7.9-.4 2-.2 2.7.5.8.8 1 2.1.5 3.1 1 .6 1.6 1.7 1.5 2.9-.1 1.3-.9 2.4-2.1 2.9.2 1.1-.2 2.3-1.1 3-.9.7-2.1.8-3.1.4-.4 1-1.3 1.8-2.4 2-.1.7-.5 1.4-1.1 1.8-.8.6-1.9.6-2.7.1-.5 1.1-1.7 1.8-2.9 1.7-1.4-.1-2.5-1.1-2.9-2.4-.9.2-1.9-.1-2.5-.8-.8-.8-1-2.1-.4-3.1C.8 14.4.4 13 .7 11.7c.3-1.2 1.2-2.1 2.4-2.4C2.8 8.4 3 7.1 3.8 6.3c.7-.7 1.8-.9 2.7-.5.3-1.3 1.4-2.3 2.8-2.5.1 0 .1 0 .2-.1z"/></svg>
+                            </span>
+                            <span class="level2-anatomy-hit-label">Central Nervous System</span>
+                        </button>
+                        <span class="level2-anatomy-pin" aria-hidden="true"></span>
+                    </div>
+                    <div class="level2-anatomy-hotspot is-left" data-anatomy="cardiovascular" data-side="left" style="--ax:13.5%;--ay:27%;--ah:6%;--px:50%;--py:29.5%;--accent:#c62828;">
+                        <button type="button" class="level2-anatomy-hit" aria-label="Cardiovascular">
+                            <span class="level2-anatomy-hit-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            </span>
+                            <span class="level2-anatomy-hit-label">Cardiovascular</span>
+                        </button>
+                        <span class="level2-anatomy-pin" aria-hidden="true"></span>
+                    </div>
+                    <div class="level2-anatomy-hotspot is-left" data-anatomy="musculoskeletal" data-side="left" style="--ax:13%;--ay:45.5%;--ah:6%;--px:42%;--py:43.5%;--accent:#e67e22;">
+                        <button type="button" class="level2-anatomy-hit" aria-label="Musculoskeletal">
+                            <span class="level2-anatomy-hit-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M7.5 2h2v3.1l1.2 1.2 1.8-1.8V2h2v3.6l-2.5 2.5 1.4 1.4L15 8.4V5h2v4.1l-2.3 2.3 1.4 1.4L18 10.9V8h2v3.6l-3.1 3.1 1.4 1.4L21 13.7V17h-2v-1.6l-2.1 2.1-1.4-1.4 1.8-1.8-1.4-1.4-2.1 2.1V19h-2v-3.1l-1.2-1.2-1.8 1.8V19h-2v-3.6l2.5-2.5-1.4-1.4L6 12.6V16H4v-4.1l3.1-3.1-1.4-1.4L3 10.3V7h2v1.6l2.1-2.1 1.4 1.4-1.8 1.8 1.4 1.4 2.1-2.1V5H7.5V2z"/></svg>
+                            </span>
+                            <span class="level2-anatomy-hit-label">Musculoskeletal</span>
+                        </button>
+                        <span class="level2-anatomy-pin" aria-hidden="true"></span>
+                    </div>
+                    <div class="level2-anatomy-hotspot is-left" data-anatomy="infectious" data-side="left" style="--ax:16%;--ay:66%;--ah:6%;--px:47%;--py:66%;--accent:#00897b;">
+                        <button type="button" class="level2-anatomy-hit" aria-label="Infectious Diseases">
+                            <span class="level2-anatomy-hit-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v1.06a7.01 7.01 0 0 1 3.54 1.46l.75-.75a1 1 0 1 1 1.41 1.41l-.75.75A7.01 7.01 0 0 1 19.94 11H21a1 1 0 1 1 0 2h-1.06a7.01 7.01 0 0 1-1.46 3.54l.75.75a1 1 0 1 1-1.41 1.41l-.75-.75A7.01 7.01 0 0 1 13 19.94V21a1 1 0 1 1-2 0v-1.06a7.01 7.01 0 0 1-3.54-1.46l-.75.75a1 1 0 1 1-1.41-1.41l.75-.75A7.01 7.01 0 0 1 4.06 13H3a1 1 0 1 1 0-2h1.06a7.01 7.01 0 0 1 1.46-3.54l-.75-.75a1 1 0 1 1 1.41-1.41l.75.75A7.01 7.01 0 0 1 11 4.06V3a1 1 0 0 1 1-1zm0 6a4 4 0 1 0 .001 8.001A4 4 0 0 0 12 8z"/></svg>
+                            </span>
+                            <span class="level2-anatomy-hit-label">Infectious Diseases</span>
+                        </button>
+                        <span class="level2-anatomy-pin" aria-hidden="true"></span>
+                    </div>
+
+                    <!-- Right column pills → body pin -->
+                    <div class="level2-anatomy-hotspot is-right" data-anatomy="respiratory" data-side="right" style="--ax:15%;--ay:26.5%;--ah:6%;--px:52%;--py:27%;--accent:#43a047;">
+                        <button type="button" class="level2-anatomy-hit" aria-label="Respiratory">
+                            <span class="level2-anatomy-hit-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M11 3.5c0-.8.7-1.5 1.5-1.5S14 2.7 14 3.5V5c1.7.3 3 1.8 3 3.6V12c0 .6.4 1 1 1h1.2c1.3 0 2.3 1.2 2 2.5-.2.9-1 1.5-1.9 1.5H18c-1.1 0-2-.9-2-2v-1.4c0-1-.8-1.8-1.8-1.8H13v8.2c0 .8-.7 1.5-1.5 1.5S10 20.8 10 20V11.3H9.8C8.8 11.3 8 12.1 8 13.1V14.5c0 1.1-.9 2-2 2H4.7c-.9 0-1.7-.6-1.9-1.5-.3-1.3.7-2.5 2-2.5H6c.6 0 1-.4 1-1V8.6C7 6.8 8.3 5.3 10 5V3.5z"/></svg>
+                            </span>
+                            <span class="level2-anatomy-hit-label">Respiratory</span>
+                        </button>
+                        <span class="level2-anatomy-pin" aria-hidden="true"></span>
+                    </div>
+                    <div class="level2-anatomy-hotspot is-right" data-anatomy="gi" data-side="right" style="--ax:14.5%;--ay:44%;--ah:6%;--px:51.5%;--py:44%;--accent:#7b1fa2;">
+                        <button type="button" class="level2-anatomy-hit" aria-label="GI and Diabetes">
+                            <span class="level2-anatomy-hit-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M8.5 4c1.2 0 2.2.7 2.7 1.7.4-.3.9-.5 1.5-.5 1.7 0 3 1.6 2.7 3.3l-.2 1.1c1.6.5 2.8 2 2.8 3.8 0 .6-.1 1.1-.3 1.6 1.3.6 2.3 1.9 2.3 3.4 0 2.1-1.7 3.8-3.8 3.8H9.2C6.3 22.2 4 19.9 4 17c0-1.7.8-3.2 2.1-4.1-.1-.4-.1-.8-.1-1.2 0-1.9 1.2-3.5 2.9-4.1L8.7 6.5C8.5 5.4 7.6 4.5 6.5 4.5 5.7 4.5 5 3.8 5 3s.7-1.5 1.5-1.5S8 2.2 8 3c0 .4.1.7.3 1H8.5z"/></svg>
+                            </span>
+                            <span class="level2-anatomy-hit-label">GI &amp; Diabetes</span>
+                        </button>
+                        <span class="level2-anatomy-pin" aria-hidden="true"></span>
+                    </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Level 2 Therapeutic Area — 360 HUD panel (left card + right detail) -->
+    <div id="level2-therapeutic-overlay" class="level2-therapeutic" hidden>
+        <button type="button" id="level2-therapeutic-close" class="level2-therapeutic-close" aria-label="Back to anatomy systems">&times;</button>
+        <div class="level2-therapeutic-stage" role="dialog" aria-modal="true" aria-labelledby="level2-therapeutic-title">
+            <div class="level2-therapeutic-visual">
+                <div class="level2-therapeutic-visual-bezel" aria-hidden="true"></div>
+                <div class="level2-therapeutic-visual-glass">
+                    <img id="level2-therapeutic-card-img" class="level2-therapeutic-card-img" src="assets/images/Scene 2/Human/Card 1.png" alt="" draggable="false">
+                </div>
+            </div>
+            <article class="level2-therapeutic-detail">
+                <header class="level2-therapeutic-detail-head">
+                    <p class="level2-therapeutic-eyebrow"><span class="level2-therapeutic-dot" aria-hidden="true"></span>THERAPEUTIC AREA</p>
+                    <p class="level2-therapeutic-counter" id="level2-therapeutic-counter">01 / 06</p>
+                </header>
+                <h2 class="level2-therapeutic-title" id="level2-therapeutic-title">Cardiovascular</h2>
+                <p class="level2-therapeutic-subtitle" id="level2-therapeutic-subtitle">Heart health, blood pressure &amp; cholesterol</p>
+                <div class="level2-therapeutic-rule" aria-hidden="true"></div>
+                <p class="level2-therapeutic-body" id="level2-therapeutic-body">A rich generic portfolio for blockbuster products in hypertension, hypercholesterolaemia, atherosclerosis and angina.</p>
+                <p class="level2-therapeutic-tags" id="level2-therapeutic-tags">Hypertension · Cholesterol · Atherosclerosis · Angina</p>
+            </article>
         </div>
     </div>
 
@@ -817,17 +888,46 @@
         </label>
 
         <div class="dev-section-title">Product anatomy infographic</div>
-        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Opacity / transparency of the Product &amp; Therapeutic Areas TV image</p>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Opacity / transparency of the Product panel background (image stays solid)</p>
         <label class="dev-orientation-label">
-            Image Opacity <strong id="dev-product-opacity-val">76%</strong>
-            <input type="range" id="dev-product-opacity" min="0" max="100" step="1" value="76">
+            BG Opacity <strong id="dev-product-opacity-val">25%</strong>
+            <input type="range" id="dev-product-opacity" min="0" max="100" step="1" value="25">
         </label>
         <label class="dev-orientation-label">
-            Image Transparency <strong id="dev-product-transparency-val">24%</strong>
-            <input type="range" id="dev-product-transparency" min="0" max="100" step="1" value="24">
+            BG Transparency <strong id="dev-product-transparency-val">75%</strong>
+            <input type="range" id="dev-product-transparency" min="0" max="100" step="1" value="75">
         </label>
         <button type="button" id="dev-product-opacity-reset" class="dev-secondary-btn">Reset opacity</button>
-        <p class="dev-space-hint" style="margin:12px 0 8px;opacity:0.75;">6 category hit panels — open Product popup, then pin each pill</p>
+
+        <div class="dev-section-title">Therapeutic card (left image)</div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Inner glass frost (never fully solid) — 0% = clear 360, 100% = max frost ~55%</p>
+        <label class="dev-orientation-label">
+            Card BG Opacity <strong id="dev-card-opacity-val">25%</strong>
+            <input type="range" id="dev-card-opacity" min="0" max="100" step="1" value="25">
+        </label>
+        <label class="dev-orientation-label">
+            Card BG Transparency <strong id="dev-card-transparency-val">75%</strong>
+            <input type="range" id="dev-card-transparency" min="0" max="100" step="1" value="75">
+        </label>
+        <button type="button" id="dev-card-opacity-reset" class="dev-secondary-btn">Reset card BG</button>
+        <label class="dev-orientation-label">
+            Blur intensity <strong id="dev-card-blur-val">3px</strong>
+            <input type="range" id="dev-card-blur" min="0" max="40" step="1" value="3">
+        </label>
+        <label class="dev-orientation-label">
+            Glass blue
+            <input type="color" id="dev-card-glass-color" class="dev-color-input" value="#0c284e">
+        </label>
+        <button type="button" id="dev-card-glass-color-reset" class="dev-secondary-btn">Reset glass blue</button>
+        <p class="dev-space-hint" style="margin:12px 0 8px;opacity:0.75;">Solid 3D frame around left card (default rgb 163,158,158)</p>
+        <label class="dev-orientation-label">
+            Frame color
+            <input type="color" id="dev-card-frame-color" class="dev-color-input" value="#a39e9e">
+        </label>
+        <button type="button" id="dev-card-frame-reset" class="dev-secondary-btn">Reset frame color</button>
+        <button type="button" id="dev-card-copy-json" class="dev-secondary-btn">Copy card DEV JSON</button>
+
+        <p class="dev-space-hint" style="margin:12px 0 8px;opacity:0.75;">6 pill hotspots + body pins — open Product popup, then place each</p>
         <label class="dev-orientation-label">
             Anatomy hit
             <select id="dev-anatomy-hit" class="dev-select">
@@ -840,20 +940,24 @@
             </select>
         </label>
         <label class="dev-orientation-label">
-            Left <strong id="dev-anatomy-left-val">0%</strong>
-            <input type="range" id="dev-anatomy-left" min="0" max="95" step="0.5" value="5">
+            Button edge (L inset / R inset) <strong id="dev-anatomy-left-val">0%</strong>
+            <input type="range" id="dev-anatomy-left" min="0" max="40" step="0.5" value="2">
         </label>
         <label class="dev-orientation-label">
-            Top <strong id="dev-anatomy-top-val">0%</strong>
-            <input type="range" id="dev-anatomy-top" min="0" max="95" step="0.5" value="14">
+            Button Top <strong id="dev-anatomy-top-val">0%</strong>
+            <input type="range" id="dev-anatomy-top" min="0" max="95" step="0.5" value="5">
         </label>
         <label class="dev-orientation-label">
-            Width <strong id="dev-anatomy-w-val">30%</strong>
-            <input type="range" id="dev-anatomy-w" min="8" max="50" step="0.5" value="30">
+            Button Height <strong id="dev-anatomy-h-val">9%</strong>
+            <input type="range" id="dev-anatomy-h" min="6" max="16" step="0.5" value="9">
         </label>
         <label class="dev-orientation-label">
-            Height <strong id="dev-anatomy-h-val">10%</strong>
-            <input type="range" id="dev-anatomy-h" min="4" max="25" step="0.5" value="10">
+            Pin Left <strong id="dev-anatomy-pin-left-val">50%</strong>
+            <input type="range" id="dev-anatomy-pin-left" min="20" max="80" step="0.5" value="50">
+        </label>
+        <label class="dev-orientation-label">
+            Pin Top <strong id="dev-anatomy-pin-top-val">7%</strong>
+            <input type="range" id="dev-anatomy-pin-top" min="0" max="95" step="0.5" value="7">
         </label>
         <button type="button" id="dev-anatomy-copy" class="dev-secondary-btn">Copy all hit JSON</button>
 
@@ -948,7 +1052,7 @@ tipAvatar: —</pre>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
     <script src="js/courseData.js?v=21.77"></script>
-    <script src="js/assetLoader.js?v=20.36"></script>
+    <script src="js/assetLoader.js?v=20.39"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
     <script src="js/viewer.js?v=21.11"></script>
@@ -956,7 +1060,7 @@ tipAvatar: —</pre>
     <script src="js/modal.js?v=15.1"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=41"></script>
-    <script src="js/app.js?v=21.68"></script>
+    <script src="js/app.js?v=21.85"></script>
 
 </body>
 </html>

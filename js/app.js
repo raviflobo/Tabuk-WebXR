@@ -380,6 +380,10 @@ class WebXRApp {
         if (level2ProductClose) {
             level2ProductClose.addEventListener('click', () => this.closeLevel2ProductAreasPopup());
         }
+        const level2TherapeuticClose = document.getElementById('level2-therapeutic-close');
+        if (level2TherapeuticClose) {
+            level2TherapeuticClose.addEventListener('click', () => this.closeLevel2TherapeuticPanel());
+        }
 
         const valuesEntry = document.getElementById('values-entry-arrow');
         if (valuesEntry) {
@@ -1000,6 +1004,11 @@ class WebXRApp {
         this.bindDevFootprintPins();
         this.bindWhoWeAreBackdropDev();
         this.bindProductAnatomyOpacityDev();
+        this.bindTherapeuticCardOpacityDev();
+        this.bindTherapeuticCardBlurDev();
+        this.bindTherapeuticCardGlassColorDev();
+        this.bindTherapeuticCardFrameDev();
+        this.bindTherapeuticCardCopyDev();
         this.bindProductAnatomyHits();
     }
 
@@ -1035,17 +1044,18 @@ class WebXRApp {
         const resetBtn = document.getElementById('dev-product-opacity-reset');
         if (!opacityEl && !transparencyEl) return;
 
-        this._productAnatomyOpacity = 76;
+        /* Opacity/transparency now control the panel BG — image stays fully opaque */
+        this._productAnatomyOpacity = 25;
         let syncing = false;
 
         const apply = (opacityPct) => {
             const pct = Math.max(0, Math.min(100, Math.round(Number(opacityPct) || 0)));
             this._productAnatomyOpacity = pct;
             const transparencyPct = 100 - pct;
-            document.documentElement.style.setProperty('--level2-product-opacity', String(pct / 100));
+            document.documentElement.style.setProperty('--level2-product-bg-opacity', String(pct / 100));
 
             const img = document.querySelector('.level2-product-anatomy');
-            if (img) img.style.opacity = String(pct / 100);
+            if (img) img.style.opacity = '1';
 
             if (opacityVal) opacityVal.textContent = `${pct}%`;
             if (transparencyVal) transparencyVal.textContent = `${transparencyPct}%`;
@@ -1071,12 +1081,222 @@ class WebXRApp {
             });
         }
         if (resetBtn) {
-            resetBtn.addEventListener('click', () => apply(76));
+            resetBtn.addEventListener('click', () => apply(25));
         }
-        apply(76);
+        apply(25);
     }
 
-    /** Interactive hit panels over Product anatomy category pills. */
+    /** DEV: translucent white glass behind left therapeutic Card image. */
+    bindTherapeuticCardOpacityDev() {
+        const opacityEl = document.getElementById('dev-card-opacity');
+        const transparencyEl = document.getElementById('dev-card-transparency');
+        const opacityVal = document.getElementById('dev-card-opacity-val');
+        const transparencyVal = document.getElementById('dev-card-transparency-val');
+        const resetBtn = document.getElementById('dev-card-opacity-reset');
+        if (!opacityEl && !transparencyEl) return;
+
+        /* Slider 0–100 maps to glass alpha 0–0.55 so 360 never fully disappears */
+        const GLASS_MAX = 0.55;
+        const DEFAULT_PCT = 25;
+        this._therapeuticCardBgOpacity = DEFAULT_PCT;
+        let syncing = false;
+
+        const apply = (opacityPct) => {
+            const pct = Math.max(0, Math.min(100, Math.round(Number(opacityPct) || 0)));
+            this._therapeuticCardBgOpacity = pct;
+            const transparencyPct = 100 - pct;
+            const alphaNum = (pct / 100) * GLASS_MAX;
+            const alpha = String(alphaNum);
+            document.documentElement.style.setProperty('--level2-card-bg-opacity', alpha);
+            document.querySelectorAll('.level2-therapeutic-visual-glass').forEach((el) => {
+                el.style.setProperty('--level2-card-bg-opacity', alpha);
+                el.style.setProperty('--glass-a', alpha);
+                // 0% opacity = fully clear (no tint / no frost wash)
+                if (pct <= 0) {
+                    el.style.background = 'transparent';
+                    el.style.webkitBackdropFilter = 'none';
+                    el.style.backdropFilter = 'none';
+                    el.style.boxShadow = 'none';
+                } else {
+                    el.style.background = '';
+                    el.style.webkitBackdropFilter = '';
+                    el.style.backdropFilter = '';
+                    el.style.boxShadow = '';
+                    const blurPx = typeof this._therapeuticCardBlur === 'number' ? this._therapeuticCardBlur : 3;
+                    el.style.setProperty('--level2-card-blur', `${blurPx}px`);
+                }
+            });
+
+            const img = document.getElementById('level2-therapeutic-card-img');
+            if (img) img.style.opacity = '1';
+
+            if (opacityVal) opacityVal.textContent = `${pct}%`;
+            if (transparencyVal) transparencyVal.textContent = `${transparencyPct}%`;
+
+            syncing = true;
+            if (opacityEl && Number(opacityEl.value) !== pct) opacityEl.value = String(pct);
+            if (transparencyEl && Number(transparencyEl.value) !== transparencyPct) {
+                transparencyEl.value = String(transparencyPct);
+            }
+            syncing = false;
+        };
+
+        if (opacityEl) {
+            opacityEl.addEventListener('input', () => {
+                if (syncing) return;
+                apply(opacityEl.value);
+            });
+        }
+        if (transparencyEl) {
+            transparencyEl.addEventListener('input', () => {
+                if (syncing) return;
+                apply(100 - Number(transparencyEl.value));
+            });
+        }
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => apply(DEFAULT_PCT));
+        }
+        apply(DEFAULT_PCT);
+    }
+
+    /** DEV: backdrop blur intensity for left card glass. */
+    bindTherapeuticCardBlurDev() {
+        const blurEl = document.getElementById('dev-card-blur');
+        const blurVal = document.getElementById('dev-card-blur-val');
+        if (!blurEl) return;
+
+        const DEFAULT = 3;
+        this._therapeuticCardBlur = DEFAULT;
+
+        const apply = (px) => {
+            const n = Math.max(0, Math.min(40, Math.round(Number(px) || 0)));
+            this._therapeuticCardBlur = n;
+            const value = `${n}px`;
+            document.documentElement.style.setProperty('--level2-card-blur', value);
+            document.querySelectorAll('.level2-therapeutic-visual-glass').forEach((el) => {
+                el.style.setProperty('--level2-card-blur', value);
+                // Re-apply frost only when glass opacity is active
+                if ((this._therapeuticCardBgOpacity || 0) > 0) {
+                    el.style.webkitBackdropFilter = '';
+                    el.style.backdropFilter = '';
+                }
+            });
+            if (blurVal) blurVal.textContent = value;
+            if (Number(blurEl.value) !== n) blurEl.value = String(n);
+        };
+
+        blurEl.addEventListener('input', () => apply(blurEl.value));
+        apply(DEFAULT);
+    }
+
+    /** DEV: blue/tint color for left card inner glass. */
+    bindTherapeuticCardGlassColorDev() {
+        const colorEl = document.getElementById('dev-card-glass-color');
+        const resetBtn = document.getElementById('dev-card-glass-color-reset');
+        if (!colorEl) return;
+
+        const DEFAULT = '#0c284e';
+        this._therapeuticCardGlassColor = DEFAULT;
+
+        const apply = (hex) => {
+            const value = (hex && /^#[0-9a-fA-F]{6}$/.test(hex)) ? hex : DEFAULT;
+            this._therapeuticCardGlassColor = value;
+            document.documentElement.style.setProperty('--level2-card-glass-color', value);
+            document.querySelectorAll('.level2-therapeutic-visual-glass').forEach((el) => {
+                el.style.setProperty('--level2-card-glass-color', value);
+            });
+            if (colorEl.value !== value) colorEl.value = value;
+        };
+
+        colorEl.addEventListener('input', () => apply(colorEl.value));
+        colorEl.addEventListener('change', () => apply(colorEl.value));
+        if (resetBtn) resetBtn.addEventListener('click', () => apply(DEFAULT));
+        apply(DEFAULT);
+    }
+
+    /** DEV: solid frame color for left therapeutic card. */
+    bindTherapeuticCardFrameDev() {
+        const colorEl = document.getElementById('dev-card-frame-color');
+        const resetBtn = document.getElementById('dev-card-frame-reset');
+        if (!colorEl) return;
+
+        const DEFAULT = '#a39e9e';
+        this._therapeuticCardFrameColor = DEFAULT;
+
+        const apply = (hex) => {
+            const value = (hex && /^#[0-9a-fA-F]{6}$/.test(hex)) ? hex : DEFAULT;
+            this._therapeuticCardFrameColor = value;
+            document.documentElement.style.setProperty('--level2-card-frame-color', value);
+            document.querySelectorAll('.level2-therapeutic-visual').forEach((el) => {
+                el.style.setProperty('--level2-card-frame-color', value);
+                el.style.setProperty('--frame', value);
+            });
+            if (colorEl.value !== value) colorEl.value = value;
+        };
+
+        colorEl.addEventListener('input', () => apply(colorEl.value));
+        colorEl.addEventListener('change', () => apply(colorEl.value));
+        if (resetBtn) resetBtn.addEventListener('click', () => apply(DEFAULT));
+        apply(DEFAULT);
+    }
+
+    /** DEV: copy current therapeutic card + product BG slider values as JSON. */
+    bindTherapeuticCardCopyDev() {
+        const copyBtn = document.getElementById('dev-card-copy-json');
+        if (!copyBtn) return;
+
+        const hexToRgb = (hex) => {
+            const h = String(hex || '').replace('#', '');
+            if (h.length !== 6) return null;
+            return {
+                r: parseInt(h.slice(0, 2), 16),
+                g: parseInt(h.slice(2, 4), 16),
+                b: parseInt(h.slice(4, 6), 16)
+            };
+        };
+
+        copyBtn.addEventListener('click', async () => {
+            const opacityPct = typeof this._therapeuticCardBgOpacity === 'number' ? this._therapeuticCardBgOpacity : 25;
+            const blurPx = typeof this._therapeuticCardBlur === 'number' ? this._therapeuticCardBlur : 3;
+            const glassHex = this._therapeuticCardGlassColor || '#0c284e';
+            const frameHex = this._therapeuticCardFrameColor || '#a39e9e';
+            const productBgPct = typeof this._productAnatomyOpacity === 'number' ? this._productAnatomyOpacity : 25;
+            const glassRgb = hexToRgb(glassHex);
+            const frameRgb = hexToRgb(frameHex);
+
+            const payload = {
+                productPanel: {
+                    bgOpacity: productBgPct,
+                    bgTransparency: 100 - productBgPct
+                },
+                therapeuticCard: {
+                    bgOpacity: opacityPct,
+                    bgTransparency: 100 - opacityPct,
+                    glassAlphaMaxScaled: Math.round((opacityPct / 100) * 0.55 * 1000) / 1000,
+                    blurPx,
+                    glassColor: glassHex,
+                    glassColorRgb: glassRgb,
+                    frameColor: frameHex,
+                    frameColorRgb: frameRgb
+                }
+            };
+
+            const text = JSON.stringify(payload, null, 2);
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                }
+            } catch (_) { /* ignore */ }
+            console.info('[Card DEV JSON]\n' + text);
+            this.playTone(520, 'sine', 0.08);
+            copyBtn.textContent = 'Copied JSON';
+            window.setTimeout(() => {
+                copyBtn.textContent = 'Copy card DEV JSON';
+            }, 1200);
+        });
+    }
+
+    /** Interactive anatomy pills + connector pins on Product TV popup. */
     bindProductAnatomyHits() {
         const stage = document.getElementById('level2-product-stage');
         if (!stage || stage.dataset.hitsBound === '1') return;
@@ -1094,69 +1314,276 @@ class WebXRApp {
         stage.addEventListener('click', (e) => {
             const hit = e.target && e.target.closest ? e.target.closest('.level2-anatomy-hit') : null;
             if (!hit || !stage.contains(hit)) return;
+            const hotspot = hit.closest('.level2-anatomy-hotspot');
+            const areaId = hotspot && hotspot.getAttribute('data-anatomy');
+            if (!areaId) return;
             e.preventDefault();
             e.stopPropagation();
-            this.selectProductAnatomyArea(hit.getAttribute('data-anatomy'));
+            this.selectProductAnatomyArea(areaId);
         });
 
+        this._layoutAnatomyConnectors = () => this.layoutAnatomyConnectors();
+        window.addEventListener('resize', this._layoutAnatomyConnectors);
+        const img = stage.querySelector('.level2-product-anatomy');
+        if (img) {
+            if (img.complete) this.layoutAnatomyConnectors();
+            else img.addEventListener('load', () => this.layoutAnatomyConnectors(), { once: true });
+        } else {
+            this.layoutAnatomyConnectors();
+        }
+
         this.bindProductAnatomyHitsDev();
+    }
+
+    layoutAnatomyConnectors() {
+        const stage = document.getElementById('level2-product-stage');
+        if (!stage) return;
+        const stageRect = stage.getBoundingClientRect();
+        if (!stageRect.width || !stageRect.height) return;
+
+        const num = (el, prop, fallback) => {
+            if (!el) return fallback;
+            const n = parseFloat(String(el.style.getPropertyValue(prop) || '').replace('%', ''));
+            return Number.isFinite(n) ? n : fallback;
+        };
+
+        stage.querySelectorAll('.level2-anatomy-hotspot').forEach((hotspot) => {
+            const id = hotspot.getAttribute('data-anatomy');
+            const side = hotspot.getAttribute('data-side') || 'left';
+            const line = stage.querySelector(`.level2-anatomy-line[data-anatomy="${id}"]`);
+            const btn = hotspot.querySelector('.level2-anatomy-hit');
+            if (!line || !btn) return;
+
+            const btnRect = btn.getBoundingClientRect();
+            const pinLeft = num(hotspot, '--px', 50);
+            const pinTop = num(hotspot, '--py', 50);
+
+            const x1 = side === 'right'
+                ? ((btnRect.left - stageRect.left) / stageRect.width) * 100
+                : ((btnRect.right - stageRect.left) / stageRect.width) * 100;
+            const y1 = ((btnRect.top + btnRect.height / 2 - stageRect.top) / stageRect.height) * 100;
+
+            line.setAttribute('x1', String(x1));
+            line.setAttribute('y1', String(y1));
+            line.setAttribute('x2', String(pinLeft));
+            line.setAttribute('y2', String(pinTop));
+        });
     }
 
     selectProductAnatomyArea(areaId) {
         if (!areaId) return;
         const stage = document.getElementById('level2-product-stage');
-        if (!stage) return;
-        stage.querySelectorAll('.level2-anatomy-hit').forEach((btn) => {
-            btn.classList.toggle('is-active', btn.getAttribute('data-anatomy') === areaId);
-        });
+        if (stage) {
+            stage.classList.add('has-anatomy-selection');
+            stage.querySelectorAll('.level2-anatomy-hotspot').forEach((el) => {
+                el.classList.toggle('is-active', el.getAttribute('data-anatomy') === areaId);
+            });
+            stage.querySelectorAll('.level2-anatomy-line').forEach((line) => {
+                line.classList.toggle('is-active', line.getAttribute('data-anatomy') === areaId);
+            });
+        }
         this._selectedAnatomyArea = areaId;
         this.playTone(620, 'sine', 0.1);
-        const label = (this._anatomyAreaLabels && this._anatomyAreaLabels[areaId]) || areaId;
-        // Content panels per area can plug in here later
         if (this.devPanelOpen) {
             const sel = document.getElementById('dev-anatomy-hit');
             if (sel) sel.value = areaId;
-            this._syncDevAnatomyHitSliders();
+            if (typeof this._syncDevAnatomyHitSliders === 'function') this._syncDevAnatomyHitSliders();
         }
-        console.info('[Product anatomy]', label);
+        this.showLevel2TherapeuticPanel(areaId);
+    }
+
+    _getTherapeuticAreaData() {
+        const base = 'assets/images/Scene 2/Human/';
+        return {
+            cardiovascular: {
+                order: 1,
+                title: 'Cardiovascular',
+                subtitle: 'Heart health, blood pressure & cholesterol',
+                body: 'A rich generic portfolio for blockbuster products in hypertension, hypercholesterolaemia, atherosclerosis and angina.',
+                tags: 'Hypertension · Cholesterol · Atherosclerosis · Angina',
+                card: `${base}Card 1.png`
+            },
+            cns: {
+                order: 2,
+                title: 'Central Nervous System',
+                subtitle: 'Epilepsy, psychosis & depression',
+                body: 'A broad portfolio of leading products across neurology and psychiatry, supporting patients with chronic CNS conditions.',
+                tags: 'Epilepsy · Psychosis · Depression · Neurology',
+                card: `${base}Card 2.png`
+            },
+            musculoskeletal: {
+                order: 3,
+                title: 'Musculoskeletal',
+                subtitle: 'Muscle relaxants, NSAIDs & osteoporosis',
+                body: 'An effective portfolio of generic and under-license muscle relaxants, NSAIDs and anti-osteoporosis treatments.',
+                tags: 'Muscle relaxants · NSAIDs · Anti-osteoporosis',
+                card: `${base}Card 3.png`
+            },
+            infectious: {
+                order: 4,
+                title: 'Infectious Diseases',
+                subtitle: 'Mild, moderate & severe infections',
+                body: 'A diverse generic and under-license portfolio to treat mild, moderate and severe infections across patient groups.',
+                tags: 'Antibiotics · Antivirals · Antifungals',
+                card: `${base}Card 4.png`
+            },
+            respiratory: {
+                order: 5,
+                title: 'Respiratory',
+                subtitle: 'Asthma & allergy',
+                body: 'High-quality treatments in asthma and allergy, supporting respiratory health across the region.',
+                tags: 'Asthma · Allergy · Inhalation',
+                card: `${base}Card 5.png`
+            },
+            gi: {
+                order: 6,
+                title: 'GI & Diabetes',
+                subtitle: 'Gastrointestinal disorders & diabetes',
+                body: 'A strong generic portfolio across gastrointestinal disorders and diabetes — two of the region\'s fastest-growing therapy needs.',
+                tags: 'GI disorders · Diabetes · Metabolic',
+                card: `${base}Card 6.png`
+            }
+        };
+    }
+
+    /** 360 HUD: left image card + right therapeutic detail for a hotspot area. */
+    showLevel2TherapeuticPanel(areaId) {
+        const dataMap = this._getTherapeuticAreaData();
+        const data = dataMap[areaId];
+        if (!data) return;
+
+        const overlay = document.getElementById('level2-therapeutic-overlay');
+        if (!overlay) return;
+
+        this.closeLevel2ProductAreasPopup({ restoreScene: false });
+
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        const hud = document.getElementById('hud-layer');
+        if (hotspotsLayer) hotspotsLayer.style.visibility = 'hidden';
+        if (hud) hud.style.visibility = 'hidden';
+        if (this.hotspots) this.hotspots.setHotspots([]);
+        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+            this.viewer.syncScreenOverlays([]);
+        }
+
+        const img = document.getElementById('level2-therapeutic-card-img');
+        const titleEl = document.getElementById('level2-therapeutic-title');
+        const subtitleEl = document.getElementById('level2-therapeutic-subtitle');
+        const bodyEl = document.getElementById('level2-therapeutic-body');
+        const tagsEl = document.getElementById('level2-therapeutic-tags');
+        const counterEl = document.getElementById('level2-therapeutic-counter');
+
+        if (img) {
+            img.src = data.card;
+            img.alt = data.title;
+        }
+        if (titleEl) titleEl.textContent = data.title;
+        if (subtitleEl) subtitleEl.textContent = data.subtitle;
+        if (bodyEl) bodyEl.textContent = data.body;
+        if (tagsEl) tagsEl.textContent = data.tags;
+        if (counterEl) counterEl.textContent = `${String(data.order).padStart(2, '0')} / 06`;
+
+        this._activeTherapeuticArea = areaId;
+        const cardBgPct = typeof this._therapeuticCardBgOpacity === 'number' ? this._therapeuticCardBgOpacity : 25;
+        const glassAlpha = String((cardBgPct / 100) * 0.55);
+        document.documentElement.style.setProperty('--level2-card-bg-opacity', glassAlpha);
+        const glassColor = this._therapeuticCardGlassColor || '#0c284e';
+        document.documentElement.style.setProperty('--level2-card-glass-color', glassColor);
+        const blurPx = typeof this._therapeuticCardBlur === 'number' ? this._therapeuticCardBlur : 3;
+        document.documentElement.style.setProperty('--level2-card-blur', `${blurPx}px`);
+        document.querySelectorAll('.level2-therapeutic-visual-glass').forEach((el) => {
+            el.style.setProperty('--level2-card-bg-opacity', glassAlpha);
+            el.style.setProperty('--glass-a', glassAlpha);
+            el.style.setProperty('--level2-card-glass-color', glassColor);
+            el.style.setProperty('--level2-card-blur', `${blurPx}px`);
+            if (cardBgPct <= 0) {
+                el.style.background = 'transparent';
+                el.style.webkitBackdropFilter = 'none';
+                el.style.backdropFilter = 'none';
+                el.style.boxShadow = 'none';
+            } else {
+                el.style.background = '';
+                el.style.webkitBackdropFilter = '';
+                el.style.backdropFilter = '';
+                el.style.boxShadow = '';
+            }
+        });
+        const frameColor = this._therapeuticCardFrameColor || '#a39e9e';
+        document.documentElement.style.setProperty('--level2-card-frame-color', frameColor);
+        if (img) img.style.opacity = '1';
+        document.body.classList.add('is-who-we-are-open');
+        overlay.hidden = false;
+        requestAnimationFrame(() => overlay.classList.add('is-open'));
+    }
+
+    closeLevel2TherapeuticPanel(options = {}) {
+        const returnToAnatomy = options.returnToAnatomy !== false;
+        const overlay = document.getElementById('level2-therapeutic-overlay');
+        if (overlay) {
+            overlay.classList.remove('is-open');
+            overlay.hidden = true;
+        }
+        this._activeTherapeuticArea = null;
+
+        if (returnToAnatomy) {
+            this.showLevel2ProductAreasPopup();
+            return;
+        }
+
+        document.body.classList.remove('is-who-we-are-open');
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        const hud = document.getElementById('hud-layer');
+        if (hotspotsLayer) hotspotsLayer.style.visibility = '';
+        if (hud) hud.style.visibility = '';
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+        if (scene && this.hotspots) {
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+            }
+        }
     }
 
     bindProductAnatomyHitsDev() {
         const select = document.getElementById('dev-anatomy-hit');
         const leftEl = document.getElementById('dev-anatomy-left');
         const topEl = document.getElementById('dev-anatomy-top');
-        const wEl = document.getElementById('dev-anatomy-w');
         const hEl = document.getElementById('dev-anatomy-h');
+        const pinLeftEl = document.getElementById('dev-anatomy-pin-left');
+        const pinTopEl = document.getElementById('dev-anatomy-pin-top');
         const leftVal = document.getElementById('dev-anatomy-left-val');
         const topVal = document.getElementById('dev-anatomy-top-val');
-        const wVal = document.getElementById('dev-anatomy-w-val');
         const hVal = document.getElementById('dev-anatomy-h-val');
+        const pinLeftVal = document.getElementById('dev-anatomy-pin-left-val');
+        const pinTopVal = document.getElementById('dev-anatomy-pin-top-val');
         const copyBtn = document.getElementById('dev-anatomy-copy');
         if (!select) return;
 
         const readHit = (id) => {
-            const hit = document.querySelector(`.level2-anatomy-hit[data-anatomy="${id}"]`);
-            if (!hit) return null;
-            const cs = hit.style;
-            const num = (v, fallback) => {
-                const n = parseFloat(String(v || '').replace('%', ''));
+            const hotspot = document.querySelector(`.level2-anatomy-hotspot[data-anatomy="${id}"]`);
+            if (!hotspot) return null;
+            const num = (prop, fallback) => {
+                const n = parseFloat(String(hotspot.style.getPropertyValue(prop) || '').replace('%', ''));
                 return Number.isFinite(n) ? n : fallback;
             };
             return {
-                left: num(cs.getPropertyValue('--ax') || hit.style.getPropertyValue('--ax'), 0),
-                top: num(cs.getPropertyValue('--ay') || hit.style.getPropertyValue('--ay'), 0),
-                w: num(cs.getPropertyValue('--aw') || hit.style.getPropertyValue('--aw'), 24),
-                h: num(cs.getPropertyValue('--ah') || hit.style.getPropertyValue('--ah'), 10)
+                left: num('--ax', 0),
+                top: num('--ay', 0),
+                h: num('--ah', 9),
+                pinLeft: num('--px', 50),
+                pinTop: num('--py', 50)
             };
         };
 
         const applyHit = (id, box) => {
-            const hit = document.querySelector(`.level2-anatomy-hit[data-anatomy="${id}"]`);
-            if (!hit || !box) return;
-            hit.style.setProperty('--ax', `${box.left}%`);
-            hit.style.setProperty('--ay', `${box.top}%`);
-            hit.style.setProperty('--aw', `${box.w}%`);
-            hit.style.setProperty('--ah', `${box.h}%`);
+            const hotspot = document.querySelector(`.level2-anatomy-hotspot[data-anatomy="${id}"]`);
+            if (!hotspot || !box) return;
+            hotspot.style.setProperty('--ax', `${box.left}%`);
+            hotspot.style.setProperty('--ay', `${box.top}%`);
+            hotspot.style.setProperty('--ah', `${box.h}%`);
+            hotspot.style.setProperty('--px', `${box.pinLeft}%`);
+            hotspot.style.setProperty('--py', `${box.pinTop}%`);
+            this.layoutAnatomyConnectors();
         };
 
         const fmtPct = (n) => {
@@ -1170,12 +1597,14 @@ class WebXRApp {
             if (!box) return;
             if (leftEl) leftEl.value = String(box.left);
             if (topEl) topEl.value = String(box.top);
-            if (wEl) wEl.value = String(box.w);
             if (hEl) hEl.value = String(box.h);
+            if (pinLeftEl) pinLeftEl.value = String(box.pinLeft);
+            if (pinTopEl) pinTopEl.value = String(box.pinTop);
             if (leftVal) leftVal.textContent = `${fmtPct(box.left)}%`;
             if (topVal) topVal.textContent = `${fmtPct(box.top)}%`;
-            if (wVal) wVal.textContent = `${fmtPct(box.w)}%`;
             if (hVal) hVal.textContent = `${fmtPct(box.h)}%`;
+            if (pinLeftVal) pinLeftVal.textContent = `${fmtPct(box.pinLeft)}%`;
+            if (pinTopVal) pinTopVal.textContent = `${fmtPct(box.pinTop)}%`;
         };
 
         const onSlider = () => {
@@ -1183,15 +1612,16 @@ class WebXRApp {
             const box = {
                 left: leftEl ? Number(leftEl.value) : 0,
                 top: topEl ? Number(topEl.value) : 0,
-                w: wEl ? Number(wEl.value) : 24,
-                h: hEl ? Number(hEl.value) : 10
+                h: hEl ? Number(hEl.value) : 9,
+                pinLeft: pinLeftEl ? Number(pinLeftEl.value) : 50,
+                pinTop: pinTopEl ? Number(pinTopEl.value) : 50
             };
             applyHit(id, box);
             this._syncDevAnatomyHitSliders();
         };
 
         select.addEventListener('change', () => this._syncDevAnatomyHitSliders());
-        [leftEl, topEl, wEl, hEl].forEach((el) => {
+        [leftEl, topEl, hEl, pinLeftEl, pinTopEl].forEach((el) => {
             if (el) el.addEventListener('input', onSlider);
         });
         if (copyBtn) {
@@ -1204,8 +1634,9 @@ class WebXRApp {
                     payload[id] = {
                         left: Math.round(box.left * 10) / 10,
                         top: Math.round(box.top * 10) / 10,
-                        width: Math.round(box.w * 10) / 10,
-                        height: Math.round(box.h * 10) / 10
+                        height: Math.round(box.h * 10) / 10,
+                        pinLeft: Math.round(box.pinLeft * 10) / 10,
+                        pinTop: Math.round(box.pinTop * 10) / 10
                     };
                 });
                 const text = JSON.stringify(payload, null, 2);
@@ -1223,6 +1654,7 @@ class WebXRApp {
             });
         }
         this._syncDevAnatomyHitSliders();
+        this.layoutAnatomyConnectors();
     }
 
     /** Click-drag (and touch) to slide the Navigate thumbnail rail. */
@@ -5100,6 +5532,12 @@ class WebXRApp {
         this.hideReceptionTip();
         this.closeFlowNavigator();
         this.closeLevel2WhoWeArePopup({ restoreScene: false });
+        const therapeutic = document.getElementById('level2-therapeutic-overlay');
+        if (therapeutic) {
+            therapeutic.classList.remove('is-open');
+            therapeutic.hidden = true;
+        }
+        this._activeTherapeuticArea = null;
 
         const hotspotsLayer = document.getElementById('hotspots-layer');
         const hud = document.getElementById('hud-layer');
@@ -5114,15 +5552,19 @@ class WebXRApp {
         overlay.className = 'timeline-cinematic level2-who-cinematic level2-product-cinematic';
         document.body.classList.add('is-who-we-are-open');
         const img = overlay.querySelector('.level2-product-anatomy');
-        if (img) {
-            const pct = typeof this._productAnatomyOpacity === 'number' ? this._productAnatomyOpacity : 76;
-            img.style.opacity = String(pct / 100);
-        }
-        overlay.querySelectorAll('.level2-anatomy-hit.is-active').forEach((btn) => {
-            btn.classList.remove('is-active');
+        if (img) img.style.opacity = '1';
+        const bgPct = typeof this._productAnatomyOpacity === 'number' ? this._productAnatomyOpacity : 25;
+        document.documentElement.style.setProperty('--level2-product-bg-opacity', String(bgPct / 100));
+        const stage = overlay.querySelector('#level2-product-stage');
+        if (stage) stage.classList.remove('has-anatomy-selection');
+        overlay.querySelectorAll('.level2-anatomy-hotspot.is-active, .level2-anatomy-line.is-active').forEach((el) => {
+            el.classList.remove('is-active');
         });
         this._selectedAnatomyArea = null;
-        requestAnimationFrame(() => overlay.classList.add('is-open'));
+        requestAnimationFrame(() => {
+            overlay.classList.add('is-open');
+            this.layoutAnatomyConnectors();
+        });
     }
 
     closeLevel2ProductAreasPopup(options = {}) {
@@ -5132,7 +5574,10 @@ class WebXRApp {
             overlay.className = 'timeline-cinematic level2-who-cinematic level2-product-cinematic';
             overlay.hidden = true;
         }
-        document.body.classList.remove('is-who-we-are-open');
+        // Keep therapeutic HUD open if we're transitioning into it
+        const therapeutic = document.getElementById('level2-therapeutic-overlay');
+        const therapeuticOpen = therapeutic && !therapeutic.hidden;
+        if (!therapeuticOpen) document.body.classList.remove('is-who-we-are-open');
         if (!restoreScene) return;
 
         const hotspotsLayer = document.getElementById('hotspots-layer');

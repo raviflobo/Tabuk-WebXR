@@ -25,6 +25,8 @@ class WebXRApp {
         this.receptionReturnFromVmv = false;
         this.receptionEntranceRightArrived = false;
         this.receptionLevel2Active = false;
+        this.receptionLevel2Step = 0;
+        this._flowNavLevel = 1;
         this._devSlideIndex = -1;
         this._devModelPlaceMode = false;
         // Full induction scrubber — start → end (Level 1 + Level 2 scenes)
@@ -53,9 +55,14 @@ class WebXRApp {
             { id: 'scenario3', label: '22 Vault scenario 3', kind: 'values', mode: 'scenario:2' },
             { id: 'scenario4', label: '23 Vault scenario 4', kind: 'values', mode: 'scenario:3' },
             { id: 'summary', label: '24 Summary → Level 2', kind: 'values', mode: 'summary' },
-            { id: 'reception_return_back', label: '25 Return to reception back · 0062', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: false, lift: true, returnFromVmv: true, entranceRight: false, level2: false } },
-            { id: 'reception_entrance_right', label: '26 Main entrance · 0059_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: false, lift: true, returnFromVmv: false, entranceRight: true, level2: false } },
-            { id: 'reception_level2', label: '27 Level 2 · 57_D standee', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true } }
+            { id: 'reception_return_back', label: '25 Return to reception back · 0062', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: false, lift: true, returnFromVmv: true, entranceRight: false, level2: false, level2Step: 0 } },
+            { id: 'reception_entrance_right', label: '26 Main entrance · 0059_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: false, lift: true, returnFromVmv: false, entranceRight: true, level2: false, level2Step: 0 } },
+            { id: 'reception_level2', label: '27 DEV · 57_D kiosk (optional)', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 0 } },
+            { id: 'level2_screen18', label: '28 Level 2 start · 17 exterior', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 18 } },
+            { id: 'level2_screen19', label: '29 Level 2 · 18 lobby', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 19 } },
+            { id: 'level2_screen20', label: '30 Level 2 · 19 Who We Are', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 20 } },
+            { id: 'level2_screen21', label: '31 Level 2 · 20 reception', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 21 } },
+            { id: 'level2_screen22', label: '32 Level 2 · 21 hallway', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 22 } }
         ];
         this.welcomePortalUnlocked = false;
         this._receptionTipTimer = null;
@@ -323,6 +330,17 @@ class WebXRApp {
                 });
             }
             drawer.addEventListener('click', (e) => {
+                const levelBtn = e.target && e.target.closest
+                    ? e.target.closest('.flow-nav-level-btn')
+                    : null;
+                if (levelBtn && drawer.contains(levelBtn)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (levelBtn.disabled) return;
+                    const level = parseInt(levelBtn.getAttribute('data-nav-level'), 10);
+                    if (!Number.isNaN(level)) this.setFlowNavLevel(level, { jump: true });
+                    return;
+                }
                 const btn = e.target && e.target.closest ? e.target.closest('[data-flow-step]') : null;
                 if (!btn || !drawer.contains(btn)) return;
                 if (this._flowNavDidDrag) {
@@ -334,6 +352,7 @@ class WebXRApp {
                 if (step) this.jumpToFlowStep(step);
             });
             this._bindFlowNavDragScroll();
+            this._applyFlowNavLevelFilter();
         }
 
         // Gyroscope toggle
@@ -349,6 +368,10 @@ class WebXRApp {
         const timelineClose = document.getElementById('timeline-cinematic-close');
         if (timelineClose) {
             timelineClose.addEventListener('click', () => this.closeWhoWeAreCinematic());
+        }
+        const level2WhoClose = document.getElementById('level2-who-close');
+        if (level2WhoClose) {
+            level2WhoClose.addEventListener('click', () => this.closeLevel2WhoWeArePopup());
         }
 
         const valuesEntry = document.getElementById('values-entry-arrow');
@@ -1109,6 +1132,7 @@ class WebXRApp {
             this.valuesExperience.close({ restore: false });
         }
         this.hideTimelineCinematic({ restoreScene: false });
+        this.closeLevel2WhoWeArePopup({ restoreScene: false });
         if (window.modalManager && typeof window.modalManager.close === 'function') {
             window.modalManager.close();
         }
@@ -1148,6 +1172,7 @@ class WebXRApp {
             ? gates.entranceRight
             : false;
         if (typeof gates.level2 === 'boolean') this.receptionLevel2Active = gates.level2;
+        this.receptionLevel2Step = typeof gates.level2Step === 'number' ? gates.level2Step : 0;
 
         // Always restore correct 360 media + look for this gate set
         this._syncReceptionFlowMedia(gates, opts);
@@ -1225,9 +1250,28 @@ class WebXRApp {
         const entranceRight = !!gates.entranceRight;
         const returnFromVmv = !!gates.returnFromVmv;
         const level2 = !!gates.level2;
+        const level2Step = typeof gates.level2Step === 'number'
+            ? gates.level2Step
+            : (typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0);
 
         const rightEntrance = find('follow_to_reception_right');
         const returnBack = find('follow_arrow_level2');
+        // Still image for a Level 2 step comes from the portal that lands there
+        const level2MediaByStep = {
+            18: kiosk,
+            19: find('level2_follow_19'),
+            20: find('level2_follow_20'),
+            21: find('level2_follow_21'),
+            22: find('level2_follow_22')
+        };
+        // 360 look for a Level 2 step = where that step's FAH/play hotspot shows
+        const level2ShowByStep = {
+            18: find('level2_follow_19'),
+            19: find('level2_follow_20'),
+            20: find('level2_follow_21'),
+            21: find('level2_follow_22'),
+            22: find('level2_follow_next')
+        };
 
         let mediaType = 'image';
         let mediaUrl = scene.bgImage;
@@ -1237,7 +1281,18 @@ class WebXRApp {
 
         // Camera look = only the rotation authored on each 360 / navigation point
         // (lookPitch / lookYaw / sphereYaw / reveal*). Never aim at play/standee hotspot pitch/yaw.
-        if (level2) {
+        if (level2 && level2Step >= 18) {
+            const mediaHs = level2MediaByStep[level2Step];
+            const showHs = level2ShowByStep[level2Step];
+            if (mediaHs && mediaHs.transitionImage) {
+                mediaUrl = mediaHs.transitionImage;
+            }
+            if (showHs) {
+                sphereYaw = typeof showHs.sphereYaw === 'number' ? showHs.sphereYaw : 0;
+                if (typeof showHs.lookPitch === 'number') lookPitch = showHs.lookPitch;
+                if (typeof showHs.lookYaw === 'number') lookYaw = showHs.lookYaw;
+            }
+        } else if (level2) {
             // Level 2 on default reception 57_D
             mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.JPG';
             sphereYaw = orient.sphereYaw;
@@ -1310,7 +1365,8 @@ class WebXRApp {
             lift: !!this.receptionLiftUnlocked,
             returnFromVmv: !!this.receptionReturnFromVmv,
             entranceRight: !!this.receptionEntranceRightArrived,
-            level2: !!this.receptionLevel2Active
+            level2: !!this.receptionLevel2Active,
+            level2Step: typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0
         };
     }
 
@@ -1399,6 +1455,7 @@ class WebXRApp {
         // Pre-set gates so goToScene / _finishSceneUI see the target step state
         if (gates.chro !== undefined || gates.right !== undefined || gates.lift !== undefined
             || gates.liftArea !== undefined || gates.level2 !== undefined
+            || gates.level2Step !== undefined
             || gates.leftArrived !== undefined || gates.chroArrived !== undefined
             || gates.guidesCorridor !== undefined
             || gates.returnFromVmv !== undefined || gates.entranceRight !== undefined
@@ -1424,6 +1481,7 @@ class WebXRApp {
                 ? gates.entranceRight
                 : false;
             if (typeof gates.level2 === 'boolean') this.receptionLevel2Active = gates.level2;
+            this.receptionLevel2Step = typeof gates.level2Step === 'number' ? gates.level2Step : 0;
         }
         const alreadyThere = this.currentSceneId === sceneId;
         if (!alreadyThere) {
@@ -1522,10 +1580,11 @@ class WebXRApp {
             menuBtn.classList.add('is-open');
             menuBtn.setAttribute('aria-expanded', 'true');
         }
+        this._syncFlowNavLevelFromCurrent();
         this._syncFlowNavigatorCurrent();
         // Scroll current step into view after paint
         requestAnimationFrame(() => {
-            const current = drawer.querySelector('.scene-nav-item.is-current');
+            const current = drawer.querySelector('.scene-nav-item.is-current:not([hidden])');
             if (current && typeof current.scrollIntoView === 'function') {
                 current.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
             }
@@ -1545,6 +1604,65 @@ class WebXRApp {
         }
     }
 
+    _navLevelForStep(stepId) {
+        if (!stepId) return 1;
+        if (stepId === 'reception_level2' || String(stepId).startsWith('level2_')) return 2;
+        return 1;
+    }
+
+    _flowNavLevelStartStep(level) {
+        if (level === 2) return 'level2_screen18';
+        return 'approach';
+    }
+
+    setFlowNavLevel(level, opts = {}) {
+        if (level === 3) return;
+        const next = level === 2 ? 2 : 1;
+        const currentId = (this._devSlides[this._devSlideIndex] && this._devSlides[this._devSlideIndex].id)
+            || this.currentSceneId
+            || '';
+        const alreadyOnLevel = this._navLevelForStep(currentId) === next;
+        this._flowNavLevel = next;
+        this._applyFlowNavLevelFilter();
+        this._syncFlowNavLevelButtons();
+        if (opts.jump && !alreadyOnLevel) {
+            this.jumpToFlowStep(this._flowNavLevelStartStep(next));
+            return;
+        }
+        this._syncFlowNavigatorCurrent();
+    }
+
+    _syncFlowNavLevelFromCurrent() {
+        const currentId = (this._devSlides[this._devSlideIndex] && this._devSlides[this._devSlideIndex].id)
+            || this.currentSceneId
+            || '';
+        this._flowNavLevel = this._navLevelForStep(currentId);
+        this._applyFlowNavLevelFilter();
+        this._syncFlowNavLevelButtons();
+    }
+
+    _applyFlowNavLevelFilter() {
+        const rail = document.getElementById('flow-nav-list');
+        if (!rail) return;
+        const level = this._flowNavLevel === 2 ? 2 : 1;
+        rail.querySelectorAll('.scene-nav-item').forEach((btn) => {
+            const itemLevel = parseInt(btn.getAttribute('data-nav-level'), 10) || 1;
+            btn.hidden = itemLevel !== level;
+        });
+    }
+
+    _syncFlowNavLevelButtons() {
+        const drawer = document.getElementById('quick-menu-drawer');
+        if (!drawer) return;
+        const level = this._flowNavLevel === 2 ? 2 : 1;
+        drawer.querySelectorAll('.flow-nav-level-btn').forEach((btn) => {
+            const btnLevel = parseInt(btn.getAttribute('data-nav-level'), 10);
+            const active = btnLevel === level;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    }
+
     _syncFlowNavigatorCurrent() {
         const drawer = document.getElementById('quick-menu-drawer');
         if (!drawer) return;
@@ -1558,7 +1676,7 @@ class WebXRApp {
             btn.classList.toggle('is-current', isCurrent);
             if (isCurrent) currentBtn = btn;
         });
-        if (currentBtn && typeof currentBtn.scrollIntoView === 'function') {
+        if (currentBtn && !currentBtn.hidden && typeof currentBtn.scrollIntoView === 'function') {
             requestAnimationFrame(() => {
                 currentBtn.scrollIntoView({
                     behavior: 'smooth',
@@ -3165,16 +3283,28 @@ class WebXRApp {
             });
         }
         if (scene.id === 'reception') {
-            // Level 2 — 57_D reception with standee + navigate prompt (hide Level 1 flow)
+            // Level 2 — 57_D kiosk (step 0) or tour screens 18–22
             if (this.receptionLevel2Active) {
+                const step = typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0;
+                const level2TourIds = {
+                    level2_follow_19: 18,
+                    level2_follow_20: 19,
+                    level2_who_we_are: 20,
+                    level2_follow_21: 20,
+                    level2_follow_22: 21,
+                    level2_follow_next: 22
+                };
                 hotspotList = hotspotList.map((h) => {
                     if (h.id === 'welcome_guide' || h.id === 'welcome_guide_name') {
                         const pitch = typeof h.level2Pitch === 'number' ? h.level2Pitch : h.pitch;
                         const yaw = typeof h.level2Yaw === 'number' ? h.level2Yaw : h.yaw;
-                        return { ...h, pitch, yaw, hidden: false };
+                        return { ...h, pitch, yaw, hidden: step !== 0 };
                     }
                     if (h.id === 'level2_kiosk' || h.id === 'level2_standee') {
-                        return { ...h, hidden: false };
+                        return { ...h, hidden: step !== 0 };
+                    }
+                    if (Object.prototype.hasOwnProperty.call(level2TourIds, h.id)) {
+                        return { ...h, hidden: level2TourIds[h.id] !== step };
                     }
                     return { ...h, hidden: true };
                 });
@@ -3311,8 +3441,11 @@ class WebXRApp {
                             || !!this.receptionReturnFromVmv
                     };
                 }
-                // Level 2 standee + navigate prompt only with 57_D Level 2 step
-                if (h.id === 'level2_kiosk' || h.id === 'level2_standee') {
+                // Level 2 standee + navigate prompt / tour hotspots only when Level 2 active
+                if (h.id === 'level2_kiosk' || h.id === 'level2_standee'
+                    || h.id === 'level2_follow_19' || h.id === 'level2_follow_20'
+                    || h.id === 'level2_who_we_are' || h.id === 'level2_follow_21'
+                    || h.id === 'level2_follow_22' || h.id === 'level2_follow_next') {
                     return { ...h, hidden: true };
                 }
                 return { ...h };
@@ -3373,8 +3506,25 @@ class WebXRApp {
 
     _sceneOrientation(scene) {
         if (scene && scene.id === 'reception') {
-            // Level 2 — default 57_D + standee reveal look
+            // Level 2 — tour screens 18–22 or default 57_D + standee reveal look
             if (this.receptionLevel2Active) {
+                const step = typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0;
+                if (step >= 18) {
+                    // Look at where this step's hotspot shows (not the previous portal's arrive fields)
+                    const showId = {
+                        18: 'level2_follow_19',
+                        19: 'level2_follow_20',
+                        20: 'level2_follow_21',
+                        21: 'level2_follow_22',
+                        22: 'level2_follow_next'
+                    }[step];
+                    const showHs = (scene.hotspots || []).find((h) => h.id === showId);
+                    return {
+                        pitch: showHs && typeof showHs.lookPitch === 'number' ? showHs.lookPitch : 0,
+                        yaw: showHs && typeof showHs.lookYaw === 'number' ? showHs.lookYaw : 180,
+                        sphereYaw: showHs && typeof showHs.sphereYaw === 'number' ? showHs.sphereYaw : 0
+                    };
+                }
                 const kiosk = (scene.hotspots || []).find((h) => h.id === 'level2_kiosk');
                 return {
                     pitch: kiosk && typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : 0,
@@ -3741,6 +3891,7 @@ class WebXRApp {
         this.receptionGuidesCorridorArrived = false;
         this.receptionLiftAreaArrived = false;
         this.receptionLevel2Active = false;
+        this.receptionLevel2Step = 0;
         // Lift stays locked until Vision/Mission/Values completes (slide 35).
         const scene = window.COURSE_DATA.scenes.reception;
         if (!scene || this.currentSceneId !== 'reception' || !this.hotspots) return;
@@ -3799,6 +3950,7 @@ class WebXRApp {
         this.receptionReturnFromVmv = false;
         this.receptionEntranceRightArrived = false;
         this.receptionLevel2Active = false;
+        this.receptionLevel2Step = 0;
         this._sceneTransitioning = false;
         if (this.viewer) this.viewer._transitioning = false;
 
@@ -3851,10 +4003,28 @@ class WebXRApp {
 
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
         const orient = scene ? this._sceneOrientation(scene) : { pitch: -1, yaw: 179, sphereYaw: 101 };
-        // Next-scene rotation under the crossfade (hotspot look + sphereYaw)
-        const lookPitch = typeof hotspot.lookPitch === 'number' ? hotspot.lookPitch : orient.pitch;
-        const lookYaw = typeof hotspot.lookYaw === 'number' ? hotspot.lookYaw : orient.yaw;
-        const sphereYaw = typeof hotspot.sphereYaw === 'number' ? hotspot.sphereYaw : orient.sphereYaw;
+        // Level 2 portals: lookPitch/lookYaw/sphereYaw = where THIS hotspot shows.
+        // Crossfade aims at the DESTINATION step's show orientation instead.
+        let lookPitch = typeof hotspot.lookPitch === 'number' ? hotspot.lookPitch : orient.pitch;
+        let lookYaw = typeof hotspot.lookYaw === 'number' ? hotspot.lookYaw : orient.yaw;
+        let sphereYaw = typeof hotspot.sphereYaw === 'number' ? hotspot.sphereYaw : orient.sphereYaw;
+        if (typeof hotspot.arriveLevel2Step === 'number' && scene) {
+            const destShowId = {
+                18: 'level2_follow_19',
+                19: 'level2_follow_20',
+                20: 'level2_follow_21',
+                21: 'level2_follow_22',
+                22: 'level2_follow_next'
+            }[hotspot.arriveLevel2Step];
+            const destShow = destShowId
+                ? (scene.hotspots || []).find((h) => h.id === destShowId)
+                : null;
+            if (destShow) {
+                if (typeof destShow.lookPitch === 'number') lookPitch = destShow.lookPitch;
+                if (typeof destShow.lookYaw === 'number') lookYaw = destShow.lookYaw;
+                if (typeof destShow.sphereYaw === 'number') sphereYaw = destShow.sphereYaw;
+            }
+        }
         const imageUrl = (this.assets && typeof this.assets.getUrl === 'function')
             ? this.assets.getUrl(hotspot.transitionImage)
             : hotspot.transitionImage;
@@ -3873,6 +4043,8 @@ class WebXRApp {
                 this.revealReturnFromVmv(hotspot);
             } else if (hotspot.id === 'follow_to_reception_right' || hotspot.arriveReceptionRightFromVmv) {
                 this.revealReceptionRightFromVmv(hotspot);
+            } else if (typeof hotspot.arriveLevel2Step === 'number') {
+                this.revealLevel2Step(hotspot.arriveLevel2Step);
             } else if (hotspot.stayInScene) {
                 this.revealReceptionRightArrival();
             }
@@ -4086,6 +4258,7 @@ class WebXRApp {
         this.receptionReturnFromVmv = true;
         this.receptionEntranceRightArrived = false;
         this.receptionLevel2Active = false;
+        this.receptionLevel2Step = 0;
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
         if (scene && this.hotspots) {
             this.hotspots.setHotspots(this._buildHotspotList(scene));
@@ -4118,6 +4291,7 @@ class WebXRApp {
         this.receptionRightUnlocked = true;
         this.receptionVmvEntryUnlocked = true;
         this.receptionLevel2Active = false;
+        this.receptionLevel2Step = 0;
 
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
         const rightHs = hotspot
@@ -4499,6 +4673,7 @@ class WebXRApp {
             this.receptionReturnFromVmv = false;
             this.receptionEntranceRightArrived = false;
             this.receptionLevel2Active = false;
+            this.receptionLevel2Step = 0;
         }
 
         // Welcome / ENTER TABUK screen narration
@@ -4590,9 +4765,108 @@ class WebXRApp {
         );
     }
 
-    /** Level 2 CTA — drop onto 57_D reception with Level 2 standee + navigate prompt */
+    /** Level 2 tour — land on a Scene 2 still (screens 18–22) */
+    revealLevel2Step(step) {
+        this.receptionLevel2Active = true;
+        this.receptionLevel2Step = step;
+        this.receptionLiftUnlocked = true;
+        this.receptionReturnFromVmv = false;
+        this.receptionEntranceRightArrived = false;
+        this.hideReceptionTip();
+        this.closeLevel2WhoWeArePopup({ restoreScene: false });
+
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
+        if (!scene || this.currentSceneId !== 'reception' || !this.hotspots) return;
+
+        // Keep Navigate / flow media signature aligned with this tour still
+        const resolvedMedia = this._resolveReceptionFlowMedia({
+            ...this._receptionGatesSnapshot(),
+            level2: true,
+            level2Step: step
+        });
+        if (resolvedMedia && resolvedMedia.mediaUrl && this.viewer) {
+            const resolved = (this.assets && typeof this.assets.getUrl === 'function')
+                ? this.assets.getUrl(resolvedMedia.mediaUrl)
+                : resolvedMedia.mediaUrl;
+            const { sphereYaw, lookPitch, lookYaw } = resolvedMedia;
+            this._flowMediaKey = `image|${resolved}`;
+            this._flowMediaSig = `${this._flowMediaKey}|${sphereYaw}|${lookPitch}|${lookYaw}`;
+        }
+
+        this.hotspots.setHotspots(this._buildHotspotList(scene));
+        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+            this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        }
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
+        this.syncDevOrientationPanel();
+
+        const slideId = step >= 18 ? `level2_screen${step}` : 'reception_level2';
+        const slideIdx = (this._devSlides || []).findIndex((s) => s.id === slideId);
+        if (slideIdx >= 0) {
+            this._devSlideIndex = slideIdx;
+            this._updateDevSlideLabel();
+            this._syncFlowNavigatorCurrent();
+        }
+    }
+
+    /** Level 2 Who We Are popup — map image (Our Work In Action) */
+    showLevel2WhoWeArePopup() {
+        const overlay = document.getElementById('level2-who-overlay');
+        if (!overlay) return;
+
+        this.hideReceptionTip();
+        this.closeFlowNavigator();
+
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        const hud = document.getElementById('hud-layer');
+        if (hotspotsLayer) hotspotsLayer.style.visibility = 'hidden';
+        if (hud) hud.style.visibility = 'hidden';
+        if (this.hotspots) this.hotspots.setHotspots([]);
+        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+            this.viewer.syncScreenOverlays([]);
+        }
+
+        overlay.hidden = false;
+        overlay.className = 'timeline-cinematic level2-who-cinematic';
+        document.body.classList.add('is-who-we-are-open');
+        requestAnimationFrame(() => overlay.classList.add('is-open'));
+    }
+
+    closeLevel2WhoWeArePopup(options = {}) {
+        const restoreScene = options.restoreScene !== false;
+        const overlay = document.getElementById('level2-who-overlay');
+        if (overlay) {
+            overlay.className = 'timeline-cinematic level2-who-cinematic';
+            overlay.hidden = true;
+        }
+        document.body.classList.remove('is-who-we-are-open');
+        if (!restoreScene) return;
+
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        const hud = document.getElementById('hud-layer');
+        if (hotspotsLayer) hotspotsLayer.style.visibility = '';
+        if (hud) hud.style.visibility = '';
+
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+        if (scene && this.hotspots) {
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+            }
+        }
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
+    }
+
+    /** Level 2 CTA — drop onto exterior (screen 18 / 0005), not the 57_D kiosk */
     enterLevel2Reception() {
         this.receptionLevel2Active = true;
+        this.receptionLevel2Step = 18;
         this.receptionLiftUnlocked = true;
         this.receptionLiftAreaArrived = true;
         this.receptionReturnFromVmv = false;
@@ -4604,6 +4878,7 @@ class WebXRApp {
         this.stopTipAvatar();
         this.stopCeoIntroAudio();
         this.stopChroIntroAudio();
+        this.closeLevel2WhoWeArePopup({ restoreScene: false });
 
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
         if (!scene || !this.viewer) {
@@ -4614,17 +4889,24 @@ class WebXRApp {
         this.currentSceneId = 'reception';
         this.visitedScenes.add('reception');
 
-        // 57_D + standee reveal look (pitch/yaw from level2_kiosk)
-        const { pitch: lookPitch, yaw: lookYaw, sphereYaw } = this._sceneOrientation(scene);
-        const mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.JPG';
+        // Exterior 0005 — media from entry portal; look where screen 18 FAH shows
+        const entry = (scene.hotspots || []).find((h) => h.id === 'level2_kiosk');
+        const showHs = (scene.hotspots || []).find((h) => h.id === 'level2_follow_19');
+        const lookPitch = showHs && typeof showHs.lookPitch === 'number' ? showHs.lookPitch : 0;
+        const lookYaw = showHs && typeof showHs.lookYaw === 'number' ? showHs.lookYaw : 75;
+        const sphereYaw = showHs && typeof showHs.sphereYaw === 'number' ? showHs.sphereYaw : 0;
+        const mediaUrl = (entry && entry.transitionImage)
+            || 'assets/images/Scene 2/CAM_20261110093554_0005_D.JPG';
 
-        // Prefer cached blob for 57_D / standee (already in MEDIA_ASSETS preload)
         if (this.viewer && typeof this.viewer.preloadTexture === 'function') {
             this.viewer.preloadTexture(mediaUrl);
         }
 
         this.viewer.setMinZoom();
-        const onReceptionReady = () => this._applySceneMediaReady(scene);
+        const onReceptionReady = () => {
+            this.revealLevel2Step(18);
+            this._applySceneMediaReady(scene);
+        };
         const receptionOpts = {
             sphereYaw,
             targetPitch: lookPitch,
@@ -4637,7 +4919,6 @@ class WebXRApp {
             this.viewer.loadTexture(mediaUrl, onReceptionReady, receptionOpts);
         }
 
-        // Keep Navigate / flow media signature in sync with 57_D Level 2
         const resolved = (this.assets && typeof this.assets.getUrl === 'function')
             ? this.assets.getUrl(mediaUrl)
             : mediaUrl;
@@ -4646,7 +4927,7 @@ class WebXRApp {
         this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
 
         this._finishSceneUI(scene);
-        this.hideGuideCharacter(false);
+        this.hideGuideCharacter(true);
     }
 
     /** Hide / show Tariq 3D guide + name tag (HTML pin + GLB) */
@@ -5028,6 +5309,10 @@ class WebXRApp {
                 window.modalManager.showComplexModal(hotspot.modalId);
                 return;
             }
+            // Level 2 screen 22 — Follow the arrow with no destination yet
+            if (hotspot.id === 'level2_follow_next') {
+                return;
+            }
             // At lift area — open Vision → Mission → Values experience
             if (hotspot.id === 'vision_mission_values' || hotspot.openValuesExperience) {
                 this.hideReceptionTip();
@@ -5076,8 +5361,14 @@ class WebXRApp {
                 this.showTimelineCinematic();
                 return;
             }
-            // Level 2 standee navigate prompt — no further scenes yet (same as former kiosk)
+            // Level 2 kiosk → screen 18 exterior tour
             if (hotspot.id === 'level2_kiosk') {
+                this.playPortalTransitionVideo(hotspot);
+                return;
+            }
+            // Level 2 screen 20 — Who We Are map popup
+            if (hotspot.id === 'level2_who_we_are') {
+                this.showLevel2WhoWeArePopup();
                 return;
             }
             if (!hotspot.modalId) return;

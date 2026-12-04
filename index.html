@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=22.10">
+    <link rel="stylesheet" href="css/style.css?v=22.12">
 </head>
 <body>
 
@@ -118,6 +118,25 @@
     <div id="completion-modal-overlay" class="modal-overlay">
         <div class="modal-container" style="max-width: 650px;">
             <div id="completion-overlay-content"></div>
+        </div>
+    </div>
+
+    <!-- Level 2 Who We Are popup — Our Work In Action map -->
+    <div id="level2-who-overlay" class="timeline-cinematic level2-who-cinematic" hidden>
+        <div class="timeline-cinematic-popup level2-who-popup" role="dialog" aria-modal="true" aria-labelledby="level2-who-popup-title">
+            <header class="timeline-cinematic-popup-header">
+                <div class="timeline-cinematic-popup-brand" aria-label="Tabuk Pharmaceuticals">
+                    <img class="timeline-cinematic-popup-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="160" height="42">
+                    <div class="timeline-cinematic-popup-titles">
+                        <p id="level2-who-popup-title" class="timeline-cinematic-popup-title">Who We Are</p>
+                        <p class="timeline-cinematic-popup-meta">Our Work In Action &middot; Induction</p>
+                    </div>
+                </div>
+                <button type="button" id="level2-who-close" class="timeline-cinematic-close" aria-label="Close Who We Are">&times;</button>
+            </header>
+            <div class="timeline-cinematic-popup-body level2-who-popup-body">
+                <img class="level2-who-map" src="assets/images/Scene 2/OurWorkInAction.png" alt="Tabuk Pharmaceuticals presence across the region">
+            </div>
         </div>
     </div>
 
@@ -272,12 +291,17 @@
             <div class="menu-drawer-heading">
                 <div class="menu-drawer-title">Full Walkthrough</div>
                 <p class="menu-drawer-subtitle">Jump to any step · front view of each scene</p>
+                <div class="flow-nav-levels" role="group" aria-label="Induction level">
+                    <button type="button" class="flow-nav-level-btn is-active" data-nav-level="1" aria-pressed="true">Level 1</button>
+                    <button type="button" class="flow-nav-level-btn" data-nav-level="2" aria-pressed="false">Level 2</button>
+                    <button type="button" class="flow-nav-level-btn" data-nav-level="3" aria-pressed="false" disabled title="Coming soon">Level 3</button>
+                </div>
             </div>
             <button id="menu-drawer-close" class="menu-close-btn" type="button" aria-label="Close navigator">&times;</button>
         </div>
 
         <div class="scene-nav-rail" id="flow-nav-list">
-            <button type="button" class="scene-nav-item" data-flow-step="approach"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="approach"
                 style="--thumb: url('assets/images/scene0_exterior.jpg'); --look-x: 52%; --look-y: 42%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -285,7 +309,7 @@
                     <span class="scene-nav-sub">Campus exterior</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="welcome"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="welcome"
                 style="--thumb: url('assets/images/scene0_exterior.jpg'); --look-x: 48%; --look-y: 44%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -293,7 +317,7 @@
                     <span class="scene-nav-sub">Enter Tabuk</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="reception_left_arrow"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_left_arrow"
                 style="--thumb: url('assets/images/CAM_20261123095205_0057_D.JPG'); --look-x: 40%; --look-y: 48%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -301,7 +325,7 @@
                     <span class="scene-nav-sub">Left path arrow</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="reception_ceo"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_ceo"
                 style="--thumb: url('assets/images/CAM_20261123095600_0065_D.JPG'); --look-x: 34%; --look-y: 46%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -309,7 +333,7 @@
                     <span class="scene-nav-sub">65_D · left TV</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="reception_chro_arrow"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_chro_arrow"
                 style="--thumb: url('assets/images/CAM_20261123095600_0065_D.JPG'); --look-x: 62%; --look-y: 48%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -317,7 +341,7 @@
                     <span class="scene-nav-sub">65_D → 60_D</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="reception_chro"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_chro"
                 style="--thumb: url('assets/images/CAM_20261123095308_0060_D.JPG'); --look-x: 58%; --look-y: 46%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -325,7 +349,7 @@
                     <span class="scene-nav-sub">60_D · right TV</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="reception_who_play"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_who_play"
                 style="--thumb: url('assets/images/CAM_20261123095308_0060_D.JPG'); --look-x: 43%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -333,7 +357,7 @@
                     <span class="scene-nav-sub">60_D · standee</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="timeline"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="timeline"
                 style="--thumb: url('assets/images/who_we_are_portrait.jpg'); --look-x: 50%; --look-y: 40%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -341,7 +365,7 @@
                     <span class="scene-nav-sub">Animation placeholder</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="people"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="people"
                 style="--thumb: url('assets/images/who_we_are_portrait.jpg'); --look-x: 50%; --look-y: 42%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -349,7 +373,7 @@
                     <span class="scene-nav-sub">Animation placeholder</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="footprint"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="footprint"
                 style="--thumb: url('assets/images/who_we_are_portrait.jpg'); --look-x: 50%; --look-y: 48%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -357,7 +381,7 @@
                     <span class="scene-nav-sub">Animation placeholder</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="scale"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="scale"
                 style="--thumb: url('assets/images/who_we_are_portrait.jpg'); --look-x: 50%; --look-y: 45%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -365,7 +389,7 @@
                     <span class="scene-nav-sub">Animation placeholder</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="reception_guides"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_guides"
                 style="--thumb: url('assets/images/CAM_20261123095308_0060_D.JPG'); --look-x: 49%; --look-y: 46%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -373,7 +397,7 @@
                     <span class="scene-nav-sub">60_D · arrow</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="reception_lift_vmv"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_lift_vmv"
                 style="--thumb: url('assets/images/reception_51_d.jpg'); --look-x: 46%; --look-y: 48%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -381,7 +405,7 @@
                     <span class="scene-nav-sub">Lift area</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="vault"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="vault"
                 style="--thumb: url('assets/images/vmv_vault_scene.jpg'); --look-x: 50%; --look-y: 45%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -389,7 +413,7 @@
                     <span class="scene-nav-sub">Values scenarios</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="reception_return_back"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_return_back"
                 style="--thumb: url('assets/images/CAM_20261123095413_0062_D.JPG'); --look-x: 48%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -397,7 +421,7 @@
                     <span class="scene-nav-sub">0062 · follow to right</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="reception_entrance_right"
+            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_entrance_right"
                 style="--thumb: url('assets/images/CAM_20261123095245_0059_D.JPG'); --look-x: 25%; --look-y: 49%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
@@ -405,12 +429,44 @@
                     <span class="scene-nav-sub">0059_D · return</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-flow-step="reception_level2"
-                style="--thumb: url('assets/images/CAM_20261123095205_0057_D.JPG'); --look-x: 25%; --look-y: 49%;">
+            <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen18"
+                style="--thumb: url('assets/images/Scene%202/CAM_20261110093554_0005_D.JPG'); --look-x: 38%; --look-y: 48%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">17 Level 2</span>
-                    <span class="scene-nav-sub">57_D · kiosk · -19,257</span>
+                    <span class="scene-nav-name">17 Exterior</span>
+                    <span class="scene-nav-sub">Level 2 start · 0005</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen19"
+                style="--thumb: url('assets/images/Scene%202/CAM_20261110093847_0007_D.JPG'); --look-x: 48%; --look-y: 48%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">18 Lobby</span>
+                    <span class="scene-nav-sub">0007 · follow arrow</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen20"
+                style="--thumb: url('assets/images/Scene%202/CAM_20261110094031_0009_D.JPG'); --look-x: 62%; --look-y: 46%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">19 Who We Are</span>
+                    <span class="scene-nav-sub">0009 · play + arrow</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen21"
+                style="--thumb: url('assets/images/Scene%202/CAM_20261110094114_0010_D.JPG'); --look-x: 50%; --look-y: 48%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">20 Reception</span>
+                    <span class="scene-nav-sub">0010 · follow arrow</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen22"
+                style="--thumb: url('assets/images/Scene%202/CAM_20261110094133_0011_D.JPG'); --look-x: 58%; --look-y: 48%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">21 Hallway</span>
+                    <span class="scene-nav-sub">0011 · follow arrow</span>
                 </span>
             </button>
         </div>
@@ -697,7 +753,7 @@
         </label>
 
         <div class="dev-section-title">Full flow · Prev / Next</div>
-        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">01 Approach → 26 Level 2 standee · ← → when DEV open</p>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">01 Approach → 32 Level 2 hallway · ← → when DEV open</p>
         <div class="dev-slide-label" id="dev-slide-label">Slide: —</div>
         <label class="dev-orientation-label">
             Jump to
@@ -786,8 +842,8 @@ tipAvatar: —</pre>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=21.66"></script>
-    <script src="js/assetLoader.js?v=20.33"></script>
+    <script src="js/courseData.js?v=21.73"></script>
+    <script src="js/assetLoader.js?v=20.34"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
     <script src="js/viewer.js?v=21.11"></script>
@@ -795,7 +851,7 @@ tipAvatar: —</pre>
     <script src="js/modal.js?v=15.1"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=41"></script>
-    <script src="js/app.js?v=21.56"></script>
+    <script src="js/app.js?v=21.61"></script>
 
 </body>
 </html>

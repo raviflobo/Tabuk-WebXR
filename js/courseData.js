@@ -401,11 +401,11 @@ window.COURSE_DATA = {
                     arriveReceptionRightFromVmv: true
                 },
                 {
-                    // On 0059_D entrance right — Main entrance (return) → Level 2 reception (57_D)
+                    // On 0059_D entrance right — Main entrance → Level 2 exterior (0005)
                     id: "follow_to_level2_reception",
                     type: "portal",
                     icon: "arrow",
-                    label: "Main entrance",
+                    label: "Main entrance → Level 2 exterior",
                     prompt: "Main entrance",
                     pitch: -23,
                     yaw: 156,
@@ -413,20 +413,17 @@ window.COURSE_DATA = {
                     promptOffsetY: 6,
                     arrowScale: 0.98,
                     stayInScene: true,
-                    transitionImage: "assets/images/CAM_20261123095205_0057_D.JPG",
-                    // Level 2 arrival on return — sphereYaw, pitch, yaw
-                    sphereYaw: 101,
-                    lookPitch: 1,
-                    lookYaw: 90,
+                    transitionImage: "assets/images/Scene 2/CAM_20261110093554_0005_D.JPG",
+                    // Level 2 starts on exterior — look matches 18 FAH show view
                     arriveLevel2Reception: true
                 },
                 {
-                    // Level 2 on 57_D (scene.bgImage) — electronic kiosk GLB
+                    // Screen 17 — Level 2 on 57_D (scene.bgImage) — electronic kiosk GLB
                     id: "level2_standee",
                     type: "avatar",
                     model: "assets/models/electronic_kiosk.glb?v=1",
                     displayImage: "assets/images/level2_standee_portrait.jpg?v=5",
-                    label: "Level 2 kiosk",
+                    label: "DEV 57_D Level 2 kiosk",
                     interactive: false,
                     lit: true,
                     ledScreen: true,
@@ -455,13 +452,13 @@ window.COURSE_DATA = {
                     posterBrightness: 1
                 },
                 {
-                    // Navigate prompt on Level 2 kiosk (57_D)
+                    // Screen 17 — Navigate / play on Level 2 kiosk (57_D) → screen 18 exterior
                     id: "level2_kiosk",
                     type: "modal",
                     icon: "monitor",
                     promptIcon: "navigate",
                     hideLabel: true,
-                    label: "Level 2",
+                    label: "DEV 57_D → 17 exterior play",
                     prompt: "Select to move to level 2",
                     pitch: -19,
                     yaw: 257,
@@ -471,7 +468,123 @@ window.COURSE_DATA = {
                     outlineHit: true,
                     // Camera look when 57_D Level 2 kiosk is active (main entrance return)
                     revealPitch: 1,
-                    revealYaw: 90
+                    revealYaw: 90,
+                    stayInScene: true,
+                    transitionImage: "assets/images/Scene 2/CAM_20261110093554_0005_D.JPG",
+                    // Media only — screen 18 look comes from level2_follow_19
+                    arriveLevel2Step: 18
+                },
+                {
+                    // Screen 18 (0005 exterior) → Follow the arrow → 19
+                    id: "level2_follow_19",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "18 → 19 Follow the arrow",
+                    prompt: "Follow the arrow",
+                    pitch: -4,
+                    yaw: 69,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.76,
+                    stayInScene: true,
+                    transitionImage: "assets/images/Scene 2/CAM_20261110093847_0007_D.JPG",
+                    // 360 look where this hotspot shows (screen 18)
+                    sphereYaw: 0,
+                    lookPitch: 0,
+                    lookYaw: 75,
+                    arriveLevel2Step: 19
+                },
+                {
+                    // Screen 19 (0007 lobby) → Follow the arrow → 20
+                    id: "level2_follow_20",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "19 → 20 Follow the arrow",
+                    prompt: "Follow the arrow",
+                    pitch: -11,
+                    yaw: 165,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.76,
+                    stayInScene: true,
+                    transitionImage: "assets/images/Scene 2/CAM_20261110094031_0009_D.JPG",
+                    // 360 look where this hotspot shows (screen 19)
+                    sphereYaw: 0,
+                    lookPitch: 0,
+                    lookYaw: 72,
+                    arriveLevel2Step: 20
+                },
+                {
+                    // Screen 20 — Who We Are play (no glued TV overlay)
+                    id: "level2_who_we_are",
+                    type: "modal",
+                    icon: "monitor",
+                    hideLabel: true,
+                    label: "20 Who we are play",
+                    prompt: "Who we are",
+                    pitch: -30,
+                    yaw: 165,
+                    playOffsetY: 0,
+                    promptWidth: 160,
+                    playOnWhite: true,
+                    outlineHit: true
+                },
+                {
+                    // Screen 20 → Follow the arrow → 21
+                    id: "level2_follow_21",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "20 → 21 Follow the arrow",
+                    prompt: "Follow the arrow",
+                    pitch: -26,
+                    yaw: 123,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.76,
+                    stayInScene: true,
+                    transitionImage: "assets/images/Scene 2/CAM_20261110094114_0010_D.JPG",
+                    // 360 look where this hotspot shows (screen 20)
+                    sphereYaw: 0,
+                    lookPitch: 0,
+                    lookYaw: 255,
+                    arriveLevel2Step: 21
+                },
+                {
+                    // Screen 21 → Follow the arrow → 22
+                    id: "level2_follow_22",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "21 → 22 Follow the arrow",
+                    prompt: "Follow the arrow",
+                    pitch: -20,
+                    yaw: 183,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.76,
+                    stayInScene: true,
+                    transitionImage: "assets/images/Scene 2/CAM_20261110094133_0011_D.JPG",
+                    // 360 look where this hotspot shows (screen 21)
+                    sphereYaw: 0,
+                    lookPitch: 0,
+                    lookYaw: 188,
+                    arriveLevel2Step: 22
+                },
+                {
+                    // Screen 22 — Follow the arrow (no destination yet)
+                    id: "level2_follow_next",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "22 Follow the arrow (TBD)",
+                    prompt: "Follow the arrow",
+                    pitch: -23,
+                    yaw: 273,
+                    arrowYaw: 0,
+                    promptOffsetY: 6,
+                    arrowScale: 0.76,
+                    // 360 look where this hotspot shows (screen 22)
+                    sphereYaw: 0,
+                    lookPitch: 0,
+                    lookYaw: 271
                 }
             ]
         },

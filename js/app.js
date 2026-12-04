@@ -1009,6 +1009,7 @@ class WebXRApp {
         this.bindTherapeuticCardGlassColorDev();
         this.bindTherapeuticCardFrameDev();
         this.bindTherapeuticCardCopyDev();
+        this.bindTherapeuticCard360MediaDev();
         this.bindProductAnatomyHits();
     }
 
@@ -1263,6 +1264,8 @@ class WebXRApp {
             const productBgPct = typeof this._productAnatomyOpacity === 'number' ? this._productAnatomyOpacity : 25;
             const glassRgb = hexToRgb(glassHex);
             const frameRgb = hexToRgb(frameHex);
+            const mediaMap = this._ensureTherapeuticMediaMap();
+            const library = this._getCard360MediaLibrary();
 
             const payload = {
                 productPanel: {
@@ -1278,6 +1281,15 @@ class WebXRApp {
                     glassColorRgb: glassRgb,
                     frameColor: frameHex,
                     frameColorRgb: frameRgb
+                },
+                therapeuticCard360: {
+                    mediaMap,
+                    mediaByArea: Object.fromEntries(
+                        Object.entries(mediaMap).map(([areaId, mediaId]) => {
+                            const entry = library.find((m) => m.id === mediaId);
+                            return [areaId, entry ? { id: entry.id, type: entry.type, url: entry.url } : mediaId];
+                        })
+                    )
                 }
             };
 
@@ -1294,6 +1306,207 @@ class WebXRApp {
                 copyBtn.textContent = 'Copy card DEV JSON';
             }, 1200);
         });
+    }
+
+    /** Card 360 Content library (2 stills + 4 videos) for therapeutic hotspots. */
+    _getCard360MediaLibrary() {
+        const base = 'assets/images/Scene 2/Card 360 Content/';
+        return [
+            // Web-safe 8192px stills (source Osmo JPGs are ~15k and fail many GPUs)
+            { id: 'img_0041', label: 'IMG · 0041_D', type: 'image', url: `${base}CAM_20261110105902_0041_D_web.jpg` },
+            { id: 'img_0049', label: 'IMG · 0049_D', type: 'image', url: `${base}CAM_20261110112012_0049_D_web.jpg` },
+            { id: 'vid_23', label: 'VID · 23_D', type: 'video', url: `${base}23_D.mp4` },
+            { id: 'vid_32', label: 'VID · 32_D', type: 'video', url: `${base}32_D.mp4` },
+            { id: 'vid_35', label: 'VID · 35_D', type: 'video', url: `${base}35_D.mp4` },
+            { id: 'vid_43', label: 'VID · 43_D', type: 'video', url: `${base}43_D.mp4` }
+        ];
+    }
+
+    _getDefaultTherapeuticMediaMap() {
+        return {
+            cardiovascular: 'img_0041',
+            cns: 'img_0049',
+            musculoskeletal: 'vid_23',
+            infectious: 'vid_32',
+            respiratory: 'vid_35',
+            gi: 'vid_43'
+        };
+    }
+
+    _ensureTherapeuticMediaMap() {
+        if (!this._therapeuticMediaMap || typeof this._therapeuticMediaMap !== 'object') {
+            this._therapeuticMediaMap = { ...this._getDefaultTherapeuticMediaMap() };
+        }
+        return this._therapeuticMediaMap;
+    }
+
+    _resolveTherapeuticCard360(areaId) {
+        const map = this._ensureTherapeuticMediaMap();
+        const mediaId = map[areaId];
+        const library = this._getCard360MediaLibrary();
+        return library.find((m) => m.id === mediaId) || library[0] || null;
+    }
+
+    _captureTherapeuticMediaRestore() {
+        if (this._therapeuticMediaRestore || !this.viewer) return;
+        const gates = this._receptionGatesSnapshot();
+        const resolved = this._resolveReceptionFlowMedia(gates) || {};
+        this._therapeuticMediaRestore = {
+            mediaType: resolved.mediaType || 'image',
+            mediaUrl: resolved.mediaUrl || null,
+            sphereYaw: typeof this.viewer.sphereRotationY === 'number'
+                ? this.viewer.sphereRotationY
+                : (resolved.sphereYaw || 0),
+            lookPitch: typeof this.viewer.targetPitch === 'number'
+                ? this.viewer.targetPitch
+                : (resolved.lookPitch || 0),
+            lookYaw: typeof this.viewer.targetYaw === 'number'
+                ? this.viewer.targetYaw
+                : (resolved.lookYaw || 0)
+        };
+    }
+
+    _loadSphereMedia(mediaType, mediaUrl, opts = {}) {
+        if (!this.viewer || !mediaUrl) return;
+        let resolved = (this.assets && typeof this.assets.getUrl === 'function')
+            ? this.assets.getUrl(mediaUrl)
+            : mediaUrl;
+        // Encode spaces in file paths when not already a blob: URL
+        if (resolved && !/^blob:|^data:/i.test(resolved) && /\s/.test(resolved)) {
+            try { resolved = encodeURI(resolved); } catch (_) { /* keep raw */ }
+        }
+        const sphereYaw = typeof opts.sphereYaw === 'number' ? opts.sphereYaw : this.viewer.sphereRotationY;
+        const targetPitch = typeof opts.targetPitch === 'number' ? opts.targetPitch : this.viewer.targetPitch;
+        const targetYaw = typeof opts.targetYaw === 'number' ? opts.targetYaw : this.viewer.targetYaw;
+        const mediaOpts = {
+            sphereYaw,
+            targetPitch,
+            targetYaw,
+            targetFov: this.viewer.maxFov,
+            loop: opts.loop !== false,
+            keepLookDuringFade: true,
+            // Hard cut avoids dissolve races that left the sphere stuck at opacity 0
+            hardCut: opts.hardCut !== false
+        };
+        // Invalidate reception flow cache so later sync can restore Level 2 still
+        this._flowMediaKey = null;
+        this._flowMediaSig = null;
+        // Don't let a stuck transition block the therapeutic 360 swap
+        this.viewer._transitioning = false;
+
+        const onReady = (media) => {
+            // Belt-and-suspenders: never leave the sphere invisible after a card swap
+            if (this.viewer && typeof this.viewer._finishSphereOpaque === 'function') {
+                this.viewer._finishSphereOpaque();
+            }
+            if (typeof opts.onReady === 'function') opts.onReady(media);
+            if (mediaType === 'video' && this.viewer && this.viewer.activeVideo) {
+                const v = this.viewer.activeVideo;
+                v.loop = opts.loop !== false;
+                v.muted = true;
+                const playPromise = v.play();
+                if (playPromise && typeof playPromise.catch === 'function') {
+                    playPromise.catch((err) => console.warn('[Therapeutic 360] video play failed:', err));
+                }
+            }
+        };
+
+        console.info('[Therapeutic 360] load', mediaType, resolved);
+        if (mediaType === 'video' && typeof this.viewer.loadVideo === 'function') {
+            this.viewer.loadVideo(resolved, onReady, mediaOpts);
+        } else if (typeof this.viewer.loadTexture === 'function') {
+            this.viewer.loadTexture(resolved, onReady, mediaOpts);
+        }
+    }
+
+    /** Swap 360 sphere to the media mapped for this therapeutic hotspot. */
+    _applyTherapeuticCard360(areaId, { captureRestore = true } = {}) {
+        const entry = this._resolveTherapeuticCard360(areaId);
+        if (!entry || !this.viewer) return;
+        if (captureRestore) this._captureTherapeuticMediaRestore();
+        this._loadSphereMedia(entry.type, entry.url, {
+            sphereYaw: this.viewer.sphereRotationY,
+            targetPitch: this.viewer.targetPitch,
+            targetYaw: this.viewer.targetYaw,
+            loop: true
+        });
+    }
+
+    /** Restore Level 2 / reception 360 after closing a therapeutic card. */
+    _restoreTherapeuticCard360() {
+        const saved = this._therapeuticMediaRestore;
+        this._therapeuticMediaRestore = null;
+        if (!saved || !saved.mediaUrl || !this.viewer) return;
+        this._loadSphereMedia(saved.mediaType || 'image', saved.mediaUrl, {
+            sphereYaw: typeof saved.sphereYaw === 'number' ? saved.sphereYaw : this.viewer.sphereRotationY,
+            targetPitch: typeof this.viewer.targetPitch === 'number' ? this.viewer.targetPitch : saved.lookPitch,
+            targetYaw: typeof this.viewer.targetYaw === 'number' ? this.viewer.targetYaw : saved.lookYaw
+        });
+    }
+
+    /** DEV: assign any Card 360 Content still/video to a therapeutic hotspot. */
+    bindTherapeuticCard360MediaDev() {
+        const areaEl = document.getElementById('dev-card-360-area');
+        const mediaEl = document.getElementById('dev-card-360-media');
+        const applyBtn = document.getElementById('dev-card-360-apply');
+        const previewBtn = document.getElementById('dev-card-360-preview');
+        const resetBtn = document.getElementById('dev-card-360-reset');
+        if (!areaEl || !mediaEl) return;
+
+        const syncMediaSelectFromArea = () => {
+            const map = this._ensureTherapeuticMediaMap();
+            const mediaId = map[areaEl.value];
+            if (mediaId && [...mediaEl.options].some((o) => o.value === mediaId)) {
+                mediaEl.value = mediaId;
+            }
+        };
+
+        areaEl.addEventListener('change', syncMediaSelectFromArea);
+        syncMediaSelectFromArea();
+
+        if (applyBtn) {
+            applyBtn.addEventListener('click', () => {
+                const map = this._ensureTherapeuticMediaMap();
+                map[areaEl.value] = mediaEl.value;
+                this.playTone(520, 'sine', 0.08);
+                if (this._activeTherapeuticArea === areaEl.value) {
+                    this._applyTherapeuticCard360(areaEl.value, { captureRestore: false });
+                }
+                applyBtn.textContent = 'Applied';
+                window.setTimeout(() => {
+                    applyBtn.textContent = 'Apply media to hotspot';
+                }, 900);
+            });
+        }
+
+        if (previewBtn) {
+            previewBtn.addEventListener('click', () => {
+                const library = this._getCard360MediaLibrary();
+                const entry = library.find((m) => m.id === mediaEl.value);
+                if (!entry) return;
+                if (this._activeTherapeuticArea) {
+                    this._captureTherapeuticMediaRestore();
+                }
+                this._loadSphereMedia(entry.type, entry.url, {
+                    sphereYaw: this.viewer ? this.viewer.sphereRotationY : 0,
+                    targetPitch: this.viewer ? this.viewer.targetPitch : 0,
+                    targetYaw: this.viewer ? this.viewer.targetYaw : 0,
+                    loop: true
+                });
+                this.playTone(440, 'sine', 0.07);
+            });
+        }
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                this._therapeuticMediaMap = { ...this._getDefaultTherapeuticMediaMap() };
+                syncMediaSelectFromArea();
+                if (this._activeTherapeuticArea) {
+                    this._applyTherapeuticCard360(this._activeTherapeuticArea, { captureRestore: false });
+                }
+                this.playTone(380, 'sine', 0.07);
+            });
+        }
     }
 
     /** Interactive anatomy pills + connector pins on Product TV popup. */
@@ -1511,6 +1724,16 @@ class WebXRApp {
         const frameColor = this._therapeuticCardFrameColor || '#a39e9e';
         document.documentElement.style.setProperty('--level2-card-frame-color', frameColor);
         if (img) img.style.opacity = '1';
+        // Swap 360 background to this hotspot's Card 360 Content still/video
+        this._applyTherapeuticCard360(areaId, { captureRestore: true });
+        // Keep DEV media picker in sync with the open card
+        const areaEl = document.getElementById('dev-card-360-area');
+        const mediaEl = document.getElementById('dev-card-360-media');
+        if (areaEl) {
+            areaEl.value = areaId;
+            const map = this._ensureTherapeuticMediaMap();
+            if (mediaEl && map[areaId]) mediaEl.value = map[areaId];
+        }
         document.body.classList.add('is-who-we-are-open');
         overlay.hidden = false;
         requestAnimationFrame(() => overlay.classList.add('is-open'));
@@ -1524,6 +1747,7 @@ class WebXRApp {
             overlay.hidden = true;
         }
         this._activeTherapeuticArea = null;
+        this._restoreTherapeuticCard360();
 
         if (returnToAnatomy) {
             this.showLevel2ProductAreasPopup();

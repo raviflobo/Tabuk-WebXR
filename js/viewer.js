@@ -53,6 +53,8 @@ class PanoramaViewer {
         this.onSceneRendered = null;
         this._transitioning = false;
         this._mediaLoadSeq = 0;
+        this._dissolveGen = 0;
+        this._dissolveRaf = null;
         this._cameraAnimRaf = null;
         this._sceneAvatars = [];
         this._screenOverlays = [];
@@ -245,7 +247,12 @@ class PanoramaViewer {
         const raw = String(url || '');
         const bare = raw.split('?')[0];
         if (/\.glb$/i.test(bare) || /\.gltf$/i.test(bare)) return raw;
-        return (window.app && window.app.assets) ? window.app.assets.getUrl(url) : url;
+        let resolved = (window.app && window.app.assets) ? window.app.assets.getUrl(url) : url;
+        // Encode spaces in paths like "Scene 2/Card 360 Content" for <video> / XHR
+        if (resolved && !/^blob:|^data:/i.test(resolved) && /\s/.test(resolved)) {
+            try { resolved = encodeURI(resolved); } catch (_) { /* keep raw */ }
+        }
+        return resolved;
     }
 
     _disposeCurrentMap(keepVideoTexture = false) {
@@ -354,6 +361,15 @@ class PanoramaViewer {
      * Incoming sphere uses next-scene sphereYaw + look from the start of the blend
      * (no camera pan animation — orientation snaps under the crossfade).
      */
+    _finishSphereOpaque() {
+        if (!this.sphere || !this.sphere.material) return;
+        this.sphere.material.opacity = 1;
+        this.sphere.material.transparent = false;
+        this.sphere.material.depthWrite = true;
+        this.sphere.material.depthTest = true;
+        this.sphere.material.needsUpdate = true;
+    }
+
     async dissolveToMedia({
         mediaType = 'video',
         media,
@@ -364,7 +380,27 @@ class PanoramaViewer {
         targetFov = null,
         resetScale = false
     } = {}) {
-        if (!media) return;
+        if (!media) {
+            this._finishSphereOpaque();
+            return;
+        }
+
+        // Cancel any in-flight crossfade so opacity can't get stuck at 0
+        const gen = ++this._dissolveGen;
+        if (this._dissolveRaf) {
+            cancelAnimationFrame(this._dissolveRaf);
+            this._dissolveRaf = null;
+        }
+        if (this._dissolveOutgoing) {
+            try {
+                this.scene.remove(this._dissolveOutgoing);
+                if (this._dissolveOutgoing.material) {
+                    this._dissolveOutgoing.material.map = null;
+                    this._dissolveOutgoing.material.dispose();
+                }
+            } catch (_) { /* ignore */ }
+            this._dissolveOutgoing = null;
+        }
 
         const oldVideo = this.activeVideo;
         const oldVideoTexture = this.activeVideoTexture;
@@ -377,7 +413,7 @@ class PanoramaViewer {
             map: oldMap || null,
             color: 0xffffff,
             transparent: true,
-            opacity: 1,
+            opacity: Math.max(0.001, this.sphere.material.opacity || 1),
             depthWrite: false,
             depthTest: false,
             blending: THREE.NormalBlending,
@@ -389,6 +425,7 @@ class PanoramaViewer {
         outgoing.scale.copy(this.sphere.scale);
         outgoing.renderOrder = 3;
         this.scene.add(outgoing);
+        this._dissolveOutgoing = outgoing;
 
         if (resetScale) this._setSphereScale(1);
 
@@ -416,6 +453,10 @@ class PanoramaViewer {
         const start = performance.now();
         await new Promise((resolve) => {
             const step = (now) => {
+                if (gen !== this._dissolveGen) {
+                    resolve();
+                    return;
+                }
                 const t = Math.min(1, (now - start) / blendMs);
                 // Smoothstep crossfade — equal blend at mid-point
                 const e = t * t * (3 - 2 * t);
@@ -424,14 +465,19 @@ class PanoramaViewer {
                 this.sphere.material.transparent = true;
                 this.sphere.material.depthWrite = false;
                 if (t < 1) {
-                    requestAnimationFrame(step);
+                    this._dissolveRaf = requestAnimationFrame(step);
                 } else {
+                    this._dissolveRaf = null;
                     resolve();
                 }
             };
-            requestAnimationFrame(step);
+            this._dissolveRaf = requestAnimationFrame(step);
         });
 
+        // Superseded by a newer dissolve — leave cleanup/opacity to that pass
+        if (gen !== this._dissolveGen) return;
+
+        if (this._dissolveOutgoing === outgoing) this._dissolveOutgoing = null;
         this.scene.remove(outgoing);
         outMat.map = null;
         outMat.dispose();
@@ -456,11 +502,7 @@ class PanoramaViewer {
             this.setFov(targetFov, true);
         }
 
-        this.sphere.material.opacity = 1;
-        this.sphere.material.transparent = false;
-        this.sphere.material.depthWrite = true;
-        this.sphere.material.depthTest = true;
-        this.sphere.material.needsUpdate = true;
+        this._finishSphereOpaque();
     }
 
     preloadVideo(videoUrl, options = {}) {
@@ -645,28 +687,47 @@ class PanoramaViewer {
         const targetPitch = typeof options.targetPitch === 'number' ? options.targetPitch : null;
         const targetYaw = typeof options.targetYaw === 'number' ? options.targetYaw : null;
         const targetFov = typeof options.targetFov === 'number' ? options.targetFov : null;
+        const keepLookDuringFade = !!options.keepLookDuringFade;
+        const hardCut = !!options.hardCut;
         const loadId = ++this._mediaLoadSeq;
 
         this.preloadTexture(imageUrl)
             .then(async (texture) => {
                 // A newer Navigate / scene load superseded this one — don't clobber look or media
                 if (loadId !== this._mediaLoadSeq) return;
-                await this.dissolveToMedia({
-                    mediaType: 'image',
-                    media: texture,
-                    sphereYaw,
-                    targetPitch,
-                    targetYaw,
-                    targetFov,
-                    duration: 900
-                });
+                if (hardCut) {
+                    // Cancel any in-flight fade that could leave opacity at 0
+                    this._dissolveGen += 1;
+                    if (this._dissolveRaf) {
+                        cancelAnimationFrame(this._dissolveRaf);
+                        this._dissolveRaf = null;
+                    }
+                    if (typeof sphereYaw === 'number') this.setSphereRotationY(sphereYaw);
+                    if (!keepLookDuringFade && typeof targetPitch === 'number' && typeof targetYaw === 'number') {
+                        this.setLookAt(targetPitch, targetYaw);
+                    }
+                    if (typeof targetFov === 'number') this.setFov(targetFov, true);
+                    this._applyTexture(texture, { opacity: 1, keepOldMedia: false });
+                    this._finishSphereOpaque();
+                } else {
+                    await this.dissolveToMedia({
+                        mediaType: 'image',
+                        media: texture,
+                        sphereYaw,
+                        targetPitch: keepLookDuringFade ? null : targetPitch,
+                        targetYaw: keepLookDuringFade ? null : targetYaw,
+                        targetFov,
+                        duration: 900
+                    });
+                }
                 if (loadId !== this._mediaLoadSeq) return;
+                this._finishSphereOpaque();
                 if (onComplete) onComplete();
             })
             .catch((err) => {
                 console.error("Error loading texture:", imageUrl, err);
                 if (loadId !== this._mediaLoadSeq) return;
-                this.sphere.material.opacity = 1;
+                this._finishSphereOpaque();
                 if (onComplete) onComplete();
             });
     }
@@ -2071,6 +2132,7 @@ class PanoramaViewer {
         const targetYaw = typeof options.targetYaw === 'number' ? options.targetYaw : null;
         const targetFov = typeof options.targetFov === 'number' ? options.targetFov : null;
         const keepLookDuringFade = !!options.keepLookDuringFade;
+        const hardCut = !!options.hardCut;
         const loadId = ++this._mediaLoadSeq;
 
         this.preloadVideo(videoUrl, {
@@ -2079,22 +2141,38 @@ class PanoramaViewer {
         })
             .then(async (video) => {
                 if (loadId !== this._mediaLoadSeq) return;
-                await this.dissolveToMedia({
-                    mediaType: 'video',
-                    media: video,
-                    sphereYaw,
-                    targetPitch: keepLookDuringFade ? null : targetPitch,
-                    targetYaw: keepLookDuringFade ? null : targetYaw,
-                    targetFov,
-                    duration: 900
-                });
+                if (hardCut) {
+                    this._dissolveGen += 1;
+                    if (this._dissolveRaf) {
+                        cancelAnimationFrame(this._dissolveRaf);
+                        this._dissolveRaf = null;
+                    }
+                    if (typeof sphereYaw === 'number') this.setSphereRotationY(sphereYaw);
+                    if (!keepLookDuringFade && typeof targetPitch === 'number' && typeof targetYaw === 'number') {
+                        this.setLookAt(targetPitch, targetYaw);
+                    }
+                    if (typeof targetFov === 'number') this.setFov(targetFov, true);
+                    this._applyVideo(video, { opacity: 1, keepOldMedia: false });
+                    this._finishSphereOpaque();
+                } else {
+                    await this.dissolveToMedia({
+                        mediaType: 'video',
+                        media: video,
+                        sphereYaw,
+                        targetPitch: keepLookDuringFade ? null : targetPitch,
+                        targetYaw: keepLookDuringFade ? null : targetYaw,
+                        targetFov,
+                        duration: 900
+                    });
+                }
                 if (loadId !== this._mediaLoadSeq) return;
+                this._finishSphereOpaque();
                 if (onComplete) onComplete(video);
             })
             .catch((err) => {
                 console.error(err);
                 if (loadId !== this._mediaLoadSeq) return;
-                this.sphere.material.opacity = 1;
+                this._finishSphereOpaque();
                 if (onComplete) onComplete(null);
             });
     }

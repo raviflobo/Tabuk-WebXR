@@ -32,6 +32,13 @@
         { url: 'assets/images/Scene 2/Human/Card 4.png', type: 'image', label: 'Therapeutic Card 4 Infectious' },
         { url: 'assets/images/Scene 2/Human/Card 5.png', type: 'image', label: 'Therapeutic Card 5 Respiratory' },
         { url: 'assets/images/Scene 2/Human/Card 6.png', type: 'image', label: 'Therapeutic Card 6 GI' },
+        // Therapeutic card 360 backgrounds (Card 360 Content) — web-safe stills + H.264 mp4
+        { url: 'assets/images/Scene 2/Card 360 Content/CAM_20261110105902_0041_D_web.jpg', type: 'image', label: 'Card 360 · 0041_D' },
+        { url: 'assets/images/Scene 2/Card 360 Content/CAM_20261110112012_0049_D_web.jpg', type: 'image', label: 'Card 360 · 0049_D' },
+        { url: 'assets/images/Scene 2/Card 360 Content/23_D.mp4', type: 'video', label: 'Card 360 · 23_D' },
+        { url: 'assets/images/Scene 2/Card 360 Content/32_D.mp4', type: 'video', label: 'Card 360 · 32_D' },
+        { url: 'assets/images/Scene 2/Card 360 Content/35_D.mp4', type: 'video', label: 'Card 360 · 35_D' },
+        { url: 'assets/images/Scene 2/Card 360 Content/43_D.mp4', type: 'video', label: 'Card 360 · 43_D' },
         { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'CEO TV panel' },
         // Preloaded as a blob so seeking always works (no HTTP Range support needed)
         { url: 'assets/video/Video1.mp4', type: 'video', label: 'CEO welcome video' },

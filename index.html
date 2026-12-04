@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=22.51">
+    <link rel="stylesheet" href="css/style.css?v=22.55">
 </head>
 <body>
 
@@ -229,7 +229,6 @@
 
     <!-- Level 2 Therapeutic Area — 360 HUD panel (left card + right detail) -->
     <div id="level2-therapeutic-overlay" class="level2-therapeutic" hidden>
-        <button type="button" id="level2-therapeutic-close" class="level2-therapeutic-close" aria-label="Back to anatomy systems">&times;</button>
         <div class="level2-therapeutic-stage" role="dialog" aria-modal="true" aria-labelledby="level2-therapeutic-title">
             <div class="level2-therapeutic-visual">
                 <div class="level2-therapeutic-visual-bezel" aria-hidden="true"></div>
@@ -238,6 +237,7 @@
                 </div>
             </div>
             <article class="level2-therapeutic-detail">
+                <button type="button" id="level2-therapeutic-close" class="level2-therapeutic-close" aria-label="Back to anatomy systems">&times;</button>
                 <header class="level2-therapeutic-detail-head">
                     <p class="level2-therapeutic-eyebrow"><span class="level2-therapeutic-dot" aria-hidden="true"></span>THERAPEUTIC AREA</p>
                     <p class="level2-therapeutic-counter" id="level2-therapeutic-counter">01 / 06</p>
@@ -927,6 +927,34 @@
         <button type="button" id="dev-card-frame-reset" class="dev-secondary-btn">Reset frame color</button>
         <button type="button" id="dev-card-copy-json" class="dev-secondary-btn">Copy card DEV JSON</button>
 
+        <div class="dev-section-title">Therapeutic card 360 background</div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Assign any Card 360 Content image/video to a hotspot — applies live when that card is open</p>
+        <label class="dev-orientation-label">
+            Card hotspot
+            <select id="dev-card-360-area" class="dev-select">
+                <option value="cardiovascular">01 Cardiovascular</option>
+                <option value="cns">02 Central Nervous System</option>
+                <option value="musculoskeletal">03 Musculoskeletal</option>
+                <option value="infectious">04 Infectious Diseases</option>
+                <option value="respiratory">05 Respiratory</option>
+                <option value="gi">06 GI &amp; Diabetes</option>
+            </select>
+        </label>
+        <label class="dev-orientation-label">
+            360 media
+            <select id="dev-card-360-media" class="dev-select">
+                <option value="img_0041">IMG · 0041_D</option>
+                <option value="img_0049">IMG · 0049_D</option>
+                <option value="vid_23">VID · 23_D</option>
+                <option value="vid_32">VID · 32_D</option>
+                <option value="vid_35">VID · 35_D</option>
+                <option value="vid_43">VID · 43_D</option>
+            </select>
+        </label>
+        <button type="button" id="dev-card-360-apply" class="dev-secondary-btn">Apply media to hotspot</button>
+        <button type="button" id="dev-card-360-preview" class="dev-secondary-btn">Preview selected media</button>
+        <button type="button" id="dev-card-360-reset" class="dev-secondary-btn">Reset media map</button>
+
         <p class="dev-space-hint" style="margin:12px 0 8px;opacity:0.75;">6 pill hotspots + body pins — open Product popup, then place each</p>
         <label class="dev-orientation-label">
             Anatomy hit
@@ -1052,15 +1080,15 @@ tipAvatar: —</pre>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
     <script src="js/courseData.js?v=21.77"></script>
-    <script src="js/assetLoader.js?v=20.39"></script>
+    <script src="js/assetLoader.js?v=20.41"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
-    <script src="js/viewer.js?v=21.11"></script>
+    <script src="js/viewer.js?v=21.14"></script>
     <script src="js/hotspots.js?v=20.36"></script>
     <script src="js/modal.js?v=15.1"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=41"></script>
-    <script src="js/app.js?v=21.85"></script>
+    <script src="js/app.js?v=21.89"></script>
 
 </body>
 </html>

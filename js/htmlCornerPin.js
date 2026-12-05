@@ -1,0 +1,114 @@
+/**
+ * Shared corner-pin helpers for HTML panels warped onto the 360 sphere.
+ * Used by Who We Are standee and VMV poster panel.
+ */
+(function () {
+    /** Solve Ax=b (Gaussian elimination). */
+    function solve(A, b) {
+        const n = b.length;
+        const M = A.map((row, i) => row.concat([b[i]]));
+        for (let col = 0; col < n; col += 1) {
+            let pivot = col;
+            for (let r = col + 1; r < n; r += 1) {
+                if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+            }
+            if (Math.abs(M[pivot][col]) < 1e-10) return null;
+            if (pivot !== col) {
+                const tmp = M[col];
+                M[col] = M[pivot];
+                M[pivot] = tmp;
+            }
+            const div = M[col][col];
+            for (let c = col; c <= n; c += 1) M[col][c] /= div;
+            for (let r = 0; r < n; r += 1) {
+                if (r === col) continue;
+                const f = M[r][col];
+                for (let c = col; c <= n; c += 1) M[r][c] -= f * M[col][c];
+            }
+        }
+        return M.map((row) => row[n]);
+    }
+
+    /**
+     * CSS matrix3d mapping a W×H rectangle → 4 destination screen points (tl,tr,br,bl).
+     * From Frank Lin / general homography → CSS matrix3d.
+     */
+    function matrix3dFromCorners(w, h, tl, tr, br, bl) {
+        const src = [
+            { x: 0, y: 0 },
+            { x: w, y: 0 },
+            { x: w, y: h },
+            { x: 0, y: h }
+        ];
+        const dst = [tl, tr, br, bl];
+        const A = [];
+        const b = [];
+        for (let i = 0; i < 4; i += 1) {
+            const s = src[i];
+            const d = dst[i];
+            A.push([s.x, s.y, 1, 0, 0, 0, -s.x * d.x, -s.y * d.x]);
+            b.push(d.x);
+            A.push([0, 0, 0, s.x, s.y, 1, -s.x * d.y, -s.y * d.y]);
+            b.push(d.y);
+        }
+        const h8 = solve(A, b);
+        if (!h8) return null;
+        // Row-major homography [[h0,h1,h2],[h3,h4,h5],[h6,h7,1]] → CSS matrix3d (column-major)
+        return [
+            h8[0], h8[3], 0, h8[6],
+            h8[1], h8[4], 0, h8[7],
+            0, 0, 1, 0,
+            h8[2], h8[5], 0, 1
+        ].map((n) => (Math.abs(n) < 1e-10 ? 0 : Number(n)));
+    }
+
+    function effectiveCorners(base, tiltTop, tiltBottom) {
+        const tTop = Number(tiltTop) || 0;
+        const tBot = Number(tiltBottom) || 0;
+        return {
+            tl: { pitch: base.tl.pitch - tTop * 0.5, yaw: base.tl.yaw },
+            tr: { pitch: base.tr.pitch + tTop * 0.5, yaw: base.tr.yaw },
+            br: { pitch: base.br.pitch + tBot * 0.5, yaw: base.br.yaw },
+            bl: { pitch: base.bl.pitch - tBot * 0.5, yaw: base.bl.yaw }
+        };
+    }
+
+    /** Apply in-plane rot around center in pitch/yaw space via 3D vectors (viewer helper). */
+    function applyRot(viewer, corners, rotDeg, radius) {
+        if (!viewer || !window.THREE || !Math.abs(rotDeg)) return corners;
+        const THREE = window.THREE;
+        const scale = (radius || 370) / 500;
+        const order = ['tl', 'tr', 'br', 'bl'];
+        const vecs = order.map((key) => {
+            const c = corners[key];
+            return viewer.coordsToVector3(c.pitch, c.yaw).multiplyScalar(scale);
+        });
+        const center = new THREE.Vector3()
+            .add(vecs[0]).add(vecs[1]).add(vecs[2]).add(vecs[3])
+            .multiplyScalar(0.25);
+        const edgeA = new THREE.Vector3().subVectors(vecs[1], vecs[0]);
+        const edgeB = new THREE.Vector3().subVectors(vecs[3], vecs[0]);
+        const normal = new THREE.Vector3().crossVectors(edgeA, edgeB).normalize();
+        if (normal.lengthSq() < 1e-8) return corners;
+        const q = new THREE.Quaternion().setFromAxisAngle(normal, THREE.MathUtils.degToRad(rotDeg));
+        const out = {};
+        order.forEach((key, i) => {
+            const v = vecs[i].clone().sub(center).applyQuaternion(q).add(center).normalize();
+            const clampedY = Math.max(-1, Math.min(1, v.y));
+            const phi = Math.acos(clampedY);
+            let pitch = 90 - THREE.MathUtils.radToDeg(phi);
+            pitch = Math.max(-85, Math.min(85, pitch));
+            let yaw = THREE.MathUtils.radToDeg(Math.atan2(v.z, v.x));
+            yaw = ((yaw % 360) + 360) % 360;
+            out[key] = { pitch, yaw };
+        });
+        return out;
+    }
+
+    window.HtmlCornerPin = {
+        solve,
+        matrix3dFromCorners,
+        effectiveCorners,
+        applyRot
+    };
+})();

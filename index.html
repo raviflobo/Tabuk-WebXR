@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=22.86">
+    <link rel="stylesheet" href="css/style.css?v=22.94">
 </head>
 <body>
 
     <!-- Live HTML Who We Are standee panel (corner-pinned; no raster banner) -->
     <div id="who-we-are-standee-root" aria-hidden="true"></div>
+    <!-- Live HTML VMV wall board (corner-pinned; replaces photo_frame GLB) -->
+    <div id="vmv-poster-root" aria-hidden="true"></div>
 
     <!-- Launch loading screen — blocks until video/audio assets are ready -->
     <div id="asset-loading-screen" class="asset-loading-screen" role="status" aria-live="polite" aria-busy="true">
@@ -1097,17 +1099,19 @@ tipAvatar: —</pre>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=22.04"></script>
+    <script src="js/courseData.js?v=22.07"></script>
     <script src="js/assetLoader.js?v=20.48"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
     <script src="js/viewer.js?v=21.18"></script>
-    <script src="js/whoWeAreStandee.js?v=2.5"></script>
+    <script src="js/htmlCornerPin.js?v=1.0"></script>
+    <script src="js/whoWeAreStandee.js?v=2.6"></script>
+    <script src="js/vmvPosterPanel.js?v=1.5"></script>
     <script src="js/hotspots.js?v=20.36"></script>
     <script src="js/modal.js?v=15.1"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=41"></script>
-    <script src="js/app.js?v=21.98"></script>
+    <script src="js/app.js?v=21.99"></script>
 
 </body>
 </html>

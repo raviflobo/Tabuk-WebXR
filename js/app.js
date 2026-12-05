@@ -107,13 +107,19 @@ class WebXRApp {
         this.viewer = new window.PanoramaViewer('vr-viewport');
         this._primeCinematicVoices();
 
-        // Live HTML Who We Are standee (corner-pinned panel — no raster banner)
+        // Live HTML Who We Are standee + VMV wall board (corner-pinned panels)
         if (window.WhoWeAreStandee) {
             this.whoWeAreStandee = new window.WhoWeAreStandee(this.viewer);
+        }
+        if (window.VmvPosterPanel) {
+            this.vmvPosterPanel = new window.VmvPosterPanel(this.viewer);
+        }
+        if (this.whoWeAreStandee || this.vmvPosterPanel) {
             const origSyncOverlays = this.viewer.syncScreenOverlays.bind(this.viewer);
             this.viewer.syncScreenOverlays = (list) => {
                 origSyncOverlays(list);
                 this._syncWhoWeAreHtmlPanel(list);
+                this._syncVmvHtmlPanel(list);
             };
         }
 
@@ -692,6 +698,7 @@ class WebXRApp {
             this.viewer.setScreenOverlayTilt(id, { tiltTop, tiltBottom });
             this.persistScreenOverlaySettings(id);
             if (id === 'who_we_are_tv') this._refreshWhoWeAreHtmlConfig();
+            if (id === 'vmv_board_tv') this._refreshVmvHtmlConfig();
             const pVal = document.getElementById('dev-screen-pitch-val');
             const yVal = document.getElementById('dev-screen-yaw-val');
             const rVal = document.getElementById('dev-screen-radius-val');
@@ -997,6 +1004,7 @@ class WebXRApp {
                 this.viewer.setScreenOverlayCorner(screenSelect.value, screenCorner.value, pitch, yaw);
                 this.persistScreenOverlaySettings(screenSelect.value);
                 if (screenSelect.value === 'who_we_are_tv') this._refreshWhoWeAreHtmlConfig();
+                if (screenSelect.value === 'vmv_board_tv') this._refreshVmvHtmlConfig();
                 this.loadScreenOverlayIntoDevSliders();
                 this.updateDevOrientationReadout();
             });
@@ -1051,6 +1059,7 @@ class WebXRApp {
             }
             if (this.hotspots) this.hotspots.updatePositions();
             if (this.whoWeAreStandee) this.whoWeAreStandee.update();
+            if (this.vmvPosterPanel) this.vmvPosterPanel.update();
         };
 
         if (copyBtn) {
@@ -4392,13 +4401,11 @@ class WebXRApp {
                             || this.receptionLiftUnlocked
                     };
                 }
-                // Near-lift — photo frame until return path / Level 2
+                // Near-lift — GLB photo frame retired (live HTML vmv_board_tv instead)
                 if (h.id === 'vmv_board_frame') {
                     return {
                         ...h,
-                        hidden: !this.receptionLiftAreaArrived
-                            || this.receptionReturnFromVmv
-                            || this.receptionLevel2Active
+                        hidden: true
                     };
                 }
                 if (h.id === 'vision_mission_values') {
@@ -4479,6 +4486,29 @@ class WebXRApp {
         }
     }
 
+    _syncVmvHtmlPanel(overlayList) {
+        if (!this.vmvPosterPanel) return;
+        const list = overlayList || [];
+        const board = list.find((o) => o && o.id === 'vmv_board_tv' && o.htmlPanel);
+        if (!board) {
+            this.vmvPosterPanel.setVisible(false);
+            return;
+        }
+        const live = this.viewer.getScreenOverlaySettings('vmv_board_tv');
+        this.vmvPosterPanel.setConfig(live || board);
+        this.vmvPosterPanel.setVisible(true);
+        this.vmvPosterPanel.update();
+    }
+
+    _refreshVmvHtmlConfig() {
+        if (!this.vmvPosterPanel || !this.viewer) return;
+        const live = this.viewer.getScreenOverlaySettings('vmv_board_tv');
+        if (live) {
+            this.vmvPosterPanel.setConfig(live);
+            this.vmvPosterPanel.update();
+        }
+    }
+
     _visibleScreenOverlays(scene) {
         if (!scene || !scene.screenOverlays) return [];
         if (scene.id !== 'reception') return scene.screenOverlays;
@@ -4508,6 +4538,12 @@ class WebXRApp {
                     && !this.receptionGuidesCorridorArrived
                     && !this.receptionLiftAreaArrived
                     && !this.receptionEntranceRightArrived
+                    && !this.receptionLevel2Active;
+            }
+            if (overlay.id === 'vmv_board_tv') {
+                // Same lift-area gate as the former vmv_board_frame GLB
+                return this.receptionLiftAreaArrived
+                    && !this.receptionReturnFromVmv
                     && !this.receptionLevel2Active;
             }
             return true;

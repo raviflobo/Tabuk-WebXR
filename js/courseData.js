@@ -114,6 +114,21 @@ window.COURSE_DATA = {
                         bl: { pitch: -36.4, yaw: 156.7 }
                     }
                 },
+                {
+                    // VMV wall board — live HTML/JS panel (replaces photo_frame GLB)
+                    id: "vmv_board_tv",
+                    htmlPanel: true,
+                    radius: 288.0,
+                    rot: 0.0,
+                    tiltTop: 0.0,
+                    tiltBottom: -13.2,
+                    corners: {
+                        tl: { pitch: 3.1, yaw: 156.2 },
+                        tr: { pitch: 5.0, yaw: 178.9 },
+                        br: { pitch: -35.0, yaw: 177.8 },
+                        bl: { pitch: -35.7, yaw: 155.6 }
+                    }
+                },
             ],
             hotspots: [
                 // Hidden for now — 3D welcome guide avatar
@@ -325,7 +340,7 @@ window.COURSE_DATA = {
                     icon: "arrow",
                     label: "Vision, Mission & Values",
                     prompt: "Vision, Mission & Values",
-                    pitch: -29,
+                    pitch: -27,
                     yaw: 163,
                     arrowYaw: 0,
                     promptOffsetY: 6,

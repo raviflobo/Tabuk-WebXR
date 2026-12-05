@@ -3,88 +3,222 @@
  * Skips assets already cached; only retries failed URLs.
  */
 (function () {
-    const CACHE_NAME = 'tabuk-webxr-media-v13';
+    const CACHE_NAME = 'tabuk-webxr-media-v14';
 
     const MEDIA_ASSETS = [
-        { url: 'Videos/far_from_building_4k.mov', type: 'video', label: 'Approach 360' },
-        { url: 'Videos/welcome_360_4k.mov', type: 'video', label: 'Welcome 360' },
-        // Default reception + Level 2 standee sphere
-        { url: 'assets/images/CAM_20261123095205_0057_D.JPG', type: 'image', label: 'Reception 57_D (Level 2)' },
-        { url: 'assets/images/CAM_20261123095413_0062_D.JPG', type: 'image', label: 'Guides corridor 0062' },
-        { url: 'assets/images/CAM_20261123095509_0063_D.JPG', type: 'image', label: 'Near lift 0063' },
-        { url: 'assets/images/CAM_20261123095600_0065_D.JPG', type: 'image', label: 'Reception left 65_D' },
-        { url: 'assets/images/CAM_20261123095308_0060_D_v2.JPG', type: 'image', label: 'Reception right 60_D (CHRO)' },
-        { url: 'assets/images/CAM_20261123095245_0059_D.JPG', type: 'image', label: 'Reception right 0059_D (return path)' },
-        // Level 2 tour screens 18–22
-        { url: 'assets/images/Scene 2/Firefly Generated Image.png', type: 'image', label: 'Level 2 screen 18 exterior' },
-        { url: 'assets/images/Scene 3/CAM_20261123095922_0068_D.JPG', type: 'image', label: 'Level 3 screen 01 lobby' },
-        { url: 'assets/images/Scene 2/CAM_20261110093847_0007_D.JPG', type: 'image', label: 'Level 2 screen 19 lobby' },
-        { url: 'assets/images/Scene 2/CAM_20261110094031_0009_D.JPG', type: 'image', label: 'Level 2 screen 20 lounge' },
-        { url: 'assets/images/Scene 2/CAM_20261110094114_0010_D.JPG', type: 'image', label: 'Level 2 screen 21 reception' },
-        { url: 'assets/images/Scene 2/CAM_20261110094133_0011_D.JPG', type: 'image', label: 'Level 2 screen 22 hallway' },
-        { url: 'assets/images/Scene 2/CAM_20261110104633_0018_D.JPG', type: 'image', label: 'Level 2 screen 23 · 0018_D' },
-        { url: 'assets/images/Scene 2/CAM_20261110105727_0039_D.JPG', type: 'image', label: 'Level 2 screen 24 · 0039_D' },
-        { url: 'assets/images/Scene 2/CAM_20261110112239_0051_D.JPG', type: 'image', label: 'Level 2 screen 25 · 0051_D' },
-        { url: 'assets/images/Scene 2/OurWorkInAction.png', type: 'image', label: 'Level 2 Who We Are map' },
-        { url: 'assets/images/Scene 2/Human/Full Body.png', type: 'image', label: 'Level 2 Product anatomy TV' },
-        { url: 'assets/images/Scene 2/Human/Card 1.png', type: 'image', label: 'Therapeutic Card 1 Cardiovascular' },
-        { url: 'assets/images/Scene 2/Human/Card 2.png', type: 'image', label: 'Therapeutic Card 2 CNS' },
-        { url: 'assets/images/Scene 2/Human/Card 3.png', type: 'image', label: 'Therapeutic Card 3 Musculoskeletal' },
-        { url: 'assets/images/Scene 2/Human/Card 4.png', type: 'image', label: 'Therapeutic Card 4 Infectious' },
-        { url: 'assets/images/Scene 2/Human/Card 5.png', type: 'image', label: 'Therapeutic Card 5 Respiratory' },
-        { url: 'assets/images/Scene 2/Human/Card 6.png', type: 'image', label: 'Therapeutic Card 6 GI' },
-        // Therapeutic card 360 backgrounds (Card 360 Content) — web-safe stills + H.264 mp4
-        { url: 'assets/images/Scene 2/Card 360 Content/CAM_20261110105902_0041_D_web.jpg', type: 'image', label: 'Card 360 · 0041_D' },
-        { url: 'assets/images/Scene 2/Card 360 Content/CAM_20261110112012_0049_D_web.jpg', type: 'image', label: 'Card 360 · 0049_D' },
-        { url: 'assets/images/Scene 2/Card 360 Content/23_D.mp4', type: 'video', label: 'Card 360 · 23_D' },
-        { url: 'assets/images/Scene 2/Card 360 Content/32_D.mp4', type: 'video', label: 'Card 360 · 32_D' },
-        { url: 'assets/images/Scene 2/Card 360 Content/35_D.mp4', type: 'video', label: 'Card 360 · 35_D' },
-        { url: 'assets/images/Scene 2/Card 360 Content/43_D.mp4', type: 'video', label: 'Card 360 · 43_D' },
-        { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'CEO TV panel' },
-        // Preloaded as a blob so seeking always works (no HTTP Range support needed)
-        { url: 'assets/video/Video1.mp4', type: 'video', label: 'CEO welcome video' },
-        { url: 'Audios/Welcome_Enter.mp3', type: 'audio', label: 'Welcome enter' },
-        { url: 'Audios/CHRO_Intro.mp3', type: 'audio', label: 'CHRO intro' },
-        { url: 'Audios/Welcome Notes.mp3', type: 'audio', label: 'CEO welcome notes' },
-        { url: 'Audios/CHRO_Notes.mp3', type: 'audio', label: 'CHRO notes' },
-        // Reception glued props + guide (cache so tablets appear instantly)
-        { url: 'assets/images/tablet_ceo.png', type: 'image', label: 'CEO tablet' },
-        { url: 'assets/images/tablet_chro.png', type: 'image', label: 'CHRO tablet' },
-        { url: 'assets/images/welcome_tip_avatar.png', type: 'image', label: 'Welcome guide PNG' },
-        { url: 'assets/models/welcome_guide.glb', type: 'model', label: 'Welcome guide 3D' },
-        { url: 'assets/models/electronic_kiosk.glb', type: 'model', label: 'Level 2 electronic kiosk' },
-        { url: 'assets/models/photo_frame.glb', type: 'model', label: 'VMV photo frame' },
-        { url: 'assets/images/who_we_are_portrait.jpg', type: 'image', label: 'Who We Are portrait' },
-        { url: 'assets/images/who_we_are_frame_portrait.jpg', type: 'image', label: 'Who We Are standee banner' },
-        { url: 'assets/images/who_we_are_standee_2x5.png', type: 'image', label: 'Who We Are standee 2x5' },
-        // Level 2 kiosk portrait (shown with 57_D)
-        { url: 'assets/images/level2_standee_portrait.jpg', type: 'image', label: 'Level 2 kiosk portrait' },
-        { url: 'assets/images/vmv_iceberg_board_portrait.jpg', type: 'image', label: 'VMV iceberg portrait' },
-        { url: 'assets/images/video_chro_welcome.png', type: 'image', label: 'CEO welcome portrait' },
-        { url: 'assets/images/video_executive_welcome.png', type: 'image', label: 'CHRO welcome portrait' },
-        { url: 'assets/images/timeline_beat_1994.png', type: 'image', label: 'Timeline 1994 graphic' },
-        { url: 'assets/images/timeline_beat_today_ksa.png', type: 'image', label: 'Timeline KSA HQ graphic' },
-        { url: 'assets/images/timeline_beat_responsibility.png', type: 'image', label: 'Timeline responsibility graphic' },
-        { url: 'assets/images/timeline_beat_values.png', type: 'image', label: 'Timeline values graphic' },
-        { url: 'assets/images/people_purpose_line.jpg', type: 'image', label: 'People production line' },
-        { url: 'assets/images/people_purpose_lab.jpg', type: 'image', label: 'People lab scientist' },
-        { url: 'assets/images/image15.png', type: 'image', label: 'Regional footprint map' }
+        { url: 'Audios/CEO_Intro.mp3', type: 'audio', label: 'CEO_Intro.mp3' },
+        { url: 'Audios/CHRO_Intro.mp3', type: 'audio', label: 'CHRO_Intro.mp3' },
+        { url: 'Audios/CHRO_Notes.mp3', type: 'audio', label: 'CHRO_Notes.mp3' },
+        { url: 'Audios/Welcome Notes.mp3', type: 'audio', label: 'Welcome Notes.mp3' },
+        { url: 'Audios/Welcome_Enter.mp3', type: 'audio', label: 'Welcome_Enter.mp3' },
+        { url: 'Videos/51_D_4k.mov', type: 'video', label: '51_D_4k.mov' },
+        { url: 'Videos/Lift_4k.mov', type: 'video', label: 'Lift_4k.mov' },
+        { url: 'Videos/far_from_building_4k.mov', type: 'video', label: 'far_from_building_4k.mov' },
+        { url: 'Videos/welcome_360_4k.mov', type: 'video', label: 'welcome_360_4k.mov' },
+        { url: 'assets/images/CAM_20261123095205_0057_D.JPG', type: 'image', label: 'CAM_20261123095205_0057_D.JPG' },
+        { url: 'assets/images/CAM_20261123095245_0059_D.JPG', type: 'image', label: 'CAM_20261123095245_0059_D.JPG' },
+        { url: 'assets/images/CAM_20261123095308_0060_D_v2.JPG', type: 'image', label: 'CAM_20261123095308_0060_D_v2.JPG' },
+        { url: 'assets/images/CAM_20261123095413_0062_D.JPG', type: 'image', label: 'CAM_20261123095413_0062_D.JPG' },
+        { url: 'assets/images/CAM_20261123095509_0063_D.JPG', type: 'image', label: 'CAM_20261123095509_0063_D.JPG' },
+        { url: 'assets/images/CAM_20261123095600_0065_D.JPG', type: 'image', label: 'CAM_20261123095600_0065_D.JPG' },
+        { url: 'assets/images/Scene 2/CAM_20261110093847_0007_D.JPG', type: 'image', label: 'CAM_20261110093847_0007_D.JPG' },
+        { url: 'assets/images/Scene 2/CAM_20261110094031_0009_D.JPG', type: 'image', label: 'CAM_20261110094031_0009_D.JPG' },
+        { url: 'assets/images/Scene 2/CAM_20261110094114_0010_D.JPG', type: 'image', label: 'CAM_20261110094114_0010_D.JPG' },
+        { url: 'assets/images/Scene 2/CAM_20261110094133_0011_D.JPG', type: 'image', label: 'CAM_20261110094133_0011_D.JPG' },
+        { url: 'assets/images/Scene 2/CAM_20261110104633_0018_D.JPG', type: 'image', label: 'CAM_20261110104633_0018_D.JPG' },
+        { url: 'assets/images/Scene 2/CAM_20261110105727_0039_D.JPG', type: 'image', label: 'CAM_20261110105727_0039_D.JPG' },
+        { url: 'assets/images/Scene 2/CAM_20261110112239_0051_D.JPG', type: 'image', label: 'CAM_20261110112239_0051_D.JPG' },
+        { url: 'assets/images/Scene 2/Card 360 Content/23_D.mp4', type: 'video', label: '23_D.mp4' },
+        { url: 'assets/images/Scene 2/Card 360 Content/32_D.mp4', type: 'video', label: '32_D.mp4' },
+        { url: 'assets/images/Scene 2/Card 360 Content/35_D.mp4', type: 'video', label: '35_D.mp4' },
+        { url: 'assets/images/Scene 2/Card 360 Content/43_D.mp4', type: 'video', label: '43_D.mp4' },
+        { url: 'assets/images/Scene 2/Card 360 Content/CAM_20261110105902_0041_D_web.jpg', type: 'image', label: 'CAM_20261110105902_0041_D_web.jpg' },
+        { url: 'assets/images/Scene 2/Card 360 Content/CAM_20261110112012_0049_D_web.jpg', type: 'image', label: 'CAM_20261110112012_0049_D_web.jpg' },
+        { url: 'assets/images/Scene 2/Firefly Generated Image.png', type: 'image', label: 'Firefly Generated Image.png' },
+        { url: 'assets/images/Scene 2/Human/Card 1.png', type: 'image', label: 'Card 1.png' },
+        { url: 'assets/images/Scene 2/Human/Card 2.png', type: 'image', label: 'Card 2.png' },
+        { url: 'assets/images/Scene 2/Human/Card 3.png', type: 'image', label: 'Card 3.png' },
+        { url: 'assets/images/Scene 2/Human/Card 4.png', type: 'image', label: 'Card 4.png' },
+        { url: 'assets/images/Scene 2/Human/Card 5.png', type: 'image', label: 'Card 5.png' },
+        { url: 'assets/images/Scene 2/Human/Card 6.png', type: 'image', label: 'Card 6.png' },
+        { url: 'assets/images/Scene 2/Human/Full Body.png', type: 'image', label: 'Full Body.png' },
+        { url: 'assets/images/Scene 2/OurWorkInAction.png', type: 'image', label: 'OurWorkInAction.png' },
+        { url: 'assets/images/Scene 3/CAM_20261123095922_0068_D.JPG', type: 'image', label: 'CAM_20261123095922_0068_D.JPG' },
+        { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'ceo_tv_plate_white.png' },
+        { url: 'assets/images/image15.png', type: 'image', label: 'image15.png' },
+        { url: 'assets/images/image4.jpeg', type: 'image', label: 'image4.jpeg' },
+        { url: 'assets/images/leader1.png', type: 'image', label: 'leader1.png' },
+        { url: 'assets/images/leader10.png', type: 'image', label: 'leader10.png' },
+        { url: 'assets/images/leader2.png', type: 'image', label: 'leader2.png' },
+        { url: 'assets/images/leader3.png', type: 'image', label: 'leader3.png' },
+        { url: 'assets/images/leader4.png', type: 'image', label: 'leader4.png' },
+        { url: 'assets/images/leader5.png', type: 'image', label: 'leader5.png' },
+        { url: 'assets/images/leader6.png', type: 'image', label: 'leader6.png' },
+        { url: 'assets/images/leader7.png', type: 'image', label: 'leader7.png' },
+        { url: 'assets/images/leader8.png', type: 'image', label: 'leader8.png' },
+        { url: 'assets/images/leader9.png', type: 'image', label: 'leader9.png' },
+        { url: 'assets/images/level2_standee_portrait.jpg', type: 'image', label: 'level2_standee_portrait.jpg' },
+        { url: 'assets/images/modal_who_we_are.jpg', type: 'image', label: 'modal_who_we_are.jpg' },
+        { url: 'assets/images/nav-thumbs/approach.jpg', type: 'image', label: 'approach.jpg' },
+        { url: 'assets/images/nav-thumbs/footprint.jpg', type: 'image', label: 'footprint.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen18.jpg', type: 'image', label: 'level2_screen18.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen19.jpg', type: 'image', label: 'level2_screen19.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen20.jpg', type: 'image', label: 'level2_screen20.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen21.jpg', type: 'image', label: 'level2_screen21.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen22.jpg', type: 'image', label: 'level2_screen22.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen23.jpg', type: 'image', label: 'level2_screen23.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen24.jpg', type: 'image', label: 'level2_screen24.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen25.jpg', type: 'image', label: 'level2_screen25.jpg' },
+        { url: 'assets/images/nav-thumbs/level3_lobby.jpg', type: 'image', label: 'level3_lobby.jpg' },
+        { url: 'assets/images/nav-thumbs/people.jpg', type: 'image', label: 'people.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_ceo.jpg', type: 'image', label: 'reception_ceo.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_chro.jpg', type: 'image', label: 'reception_chro.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_chro_arrow.jpg', type: 'image', label: 'reception_chro_arrow.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_entrance_right.jpg', type: 'image', label: 'reception_entrance_right.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_guides.jpg', type: 'image', label: 'reception_guides.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_left_arrow.jpg', type: 'image', label: 'reception_left_arrow.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_lift_vmv.jpg', type: 'image', label: 'reception_lift_vmv.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_return_back.jpg', type: 'image', label: 'reception_return_back.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_who_play.jpg', type: 'image', label: 'reception_who_play.jpg' },
+        { url: 'assets/images/nav-thumbs/scale.jpg', type: 'image', label: 'scale.jpg' },
+        { url: 'assets/images/nav-thumbs/timeline.jpg', type: 'image', label: 'timeline.jpg' },
+        { url: 'assets/images/nav-thumbs/vault.jpg', type: 'image', label: 'vault.jpg' },
+        { url: 'assets/images/nav-thumbs/welcome.jpg', type: 'image', label: 'welcome.jpg' },
+        { url: 'assets/images/people_purpose_lab.jpg', type: 'image', label: 'people_purpose_lab.jpg' },
+        { url: 'assets/images/people_purpose_line.jpg', type: 'image', label: 'people_purpose_line.jpg' },
+        { url: 'assets/images/scene0_exterior.jpg', type: 'image', label: 'scene0_exterior.jpg' },
+        { url: 'assets/images/scene1_elevator_values.jpg', type: 'image', label: 'scene1_elevator_values.jpg' },
+        { url: 'assets/images/scene2_dammam_lab.jpg', type: 'image', label: 'scene2_dammam_lab.jpg' },
+        { url: 'assets/images/scene2_dammam_reception.jpg', type: 'image', label: 'scene2_dammam_reception.jpg' },
+        { url: 'assets/images/scene3_tabuk_boardroom.jpg', type: 'image', label: 'scene3_tabuk_boardroom.jpg' },
+        { url: 'assets/images/scene3_tabuk_plant.jpg', type: 'image', label: 'scene3_tabuk_plant.jpg' },
+        { url: 'assets/images/scene4_completion.jpg', type: 'image', label: 'scene4_completion.jpg' },
+        { url: 'assets/images/scene4_summary.jpg', type: 'image', label: 'scene4_summary.jpg' },
+        { url: 'assets/images/tablet_ceo.png', type: 'image', label: 'tablet_ceo.png' },
+        { url: 'assets/images/tablet_chro.png', type: 'image', label: 'tablet_chro.png' },
+        { url: 'assets/images/tabuk_aperture_logo.png', type: 'image', label: 'tabuk_aperture_logo.png' },
+        { url: 'assets/images/timeline_beat_1994.png', type: 'image', label: 'timeline_beat_1994.png' },
+        { url: 'assets/images/timeline_beat_responsibility.png', type: 'image', label: 'timeline_beat_responsibility.png' },
+        { url: 'assets/images/timeline_beat_today_ksa.png', type: 'image', label: 'timeline_beat_today_ksa.png' },
+        { url: 'assets/images/timeline_beat_values.png', type: 'image', label: 'timeline_beat_values.png' },
+        { url: 'assets/images/video_chro_welcome.png', type: 'image', label: 'video_chro_welcome.png' },
+        { url: 'assets/images/video_executive_welcome.png', type: 'image', label: 'video_executive_welcome.png' },
+        { url: 'assets/images/vmv_iceberg_board_portrait.jpg', type: 'image', label: 'vmv_iceberg_board_portrait.jpg' },
+        { url: 'assets/images/vmv_iceberg_frame_bg.png', type: 'image', label: 'vmv_iceberg_frame_bg.png' },
+        { url: 'assets/images/vmv_iceberg_hd.png', type: 'image', label: 'vmv_iceberg_hd.png' },
+        { url: 'assets/images/vmv_icons/check.svg', type: 'image', label: 'check.svg' },
+        { url: 'assets/images/vmv_icons/integrity.svg', type: 'image', label: 'integrity.svg' },
+        { url: 'assets/images/vmv_icons/lock.svg', type: 'image', label: 'lock.svg' },
+        { url: 'assets/images/vmv_icons/respect.svg', type: 'image', label: 'respect.svg' },
+        { url: 'assets/images/vmv_icons/results.svg', type: 'image', label: 'results.svg' },
+        { url: 'assets/images/vmv_icons/stakeholder.svg', type: 'image', label: 'stakeholder.svg' },
+        { url: 'assets/images/vmv_icons/white_integrity.png', type: 'image', label: 'white_integrity.png' },
+        { url: 'assets/images/vmv_icons/white_mission.png', type: 'image', label: 'white_mission.png' },
+        { url: 'assets/images/vmv_icons/white_respect.png', type: 'image', label: 'white_respect.png' },
+        { url: 'assets/images/vmv_icons/white_results.png', type: 'image', label: 'white_results.png' },
+        { url: 'assets/images/vmv_icons/white_stakeholder.png', type: 'image', label: 'white_stakeholder.png' },
+        { url: 'assets/images/vmv_icons/white_values.png', type: 'image', label: 'white_values.png' },
+        { url: 'assets/images/vmv_icons/white_vision.png', type: 'image', label: 'white_vision.png' },
+        { url: 'assets/images/vmv_lab.png', type: 'image', label: 'vmv_lab.png' },
+        { url: 'assets/images/vmv_office.png', type: 'image', label: 'vmv_office.png' },
+        { url: 'assets/images/vmv_plant.png', type: 'image', label: 'vmv_plant.png' },
+        { url: 'assets/images/welcome_tip_avatar.png', type: 'image', label: 'welcome_tip_avatar.png' },
+        { url: 'assets/images/who_standee_logo.png', type: 'image', label: 'who_standee_logo.png' },
+        { url: 'assets/images/who_we_are_frame_portrait.jpg', type: 'image', label: 'who_we_are_frame_portrait.jpg' },
+        { url: 'assets/images/who_we_are_portrait.jpg', type: 'image', label: 'who_we_are_portrait.jpg' },
+        { url: 'assets/images/who_we_are_standee_2x5.png', type: 'image', label: 'who_we_are_standee_2x5.png' },
+        { url: 'assets/logo_en.png', type: 'image', label: 'logo_en.png' },
+        { url: 'assets/models/electronic_kiosk.glb', type: 'model', label: 'electronic_kiosk.glb' },
+        { url: 'assets/models/photo_frame.glb', type: 'model', label: 'photo_frame.glb' },
+        { url: 'assets/models/welcome_guide.glb', type: 'model', label: 'welcome_guide.glb' },
+        { url: 'assets/video/Video1.mp4', type: 'video', label: 'Video1.mp4' },
     ];
 
     function normalizeUrl(url) {
         if (!url) return url;
         try {
-            // Strip cache-bust query (?v=4) so preload keys match courseData URLs
-            const bare = String(url).split('?')[0];
+            // Strip cache-bust query (?v=4) / leading slash so preload keys match courseData + CSS urls
+            let bare = String(url).split('?')[0].trim();
+            if (bare.startsWith('/')) bare = bare.slice(1);
             return decodeURIComponent(bare);
         } catch (e) {
-            return String(url).split('?')[0];
+            let bare = String(url).split('?')[0].trim();
+            if (bare.startsWith('/')) bare = bare.slice(1);
+            return bare;
         }
+    }
+
+    function inferAssetType(url) {
+        const u = String(url || '').toLowerCase();
+        if (/\.(mp4|mov|webm)(?:$|\?)/i.test(u)) return 'video';
+        if (/\.(mp3|wav|ogg|m4a)(?:$|\?)/i.test(u)) return 'audio';
+        if (/\.(glb|gltf)(?:$|\?)/i.test(u)) return 'model';
+        return 'image';
+    }
+
+    /** Pull media paths from COURSE_DATA so newly authored scenes are always preloaded. */
+    function collectCourseDataAssets(courseData) {
+        const found = [];
+        const seen = new Set();
+        const add = (url, label) => {
+            if (!url || typeof url !== 'string') return;
+            const key = normalizeUrl(url);
+            if (!key || seen.has(key)) return;
+            if (!/^(assets|Videos|Audios|Video)\//i.test(key)) return;
+            seen.add(key);
+            found.push({
+                url: key,
+                type: inferAssetType(key),
+                label: label || key.split('/').pop()
+            });
+        };
+        const walk = (node, label) => {
+            if (!node) return;
+            if (typeof node === 'string') {
+                add(node, label);
+                return;
+            }
+            if (Array.isArray(node)) {
+                node.forEach((n) => walk(n, label));
+                return;
+            }
+            if (typeof node !== 'object') return;
+            const keys = [
+                'bgImage', 'bgVideo', 'transitionImage', 'transitionVideo',
+                'displayImage', 'image', 'model', 'video', 'audio', 'icon', 'poster'
+            ];
+            keys.forEach((k) => {
+                if (node[k]) add(node[k], `${label || 'course'}:${k}`);
+            });
+            Object.keys(node).forEach((k) => {
+                if (keys.includes(k)) return;
+                const v = node[k];
+                if (v && typeof v === 'object') walk(v, label || k);
+            });
+        };
+        walk(courseData, 'course');
+        return found;
+    }
+
+    function mergeAssetLists(...lists) {
+        const out = [];
+        const seen = new Set();
+        lists.flat().forEach((a) => {
+            if (!a || !a.url) return;
+            const url = normalizeUrl(a.url);
+            if (!url || seen.has(url)) return;
+            seen.add(url);
+            out.push({ ...a, url });
+        });
+        return out;
     }
 
     class AssetLoader {
         constructor(assets = MEDIA_ASSETS) {
-            this.assets = assets.map((a) => ({ ...a, url: normalizeUrl(a.url) }));
+            const courseExtras = (typeof window !== 'undefined' && window.COURSE_DATA)
+                ? collectCourseDataAssets(window.COURSE_DATA)
+                : [];
+            this.assets = mergeAssetLists(assets, courseExtras);
             this.blobUrls = new Map(); // normalized url -> object URL
             this.ready = new Set();
             this.failed = new Map(); // url -> error message
@@ -114,6 +248,27 @@
             const encoded = encodeURI(key);
             if (this.blobUrls.has(encoded)) return this.blobUrls.get(encoded);
             return url;
+        }
+
+        /** Rewrite DOM <img> / CSS --thumb to blob URLs after preload. */
+        applyToDom(root = document) {
+            if (!root) return;
+            root.querySelectorAll('img[src]').forEach((img) => {
+                const src = img.getAttribute('src');
+                if (!src || src.startsWith('blob:') || src.startsWith('data:')) return;
+                const resolved = this.getUrl(src);
+                if (resolved && resolved !== src) img.src = resolved;
+            });
+            root.querySelectorAll('[style*="--thumb"]').forEach((el) => {
+                const raw = el.style.getPropertyValue('--thumb') || '';
+                const m = raw.match(/url\((['"]?)(.+?)\1\)/i);
+                if (!m) return;
+                const path = m[2];
+                const resolved = this.getUrl(path);
+                if (resolved && resolved !== path) {
+                    el.style.setProperty('--thumb', `url("${resolved}")`);
+                }
+            });
         }
 
         getProgress() {

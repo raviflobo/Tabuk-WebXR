@@ -265,6 +265,9 @@ class WebXRApp {
         }
 
         this.updateAssetLoadingUI({ ...result.progress, percent: 100 });
+        if (typeof this.assets.applyToDom === 'function') {
+            this.assets.applyToDom(document);
+        }
         this.hideAssetLoadingScreen();
 
         // First screen only after everything is ready

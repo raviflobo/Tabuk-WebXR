@@ -32,6 +32,9 @@ class PanoramaViewer {
         this.yaw = 0;
         this.targetPitch = 0;
         this.targetYaw = 0;
+        // Limit look up/down so tall HTML standees stay aligned and floor/ceiling stay out of view
+        this.minPitch = -40;
+        this.maxPitch = 32;
         this.minFov = 28;  // max zoom
         this.maxFov = 95;
         this.fov = 75;
@@ -192,7 +195,7 @@ class PanoramaViewer {
         const startYaw = this.targetYaw;
         const startFov = this.camera.fov;
         const startScale = this.sphere.scale.x || 1;
-        const endPitch = typeof pitch === 'number' ? pitch : startPitch;
+        const endPitch = typeof pitch === 'number' ? this.clampPitch(pitch) : startPitch;
         const endYaw = typeof yaw === 'number' ? yaw : startYaw;
         const endFov = typeof fov === 'number'
             ? Math.max(this.minFov, Math.min(this.maxFov, fov))
@@ -217,7 +220,7 @@ class PanoramaViewer {
             const step = (now) => {
                 const t = Math.min(1, (now - startTime) / duration);
                 const e = easeFn(t);
-                this.targetPitch = startPitch + (endPitch - startPitch) * e;
+                this.targetPitch = this.clampPitch(startPitch + (endPitch - startPitch) * e);
                 this.targetYaw = startYaw + deltaYaw * e;
                 this.pitch = this.targetPitch;
                 this.yaw = this.targetYaw;
@@ -255,12 +258,89 @@ class PanoramaViewer {
         return resolved;
     }
 
+    _getSphereMap() {
+        const mat = this.sphere && this.sphere.material;
+        if (!mat) return null;
+        if (mat.isShaderMaterial && mat.uniforms) {
+            if (mat.uniforms.uTex2 && mat.uniforms.uTex2.value) return mat.uniforms.uTex2.value;
+            if (mat.uniforms.uTex1 && mat.uniforms.uTex1.value) return mat.uniforms.uTex1.value;
+        }
+        return mat.map || null;
+    }
+
     _disposeCurrentMap(keepVideoTexture = false) {
-        const map = this.sphere.material.map;
+        const map = this._getSphereMap();
         if (!map) return;
         if (keepVideoTexture && map === this.activeVideoTexture) return;
         if (map !== this.activeVideoTexture) {
             map.dispose();
+        }
+    }
+
+    /** Dual-texture teleport blend: uProgress 0 = current, 1 = next (same UVs / mesh yaw). */
+    _createTeleportShaderMaterial(tex1, tex2) {
+        const prepare = (tex) => {
+            if (!tex) return null;
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+            tex.needsUpdate = true;
+            return tex;
+        };
+        return new THREE.ShaderMaterial({
+            uniforms: {
+                uTex1: { value: prepare(tex1) },
+                uTex2: { value: prepare(tex2) },
+                uProgress: { value: 0 }
+            },
+            vertexShader: `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                uniform sampler2D uTex1;
+                uniform sampler2D uTex2;
+                uniform float uProgress;
+                varying vec2 vUv;
+                void main() {
+                    vec4 c1 = texture2D(uTex1, vUv);
+                    vec4 c2 = texture2D(uTex2, vUv);
+                    gl_FragColor = mix(c1, c2, clamp(uProgress, 0.0, 1.0));
+                }
+            `,
+            depthWrite: true,
+            depthTest: true,
+            side: THREE.FrontSide,
+            transparent: false
+        });
+    }
+
+    _restoreBasicSphereMaterial(texture, { opacity = 1 } = {}) {
+        const prev = this.sphere.material;
+        if (texture) {
+            texture.minFilter = THREE.LinearFilter;
+            texture.generateMipmaps = false;
+        }
+        const material = new THREE.MeshBasicMaterial({
+            map: texture || null,
+            color: 0xffffff,
+            transparent: opacity < 1,
+            opacity,
+            depthWrite: opacity >= 1,
+            depthTest: true,
+            side: THREE.FrontSide
+        });
+        this.sphere.material = material;
+        if (prev && prev !== material) {
+            if (prev.isShaderMaterial) {
+                // Don't dispose shared textures here — caller owns lifecycle
+                prev.dispose();
+            } else {
+                prev.dispose();
+            }
         }
     }
 
@@ -270,6 +350,10 @@ class PanoramaViewer {
         if (!keepOldMedia) {
             this.stopVideo();
             this._disposeCurrentMap();
+        }
+        if (!this.sphere.material || this.sphere.material.isShaderMaterial || !this.sphere.material.isMeshBasicMaterial) {
+            this._restoreBasicSphereMaterial(texture, { opacity });
+            return;
         }
         this.sphere.material.map = texture;
         this.sphere.material.color.setHex(0xffffff);
@@ -281,8 +365,9 @@ class PanoramaViewer {
 
     _applyVideo(video, { opacity = 1, keepOldMedia = false } = {}) {
         if (!keepOldMedia) {
-            if (this.sphere.material.map && this.sphere.material.map !== this.activeVideoTexture) {
-                this.sphere.material.map.dispose();
+            const curMap = this._getSphereMap();
+            if (curMap && curMap !== this.activeVideoTexture) {
+                curMap.dispose();
             }
             if (this.activeVideo && this.activeVideo !== video) {
                 this.activeVideo.pause();
@@ -302,12 +387,16 @@ class PanoramaViewer {
 
         this.activeVideo = video;
         this.activeVideoTexture = texture;
-        this.sphere.material.map = texture;
-        this.sphere.material.color.setHex(0xffffff);
-        this.sphere.material.transparent = opacity < 1;
-        this.sphere.material.opacity = opacity;
-        this.sphere.material.depthWrite = opacity >= 1;
-        this.sphere.material.needsUpdate = true;
+        if (!this.sphere.material || this.sphere.material.isShaderMaterial || !this.sphere.material.isMeshBasicMaterial) {
+            this._restoreBasicSphereMaterial(texture, { opacity });
+        } else {
+            this.sphere.material.map = texture;
+            this.sphere.material.color.setHex(0xffffff);
+            this.sphere.material.transparent = opacity < 1;
+            this.sphere.material.opacity = opacity;
+            this.sphere.material.depthWrite = opacity >= 1;
+            this.sphere.material.needsUpdate = true;
+        }
 
         const playPromise = video.play();
         if (playPromise && typeof playPromise.catch === 'function') {
@@ -357,17 +446,34 @@ class PanoramaViewer {
     }
 
     /**
-     * Crossfade: current 360 fades out while the next fades in (overlap, no black).
-     * Incoming sphere uses next-scene sphereYaw + look from the start of the blend
-     * (no camera pan animation — orientation snaps under the crossfade).
+     * Teleport crossfade:
+     * - Capture a freeze of the current view (first angle stays put while it fades).
+     * - Apply next media + destination sphereYaw/look immediately underneath (not late).
+     * HTML/mesh elements fade with opacity = 1 - progress.
      */
     _finishSphereOpaque() {
         if (!this.sphere || !this.sphere.material) return;
+        if (this.sphere.material.isShaderMaterial) return;
         this.sphere.material.opacity = 1;
         this.sphere.material.transparent = false;
         this.sphere.material.depthWrite = true;
         this.sphere.material.depthTest = true;
         this.sphere.material.needsUpdate = true;
+    }
+
+    _cleanupDissolveOutgoing() {
+        if (!this._dissolveOutgoing) return;
+        try {
+            if (this._dissolveOutgoing.parent) {
+                this._dissolveOutgoing.parent.remove(this._dissolveOutgoing);
+            }
+            if (this._dissolveOutgoing.material) {
+                this._dissolveOutgoing.material.map = null;
+                this._dissolveOutgoing.material.dispose();
+            }
+            // Geometry is shared with this.sphere — do not dispose
+        } catch (_) { /* ignore */ }
+        this._dissolveOutgoing = null;
     }
 
     async dissolveToMedia({
@@ -378,82 +484,111 @@ class PanoramaViewer {
         targetPitch = null,
         targetYaw = null,
         targetFov = null,
-        resetScale = false
+        resetScale = false,
+        keepLookDuringFade = false,
+        onDissolveStart = null,
+        onDissolveProgress = null
     } = {}) {
         if (!media) {
             this._finishSphereOpaque();
             return;
         }
 
-        // Cancel any in-flight crossfade so opacity can't get stuck at 0
+        // Cancel any in-flight dissolve
         const gen = ++this._dissolveGen;
         if (this._dissolveRaf) {
             cancelAnimationFrame(this._dissolveRaf);
             this._dissolveRaf = null;
         }
-        if (this._dissolveOutgoing) {
-            try {
-                this.scene.remove(this._dissolveOutgoing);
-                if (this._dissolveOutgoing.material) {
-                    this._dissolveOutgoing.material.map = null;
-                    this._dissolveOutgoing.material.dispose();
-                }
-            } catch (_) { /* ignore */ }
-            this._dissolveOutgoing = null;
-        }
+        this._cleanupDissolveOutgoing();
+        this._removeFreezeOverlay();
 
         const oldVideo = this.activeVideo;
         const oldVideoTexture = this.activeVideoTexture;
-        const oldMap = this.sphere.material.map;
-        const blendMs = Math.max(280, Number(duration) || 900);
+        const oldMap = this._getSphereMap();
+        const blendMs = Math.max(600, Number(duration) || 1800);
         const nextSphereYaw = typeof sphereYaw === 'number' ? sphereYaw : this.sphereRotationY;
-
-        // If sphere was left invisible, snap opaque so the freeze-frame fade is visible
-        if (this.sphere.material.opacity < 0.99) {
-            this._finishSphereOpaque();
-        }
-
-        // Freeze outgoing panorama at the pose the user is currently seeing
-        const outMat = new THREE.MeshBasicMaterial({
-            map: oldMap || null,
-            color: 0xffffff,
-            transparent: true,
-            opacity: 1,
-            depthWrite: false,
-            depthTest: false,
-            blending: THREE.NormalBlending,
-            side: THREE.FrontSide,
-            toneMapped: false
-        });
-        const outgoing = new THREE.Mesh(this.sphere.geometry, outMat);
-        outgoing.rotation.copy(this.sphere.rotation);
-        outgoing.scale.copy(this.sphere.scale);
-        outgoing.renderOrder = 3;
-        this.scene.add(outgoing);
-        this._dissolveOutgoing = outgoing;
+        const holdPitch = this.targetPitch;
+        const holdYaw = this.targetYaw;
+        const holdSphereYaw = this.sphereRotationY;
 
         if (resetScale) this._setSphereScale(1);
 
-        // Incoming: next-scene rotation + look under the fade (hotspot / scene orient)
-        this.setSphereRotationY(nextSphereYaw);
-        if (typeof targetPitch === 'number' && typeof targetYaw === 'number') {
-            this.setLookAt(targetPitch, targetYaw);
-        }
-        if (typeof targetFov === 'number') {
-            this.setFov(targetFov, true);
+        // Destination texture (already preloaded by transitionSphere)
+        let nextTex = null;
+        if (mediaType === 'video') {
+            nextTex = new THREE.VideoTexture(media);
+            nextTex.minFilter = THREE.LinearFilter;
+            nextTex.magFilter = THREE.LinearFilter;
+            nextTex.generateMipmaps = false;
+            this.activeVideo = media;
+            this.activeVideoTexture = nextTex;
+            const playPromise = media.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch((err) => console.warn('360 video autoplay blocked:', err));
+            }
+        } else {
+            nextTex = media;
+            nextTex.minFilter = THREE.LinearFilter;
+            nextTex.generateMipmaps = false;
         }
 
-        this.sphere.renderOrder = 2;
-        if (mediaType === 'video') {
-            this._applyVideo(media, { opacity: 0, keepOldMedia: true });
-        } else {
-            this._applyTexture(media, { opacity: 0, keepOldMedia: true });
+        // Freeze HTML standees at the current view before any camera/sphere move
+        if (typeof onDissolveStart === 'function') {
+            try { onDissolveStart(); } catch (err) { console.warn('onDissolveStart failed:', err); }
         }
-        this.sphere.material.transparent = true;
-        this.sphere.material.depthWrite = false;
-        this.sphere.material.depthTest = false;
-        this.sphere.material.blending = THREE.NormalBlending;
-        this.sphere.material.needsUpdate = true;
+
+        // Snapshot current view so the outgoing angle never rotates while fading
+        let freeze = null;
+        try {
+            freeze = this._captureFreezeOverlay();
+            if (freeze) freeze.style.opacity = '1';
+        } catch (err) {
+            console.warn('Freeze capture failed, falling back to mesh ghost:', err);
+        }
+
+        // Fallback ghost if canvas capture unavailable
+        if (!freeze && oldMap) {
+            const outMat = new THREE.MeshBasicMaterial({
+                map: oldMap,
+                color: 0xffffff,
+                transparent: true,
+                opacity: 1,
+                depthWrite: false,
+                depthTest: false,
+                side: THREE.FrontSide
+            });
+            const outgoing = new THREE.Mesh(this.sphere.geometry, outMat);
+            outgoing.position.copy(this.sphere.position);
+            outgoing.scale.copy(this.sphere.scale);
+            outgoing.rotation.y = THREE.MathUtils.degToRad(holdSphereYaw);
+            outgoing.renderOrder = 10;
+            this.scene.add(outgoing);
+            this._dissolveOutgoing = outgoing;
+        }
+
+        // Destination ready on frame 1 under the freeze (not after fade ends)
+        this._restoreBasicSphereMaterial(nextTex, { opacity: 1 });
+        if (!keepLookDuringFade) {
+            this.setSphereRotationY(nextSphereYaw);
+            if (typeof targetPitch === 'number' && typeof targetYaw === 'number') {
+                this.setLookAt(targetPitch, targetYaw);
+            } else {
+                this._applyCameraFromLook();
+            }
+        } else {
+            this.setSphereRotationY(holdSphereYaw);
+            this.pitch = holdPitch;
+            this.yaw = holdYaw;
+            this.targetPitch = holdPitch;
+            this.targetYaw = holdYaw;
+            this._applyCameraFromLook();
+        }
+
+        const startFov = this.fov;
+        const endFov = typeof targetFov === 'number' ? targetFov : startFov;
+        // Milder step-forward zoom — large FOV swings read as the next sphere “jumping”
+        const peakFov = Math.max(this.minFov, Math.min(startFov, endFov) - 4);
 
         const start = performance.now();
         await new Promise((resolve) => {
@@ -463,12 +598,54 @@ class PanoramaViewer {
                     return;
                 }
                 const t = Math.min(1, (now - start) / blendMs);
-                // Smoothstep crossfade — equal blend at mid-point
-                const e = t * t * (3 - 2 * t);
-                outMat.opacity = 1 - e;
-                this.sphere.material.opacity = e;
-                this.sphere.material.transparent = true;
-                this.sphere.material.depthWrite = false;
+                const progress = t * t * (3 - 2 * t);
+                const outgoingOp = 1 - progress;
+
+                if (this._freezeOverlay) {
+                    this._freezeOverlay.style.opacity = String(outgoingOp);
+                }
+                if (this._dissolveOutgoing && this._dissolveOutgoing.material) {
+                    this._dissolveOutgoing.material.opacity = outgoingOp;
+                    this._dissolveOutgoing.rotation.y = THREE.MathUtils.degToRad(holdSphereYaw);
+                }
+
+                // Subtle stepping-forward zoom, then settle on destination FOV
+                let fovNow;
+                if (t < 0.55) {
+                    const z = t / 0.55;
+                    const ze = z * z * (3 - 2 * z);
+                    fovNow = startFov + (peakFov - startFov) * ze;
+                } else {
+                    const z = (t - 0.55) / 0.45;
+                    const ze = z * z * (3 - 2 * z);
+                    fovNow = peakFov + (endFov - peakFov) * ze;
+                }
+                this.setFov(fovNow, true);
+
+                // Keep destination orientation locked under the fade
+                if (!keepLookDuringFade) {
+                    this.setSphereRotationY(nextSphereYaw);
+                    if (typeof targetPitch === 'number' && typeof targetYaw === 'number') {
+                        this.pitch = targetPitch;
+                        this.yaw = targetYaw;
+                        this.targetPitch = targetPitch;
+                        this.targetYaw = targetYaw;
+                    }
+                    this._applyCameraFromLook();
+                } else {
+                    this.setSphereRotationY(holdSphereYaw);
+                    this.pitch = holdPitch;
+                    this.yaw = holdYaw;
+                    this.targetPitch = holdPitch;
+                    this.targetYaw = holdYaw;
+                    this._applyCameraFromLook();
+                }
+
+                this.setScreenOverlaysOpacity(outgoingOp);
+                if (typeof onDissolveProgress === 'function') {
+                    try { onDissolveProgress(progress, outgoingOp); } catch (_) { /* ignore */ }
+                }
+
                 if (t < 1) {
                     this._dissolveRaf = requestAnimationFrame(step);
                 } else {
@@ -479,35 +656,31 @@ class PanoramaViewer {
             this._dissolveRaf = requestAnimationFrame(step);
         });
 
-        // Superseded by a newer dissolve — leave cleanup/opacity to that pass
         if (gen !== this._dissolveGen) return;
 
-        if (this._dissolveOutgoing === outgoing) this._dissolveOutgoing = null;
-        this.scene.remove(outgoing);
-        outMat.map = null;
-        outMat.dispose();
+        this._cleanupDissolveOutgoing();
+        this._removeFreezeOverlay();
+
+        if (!keepLookDuringFade) {
+            this.setSphereRotationY(nextSphereYaw);
+            if (typeof targetPitch === 'number' && typeof targetYaw === 'number') {
+                this.setLookAt(targetPitch, targetYaw);
+            }
+        }
+        this._finishSphereOpaque();
+        this.setFov(endFov, true);
+        this._applyCameraFromLook();
 
         if (oldVideo && oldVideo !== this.activeVideo) {
             oldVideo.pause();
             oldVideo.removeAttribute('src');
             oldVideo.load();
         }
-        if (oldVideoTexture && oldVideoTexture !== this.activeVideoTexture) {
+        if (oldVideoTexture && oldVideoTexture !== this.activeVideoTexture && oldVideoTexture !== nextTex) {
             oldVideoTexture.dispose();
-        } else if (oldMap && oldMap !== this.activeVideoTexture && oldMap !== this.sphere.material.map) {
-            oldMap.dispose();
+        } else if (oldMap && oldMap !== this.activeVideoTexture && oldMap !== nextTex) {
+            try { oldMap.dispose(); } catch (_) { /* ignore */ }
         }
-
-        // Ensure next-scene orientation sticks after the blend
-        this.setSphereRotationY(nextSphereYaw);
-        if (typeof targetPitch === 'number' && typeof targetYaw === 'number') {
-            this.setLookAt(targetPitch, targetYaw);
-        }
-        if (typeof targetFov === 'number') {
-            this.setFov(targetFov, true);
-        }
-
-        this._finishSphereOpaque();
     }
 
     preloadVideo(videoUrl, options = {}) {
@@ -602,8 +775,7 @@ class PanoramaViewer {
     }
 
     /**
-     * Sphere → sphere transition — crossfade only (no camera pan).
-     * Incoming uses next-scene sphereYaw + targetPitch/Yaw under the dissolve.
+     * Sphere → sphere teleport: preload next panorama, then shader-blend uTex1→uTex2.
      */
     async transitionSphere({
         mediaType = 'image',
@@ -612,8 +784,11 @@ class PanoramaViewer {
         targetYaw = 0,
         targetFov = null,
         sphereYaw = 0,
-        dissolveDuration = 900,
-        onSwapped = null
+        dissolveDuration = 1800,
+        keepLookDuringFade = false,
+        onSwapped = null,
+        onDissolveStart = null,
+        onDissolveProgress = null
     } = {}) {
         if (this._transitioning) return;
         this._transitioning = true;
@@ -624,6 +799,7 @@ class PanoramaViewer {
             this._cancelCameraAnim();
             this._setSphereScale(1);
 
+            // Preload + decode before blend — zero drop frames when dissolve starts
             let media = null;
             try {
                 media = mediaType === 'video'
@@ -642,9 +818,18 @@ class PanoramaViewer {
                     targetYaw,
                     targetFov: endFov,
                     duration: dissolveDuration,
-                    resetScale: true
+                    resetScale: true,
+                    keepLookDuringFade,
+                    onDissolveStart,
+                    onDissolveProgress
                 });
             } else {
+                if (typeof onDissolveStart === 'function') {
+                    try { onDissolveStart(); } catch (_) { /* ignore */ }
+                }
+                if (typeof onDissolveProgress === 'function') {
+                    try { onDissolveProgress(1, 0); } catch (_) { /* ignore */ }
+                }
                 this.setSphereRotationY(sphereYaw || 0);
                 this.setLookAt(targetPitch, targetYaw);
                 this.setFov(endFov, true);
@@ -654,10 +839,15 @@ class PanoramaViewer {
             if (typeof onSwapped === 'function') onSwapped();
         } finally {
             this._setSphereScale(1);
-            this.sphere.material.opacity = 1;
-            this.sphere.material.transparent = false;
-            this.sphere.material.depthWrite = true;
-            this.sphere.material.depthTest = true;
+            // Safe after shader teleport — only MeshBasicMaterial uses these flags
+            const mat = this.sphere && this.sphere.material;
+            if (mat && !mat.isShaderMaterial) {
+                mat.opacity = 1;
+                mat.transparent = false;
+                mat.depthWrite = true;
+                mat.depthTest = true;
+                mat.needsUpdate = true;
+            }
             this._transitioning = false;
         }
     }
@@ -682,7 +872,7 @@ class PanoramaViewer {
             targetYaw,
             targetFov,
             sphereYaw,
-            dissolveDuration: Math.max(600, Number(duration) || 900),
+            dissolveDuration: Math.max(900, Number(duration) || 1800),
             onSwapped
         });
     }
@@ -1982,6 +2172,20 @@ class PanoramaViewer {
         this._screenOverlays = [];
     }
 
+    /** Fade all mesh screen overlays with the outgoing sphere (same opacity). */
+    setScreenOverlaysOpacity(opacity) {
+        const op = Math.max(0, Math.min(1, Number(opacity)));
+        (this._screenOverlays || []).forEach((entry) => {
+            if (!entry || !entry.mesh || !entry.mesh.material) return;
+            const mat = entry.mesh.material;
+            mat.transparent = true;
+            mat.opacity = op;
+            mat.depthWrite = false;
+            mat.needsUpdate = true;
+            entry.mesh.visible = op > 0.001;
+        });
+    }
+
     syncScreenOverlays(overlayList = []) {
         this.clearScreenOverlays();
         (overlayList || []).forEach((data) => {
@@ -2015,8 +2219,9 @@ class PanoramaViewer {
             mesh: null
         };
 
-        // HTML standee panel: keep corner state for DEV, no raster texture mesh
-        if (htmlPanel && !data.image) {
+        // HTML standee / board: corner state only — never also spawn a texture mesh
+        // (mesh + HTML on the same id looks like a second “extra” standee).
+        if (htmlPanel) {
             this._screenOverlays.push(entry);
             return entry;
         }
@@ -2360,7 +2565,7 @@ class PanoramaViewer {
         const deltaX = (this.onPointerDownPointerX - event.clientX) * 0.15;
         const deltaY = (event.clientY - this.onPointerDownPointerY) * 0.15;
         this.targetYaw = this.onPointerDownYaw + deltaX;
-        this.targetPitch = Math.max(-85, Math.min(85, this.onPointerDownPitch + deltaY));
+        this.targetPitch = this.clampPitch(this.onPointerDownPitch + deltaY);
         if (this._lookMoved && event.cancelable) event.preventDefault();
     }
 
@@ -2425,12 +2630,35 @@ class PanoramaViewer {
         this.deviceOrientation.gamma = event.gamma;
     }
 
+    clampPitch(pitch) {
+        const min = typeof this.minPitch === 'number' ? this.minPitch : -40;
+        const max = typeof this.maxPitch === 'number' ? this.maxPitch : 32;
+        return Math.max(min, Math.min(max, Number(pitch) || 0));
+    }
+
     setLookAt(pitch, yaw) {
         this._cancelCameraAnim();
-        this.pitch = pitch;
+        const p = this.clampPitch(pitch);
+        this.pitch = p;
         this.yaw = yaw;
-        this.targetPitch = pitch;
+        this.targetPitch = p;
         this.targetYaw = yaw;
+        this._applyCameraFromLook();
+    }
+
+    /** Push pitch/yaw/fov into the Three camera immediately (no dampening lag). */
+    _applyCameraFromLook() {
+        if (!this.camera) return;
+        this.camera.fov = this.fov;
+        this.camera.updateProjectionMatrix();
+        const phi = THREE.MathUtils.degToRad(90 - this.pitch);
+        const theta = THREE.MathUtils.degToRad(this.yaw);
+        if (!this.camera.target) this.camera.target = new THREE.Vector3();
+        this.camera.target.x = 500 * Math.sin(phi) * Math.cos(theta);
+        this.camera.target.y = 500 * Math.cos(phi);
+        this.camera.target.z = 500 * Math.sin(phi) * Math.sin(theta);
+        this.camera.lookAt(this.camera.target);
+        this.camera.updateMatrixWorld(true);
     }
 
     setFov(fov, immediate = true) {
@@ -2498,7 +2726,7 @@ class PanoramaViewer {
         const clampedY = Math.max(-1, Math.min(1, dir.y));
         const phi = Math.acos(clampedY);
         let pitch = 90 - THREE.MathUtils.radToDeg(phi);
-        pitch = Math.max(-85, Math.min(85, pitch));
+        pitch = this.clampPitch(pitch);
         let yaw = THREE.MathUtils.radToDeg(Math.atan2(dir.z, dir.x));
         yaw = ((yaw % 360) + 360) % 360;
         return {
@@ -2509,21 +2737,28 @@ class PanoramaViewer {
 
     animate() {
         if (!this.renderer.xr.isPresenting) {
-            // Smooth dampening
-            this.yaw += (this.targetYaw - this.yaw) * 0.12;
-            this.pitch += (this.targetPitch - this.pitch) * 0.12;
-            this.camera.fov += (this.targetFov - this.camera.fov) * 0.15;
-            this.camera.updateProjectionMatrix();
+            if (this._transitioning) {
+                // During teleport blend — no look/FOV dampening (prevents next-sphere jump)
+                this.pitch = this.targetPitch;
+                this.yaw = this.targetYaw;
+                this.fov = this.targetFov;
+                this._applyCameraFromLook();
+            } else {
+                // Smooth dampening
+                this.yaw += (this.targetYaw - this.yaw) * 0.12;
+                this.pitch += (this.targetPitch - this.pitch) * 0.12;
+                this.camera.fov += (this.targetFov - this.camera.fov) * 0.15;
+                this.camera.updateProjectionMatrix();
 
-            // Calculate camera target
-            const phi = THREE.MathUtils.degToRad(90 - this.pitch);
-            const theta = THREE.MathUtils.degToRad(this.yaw);
+                const phi = THREE.MathUtils.degToRad(90 - this.pitch);
+                const theta = THREE.MathUtils.degToRad(this.yaw);
 
-            this.camera.target.x = 500 * Math.sin(phi) * Math.cos(theta);
-            this.camera.target.y = 500 * Math.cos(phi);
-            this.camera.target.z = 500 * Math.sin(phi) * Math.sin(theta);
+                this.camera.target.x = 500 * Math.sin(phi) * Math.cos(theta);
+                this.camera.target.y = 500 * Math.cos(phi);
+                this.camera.target.z = 500 * Math.sin(phi) * Math.sin(theta);
 
-            this.camera.lookAt(this.camera.target);
+                this.camera.lookAt(this.camera.target);
+            }
         }
 
         const dt = this._avatarClock ? this._avatarClock.getDelta() : 0;

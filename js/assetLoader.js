@@ -3,7 +3,7 @@
  * Skips assets already cached; only retries failed URLs.
  */
 (function () {
-    const CACHE_NAME = 'tabuk-webxr-media-v7';
+    const CACHE_NAME = 'tabuk-webxr-media-v13';
 
     const MEDIA_ASSETS = [
         { url: 'Videos/far_from_building_4k.mov', type: 'video', label: 'Approach 360' },
@@ -55,6 +55,7 @@
         { url: 'assets/models/photo_frame.glb', type: 'model', label: 'VMV photo frame' },
         { url: 'assets/images/who_we_are_portrait.jpg', type: 'image', label: 'Who We Are portrait' },
         { url: 'assets/images/who_we_are_frame_portrait.jpg', type: 'image', label: 'Who We Are standee banner' },
+        { url: 'assets/images/who_we_are_standee_2x5.png', type: 'image', label: 'Who We Are standee 2x5' },
         // Level 2 kiosk portrait (shown with 57_D)
         { url: 'assets/images/level2_standee_portrait.jpg', type: 'image', label: 'Level 2 kiosk portrait' },
         { url: 'assets/images/vmv_iceberg_board_portrait.jpg', type: 'image', label: 'VMV iceberg portrait' },

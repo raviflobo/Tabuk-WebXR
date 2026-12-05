@@ -7392,6 +7392,7 @@ body.is-dragging-avatar * {
     transform: none;
     animation: none;
     pointer-events: none;
+    transition: bottom 0.28s ease;
 }
 
 .deck-modal-video-player .deck-video-speaker-title::before {
@@ -7410,47 +7411,45 @@ body.is-dragging-avatar * {
     display: none !important;
 }
 
-/* Playback bar — fully collapsed until hover (no leftover gap) */
+/* Playback bar — overlays video bottom; slides up on hover (video size stays fixed) */
 .deck-modal-video-player .deck-video-controls {
-    position: relative;
-    left: auto;
-    right: auto;
-    bottom: auto;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 14;
     margin: 0;
-    height: 0;
-    min-height: 0;
-    max-height: 0;
-    padding: 0;
+    height: 56px;
+    min-height: 56px;
+    max-height: 56px;
+    padding: 10px 14px;
     gap: 10px;
     border: 0;
     border-radius: 0;
-    background: transparent;
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.78) 55%, rgba(0, 0, 0, 0.92) 100%);
     box-shadow: none;
     display: flex;
     align-items: center;
+    box-sizing: border-box;
     opacity: 0;
     overflow: hidden;
     pointer-events: none;
-    transform: translateY(6px);
+    transform: translateY(100%);
     transition:
         opacity 0.25s ease,
-        transform 0.25s ease,
-        height 0.28s ease,
-        max-height 0.28s ease,
-        padding 0.28s ease,
-        min-height 0.28s ease;
+        transform 0.28s ease;
 }
 
 .deck-modal-video-player:hover .deck-video-controls,
 .deck-modal-video-player:focus-within .deck-video-controls {
     opacity: 1;
-    height: 52px;
-    min-height: 52px;
-    max-height: 52px;
-    padding: 8px 4px;
     pointer-events: auto;
     transform: translateY(0);
+}
+
+.deck-modal-video-player:hover .deck-video-speaker-title,
+.deck-modal-video-player:focus-within .deck-video-speaker-title {
+    bottom: 64px;
 }
 
 .deck-modal-video-player .video-timer-label {
@@ -8922,15 +8921,19 @@ body.is-dev-panel-open .level2-anatomy-pin {
     will-change: transform;
     opacity: 0;
     overflow: hidden;
-    backface-visibility: hidden;
+    backface-visibility: visible;
     -webkit-font-smoothing: antialiased;
-    /* Soft fade-in only — hide is instant (no ghost when looking at CHRO TV) */
     transition: opacity 0.2s ease;
 }
 
 .who-standee-panel.is-hiding {
     transition: none;
     opacity: 0 !important;
+}
+
+.who-standee-panel.is-fading-out {
+    /* Opacity driven inline to match scene dissolve timing */
+    pointer-events: none !important;
 }
 
 .who-standee-panel.is-on {
@@ -9203,6 +9206,10 @@ body.is-dev-panel-open .level2-anatomy-pin {
 .vmv-standee-panel.is-hiding {
     transition: none;
     opacity: 0 !important;
+}
+
+.vmv-standee-panel.is-fading-out {
+    pointer-events: none !important;
 }
 
 .vmv-standee-panel.is-on {

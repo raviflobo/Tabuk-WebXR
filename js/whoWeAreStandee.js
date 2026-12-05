@@ -1,9 +1,8 @@
 /**
  * Live HTML Who We Are standee panel — pinned to 4 pitch/yaw corners.
- * Vector/HTML design (no exported banner JPEG) so text stays sharp at any angle.
+ * Vector/HTML design so text stays sharp; warp updated every frame from camera.
  */
 (function () {
-    /* Match physical 2×5 roll-up (W:H = 2:5) so camera warp doesn’t squeeze */
     const PANEL_W = 320;
     const PANEL_H = 800;
     const Pin = window.HtmlCornerPin;
@@ -166,36 +165,93 @@
 
         _hidePanelNow() {
             if (!this.panel) return;
-            this._facing = false;
-            this._hideFrames = 0;
-            this._lastTransform = null;
-            this.panel.classList.remove('is-on');
+            this._fadingOut = false;
+            if (this._fadeTimer) {
+                clearTimeout(this._fadeTimer);
+                this._fadeTimer = null;
+            }
+            this.panel.classList.remove('is-on', 'is-fading-out');
             this.panel.classList.add('is-hiding');
+            this.panel.style.transition = '';
             this.panel.style.opacity = '0';
             this.panel.style.pointerEvents = 'none';
             this.panel.style.transform = 'none';
             this.panel.hidden = true;
-            // Allow soft fade-in next time; keep hide instant
             requestAnimationFrame(() => {
                 if (this.panel) this.panel.classList.remove('is-hiding');
             });
         }
 
-        setVisible(show) {
-            this.visible = !!show;
+        /**
+         * Begin crossfade with the 360 dissolve — freeze pin; opacity driven by
+         * setCrossfadeOpacity(outgoing) each dissolve frame.
+         */
+        beginSceneCrossfade() {
             if (!this.panel) return;
-            this.panel.setAttribute('aria-hidden', this.visible ? 'false' : 'true');
-            if (!this.visible) {
-                this._hidePanelNow();
+            if (this._fadingOut) return;
+            if (this.panel.hidden && !this.visible) return;
+
+            this._fadingOut = true;
+            this.visible = false;
+            this._fadeOutMs = 0;
+            if (this._fadeTimer) {
+                clearTimeout(this._fadeTimer);
+                this._fadeTimer = null;
             }
+            this.panel.setAttribute('aria-hidden', 'true');
+            this.panel.classList.remove('is-on', 'is-hiding');
+            this.panel.classList.add('is-fading-out');
+            this.panel.hidden = false;
+            this.panel.style.pointerEvents = 'none';
+            this.panel.style.transition = 'none';
+            this.panel.style.opacity = '1';
+        }
+
+        /** Match outgoing sphere opacity (1 → 0) during dissolve smoothstep. */
+        setCrossfadeOpacity(outgoingOp) {
+            if (!this.panel || !this._fadingOut) return;
+            const op = Math.max(0, Math.min(1, Number(outgoingOp)));
+            this.panel.style.opacity = String(op);
+            if (op <= 0.001) this._hidePanelNow();
+        }
+
+        /** Finish crossfade if dissolve ended while still partially visible. */
+        endSceneCrossfade() {
+            if (!this._fadingOut) return;
+            this._hidePanelNow();
+        }
+
+        setVisible(show) {
+            if (!this.panel) {
+                this.visible = !!show;
+                return;
+            }
+            if (show) {
+                if (this._fadeTimer) {
+                    clearTimeout(this._fadeTimer);
+                    this._fadeTimer = null;
+                }
+                this._fadingOut = false;
+                this._fadeOutMs = 0;
+                this.panel.classList.remove('is-fading-out', 'is-hiding');
+                this.panel.style.transition = '';
+                this.visible = true;
+                this.panel.setAttribute('aria-hidden', 'false');
+                return;
+            }
+            if (this._fadingOut) return;
+            this.visible = false;
+            this.panel.setAttribute('aria-hidden', 'true');
+            this._hidePanelNow();
         }
 
         update() {
+            // While fading with scene dissolve, keep last transform frozen
+            if (this._fadingOut) return;
             if (!this.visible || !this.panel || !this.config || !this.viewer || !Pin) {
-                if (this.panel && !this.visible) this._hidePanelNow();
+                if (this.panel && !this.visible && !this.panel.hidden) this._hidePanelNow();
                 return;
             }
-            // Project with the same camera matrix used for this rendered frame
             if (this.viewer.camera) this.viewer.camera.updateMatrixWorld(true);
 
             let corners = Pin.effectiveCorners(
@@ -205,16 +261,14 @@
             );
             corners = Pin.applyRot(this.viewer, corners, this.config.rot, this.config.radius);
 
-            const tl = this.viewer.projectToScreen(corners.tl.pitch, corners.tl.yaw);
-            const tr = this.viewer.projectToScreen(corners.tr.pitch, corners.tr.yaw);
-            const br = this.viewer.projectToScreen(corners.br.pitch, corners.br.yaw);
-            const bl = this.viewer.projectToScreen(corners.bl.pitch, corners.bl.yaw);
-            const pts = [tl, tr, br, bl];
-            const visibleCount = pts.filter((p) => p.visible).length;
-
-            // Need all 4 corners in front — otherwise hide instantly (no ghost fade
-            // when CHRO look settles on the TV and standee goes behind)
-            if (visibleCount < 4) {
+            // Planar 3D → screen (avoids non-planar sphere pins folding into a ghost copy)
+            const screen = Pin.planarScreenCorners(this.viewer, corners, this.config.radius);
+            if (!screen) {
+                this._hidePanelNow();
+                return;
+            }
+            const { tl, tr, br, bl } = screen;
+            if ([tl, tr, br, bl].some((p) => !p || !p.visible)) {
                 this._hidePanelNow();
                 return;
             }
@@ -232,12 +286,10 @@
                 return;
             }
 
-            this._facing = true;
-            const next = `matrix3d(${m.join(',')})`;
-            this._lastTransform = next;
             this.panel.hidden = false;
-            this.panel.style.transform = next;
+            this.panel.style.transform = `matrix3d(${m.join(',')})`;
             this.panel.style.pointerEvents = 'none';
+            this.panel.classList.remove('is-hiding');
             this.panel.classList.add('is-on');
             this.panel.style.opacity = '';
         }

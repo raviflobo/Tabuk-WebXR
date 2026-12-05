@@ -29,11 +29,51 @@
         return M.map((row) => row[n]);
     }
 
+    /** Screen-space quad must stay convex — otherwise CSS matrix3d folds into a ghost/mirror copy. */
+    function isConvexQuad(tl, tr, br, bl) {
+        const pts = [tl, tr, br, bl];
+        let sign = 0;
+        for (let i = 0; i < 4; i += 1) {
+            const a = pts[i];
+            const b = pts[(i + 1) % 4];
+            const c = pts[(i + 2) % 4];
+            const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+            if (Math.abs(cross) < 1e-4) continue;
+            const s = cross > 0 ? 1 : -1;
+            if (!sign) sign = s;
+            else if (sign !== s) return false;
+        }
+        return sign !== 0;
+    }
+
+    /** Reject warps where the vanishing line crosses the panel (classic mirrored double). */
+    function perspectiveSafe(h8, w, h) {
+        const samples = [
+            [0, 0], [w, 0], [w, h], [0, h],
+            [w * 0.5, h * 0.5],
+            [w * 0.25, h * 0.25], [w * 0.75, h * 0.25],
+            [w * 0.25, h * 0.75], [w * 0.75, h * 0.75]
+        ];
+        let sign = 0;
+        for (let i = 0; i < samples.length; i += 1) {
+            const wPersp = h8[6] * samples[i][0] + h8[7] * samples[i][1] + 1;
+            if (Math.abs(wPersp) < 0.05) return false;
+            const s = wPersp > 0 ? 1 : -1;
+            if (!sign) sign = s;
+            else if (sign !== s) return false;
+        }
+        return true;
+    }
+
     /**
      * CSS matrix3d mapping a W×H rectangle → 4 destination screen points (tl,tr,br,bl).
      * From Frank Lin / general homography → CSS matrix3d.
+     * Returns null when the warp would fold (extra mirrored fragment).
      */
     function matrix3dFromCorners(w, h, tl, tr, br, bl) {
+        if (!tl || !tr || !br || !bl) return null;
+        if (!isConvexQuad(tl, tr, br, bl)) return null;
+
         const src = [
             { x: 0, y: 0 },
             { x: w, y: 0 },
@@ -53,6 +93,7 @@
         }
         const h8 = solve(A, b);
         if (!h8) return null;
+        if (!perspectiveSafe(h8, w, h)) return null;
         // Row-major homography [[h0,h1,h2],[h3,h4,h5],[h6,h7,1]] → CSS matrix3d (column-major)
         return [
             h8[0], h8[3], 0, h8[6],
@@ -71,6 +112,47 @@
             br: { pitch: base.br.pitch + tBot * 0.5, yaw: base.br.yaw },
             bl: { pitch: base.bl.pitch - tBot * 0.5, yaw: base.bl.yaw }
         };
+    }
+
+    /**
+     * Project 4 pitch/yaw pins as a single plane → screen pixels.
+     * Keeps points planar in 3D (does not re-spherize), so CSS matrix3d
+     * cannot fold into a mirrored “extra” panel.
+     */
+    function planarScreenCorners(viewer, corners, radius) {
+        if (!viewer || !window.THREE || !corners || !viewer.camera || !viewer.renderer) {
+            return null;
+        }
+        const THREE = window.THREE;
+        const scale = (radius || 370) / 500;
+        const order = ['tl', 'tr', 'br', 'bl'];
+        const vecs = order.map((key) => {
+            const c = corners[key];
+            return viewer.coordsToVector3(c.pitch, c.yaw).multiplyScalar(scale);
+        });
+        const center = new THREE.Vector3()
+            .add(vecs[0]).add(vecs[1]).add(vecs[2]).add(vecs[3])
+            .multiplyScalar(0.25);
+        const edgeA = new THREE.Vector3().subVectors(vecs[1], vecs[0]);
+        const edgeB = new THREE.Vector3().subVectors(vecs[3], vecs[0]);
+        const normal = new THREE.Vector3().crossVectors(edgeA, edgeB).normalize();
+        if (normal.lengthSq() < 1e-8) return null;
+
+        const width = viewer.renderer.domElement.clientWidth;
+        const height = viewer.renderer.domElement.clientHeight;
+        const out = {};
+        for (let i = 0; i < 4; i += 1) {
+            const v = vecs[i];
+            const toPoint = new THREE.Vector3().subVectors(v, center);
+            const planar = v.clone().sub(normal.clone().multiplyScalar(toPoint.dot(normal)));
+            const ndc = planar.clone().project(viewer.camera);
+            out[order[i]] = {
+                x: (ndc.x * 0.5 + 0.5) * width,
+                y: (-(ndc.y * 0.5) + 0.5) * height,
+                visible: ndc.z <= 1
+            };
+        }
+        return out;
     }
 
     /** Apply in-plane rot around center in pitch/yaw space via 3D vectors (viewer helper). */
@@ -108,6 +190,8 @@
     window.HtmlCornerPin = {
         solve,
         matrix3dFromCorners,
+        isConvexQuad,
+        planarScreenCorners,
         effectiveCorners,
         applyRot
     };

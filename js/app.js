@@ -4302,7 +4302,11 @@ class WebXRApp {
                         const yaw = typeof h.level2Yaw === 'number' ? h.level2Yaw : h.yaw;
                         return { ...h, pitch, yaw, hidden: step !== 0 };
                     }
-                    if (h.id === 'level2_kiosk' || h.id === 'level2_standee') {
+                    // 57_D lobby is Level 1 last scene — keep navigate CTA, hide kiosk GLB
+                    if (h.id === 'level2_standee') {
+                        return { ...h, hidden: true };
+                    }
+                    if (h.id === 'level2_kiosk') {
                         return { ...h, hidden: step !== 0 };
                     }
                     // After Product/Therapeutic close — Follow the arrow to Riyadh HQ
@@ -4761,7 +4765,7 @@ class WebXRApp {
                 targetYaw: yaw,
                 targetFov,
                 sphereYaw,
-                duration: 900,
+                duration: 1600,
                 onSwapped: () => this.syncDevOrientationPanel()
             }).then(() => {
                 this._sceneTransitioning = false;
@@ -5044,48 +5048,119 @@ class WebXRApp {
         }
     }
 
+    /**
+     * Gates as they will be after this stay-in-scene portal lands.
+     * Used so destination sphereYaw/look match Navigate / same-scene flow media.
+     */
+    _gatesAfterPortal(hotspot) {
+        const gates = this._receptionGatesSnapshot();
+        if (!hotspot) return gates;
+
+        if (hotspot.id === 'enter_hq' || hotspot.arriveReceptionLeft) {
+            gates.leftArrived = true;
+        }
+        if (hotspot.id === 'video_chro_welcome' || hotspot.arriveReceptionChro) {
+            gates.leftArrived = true;
+            gates.chroArrived = true;
+        }
+        if (hotspot.id === 'discover_what_guides' || hotspot.arriveGuidesCorridor) {
+            gates.guidesCorridor = true;
+            gates.rightArrived = true;
+        }
+        if (hotspot.id === 'near_lift_for_vmv' || hotspot.arriveLiftVmv) {
+            gates.guidesCorridor = true;
+            gates.liftArea = true;
+            gates.rightArrived = true;
+        }
+        if (hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv) {
+            gates.returnFromVmv = true;
+            gates.liftArea = false;
+        }
+        if (hotspot.id === 'follow_to_reception_right' || hotspot.arriveReceptionRightFromVmv) {
+            gates.entranceRight = true;
+            gates.returnFromVmv = false;
+        }
+        if (typeof hotspot.arriveLevel2Step === 'number') {
+            gates.level2 = true;
+            gates.level2Step = hotspot.arriveLevel2Step;
+            gates.entranceRight = true;
+            gates.returnFromVmv = false;
+        }
+        if (hotspot.stayInScene && hotspot.id === 'level2_kiosk') {
+            gates.level2 = true;
+            gates.level2Step = typeof hotspot.arriveLevel2Step === 'number' ? hotspot.arriveLevel2Step : 18;
+        }
+        return gates;
+    }
+
+    /**
+     * Destination orientation for a same-scene next 360 — same source as Navigate.
+     * (sphereYaw + look for the arrival media, not the portal's current-sphere show pose.)
+     */
+    _portalDestinationOrientation(hotspot) {
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+        const fallback = scene
+            ? this._sceneOrientation(scene)
+            : { pitch: 0, yaw: 0, sphereYaw: 0 };
+
+        if (this.currentSceneId === 'reception' && hotspot) {
+            const flow = this._resolveReceptionFlowMedia(this._gatesAfterPortal(hotspot));
+            if (flow && flow.mediaUrl) {
+                return {
+                    pitch: flow.lookPitch,
+                    yaw: flow.lookYaw,
+                    sphereYaw: flow.sphereYaw
+                };
+            }
+        }
+
+        // Non-reception / missing flow — prefer authored arrival fields on the portal
+        return {
+            pitch: typeof hotspot.lookPitch === 'number' ? hotspot.lookPitch : fallback.pitch,
+            yaw: typeof hotspot.lookYaw === 'number' ? hotspot.lookYaw : fallback.yaw,
+            sphereYaw: typeof hotspot.sphereYaw === 'number' ? hotspot.sphereYaw : fallback.sphereYaw
+        };
+    }
+
     /** Swap reception to a still next-360 (e.g. left arrow → 65_D). */
     _playPortalTransitionImage(hotspot) {
         if (!hotspot || !hotspot.transitionImage || !this.viewer) return;
         if (this._sceneTransitioning || this.viewer.isTransitioning()) return;
 
         this._sceneTransitioning = true;
+        const dissolveMs = 1800;
+        // Shader teleport: HTML/mesh fade with opacity = 1 - uProgress
+        const beginHtmlCrossfade = () => {
+            if (this.whoWeAreStandee && this.whoWeAreStandee.visible) {
+                this.whoWeAreStandee.beginSceneCrossfade();
+            }
+            if (this.vmvPosterPanel && this.vmvPosterPanel.visible) {
+                this.vmvPosterPanel.beginSceneCrossfade();
+            }
+        };
+        const progressHtmlCrossfade = (_progress, outgoingOp) => {
+            if (this.whoWeAreStandee) this.whoWeAreStandee.setCrossfadeOpacity(outgoingOp);
+            if (this.vmvPosterPanel) this.vmvPosterPanel.setCrossfadeOpacity(outgoingOp);
+        };
+        const endHtmlCrossfade = () => {
+            if (this.whoWeAreStandee) this.whoWeAreStandee.endSceneCrossfade();
+            if (this.vmvPosterPanel) this.vmvPosterPanel.endSceneCrossfade();
+            if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
+                this.viewer.clearScreenOverlays();
+            }
+        };
         this.hotspots.setHotspots([]);
-        if (typeof this.viewer.syncScreenOverlays === 'function') {
-            this.viewer.syncScreenOverlays([]);
-        }
+        // Mesh overlays stay until fade ends — setScreenOverlaysOpacity tracks uProgress
         this.hideReceptionTip();
         this.stopWelcomeEnterAudio();
         this.stopCeoIntroAudio();
         this.stopChroIntroAudio();
 
-        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
-        const orient = scene ? this._sceneOrientation(scene) : { pitch: -1, yaw: 179, sphereYaw: 101 };
-        // Level 2 portals: lookPitch/lookYaw/sphereYaw = where THIS hotspot shows.
-        // Crossfade aims at the DESTINATION step's show orientation instead.
-        let lookPitch = typeof hotspot.lookPitch === 'number' ? hotspot.lookPitch : orient.pitch;
-        let lookYaw = typeof hotspot.lookYaw === 'number' ? hotspot.lookYaw : orient.yaw;
-        let sphereYaw = typeof hotspot.sphereYaw === 'number' ? hotspot.sphereYaw : orient.sphereYaw;
-        if (typeof hotspot.arriveLevel2Step === 'number' && scene) {
-            const destShowId = {
-                18: 'level2_follow_19',
-                19: 'level2_follow_20',
-                20: 'level2_follow_21',
-                21: 'level2_follow_22',
-                22: 'level2_follow_23',
-                23: 'level2_follow_24',
-                24: 'level2_follow_25',
-                25: 'level2_product_areas'
-            }[hotspot.arriveLevel2Step];
-            const destShow = destShowId
-                ? (scene.hotspots || []).find((h) => h.id === destShowId)
-                : null;
-            if (destShow) {
-                if (typeof destShow.lookPitch === 'number') lookPitch = destShow.lookPitch;
-                if (typeof destShow.lookYaw === 'number') lookYaw = destShow.lookYaw;
-                if (typeof destShow.sphereYaw === 'number') sphereYaw = destShow.sphereYaw;
-            }
-        }
+        // Same-scene destination orientation (sphere rotation + look) from flow media
+        const destOrient = this._portalDestinationOrientation(hotspot);
+        const lookPitch = destOrient.pitch;
+        const lookYaw = destOrient.yaw;
+        const sphereYaw = destOrient.sphereYaw;
         const imageUrl = (this.assets && typeof this.assets.getUrl === 'function')
             ? this.assets.getUrl(hotspot.transitionImage)
             : hotspot.transitionImage;
@@ -5119,10 +5194,18 @@ class WebXRApp {
             targetYaw: lookYaw,
             sphereYaw,
             targetFov: this.viewer.maxFov,
-            dissolveDuration: 900,
+            dissolveDuration: dissolveMs,
+            // Two-sphere: outgoing holds old yaw; next uses dest yaw; look snaps after fade
+            keepLookDuringFade: false,
+            onDissolveStart: beginHtmlCrossfade,
+            onDissolveProgress: progressHtmlCrossfade,
             onSwapped: () => this.syncDevOrientationPanel()
-        }).then(finish).catch((err) => {
+        }).then(() => {
+            endHtmlCrossfade();
+            finish();
+        }).catch((err) => {
             console.error('Portal sphere transition failed:', err);
+            endHtmlCrossfade();
             finish();
         });
     }

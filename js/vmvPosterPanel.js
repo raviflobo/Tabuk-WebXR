@@ -115,10 +115,16 @@
 
         _hidePanelNow() {
             if (!this.panel) return;
+            this._fadingOut = false;
             this._facing = false;
             this._lastTransform = null;
-            this.panel.classList.remove('is-on');
+            if (this._fadeTimer) {
+                clearTimeout(this._fadeTimer);
+                this._fadeTimer = null;
+            }
+            this.panel.classList.remove('is-on', 'is-fading-out');
             this.panel.classList.add('is-hiding');
+            this.panel.style.transition = '';
             this.panel.style.opacity = '0';
             this.panel.style.pointerEvents = 'none';
             this.panel.style.transform = 'none';
@@ -128,16 +134,67 @@
             });
         }
 
-        setVisible(show) {
-            this.visible = !!show;
+        beginSceneCrossfade() {
             if (!this.panel) return;
-            this.panel.setAttribute('aria-hidden', this.visible ? 'false' : 'true');
-            if (!this.visible) this._hidePanelNow();
+            if (this._fadingOut) return;
+            if (this.panel.hidden && !this.visible) return;
+
+            this._fadingOut = true;
+            this.visible = false;
+            this._fadeOutMs = 0;
+            if (this._fadeTimer) {
+                clearTimeout(this._fadeTimer);
+                this._fadeTimer = null;
+            }
+            this.panel.setAttribute('aria-hidden', 'true');
+            this.panel.classList.remove('is-on', 'is-hiding');
+            this.panel.classList.add('is-fading-out');
+            this.panel.hidden = false;
+            this.panel.style.pointerEvents = 'none';
+            this.panel.style.transition = 'none';
+            this.panel.style.opacity = '1';
+        }
+
+        setCrossfadeOpacity(outgoingOp) {
+            if (!this.panel || !this._fadingOut) return;
+            const op = Math.max(0, Math.min(1, Number(outgoingOp)));
+            this.panel.style.opacity = String(op);
+            if (op <= 0.001) this._hidePanelNow();
+        }
+
+        endSceneCrossfade() {
+            if (!this._fadingOut) return;
+            this._hidePanelNow();
+        }
+
+        setVisible(show) {
+            if (!this.panel) {
+                this.visible = !!show;
+                return;
+            }
+            if (show) {
+                if (this._fadeTimer) {
+                    clearTimeout(this._fadeTimer);
+                    this._fadeTimer = null;
+                }
+                this._fadingOut = false;
+                this._fadeOutMs = 0;
+                this.panel.classList.remove('is-fading-out', 'is-hiding');
+                this.panel.style.transition = '';
+                this.visible = true;
+                this.panel.setAttribute('aria-hidden', 'false');
+                return;
+            }
+            if (this._fadingOut) return;
+            this.visible = false;
+            this.panel.setAttribute('aria-hidden', 'true');
+            this._hidePanelNow();
         }
 
         update() {
+            if (this._fadingOut) return;
             if (!this.visible || !this.panel || !this.config || !this.viewer || !Pin) {
-                if (this.panel && !this.visible) this._hidePanelNow();
+                if (this.panel && !this.visible && !this.panel.hidden) this._hidePanelNow();
                 return;
             }
             if (this.viewer.camera) this.viewer.camera.updateMatrixWorld(true);
@@ -149,13 +206,13 @@
             );
             corners = Pin.applyRot(this.viewer, corners, this.config.rot, this.config.radius);
 
-            const tl = this.viewer.projectToScreen(corners.tl.pitch, corners.tl.yaw);
-            const tr = this.viewer.projectToScreen(corners.tr.pitch, corners.tr.yaw);
-            const br = this.viewer.projectToScreen(corners.br.pitch, corners.br.yaw);
-            const bl = this.viewer.projectToScreen(corners.bl.pitch, corners.bl.yaw);
-            const visibleCount = [tl, tr, br, bl].filter((p) => p.visible).length;
-
-            if (visibleCount < 4) {
+            const screen = Pin.planarScreenCorners(this.viewer, corners, this.config.radius);
+            if (!screen) {
+                this._hidePanelNow();
+                return;
+            }
+            const { tl, tr, br, bl } = screen;
+            if ([tl, tr, br, bl].some((p) => !p || !p.visible)) {
                 this._hidePanelNow();
                 return;
             }

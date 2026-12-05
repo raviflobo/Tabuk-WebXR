@@ -99,7 +99,7 @@ window.COURSE_DATA = {
                     }
                 },
                 {
-                    // Who We Are — live HTML/JS standee panel (no raster banner export)
+                    // Who We Are — live HTML/JS standee panel pinned to 4 corners
                     id: "who_we_are_tv",
                     htmlPanel: true,
                     radius: 370.0,
@@ -408,12 +408,13 @@ window.COURSE_DATA = {
                     arriveLevel2Reception: true
                 },
                 {
-                    // Screen 17 — Level 2 on 57_D (scene.bgImage) — electronic kiosk GLB
+                    // Screen 17 — 57_D (Level 1 last) — electronic kiosk GLB (kept hidden on Level 1)
                     id: "level2_standee",
                     type: "avatar",
                     model: "assets/models/electronic_kiosk.glb?v=1",
                     displayImage: "assets/images/level2_standee_portrait.jpg?v=5",
                     label: "DEV 57_D Level 2 kiosk",
+                    hidden: true,
                     interactive: false,
                     lit: true,
                     ledScreen: true,

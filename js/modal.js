@@ -349,29 +349,29 @@ class ModalManager {
                         <div class="deck-video-speaker-title" id="video-speaker-title">
                             ${profile.speakerTitle || ''}
                         </div>
-                    </div>
 
-                    <div class="deck-video-controls" role="group" aria-label="Playback controls">
-                        <button type="button" id="video-play-btn" class="video-play-toggle" onclick="window.modalManager.toggleVideoPlay()" title="Play / Pause" aria-label="Play or pause">
-                            <svg id="video-play-icon-svg" viewBox="0 0 24 24" width="22" height="22" fill="#ffffff">
-                                <rect x="6" y="4" width="4" height="16" rx="1"/>
-                                <rect x="14" y="4" width="4" height="16" rx="1"/>
-                            </svg>
-                        </button>
+                        <div class="deck-video-controls" role="group" aria-label="Playback controls">
+                            <button type="button" id="video-play-btn" class="video-play-toggle" onclick="window.modalManager.toggleVideoPlay()" title="Play / Pause" aria-label="Play or pause">
+                                <svg id="video-play-icon-svg" viewBox="0 0 24 24" width="22" height="22" fill="#ffffff">
+                                    <rect x="6" y="4" width="4" height="16" rx="1"/>
+                                    <rect x="14" y="4" width="4" height="16" rx="1"/>
+                                </svg>
+                            </button>
 
-                        <div class="video-timeline-wrapper" onpointerdown="window.modalManager.startSeekDrag(event)" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                            <div class="video-timeline-track">
-                                <div id="video-progress-bar" class="video-timeline-fill" style="width: 0%;"></div>
+                            <div class="video-timeline-wrapper" onpointerdown="window.modalManager.startSeekDrag(event)" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                <div class="video-timeline-track">
+                                    <div id="video-progress-bar" class="video-timeline-fill" style="width: 0%;"></div>
+                                </div>
                             </div>
+
+                            <div id="video-timer-label" class="video-timer-label">00:00 / 00:00</div>
+
+                            <button type="button" id="video-audio-toggle" class="video-audio-btn" onclick="window.modalManager.toggleVideoAudio()" title="Mute / Unmute" aria-label="Mute or unmute">
+                                <svg id="video-audio-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                </svg>
+                            </button>
                         </div>
-
-                        <div id="video-timer-label" class="video-timer-label">00:00 / 00:00</div>
-
-                        <button type="button" id="video-audio-toggle" class="video-audio-btn" onclick="window.modalManager.toggleVideoAudio()" title="Mute / Unmute" aria-label="Mute or unmute">
-                            <svg id="video-audio-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-                            </svg>
-                        </button>
                     </div>
 
                     <div class="deck-video-tv-chin" aria-hidden="true"></div>

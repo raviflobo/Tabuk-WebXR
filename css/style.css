@@ -3221,6 +3221,20 @@ body.is-vmv-open .flow-nav-fab {
     display: none !important;
 }
 
+.menu-drawer-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.drawer-audio-btn {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
 .menu-close-btn {
     flex-shrink: 0;
     width: 36px;
@@ -3252,32 +3266,20 @@ body.is-vmv-open .flow-nav-fab {
     align-items: stretch;
     gap: 12px;
     margin: 0 0 12px;
-    padding: 6px 2px 16px;
+    padding: 8px 4px 18px;
     overflow-x: auto;
     overflow-y: hidden;
-    scroll-snap-type: x mandatory;
+    scroll-snap-type: none;
     scroll-padding-inline: 4px;
+    scroll-behavior: auto;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
     cursor: grab;
     user-select: none;
-    touch-action: pan-x;
+    touch-action: pan-x; /* native touch/trackpad pan; mouse drag handled in JS */
     scrollbar-width: thin;
     scrollbar-color: rgba(100, 167, 11, 0.55) transparent;
-    /* Soft curve / vignette on the rail edges */
-    mask-image: linear-gradient(
-        90deg,
-        transparent 0%,
-        #000 2.5%,
-        #000 97.5%,
-        transparent 100%
-    );
-    -webkit-mask-image: linear-gradient(
-        90deg,
-        transparent 0%,
-        #000 2.5%,
-        #000 97.5%,
-        transparent 100%
-    );
+    will-change: scroll-position;
 }
 
 .scene-nav-rail.is-dragging {
@@ -3321,7 +3323,7 @@ body.is-vmv-open .flow-nav-fab {
     font: inherit;
     cursor: pointer;
     overflow: hidden;
-    scroll-snap-align: center;
+    scroll-snap-align: start;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     transition:
         transform 0.28s var(--transition-smooth),

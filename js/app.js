@@ -355,7 +355,8 @@ class WebXRApp {
                     e.stopPropagation();
                     if (levelBtn.disabled) return;
                     const level = parseInt(levelBtn.getAttribute('data-nav-level'), 10);
-                    if (!Number.isNaN(level)) this.setFlowNavLevel(level, { jump: true });
+                    // Level tabs only filter the card rail — teleport happens on card click
+                    if (!Number.isNaN(level)) this.setFlowNavLevel(level, { jump: false });
                     return;
                 }
                 const btn = e.target && e.target.closest ? e.target.closest('[data-flow-step]') : null;
@@ -1970,58 +1971,148 @@ class WebXRApp {
         this.layoutAnatomyConnectors();
     }
 
-    /** Click-drag (and touch) to slide the Navigate thumbnail rail. */
+    /**
+     * Smooth Navigate card rail:
+     * - Touch / trackpad: native overflow scroll
+     * - Mouse drag: rAF-batched 1:1 scroll with light inertia (no snap yank)
+     */
     _bindFlowNavDragScroll() {
         const rail = document.getElementById('flow-nav-list');
         if (!rail || rail.dataset.dragBound === '1') return;
         rail.dataset.dragBound = '1';
 
-        let active = false;
-        let startX = 0;
-        let startScroll = 0;
+        let pointerId = null;
         let dragging = false;
+        let armed = false;
+        let originX = 0;
+        let lastX = 0;
+        let lastT = 0;
+        let vel = 0; // px/ms
+        let pendingDX = 0;
+        let raf = 0;
+        let inertiaRaf = 0;
 
-        const onMove = (clientX) => {
-            if (!active) return;
-            const dx = clientX - startX;
-            if (!dragging && Math.abs(dx) > 6) {
-                dragging = true;
-                rail.classList.add('is-dragging');
+        const maxScroll = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
+
+        const stopInertia = () => {
+            if (inertiaRaf) {
+                cancelAnimationFrame(inertiaRaf);
+                inertiaRaf = 0;
             }
-            if (!dragging) return;
-            rail.scrollLeft = startScroll - dx;
         };
 
-        const onEnd = () => {
-            if (!active) return;
-            active = false;
-            rail.classList.remove('is-dragging');
-            window.removeEventListener('pointermove', onWinMove);
-            window.removeEventListener('pointerup', onEnd);
-            window.removeEventListener('pointercancel', onEnd);
-            if (dragging) {
+        const flush = () => {
+            raf = 0;
+            if (!pendingDX) return;
+            const dx = pendingDX;
+            pendingDX = 0;
+            rail.scrollLeft = Math.max(0, Math.min(maxScroll(), rail.scrollLeft - dx));
+        };
+
+        const queueMove = (dx) => {
+            pendingDX += dx;
+            if (!raf) raf = requestAnimationFrame(flush);
+        };
+
+        const startInertia = () => {
+            stopInertia();
+            let v = vel * 16.67;
+            if (Math.abs(v) < 1.2) return;
+            const step = () => {
+                v *= 0.92;
+                if (Math.abs(v) < 0.5) {
+                    inertiaRaf = 0;
+                    return;
+                }
+                const next = rail.scrollLeft - v;
+                const clamped = Math.max(0, Math.min(maxScroll(), next));
+                rail.scrollLeft = clamped;
+                if (clamped !== next) {
+                    inertiaRaf = 0;
+                    return;
+                }
+                inertiaRaf = requestAnimationFrame(step);
+            };
+            inertiaRaf = requestAnimationFrame(step);
+        };
+
+        const onMove = (e) => {
+            if (!armed || e.pointerId !== pointerId) return;
+            const x = e.clientX;
+            const now = performance.now();
+            if (!dragging) {
+                if (Math.abs(x - originX) < 6) return;
+                dragging = true;
                 this._flowNavDidDrag = true;
-                window.setTimeout(() => { this._flowNavDidDrag = false; }, 150);
+                rail.classList.add('is-dragging');
+                try { rail.setPointerCapture(pointerId); } catch (_) { /* ignore */ }
+                queueMove(x - originX);
+                lastX = x;
+                lastT = now;
+                return;
+            }
+            if (e.cancelable) e.preventDefault();
+            const dx = x - lastX;
+            const dt = Math.max(8, now - lastT);
+            vel = vel * 0.55 + (dx / dt) * 0.45;
+            lastX = x;
+            lastT = now;
+            queueMove(dx);
+        };
+
+        const onEnd = (e) => {
+            if (!armed || (e && e.pointerId != null && e.pointerId !== pointerId)) return;
+            armed = false;
+            if (raf) {
+                cancelAnimationFrame(raf);
+                flush();
+            }
+            rail.classList.remove('is-dragging');
+            try {
+                if (pointerId != null) rail.releasePointerCapture(pointerId);
+            } catch (_) { /* ignore */ }
+            rail.removeEventListener('pointermove', onMove);
+            rail.removeEventListener('pointerup', onEnd);
+            rail.removeEventListener('pointercancel', onEnd);
+            if (dragging) {
+                startInertia();
+                window.setTimeout(() => { this._flowNavDidDrag = false; }, 180);
+            } else {
+                this._flowNavDidDrag = false;
             }
             dragging = false;
-        };
-
-        const onWinMove = (e) => {
-            if (e.cancelable) e.preventDefault();
-            onMove(e.clientX);
+            pointerId = null;
+            pendingDX = 0;
         };
 
         rail.addEventListener('pointerdown', (e) => {
+            // Mouse drag only — touch/pen use native overflow (smoother)
+            if (e.pointerType && e.pointerType !== 'mouse') return;
             if (e.button != null && e.button !== 0) return;
-            active = true;
+            stopInertia();
+            armed = true;
             dragging = false;
+            vel = 0;
+            pendingDX = 0;
             this._flowNavDidDrag = false;
-            startX = e.clientX;
-            startScroll = rail.scrollLeft;
-            window.addEventListener('pointermove', onWinMove, { passive: false });
-            window.addEventListener('pointerup', onEnd);
-            window.addEventListener('pointercancel', onEnd);
+            pointerId = e.pointerId;
+            originX = e.clientX;
+            lastX = e.clientX;
+            lastT = performance.now();
+            rail.addEventListener('pointermove', onMove, { passive: false });
+            rail.addEventListener('pointerup', onEnd);
+            rail.addEventListener('pointercancel', onEnd);
         });
+
+        // Trackpad / mouse-wheel horizontal
+        rail.addEventListener('wheel', (e) => {
+            const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            if (!dx) return;
+            if (maxScroll() <= 0) return;
+            e.preventDefault();
+            stopInertia();
+            rail.scrollLeft = Math.max(0, Math.min(maxScroll(), rail.scrollLeft + dx));
+        }, { passive: false });
     }
 
     bindDevSlideNav() {
@@ -2667,11 +2758,24 @@ class WebXRApp {
         this._flowNavLevel = next;
         this._applyFlowNavLevelFilter();
         this._syncFlowNavLevelButtons();
+        // Optional teleport (DEV); Level tabs in Navigate only filter cards
         if (opts.jump && !alreadyOnLevel) {
             this.jumpToFlowStep(this._flowNavLevelStartStep(next));
             return;
         }
         this._syncFlowNavigatorCurrent();
+        // Keep panel open and show the start of that level's cards
+        const drawer = document.getElementById('quick-menu-drawer');
+        if (drawer && !drawer.classList.contains('active')) {
+            this.openFlowNavigator();
+        }
+        requestAnimationFrame(() => {
+            const rail = document.getElementById('flow-nav-list');
+            const first = rail && rail.querySelector('.scene-nav-item:not([hidden])');
+            if (first && typeof first.scrollIntoView === 'function') {
+                first.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });
+            }
+        });
     }
 
     _syncFlowNavLevelFromCurrent() {

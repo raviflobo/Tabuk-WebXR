@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=23.12">
+    <link rel="stylesheet" href="css/style.css?v=23.16">
 </head>
 <body>
 
@@ -414,7 +414,10 @@
                     <button type="button" class="flow-nav-level-btn" data-nav-level="3" aria-pressed="false">Level 3</button>
                 </div>
             </div>
-            <button id="menu-drawer-close" class="menu-close-btn" type="button" aria-label="Close navigator">&times;</button>
+            <div class="menu-drawer-header-actions">
+                <button id="btn-toggle-audio" class="drawer-action-btn drawer-audio-btn" type="button">🔊 Audio On</button>
+                <button id="menu-drawer-close" class="menu-close-btn" type="button" aria-label="Close navigator">&times;</button>
+            </div>
         </div>
 
         <div class="scene-nav-rail" id="flow-nav-list">
@@ -534,56 +537,56 @@
                 style="--thumb: url('/assets/images/nav-thumbs/level2_screen18.jpg'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">17. Exterior</span>
+                    <span class="scene-nav-name">01. Exterior</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen19"
                 style="--thumb: url('/assets/images/nav-thumbs/level2_screen19.jpg'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">18. Lobby</span>
+                    <span class="scene-nav-name">02. Lobby</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen20"
                 style="--thumb: url('/assets/images/nav-thumbs/level2_screen20.jpg'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">19. Who We Are</span>
+                    <span class="scene-nav-name">03. Who We Are</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen21"
                 style="--thumb: url('/assets/images/nav-thumbs/level2_screen21.jpg'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">20. Reception</span>
+                    <span class="scene-nav-name">04. Reception</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen22"
                 style="--thumb: url('/assets/images/nav-thumbs/level2_screen22.jpg'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">21. Hallway</span>
+                    <span class="scene-nav-name">05. Hallway</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen23"
                 style="--thumb: url('/assets/images/nav-thumbs/level2_screen23.jpg'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">22. Corridor</span>
+                    <span class="scene-nav-name">06. Corridor</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen24"
                 style="--thumb: url('/assets/images/nav-thumbs/level2_screen24.jpg'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">23. Passage</span>
+                    <span class="scene-nav-name">07. Passage</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen25"
                 style="--thumb: url('/assets/images/nav-thumbs/level2_screen25.jpg'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">24. Product areas</span>
+                    <span class="scene-nav-name">08. Product areas</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_lobby"
@@ -596,7 +599,6 @@
         </div>
 
         <div class="drawer-actions-row">
-            <button id="btn-toggle-audio" class="drawer-action-btn" type="button">🔊 Audio On</button>
             <button id="btn-toggle-scorm-logs" class="drawer-action-btn" type="button">📊 SCORM 1.2 Logs</button>
         </div>
     </div>
@@ -1092,7 +1094,7 @@ tipAvatar: —</pre>
     <script src="js/modal.js?v=15.2"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=42"></script>
-    <script src="js/app.js?v=22.18"></script>
+    <script src="js/app.js?v=22.21"></script>
 
 </body>
 </html>

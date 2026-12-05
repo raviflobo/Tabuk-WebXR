@@ -5129,7 +5129,63 @@ class WebXRApp {
 
         this._sceneTransitioning = true;
         const dissolveMs = 1800;
-        // Shader teleport: HTML/mesh fade with opacity = 1 - uProgress
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        let nextElementsArmed = false;
+
+        const setNextElementsOpacity = (op) => {
+            const v = Math.max(0, Math.min(1, Number(op) || 0));
+            if (this.viewer && typeof this.viewer.setScreenOverlaysOpacity === 'function') {
+                this.viewer.setScreenOverlaysOpacity(v);
+            }
+            if (hotspotsLayer) {
+                hotspotsLayer.style.opacity = String(v);
+                hotspotsLayer.style.visibility = v > 0.001 ? 'visible' : 'hidden';
+                // Keep layer at pointer-events:none (CSS default) so 360 drag reaches the canvas.
+                // Individual .hotspot-item elements still receive clicks via pointer-events:auto.
+                hotspotsLayer.style.pointerEvents = '';
+            }
+        };
+
+        /** Apply arrival gates + mount next-sphere elements, but keep them invisible. */
+        const armNextSphereElements = () => {
+            if (nextElementsArmed) return;
+            nextElementsArmed = true;
+            if (hotspot.id === 'enter_hq' || hotspot.arriveReceptionLeft) {
+                this.receptionLeftArrived = true;
+            } else if (hotspot.id === 'video_chro_welcome' || hotspot.arriveReceptionChro) {
+                this.receptionChroArrived = true;
+            } else if (hotspot.id === 'discover_what_guides' || hotspot.arriveGuidesCorridor) {
+                this.receptionGuidesCorridorArrived = true;
+                this.receptionRightArrived = true;
+            } else if (hotspot.id === 'near_lift_for_vmv' || hotspot.arriveLiftVmv) {
+                this.receptionGuidesCorridorArrived = true;
+                this.receptionLiftAreaArrived = true;
+                this.receptionRightArrived = true;
+            } else if (hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv) {
+                this.receptionReturnFromVmv = true;
+                this.receptionLiftAreaArrived = false;
+            } else if (hotspot.id === 'follow_to_reception_right' || hotspot.arriveReceptionRightFromVmv) {
+                this.receptionEntranceRightArrived = true;
+                this.receptionReturnFromVmv = false;
+            } else if (typeof hotspot.arriveLevel2Step === 'number') {
+                this.receptionLevel2Active = true;
+                this.receptionLevel2Step = hotspot.arriveLevel2Step;
+                this.receptionEntranceRightArrived = true;
+                this.receptionReturnFromVmv = false;
+            } else if (hotspot.stayInScene) {
+                this.receptionRightArrived = true;
+            }
+
+            const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+            if (scene && this.hotspots) {
+                this.hotspots.setHotspots(this._buildHotspotList(scene));
+            }
+            if (scene && this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+            }
+            setNextElementsOpacity(0);
+        };
+
         const beginHtmlCrossfade = () => {
             if (this.whoWeAreStandee && this.whoWeAreStandee.visible) {
                 this.whoWeAreStandee.beginSceneCrossfade();
@@ -5137,20 +5193,33 @@ class WebXRApp {
             if (this.vmvPosterPanel && this.vmvPosterPanel.visible) {
                 this.vmvPosterPanel.beginSceneCrossfade();
             }
+            // Clear first-sphere elements so nothing ghosts under the blackout
+            if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
+                this.viewer.clearScreenOverlays();
+            }
+            setNextElementsOpacity(0);
         };
-        const progressHtmlCrossfade = (_progress, outgoingOp) => {
+        const progressHtmlCrossfade = (_progress, outgoingOp, meta = {}) => {
             if (this.whoWeAreStandee) this.whoWeAreStandee.setCrossfadeOpacity(outgoingOp);
             if (this.vmvPosterPanel) this.vmvPosterPanel.setCrossfadeOpacity(outgoingOp);
+
+            // Next-sphere elements only while blackout clears — same time as next 360 shows
+            if (meta.phase === 'in') {
+                armNextSphereElements();
+                setNextElementsOpacity(meta.incomingOp);
+            } else {
+                setNextElementsOpacity(0);
+            }
         };
         const endHtmlCrossfade = () => {
             if (this.whoWeAreStandee) this.whoWeAreStandee.endSceneCrossfade();
             if (this.vmvPosterPanel) this.vmvPosterPanel.endSceneCrossfade();
-            if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
-                this.viewer.clearScreenOverlays();
-            }
         };
         this.hotspots.setHotspots([]);
-        // Mesh overlays stay until fade ends — setScreenOverlaysOpacity tracks uProgress
+        if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
+            this.viewer.clearScreenOverlays();
+        }
+        setNextElementsOpacity(0);
         this.hideReceptionTip();
         this.stopWelcomeEnterAudio();
         this.stopCeoIntroAudio();
@@ -5167,6 +5236,11 @@ class WebXRApp {
 
         const finish = () => {
             this._sceneTransitioning = false;
+            // Ensure next elements are armed + fully visible with the clear 360
+            armNextSphereElements();
+            setNextElementsOpacity(1);
+
+            // Tips / audio / extra UI — gates + overlays already applied during blackout clear
             if (hotspot.id === 'enter_hq' || hotspot.arriveReceptionLeft) {
                 this.revealReceptionLeftArrival();
             } else if (hotspot.id === 'video_chro_welcome' || hotspot.arriveReceptionChro) {
@@ -5184,6 +5258,7 @@ class WebXRApp {
             } else if (hotspot.stayInScene) {
                 this.revealReceptionRightArrival();
             }
+            setNextElementsOpacity(1);
         };
 
         this.viewer.setMinZoom();
@@ -5195,7 +5270,6 @@ class WebXRApp {
             sphereYaw,
             targetFov: this.viewer.maxFov,
             dissolveDuration: dissolveMs,
-            // Two-sphere: outgoing holds old yaw; next uses dest yaw; look snaps after fade
             keepLookDuringFade: false,
             onDissolveStart: beginHtmlCrossfade,
             onDissolveProgress: progressHtmlCrossfade,

@@ -676,9 +676,25 @@ class PanoramaViewer {
                     this._applyCameraFromLook();
                 }
 
-                this.setScreenOverlaysOpacity(outgoingOp);
+                // Outgoing elements only while first sphere is visible; next elements
+                // stay at 0 until blackout clears (driven by app via incomingOp).
+                const incomingOp = progress <= veilPeakAt ? 0 : (1 - veilOp);
+                const phase = progress <= veilPeakAt ? 'out' : 'in';
+                if (phase === 'out') {
+                    this.setScreenOverlaysOpacity(outgoingOp);
+                } else {
+                    // Hold next-sphere overlays at whatever the app set (usually incomingOp)
+                    // — do not restore outgoing overlays under the clearing veil.
+                }
                 if (typeof onDissolveProgress === 'function') {
-                    try { onDissolveProgress(progress, outgoingOp); } catch (_) { /* ignore */ }
+                    try {
+                        onDissolveProgress(progress, outgoingOp, {
+                            veilOp,
+                            incomingOp,
+                            phase,
+                            blackoutDone: veilOp <= 0.02 && phase === 'in'
+                        });
+                    } catch (_) { /* ignore */ }
                 }
 
                 if (t < 1) {
@@ -695,6 +711,17 @@ class PanoramaViewer {
 
         this._cleanupDissolveOutgoing();
         this._removeFreezeOverlay();
+        // Final beat: next 360 is fully clear — allow incoming elements at full opacity
+        if (typeof onDissolveProgress === 'function') {
+            try {
+                onDissolveProgress(1, 0, {
+                    veilOp: 0,
+                    incomingOp: 1,
+                    phase: 'in',
+                    blackoutDone: true
+                });
+            } catch (_) { /* ignore */ }
+        }
 
         if (!keepLookDuringFade) {
             this.setSphereRotationY(nextSphereYaw);

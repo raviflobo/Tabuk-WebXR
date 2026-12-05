@@ -63,7 +63,7 @@ class WebXRApp {
             { id: 'summary', label: '24 Summary → Level 2', kind: 'values', mode: 'summary' },
             { id: 'reception_return_back', label: '25 Return to reception back · 0062', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: false, lift: true, returnFromVmv: true, entranceRight: false, level2: false, level2Step: 0 } },
             { id: 'reception_entrance_right', label: '26 Main entrance · 0059_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: false, lift: true, returnFromVmv: false, entranceRight: true, level2: false, level2Step: 0 } },
-            { id: 'reception_level2', label: '27 DEV · 57_D kiosk (optional)', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 0 } },
+            { id: 'reception_level2', label: '27 Move to Level 2 · 57_D kiosk', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 0 } },
             { id: 'level2_screen18', label: '28 Level 2 start · 17 exterior', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 18 } },
             { id: 'level2_screen19', label: '29 Level 2 · 18 lobby', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 19 } },
             { id: 'level2_screen20', label: '30 Level 2 · 19 Who We Are', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 20 } },
@@ -402,6 +402,9 @@ class WebXRApp {
         if (level2TherapeuticClose) {
             level2TherapeuticClose.addEventListener('click', () => this.closeLevel2TherapeuticPanel());
         }
+
+        // Popup images — block native drag + absorb pointer so 360 look never steals the gesture
+        this._bindPopupMediaPointerLock();
 
         const valuesEntry = document.getElementById('values-entry-arrow');
         if (valuesEntry) {
@@ -1752,6 +1755,51 @@ class WebXRApp {
         };
     }
 
+    /**
+     * Popup media (therapeutic card, anatomy, Who We Are maps, logos):
+     * no native image-drag, and pointerdown on the image never reaches the 360 look-drag.
+     */
+    _bindPopupMediaPointerLock() {
+        const roots = [
+            document.getElementById('level2-therapeutic-overlay'),
+            document.getElementById('level2-product-overlay'),
+            document.getElementById('level2-who-overlay'),
+            document.getElementById('timeline-cinematic-overlay')
+        ].filter(Boolean);
+
+        const blockDrag = (e) => {
+            const img = e.target && e.target.closest ? e.target.closest('img') : null;
+            if (!img) return;
+            e.preventDefault();
+        };
+
+        const absorbLook = (e) => {
+            // Only absorb on media surfaces — pills/buttons still work via their own handlers
+            const media = e.target && e.target.closest
+                ? e.target.closest(
+                    '.level2-therapeutic-visual, .level2-therapeutic-card-img, .level2-product-anatomy, .level2-who-map, .footprint-map-wrap img, .timeline-cinematic-popup img'
+                )
+                : null;
+            if (!media) return;
+            // Anatomy hit buttons sit above the image — let those through
+            if (e.target.closest && e.target.closest('.level2-anatomy-hit, button, a, input, select, textarea, .footprint-handle, .footprint-edge')) {
+                return;
+            }
+            e.stopPropagation();
+        };
+
+        roots.forEach((root) => {
+            if (root.dataset.mediaLockBound === '1') return;
+            root.dataset.mediaLockBound = '1';
+            root.addEventListener('dragstart', blockDrag, true);
+            root.querySelectorAll('img').forEach((img) => {
+                img.setAttribute('draggable', 'false');
+                img.addEventListener('dragstart', (e) => e.preventDefault());
+            });
+            root.addEventListener('pointerdown', absorbLook, true);
+        });
+    }
+
     /** 360 HUD: left image card + right therapeutic detail for a hotspot area. */
     showLevel2TherapeuticPanel(areaId) {
         const dataMap = this._getTherapeuticAreaData();
@@ -1777,7 +1825,6 @@ class WebXRApp {
         const subtitleEl = document.getElementById('level2-therapeutic-subtitle');
         const bodyEl = document.getElementById('level2-therapeutic-body');
         const tagsEl = document.getElementById('level2-therapeutic-tags');
-        const counterEl = document.getElementById('level2-therapeutic-counter');
 
         if (img) {
             img.src = data.card;
@@ -1787,7 +1834,6 @@ class WebXRApp {
         if (subtitleEl) subtitleEl.textContent = data.subtitle;
         if (bodyEl) bodyEl.textContent = data.body;
         if (tagsEl) tagsEl.textContent = data.tags;
-        if (counterEl) counterEl.textContent = `${String(data.order).padStart(2, '0')} / 06`;
 
         this._activeTherapeuticArea = areaId;
         const cardBgPct = typeof this._therapeuticCardBgOpacity === 'number' ? this._therapeuticCardBgOpacity : 25;
@@ -2219,7 +2265,8 @@ class WebXRApp {
         this.receptionEntranceRightArrived = typeof gates.entranceRight === 'boolean'
             ? gates.entranceRight
             : false;
-        if (typeof gates.level2 === 'boolean') this.receptionLevel2Active = gates.level2;
+        // Default off — only screen 17 (reception_level2) / Level 2 tour set these
+        this.receptionLevel2Active = typeof gates.level2 === 'boolean' ? gates.level2 : false;
         this.receptionLevel2Step = typeof gates.level2Step === 'number' ? gates.level2Step : 0;
         this.receptionLevel2ProductDone = typeof gates.level2ProductDone === 'boolean'
             ? gates.level2ProductDone
@@ -2563,7 +2610,8 @@ class WebXRApp {
             this.receptionEntranceRightArrived = typeof gates.entranceRight === 'boolean'
                 ? gates.entranceRight
                 : false;
-            if (typeof gates.level2 === 'boolean') this.receptionLevel2Active = gates.level2;
+            // Default off — prevents map / select CTA leaking onto other Level 1 screens
+            this.receptionLevel2Active = typeof gates.level2 === 'boolean' ? gates.level2 : false;
             this.receptionLevel2Step = typeof gates.level2Step === 'number' ? gates.level2Step : 0;
             this.receptionLevel2ProductDone = typeof gates.level2ProductDone === 'boolean'
                 ? gates.level2ProductDone
@@ -2742,7 +2790,9 @@ class WebXRApp {
     _navLevelForStep(stepId) {
         if (!stepId) return 1;
         if (stepId === 'level3' || String(stepId).startsWith('level3_')) return 3;
-        if (stepId === 'reception_level2' || String(stepId).startsWith('level2_')) return 2;
+        // 57_D “Select to move to Level 2” stays in Level 1 rail (after Main entrance)
+        if (stepId === 'reception_level2') return 1;
+        if (String(stepId).startsWith('level2_')) return 2;
         return 1;
     }
 
@@ -4467,17 +4517,17 @@ class WebXRApp {
                     level2_product_areas: 25
                 };
                 hotspotList = hotspotList.map((h) => {
-                    if (h.id === 'welcome_guide' || h.id === 'welcome_guide_name') {
-                        const pitch = typeof h.level2Pitch === 'number' ? h.level2Pitch : h.pitch;
-                        const yaw = typeof h.level2Yaw === 'number' ? h.level2Yaw : h.yaw;
-                        return { ...h, pitch, yaw, hidden: step !== 0 };
-                    }
-                    // 57_D lobby is Level 1 last scene — keep navigate CTA, hide kiosk GLB
+                    // Map TV + select CTA (+ Tariq) only on Level 1 screen 17
                     if (h.id === 'level2_standee') {
                         return { ...h, hidden: true };
                     }
                     if (h.id === 'level2_kiosk') {
-                        return { ...h, hidden: step !== 0 };
+                        return { ...h, hidden: !this._isLevel1MapSelectScreen() };
+                    }
+                    if (h.id === 'welcome_guide' || h.id === 'welcome_guide_name') {
+                        const pitch = typeof h.level2Pitch === 'number' ? h.level2Pitch : h.pitch;
+                        const yaw = typeof h.level2Yaw === 'number' ? h.level2Yaw : h.yaw;
+                        return { ...h, pitch, yaw, hidden: !this._isLevel1MapSelectScreen() };
                     }
                     // After Product/Therapeutic close — Follow the arrow to Riyadh HQ
                     if (h.id === 'level2_follow_hq') {
@@ -4673,6 +4723,13 @@ class WebXRApp {
         }
     }
 
+    /** Level 1 last card only — 17. Move to Level 2 (57_D map + select CTA). */
+    _isLevel1MapSelectScreen() {
+        if (!this.receptionLevel2Active) return false;
+        const step = typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0;
+        return step === 0;
+    }
+
     _visibleScreenOverlays(scene) {
         if (!scene || !scene.screenOverlays) return [];
         if (scene.id !== 'reception') return scene.screenOverlays;
@@ -4709,6 +4766,10 @@ class WebXRApp {
                 return this.receptionLiftAreaArrived
                     && !this.receptionReturnFromVmv
                     && !this.receptionLevel2Active;
+            }
+            if (overlay.id === 'level2_map_tv') {
+                // Only Level 1 screen 17 (57_D map) — never Level 2 tour / other reception steps
+                return this._isLevel1MapSelectScreen();
             }
             return true;
         });
@@ -6479,6 +6540,14 @@ class WebXRApp {
 
         this._finishSceneUI(scene);
         this.hideGuideCharacter(false);
+
+        const slideIdx = (this._devSlides || []).findIndex((s) => s.id === 'reception_level2');
+        if (slideIdx >= 0) {
+            this._devSlideIndex = slideIdx;
+            this._updateDevSlideLabel();
+            this._syncFlowNavLevelFromCurrent();
+            this._syncFlowNavigatorCurrent();
+        }
     }
 
     /** Hide / show Tariq 3D guide + name tag (HTML pin + GLB) */

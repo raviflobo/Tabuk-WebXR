@@ -75,6 +75,8 @@
         { url: 'assets/images/nav-thumbs/reception_chro.jpg', type: 'image', label: 'reception_chro.jpg' },
         { url: 'assets/images/nav-thumbs/reception_chro_arrow.jpg', type: 'image', label: 'reception_chro_arrow.jpg' },
         { url: 'assets/images/nav-thumbs/reception_entrance_right.jpg', type: 'image', label: 'reception_entrance_right.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_level2.jpg', type: 'image', label: 'reception_level2.jpg' },
+        { url: 'assets/images/Scene 1/Gemini_Generated_Image_sf9jkxsf9jkxsf9j.png', type: 'image', label: 'Level 2 select map' },
         { url: 'assets/images/nav-thumbs/reception_guides.jpg', type: 'image', label: 'reception_guides.jpg' },
         { url: 'assets/images/nav-thumbs/reception_left_arrow.jpg', type: 'image', label: 'reception_left_arrow.jpg' },
         { url: 'assets/images/nav-thumbs/reception_lift_vmv.jpg', type: 'image', label: 'reception_lift_vmv.jpg' },

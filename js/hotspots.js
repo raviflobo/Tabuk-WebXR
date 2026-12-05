@@ -258,9 +258,13 @@ class HotspotManager {
                 // No glued TV (Who We Are) — white plate behind prompt TEXT only; icon sits above it
                 const needsWhitePlate = !!(data.playOnWhite && data.outlineHit);
                 if (needsWhitePlate) wrapper.classList.add('hotspot-monitor-has-plate');
-                // Navigate compass, product grid, or default play triangle
+                // Location pin, navigate compass, product grid, or default play triangle
                 let markerIcon;
-                if (data.promptIcon === 'navigate') {
+                if (data.promptIcon === 'location') {
+                    markerIcon = `<svg class="hotspot-play-icon hotspot-location-icon" viewBox="0 0 24 24" width="15" height="15" fill="${playFill}" aria-hidden="true">
+                            <path d="M12 2.5c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 5.4 10.8 6.1 11.6a.6.6 0 0 0 .9 0c.7-.8 6.1-6.9 6.1-11.6 0-3.5-2.9-6.3-6.6-6.3zm0 8.6a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8z"/>
+                       </svg>`;
+                } else if (data.promptIcon === 'navigate') {
                     markerIcon = `<svg class="hotspot-play-icon hotspot-navigate-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${playFill}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="3"/>
                             <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
@@ -357,11 +361,13 @@ class HotspotManager {
                 clickTarget.setAttribute(
                     'aria-label',
                     data.label
-                        || (data.promptIcon === 'navigate'
-                            ? 'Navigate'
-                            : data.promptIcon === 'product'
-                                ? 'Product and Therapeutic Areas'
-                                : 'Play')
+                        || (data.promptIcon === 'location'
+                            ? 'Select location'
+                            : data.promptIcon === 'navigate'
+                                ? 'Navigate'
+                                : data.promptIcon === 'product'
+                                    ? 'Product and Therapeutic Areas'
+                                    : 'Play')
                 );
                 clickTarget.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') handleTrigger(e);
@@ -378,6 +384,8 @@ class HotspotManager {
                 return `<svg class="hotspot-play-icon" viewBox="0 0 24 24" width="20" height="20" fill="#ffffff" aria-hidden="true"><path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/></svg>`;
             case 'navigate':
                 return `<svg class="hotspot-play-icon hotspot-navigate-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
+            case 'location':
+                return `<svg class="hotspot-play-icon hotspot-location-icon" viewBox="0 0 24 24" width="20" height="20" fill="#ffffff" aria-hidden="true"><path d="M12 2.5c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 5.4 10.8 6.1 11.6a.6.6 0 0 0 .9 0c.7-.8 6.1-6.9 6.1-11.6 0-3.5-2.9-6.3-6.6-6.3zm0 8.6a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8z"/></svg>`;
             case 'info':
                 return `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`;
             case 'eye':

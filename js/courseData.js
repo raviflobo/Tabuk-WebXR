@@ -129,6 +129,18 @@ window.COURSE_DATA = {
                         bl: { pitch: -35.7, yaw: 155.6 }
                     }
                 },
+                {
+                    // Level 1 last (57_D) — Tabuk / Dammam map on TV overlay
+                    id: "level2_map_tv",
+                    image: "assets/images/Scene 1/Gemini_Generated_Image_sf9jkxsf9jkxsf9j.png",
+                    radius: 370.0,
+                    corners: {
+                        tl: { pitch: -4.0, yaw: 247.1 },
+                        tr: { pitch: -4.1, yaw: 271.0 },
+                        br: { pitch: -15.5, yaw: 271.4 },
+                        bl: { pitch: -14.1, yaw: 242.4 }
+                    }
+                },
             ],
             hotspots: [
                 // Hidden for now — 3D welcome guide avatar
@@ -408,12 +420,12 @@ window.COURSE_DATA = {
                     arriveLevel2Reception: true
                 },
                 {
-                    // Screen 17 — 57_D (Level 1 last) — electronic kiosk GLB (kept hidden on Level 1)
+                    // Screen 17 — 57_D (Level 1 last) — map kiosk (Tabuk / Dammam)
                     id: "level2_standee",
                     type: "avatar",
                     model: "assets/models/electronic_kiosk.glb?v=1",
-                    displayImage: "assets/images/level2_standee_portrait.jpg?v=5",
-                    label: "DEV 57_D Level 2 kiosk",
+                    displayImage: "assets/images/Scene 1/Gemini_Generated_Image_sf9jkxsf9jkxsf9j.png?v=1",
+                    label: "Level 2 map kiosk",
                     hidden: true,
                     interactive: false,
                     lit: true,
@@ -424,14 +436,14 @@ window.COURSE_DATA = {
                     flipY: true,
                     faceCamera: false,
                     compensateViewTilt: false,
-                    // Placed on 57_D — chassis lit metal; panel = pure unlit JPG
+                    // Landscape map panel on 57_D
                     pitch: -9.5,
                     yaw: 280,
                     radius: 288,
                     offsetX: 120,
                     offsetY: -120,
-                    worldHeight: 194,
-                    worldWidth: 130,
+                    worldHeight: 124,
+                    worldWidth: 220,
                     modelScale: 0.69,
                     worldRotX: 11,
                     worldRot: 8,
@@ -447,19 +459,19 @@ window.COURSE_DATA = {
                     id: "level2_kiosk",
                     type: "modal",
                     icon: "monitor",
-                    promptIcon: "navigate",
+                    promptIcon: "location",
                     hideLabel: true,
                     label: "DEV 57_D → 17 exterior play",
                     prompt: "Select to move to level 2",
-                    pitch: -19,
-                    yaw: 257,
+                    pitch: -11,
+                    yaw: 263,
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,
                     outlineHit: true,
-                    // Camera look when 57_D Level 2 kiosk is active (main entrance return)
-                    revealPitch: 1,
-                    revealYaw: 90,
+                    // Camera look when 57_D Level 2 map TV is active
+                    revealPitch: -6,
+                    revealYaw: 263,
                     stayInScene: true,
                     transitionImage: "assets/images/Scene 2/Firefly Generated Image.png",
                     // Media only — screen 18 look comes from level2_follow_19

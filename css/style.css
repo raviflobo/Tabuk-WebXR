@@ -8587,8 +8587,12 @@ body.is-dev-panel-open .level2-anatomy-pin {
         0 18px 40px rgba(0, 0, 0, 0.4),
         0 3px 0 color-mix(in srgb, var(--frame) 55%, #000),
         inset 0 1px 0 color-mix(in srgb, var(--frame) 75%, #fff);
-    /* Pass look-drag through glass; only detail/close capture clicks */
-    pointer-events: none;
+    /* Capture pointer so drag on the card never pans the 360 behind */
+    pointer-events: auto;
+    cursor: default;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-drag: none;
 }
 
 .level2-therapeutic-visual-bezel {
@@ -8635,7 +8639,23 @@ body.is-dev-panel-open .level2-anatomy-pin {
     mix-blend-mode: screen;
     pointer-events: none;
     user-select: none;
+    -webkit-user-select: none;
     -webkit-user-drag: none;
+}
+
+/* Popup media — never native-drag / never drive 360 look */
+.level2-product-stage,
+.level2-who-map,
+.timeline-cinematic-popup img,
+.level2-therapeutic-visual-glass {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.level2-product-stage {
+    pointer-events: auto;
+    touch-action: none;
 }
 
 .level2-therapeutic-detail {
@@ -8689,14 +8709,6 @@ body.is-dev-panel-open .level2-anatomy-pin {
     border-radius: 50%;
     background: #7ec8f0;
     box-shadow: 0 0 0 3px rgba(126, 200, 240, 0.22);
-}
-
-.level2-therapeutic-counter {
-    margin: 0;
-    font-size: clamp(12px, 1.1vw, 14px);
-    font-weight: 700;
-    color: #f0c14b;
-    letter-spacing: 0.06em;
 }
 
 .level2-therapeutic-title {

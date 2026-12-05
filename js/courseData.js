@@ -470,8 +470,8 @@ window.COURSE_DATA = {
                     playOnWhite: true,
                     outlineHit: true,
                     // Camera look when 57_D Level 2 map TV is active (screen 27)
-                    revealPitch: -1,
-                    revealYaw: 97,
+                    revealPitch: -6,
+                    revealYaw: 263,
                     stayInScene: true,
                     transitionImage: "assets/images/Scene 2/Firefly Generated Image.png",
                     // Media only — screen 18 look comes from level2_follow_19

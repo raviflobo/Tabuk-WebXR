@@ -5612,12 +5612,32 @@ class WebXRApp {
      * Destination orientation for a same-scene next 360 — same source as Navigate.
      * Uses the portal's authored arrival look (lookPitch/lookYaw/sphereYaw), never the
      * current-sphere hotspot pitch/yaw (arrow position on the outgoing 360).
+     *
+     * Level 2 follow portals are special: their lookPitch/lookYaw are the CURRENT
+     * sphere show-look (where the arrow appears), not the destination. Resolve those
+     * via post-portal gates — same path as the navigation panel.
      */
     _portalDestinationOrientation(hotspot) {
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
         const fallback = scene
             ? this._sceneOrientation(scene)
             : { pitch: 0, yaw: 0, sphereYaw: 0 };
+
+        // Level 2 step arrivals — match Navigate (destination step show-look)
+        if (
+            hotspot
+            && this.currentSceneId === 'reception'
+            && typeof hotspot.arriveLevel2Step === 'number'
+        ) {
+            const flow = this._resolveReceptionFlowMedia(this._gatesAfterPortal(hotspot));
+            if (flow) {
+                return {
+                    pitch: flow.lookPitch,
+                    yaw: flow.lookYaw,
+                    sphereYaw: flow.sphereYaw
+                };
+            }
+        }
 
         // Authored arrival on the portal wins (e.g. screen 26: lookPitch -1, lookYaw 86)
         if (

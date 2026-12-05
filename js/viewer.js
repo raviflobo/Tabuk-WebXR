@@ -447,9 +447,10 @@ class PanoramaViewer {
 
     /**
      * Teleport crossfade:
-     * - Capture a freeze of the current view (first angle stays put while it fades).
-     * - Apply next media + destination sphereYaw/look immediately underneath (not late).
-     * HTML/mesh elements fade with opacity = 1 - progress.
+     * - Capture a freeze of the current view (first angle stays put).
+     * - First sphere fades out through translucent environment color, then clears to the next.
+     * - Next media + destination orientation are ready underneath (not late).
+     * HTML/mesh elements fade with the outgoing (first) sphere.
      */
     _finishSphereOpaque() {
         if (!this.sphere || !this.sphere.material) return;
@@ -542,10 +543,16 @@ class PanoramaViewer {
         let freeze = null;
         try {
             freeze = this._captureFreezeOverlay();
-            if (freeze) freeze.style.opacity = '1';
+            if (freeze) {
+                freeze.style.opacity = '1';
+                freeze.style.filter = 'brightness(1)';
+            }
         } catch (err) {
             console.warn('Freeze capture failed, falling back to mesh ghost:', err);
         }
+
+        // Environment-colored veil — first sphere fades through translucent --dark-bg
+        this._ensureFadeEnvVeil();
 
         // Fallback ghost if canvas capture unavailable
         if (!freeze && oldMap) {
@@ -567,7 +574,7 @@ class PanoramaViewer {
             this._dissolveOutgoing = outgoing;
         }
 
-        // Destination ready on frame 1 under the freeze (not after fade ends)
+        // Destination ready on frame 1 under the black fade (not after fade ends)
         this._restoreBasicSphereMaterial(nextTex, { opacity: 1 });
         if (!keepLookDuringFade) {
             this.setSphereRotationY(nextSphereYaw);
@@ -589,6 +596,8 @@ class PanoramaViewer {
         const endFov = typeof targetFov === 'number' ? targetFov : startFov;
         // Milder step-forward zoom — large FOV swings read as the next sphere “jumping”
         const peakFov = Math.max(this.minFov, Math.min(startFov, endFov) - 4);
+        // First half: outgoing → env veil; second half: veil → next sphere
+        const veilPeakAt = 0.48;
 
         const start = performance.now();
         await new Promise((resolve) => {
@@ -599,13 +608,39 @@ class PanoramaViewer {
                 }
                 const t = Math.min(1, (now - start) / blendMs);
                 const progress = t * t * (3 - 2 * t);
-                const outgoingOp = 1 - progress;
+
+                let outgoingOp;
+                let veilOp;
+                if (progress <= veilPeakAt) {
+                    const u = progress / veilPeakAt;
+                    const e = u * u * (3 - 2 * u);
+                    outgoingOp = 1 - e;
+                    veilOp = e;
+                } else {
+                    const u = (progress - veilPeakAt) / (1 - veilPeakAt);
+                    const e = u * u * (3 - 2 * u);
+                    outgoingOp = 0;
+                    veilOp = 1 - e;
+                }
 
                 if (this._freezeOverlay) {
                     this._freezeOverlay.style.opacity = String(outgoingOp);
+                    // Soften toward environment dark as the first sphere fades
+                    const bright = 0.55 + outgoingOp * 0.45;
+                    this._freezeOverlay.style.filter = `brightness(${bright})`;
+                }
+                if (this._fadeEnvVeil) {
+                    this._fadeEnvVeil.style.opacity = String(veilOp);
                 }
                 if (this._dissolveOutgoing && this._dissolveOutgoing.material) {
                     this._dissolveOutgoing.material.opacity = outgoingOp;
+                    // Tint toward environment dark (#0b1522 ≈ 0.04, 0.08, 0.13)
+                    const k = outgoingOp;
+                    this._dissolveOutgoing.material.color.setRGB(
+                        0.04 + k * 0.96,
+                        0.08 + k * 0.92,
+                        0.13 + k * 0.87
+                    );
                     this._dissolveOutgoing.rotation.y = THREE.MathUtils.degToRad(holdSphereYaw);
                 }
 
@@ -730,10 +765,41 @@ class PanoramaViewer {
             this._freezeOverlay.parentNode.removeChild(this._freezeOverlay);
         }
         this._freezeOverlay = null;
+        if (this._fadeEnvVeil && this._fadeEnvVeil.parentNode) {
+            this._fadeEnvVeil.parentNode.removeChild(this._fadeEnvVeil);
+        }
+        this._fadeEnvVeil = null;
+        // Legacy cleanup
+        if (this._fadeWhiteVeil && this._fadeWhiteVeil.parentNode) {
+            this._fadeWhiteVeil.parentNode.removeChild(this._fadeWhiteVeil);
+        }
+        this._fadeWhiteVeil = null;
+        if (this._fadeBlackVeil && this._fadeBlackVeil.parentNode) {
+            this._fadeBlackVeil.parentNode.removeChild(this._fadeBlackVeil);
+        }
+        this._fadeBlackVeil = null;
+    }
+
+    _ensureFadeEnvVeil() {
+        if (this._fadeEnvVeil && this._fadeEnvVeil.parentNode) {
+            this._fadeEnvVeil.style.opacity = '0';
+            return this._fadeEnvVeil;
+        }
+        const veil = document.createElement('div');
+        veil.className = 'scene-fade-env';
+        veil.setAttribute('aria-hidden', 'true');
+        veil.style.opacity = '0';
+        this.container.appendChild(veil);
+        this._fadeEnvVeil = veil;
+        return veil;
     }
 
     _captureFreezeOverlay() {
-        this._removeFreezeOverlay();
+        // Keep any black veil; only replace the freeze image
+        if (this._freezeOverlay && this._freezeOverlay.parentNode) {
+            this._freezeOverlay.parentNode.removeChild(this._freezeOverlay);
+        }
+        this._freezeOverlay = null;
         // Force one render so the freeze frame matches the zoomed current view
         this.renderer.render(this.scene, this.camera);
         const dataUrl = this.renderer.domElement.toDataURL('image/jpeg', 0.92);

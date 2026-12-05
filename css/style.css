@@ -178,7 +178,7 @@ html, body {
     cursor: grabbing;
 }
 
-/* Freeze-frame overlay — fades out current view while next scene stays still */
+/* Freeze-frame overlay — first sphere view; fades out through env color */
 .scene-freeze-overlay {
     position: absolute;
     inset: 0;
@@ -190,7 +190,28 @@ html, body {
     opacity: 1;
     transform: scale(1);
     transform-origin: center center;
-    will-change: opacity, transform;
+    will-change: opacity, transform, filter;
+}
+
+/* Translucent environment veil (#0b1522) — matches page / viewer bg */
+.scene-fade-black,
+.scene-fade-white,
+.scene-fade-env {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: color-mix(in srgb, var(--dark-bg) 72%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    will-change: opacity;
+}
+
+@supports not (background: color-mix(in srgb, #000 50%, transparent)) {
+    .scene-fade-black,
+    .scene-fade-white,
+    .scene-fade-env {
+        background: rgba(11, 21, 34, 0.72);
+    }
 }
 
 /* ================= 3D SPATIAL HOTSPOTS LAYER ================= */

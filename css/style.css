@@ -3074,7 +3074,7 @@ body.is-vmv-open .flow-nav-fab {
     bottom: 0;
     left: 50%;
     transform: translate(-50%, 110%);
-    width: min(100vw, 100%);
+    width: min(calc(100vw - 28px), 100%);
     max-width: none;
     max-height: min(52vh, 420px);
     overflow: hidden;
@@ -3094,7 +3094,7 @@ body.is-vmv-open .flow-nav-fab {
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-bottom: none;
     border-radius: 22px 22px 0 0;
-    padding: 14px 10px 12px;
+    padding: 14px 14px 12px;
     z-index: 55;
     color: #ffffff;
     box-shadow:
@@ -3456,7 +3456,7 @@ body.is-vmv-open .flow-nav-fab {
 
 @media (max-width: 720px) {
     .flow-nav-drawer {
-        width: 100vw;
+        width: calc(100vw - 16px);
         max-height: min(58vh, 460px);
         border-radius: 24px 24px 0 0;
         padding: 14px 12px 14px;

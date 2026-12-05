@@ -99,17 +99,21 @@ window.COURSE_DATA = {
                     }
                 },
                 {
-                    // Outline frame over standee screen — transparent inside; play hotspot is clickable
+                    // Who We Are — live HTML/JS standee panel (no raster banner export)
                     id: "who_we_are_tv",
-                    image: "assets/images/who_we_are_outline.png",
+                    htmlPanel: true,
                     radius: 370.0,
+                    rot: 0,
+                    tiltTop: 0,
+                    tiltBottom: 0,
                     corners: {
-                        tl: { pitch: 0.6, yaw: 148.0 },
-                        tr: { pitch: 1.2, yaw: 161.3 },
-                        br: { pitch: -26.3, yaw: 161.7 },
-                        bl: { pitch: -22.2, yaw: 148.5 }
+                        tl: { pitch: 9.2, yaw: 157.1 },
+                        tr: { pitch: 11.6, yaw: 175.2 },
+                        br: { pitch: -41.7, yaw: 174.8 },
+                        /* Corrected inverted DEV pin (was +36.4 / 336.7) */
+                        bl: { pitch: -36.4, yaw: 156.7 }
                     }
-                }
+                },
             ],
             hotspots: [
                 // Hidden for now — 3D welcome guide avatar
@@ -174,7 +178,7 @@ window.COURSE_DATA = {
                     promptOffsetY: 1,
                     arrowScale: 0.76,
                     stayInScene: true,
-                    transitionImage: "assets/images/CAM_20261123095308_0060_D.JPG",
+                    transitionImage: "assets/images/CAM_20261123095308_0060_D_v2.JPG",
                     sphereYaw: 155,
                     lookPitch: 0,
                     lookYaw: 289,
@@ -215,43 +219,15 @@ window.COURSE_DATA = {
                     arriveReceptionLeft: true
                 },
                 {
-                    // Digital standee after CHRO → Who We Are
-                    id: "who_we_are_standee",
-                    type: "avatar",
-                    model: "assets/models/digital_display_standee_sketchfab_export.glb",
-                    // Who We Are portrait on Screen_2 (LED-style unlit panel)
-                    displayImage: "assets/images/who_we_are_portrait.jpg?v=5",
-                    label: "Who We Are standee",
-                    interactive: false,
-                    lit: true,
-                    ledScreen: true,
-                    // Chassis / frame: brushed metallic black (Screen_2 stays LED portrait)
-                    metallicFrame: true,
-                    // World-locked upright — no camera face / view-tilt (those tip when off-front)
-                    faceCamera: false,
-                    compensateViewTilt: false,
-                    pitch: -20,
-                    yaw: 162,
-                    radius: 294,
-                    offsetX: 0,
-                    offsetY: -120,
-                    worldHeight: 202,
-                    worldWidth: 60,
-                    modelScale: 1.04,
-                    worldRotX: -1,
-                    worldRot: -110,
-                    worldRotZ: -1
-                },
-                {
-                    // Play on standee → Who We Are popup (modal card over blurred 360)
+                    // Play → Who We Are popup (modal card over blurred 360)
                     id: "reception_right_video",
                     type: "modal",
                     icon: "monitor",
                     hideLabel: true,
                     label: "Who We Are play",
                     prompt: "Click on play to<br>discover who we are",
-                    pitch: -26,
-                    yaw: 161,
+                    pitch: -20,
+                    yaw: 165,
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,

@@ -7,6 +7,7 @@ class WebXRApp {
     constructor() {
         this.currentSceneId = null;
         this.viewer = null;
+        this.whoWeAreStandee = null;
         this.hotspots = null;
         this.assessment = null;
         this.visitedScenes = new Set();
@@ -105,6 +106,16 @@ class WebXRApp {
         // 2. Initialize 360 Viewer
         this.viewer = new window.PanoramaViewer('vr-viewport');
         this._primeCinematicVoices();
+
+        // Live HTML Who We Are standee (corner-pinned panel — no raster banner)
+        if (window.WhoWeAreStandee) {
+            this.whoWeAreStandee = new window.WhoWeAreStandee(this.viewer);
+            const origSyncOverlays = this.viewer.syncScreenOverlays.bind(this.viewer);
+            this.viewer.syncScreenOverlays = (list) => {
+                origSyncOverlays(list);
+                this._syncWhoWeAreHtmlPanel(list);
+            };
+        }
 
         // 3. Initialize Hotspot Manager
         this.hotspots = new window.HotspotManager(
@@ -544,6 +555,9 @@ class WebXRApp {
         const screenPitch = document.getElementById('dev-screen-pitch');
         const screenYaw = document.getElementById('dev-screen-yaw');
         const screenRadius = document.getElementById('dev-screen-radius');
+        const screenRot = document.getElementById('dev-screen-rot');
+        const screenTiltTop = document.getElementById('dev-screen-tilt-top');
+        const screenTiltBottom = document.getElementById('dev-screen-tilt-bottom');
         const placeScreenCornerBtn = document.getElementById('dev-place-screen-corner');
         const labelY = document.getElementById('dev-label-y');
         const labelX = document.getElementById('dev-label-x');
@@ -669,15 +683,27 @@ class WebXRApp {
             let yaw = this._round1(Number(screenYaw.value));
             yaw = this._round1(((yaw % 360) + 360) % 360);
             const radius = this._round1(screenRadius ? Number(screenRadius.value) : 480);
+            const rot = this._round1(screenRot ? Number(screenRot.value) : 0);
+            const tiltTop = this._round1(screenTiltTop ? Number(screenTiltTop.value) : 0);
+            const tiltBottom = this._round1(screenTiltBottom ? Number(screenTiltBottom.value) : 0);
             this.viewer.setScreenOverlayCorner(id, corner, pitch, yaw);
             this.viewer.setScreenOverlayRadius(id, radius);
+            this.viewer.setScreenOverlayRot(id, rot);
+            this.viewer.setScreenOverlayTilt(id, { tiltTop, tiltBottom });
             this.persistScreenOverlaySettings(id);
+            if (id === 'who_we_are_tv') this._refreshWhoWeAreHtmlConfig();
             const pVal = document.getElementById('dev-screen-pitch-val');
             const yVal = document.getElementById('dev-screen-yaw-val');
             const rVal = document.getElementById('dev-screen-radius-val');
+            const rotVal = document.getElementById('dev-screen-rot-val');
+            const tiltTopVal = document.getElementById('dev-screen-tilt-top-val');
+            const tiltBottomVal = document.getElementById('dev-screen-tilt-bottom-val');
             if (pVal) pVal.textContent = `${pitch.toFixed(1)}°`;
             if (yVal) yVal.textContent = `${yaw.toFixed(1)}°`;
             if (rVal) rVal.textContent = radius.toFixed(1);
+            if (rotVal) rotVal.textContent = `${rot.toFixed(1)}°`;
+            if (tiltTopVal) tiltTopVal.textContent = `${tiltTop.toFixed(1)}°`;
+            if (tiltBottomVal) tiltBottomVal.textContent = `${tiltBottom.toFixed(1)}°`;
             this.updateDevOrientationReadout();
         };
 
@@ -888,6 +914,9 @@ class WebXRApp {
         if (screenPitch) screenPitch.addEventListener('input', applyScreenOverlay);
         if (screenYaw) screenYaw.addEventListener('input', applyScreenOverlay);
         if (screenRadius) screenRadius.addEventListener('input', applyScreenOverlay);
+        if (screenRot) screenRot.addEventListener('input', applyScreenOverlay);
+        if (screenTiltTop) screenTiltTop.addEventListener('input', applyScreenOverlay);
+        if (screenTiltBottom) screenTiltBottom.addEventListener('input', applyScreenOverlay);
         if (screenSelect) {
             screenSelect.addEventListener('change', () => this.loadScreenOverlayIntoDevSliders());
         }
@@ -967,6 +996,7 @@ class WebXRApp {
                 screenYaw.value = String(yaw);
                 this.viewer.setScreenOverlayCorner(screenSelect.value, screenCorner.value, pitch, yaw);
                 this.persistScreenOverlaySettings(screenSelect.value);
+                if (screenSelect.value === 'who_we_are_tv') this._refreshWhoWeAreHtmlConfig();
                 this.loadScreenOverlayIntoDevSliders();
                 this.updateDevOrientationReadout();
             });
@@ -1020,6 +1050,7 @@ class WebXRApp {
                 this.syncDevOrientationPanel(true);
             }
             if (this.hotspots) this.hotspots.updatePositions();
+            if (this.whoWeAreStandee) this.whoWeAreStandee.update();
         };
 
         if (copyBtn) {
@@ -2103,6 +2134,9 @@ class WebXRApp {
             this.refreshDevScreenOverlayList();
         }
 
+        // Keep Level 2 right-side cards in sync when Navigate jumps stay on reception
+        this.showLevel2SceneCard();
+
         if (gates.tip === 'left') {
             this.showReceptionTip(
                 'Follow the arrow to continue into reception.',
@@ -2361,10 +2395,32 @@ class WebXRApp {
         }
     }
 
+    /** Snap Approach / Welcome to authored scene orientation (Navigate flow jumps). */
+    _syncIntroSceneOrientation(sceneId) {
+        if (!this.viewer || this.currentSceneId !== sceneId) return;
+        if (sceneId !== 'approach' && sceneId !== 'welcome') return;
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[sceneId];
+        if (!scene) return;
+        const { pitch, yaw, sphereYaw } = this._sceneOrientation(scene);
+        this._flowPendingOrient = { sphereYaw, lookPitch: pitch, lookYaw: yaw };
+        if (typeof this.viewer.setSphereRotationY === 'function') {
+            this.viewer.setSphereRotationY(sphereYaw);
+        }
+        if (typeof this.viewer.setLookAt === 'function') {
+            this.viewer.setLookAt(pitch, yaw);
+        }
+        if (scene.bgVideo && typeof this.viewer.setMinZoom === 'function') {
+            this.viewer.setMinZoom();
+        }
+        this.syncDevOrientationPanel();
+    }
+
     _devGotoScene(sceneId, gates = {}, opts = {}) {
         this._devCloseExperiences();
         this._flowMediaSig = null;
         this._flowMediaKey = null;
+        // Drop stale reception look so Approach / Welcome don't inherit it
+        this._flowPendingOrient = null;
         this._flowOrientGen = (this._flowOrientGen || 0) + 1;
         // Pre-set gates so goToScene / _finishSceneUI see the target step state
         if (gates.chro !== undefined || gates.right !== undefined || gates.lift !== undefined
@@ -2403,10 +2459,17 @@ class WebXRApp {
         const alreadyThere = this.currentSceneId === sceneId;
         if (!alreadyThere) {
             this.goToScene(sceneId, { flowJump: true, slideId: opts.slideId });
+        } else if (sceneId === 'approach' || sceneId === 'welcome') {
+            this._syncIntroSceneOrientation(sceneId);
         }
         // Re-apply after HUD so Navigate / DEV gates win (hotspots + media + look).
         // force:false — look always snaps inside _sync; media reloads only when needed.
         requestAnimationFrame(() => {
+            if (sceneId === 'approach' || sceneId === 'welcome') {
+                this._syncIntroSceneOrientation(sceneId);
+                setTimeout(() => this._syncIntroSceneOrientation(sceneId), 220);
+                return;
+            }
             this._devApplyGates(gates, opts);
             setTimeout(() => this._devApplyGates(gates, opts), 220);
         });
@@ -3403,6 +3466,9 @@ class WebXRApp {
             yaw: this._round1(c.yaw)
         });
         source.radius = this._round1(live.radius);
+        source.rot = this._round1(typeof live.rot === 'number' ? live.rot : 0);
+        source.tiltTop = this._round1(typeof live.tiltTop === 'number' ? live.tiltTop : 0);
+        source.tiltBottom = this._round1(typeof live.tiltBottom === 'number' ? live.tiltBottom : 0);
         source.corners = {
             tl: roundCorner(live.corners.tl),
             tr: roundCorner(live.corners.tr),
@@ -3765,6 +3831,9 @@ class WebXRApp {
         const screenPitch = document.getElementById('dev-screen-pitch');
         const screenYaw = document.getElementById('dev-screen-yaw');
         const screenRadius = document.getElementById('dev-screen-radius');
+        const screenRot = document.getElementById('dev-screen-rot');
+        const screenTiltTop = document.getElementById('dev-screen-tilt-top');
+        const screenTiltBottom = document.getElementById('dev-screen-tilt-bottom');
         if (!screenSelect || !screenSelect.value || !screenCorner || !screenPitch || !screenYaw) return;
 
         const live = this.viewer.getScreenOverlaySettings(screenSelect.value);
@@ -3774,17 +3843,29 @@ class WebXRApp {
         const pitch = this._round1(c.pitch);
         const yaw = this._round1(((c.yaw % 360) + 360) % 360);
         const radius = this._round1(live.radius || 480);
+        const rot = this._round1(typeof live.rot === 'number' ? live.rot : 0);
+        const tiltTop = this._round1(typeof live.tiltTop === 'number' ? live.tiltTop : 0);
+        const tiltBottom = this._round1(typeof live.tiltBottom === 'number' ? live.tiltBottom : 0);
 
         screenPitch.value = String(pitch);
         screenYaw.value = String(yaw);
         if (screenRadius) screenRadius.value = String(radius);
+        if (screenRot) screenRot.value = String(rot);
+        if (screenTiltTop) screenTiltTop.value = String(tiltTop);
+        if (screenTiltBottom) screenTiltBottom.value = String(tiltBottom);
 
         const pVal = document.getElementById('dev-screen-pitch-val');
         const yVal = document.getElementById('dev-screen-yaw-val');
         const rVal = document.getElementById('dev-screen-radius-val');
+        const rotVal = document.getElementById('dev-screen-rot-val');
+        const tiltTopVal = document.getElementById('dev-screen-tilt-top-val');
+        const tiltBottomVal = document.getElementById('dev-screen-tilt-bottom-val');
         if (pVal) pVal.textContent = `${pitch.toFixed(1)}°`;
         if (yVal) yVal.textContent = `${yaw.toFixed(1)}°`;
         if (rVal) rVal.textContent = radius.toFixed(1);
+        if (rotVal) rotVal.textContent = `${rot.toFixed(1)}°`;
+        if (tiltTopVal) tiltTopVal.textContent = `${tiltTop.toFixed(1)}°`;
+        if (tiltBottomVal) tiltBottomVal.textContent = `${tiltBottom.toFixed(1)}°`;
     }
 
     loadSelectedHotspotIntoDevSliders() {
@@ -4135,7 +4216,7 @@ class WebXRApp {
             const screenLines = screenLive
                 ? (
                     `screenOverlays:\n` +
-                    `  - ${screenLive.id}: radius ${fmt1(screenLive.radius)}\n` +
+                    `  - ${screenLive.id}: radius ${fmt1(screenLive.radius)}, rot ${fmt1(screenLive.rot || 0)}, tiltTop ${fmt1(screenLive.tiltTop || 0)}, tiltBottom ${fmt1(screenLive.tiltBottom || 0)}\n` +
                     `    tl: pitch ${fmt1(screenLive.corners.tl.pitch)}, yaw ${fmt1(screenLive.corners.tl.yaw)}\n` +
                     `    tr: pitch ${fmt1(screenLive.corners.tr.pitch)}, yaw ${fmt1(screenLive.corners.tr.yaw)}\n` +
                     `    br: pitch ${fmt1(screenLive.corners.br.pitch)}, yaw ${fmt1(screenLive.corners.br.yaw)}\n` +
@@ -4258,7 +4339,7 @@ class WebXRApp {
                             || this.receptionRightArrived
                     };
                 }
-                // CHRO play stays on 60_D with Who We Are standee; hide when leaving that context
+                // CHRO play stays on 60_D; hide when leaving that context
                 if (h.id === 'video_chro') {
                     return {
                         ...h,
@@ -4280,7 +4361,7 @@ class WebXRApp {
                     };
                 }
                 if (h.id === 'reception_right_video') {
-                    // Standee play → Who We Are popup — after CHRO, until guides unlock
+                    // Play → Who We Are popup — after CHRO, until guides unlock
                     return {
                         ...h,
                         hidden: !this.receptionRightUnlocked
@@ -4288,20 +4369,9 @@ class WebXRApp {
                             || this.receptionEntranceRightArrived
                     };
                 }
-                // Legacy right arrow removed — standee play is the Who We Are entry
+                // Legacy right arrow removed — play hotspot is the Who We Are entry
                 if (h.id === 'next_reception_right') {
                     return { ...h, hidden: true, locked: true };
-                }
-                // Who We Are banner — keep visible once on CHRO 60_D (until guides / lift / entrance right)
-                if (h.id === 'who_we_are_standee') {
-                    return {
-                        ...h,
-                        hidden: !this.receptionChroArrived
-                            || this.receptionGuidesCorridorArrived
-                            || this.receptionLiftAreaArrived
-                            || this.receptionEntranceRightArrived
-                            || this.receptionLevel2Active
-                    };
                 }
                 // After Who We Are — arrow into guide-us corridor (0062)
                 if (h.id === 'discover_what_guides') {
@@ -4386,6 +4456,29 @@ class WebXRApp {
         return hotspotList;
     }
 
+    _syncWhoWeAreHtmlPanel(overlayList) {
+        if (!this.whoWeAreStandee) return;
+        const list = overlayList || [];
+        const who = list.find((o) => o && o.id === 'who_we_are_tv' && o.htmlPanel);
+        if (!who) {
+            this.whoWeAreStandee.setVisible(false);
+            return;
+        }
+        const live = this.viewer.getScreenOverlaySettings('who_we_are_tv');
+        this.whoWeAreStandee.setConfig(live || who);
+        this.whoWeAreStandee.setVisible(true);
+        this.whoWeAreStandee.update();
+    }
+
+    _refreshWhoWeAreHtmlConfig() {
+        if (!this.whoWeAreStandee || !this.viewer) return;
+        const live = this.viewer.getScreenOverlaySettings('who_we_are_tv');
+        if (live) {
+            this.whoWeAreStandee.setConfig(live);
+            this.whoWeAreStandee.update();
+        }
+    }
+
     _visibleScreenOverlays(scene) {
         if (!scene || !scene.screenOverlays) return [];
         if (scene.id !== 'reception') return scene.screenOverlays;
@@ -4402,7 +4495,7 @@ class WebXRApp {
                     && !this.receptionLevel2Active;
             }
             if (overlay.id === 'chro_welcome_tv') {
-                // Stay on 60_D through Who We Are standee (until guides / lift / entrance right / level2)
+                // Stay on 60_D until guides / lift / entrance right / level2
                 return this.receptionChroArrived
                     && !this.receptionGuidesCorridorArrived
                     && !this.receptionLiftAreaArrived
@@ -4410,8 +4503,12 @@ class WebXRApp {
                     && !this.receptionLevel2Active;
             }
             if (overlay.id === 'who_we_are_tv') {
-                // Outline corner overlay removed — portrait lives on standee Screen_2 only
-                return false;
+                // Who We Are banner on CHRO welcome (60_D) until guides / lift / entrance / level2
+                return this.receptionChroArrived
+                    && !this.receptionGuidesCorridorArrived
+                    && !this.receptionLiftAreaArrived
+                    && !this.receptionEntranceRightArrived
+                    && !this.receptionLevel2Active;
             }
             return true;
         });
@@ -4688,11 +4785,12 @@ class WebXRApp {
             sphereYaw = orient.sphereYaw;
         }
 
-        // Snap look immediately (before async dissolve) so Navigate never lands on the old angle
+        // Snap look immediately (before async dissolve) so Navigate never lands on the old angle.
+        // Always stash pending for flow jumps — Approach/Welcome must not keep a stale reception look.
         if (this.viewer) {
             this.viewer.setSphereRotationY(sphereYaw);
             this.viewer.setLookAt(pitch, yaw);
-            if (options.flowJump && sceneId === 'reception') {
+            if (options.flowJump) {
                 this._flowPendingOrient = { sphereYaw, lookPitch: pitch, lookYaw: yaw };
             }
         }
@@ -4752,7 +4850,7 @@ class WebXRApp {
     unlockReceptionRightHotspot() {
         if (this.receptionRightUnlocked) return;
         this.receptionRightUnlocked = true;
-        // Standee play is the entry — no Follow-the-arrow step
+        // Who We Are play is the entry — no Follow-the-arrow step
         this.receptionRightArrived = true;
         if (this.currentSceneId !== 'reception' || !this.hotspots) return;
 
@@ -5542,13 +5640,10 @@ class WebXRApp {
         }
 
         // Scene Card (frosted card in bottom right) — hide on intro screens
-        // Level 2 Product close shows a custom exit card on reception step 25
+        // Level 2 Lobby / Product-exit cards sync via showLevel2SceneCard
         const isIntroScene = scene.id === 'welcome' || scene.id === 'approach' || scene.id === 'reception';
-        if (scene.id === 'reception'
-            && this.receptionLevel2Active
-            && this.receptionLevel2ProductDone
-            && this.receptionLevel2Step === 25) {
-            this.showLevel2ProductExitCard();
+        if (scene.id === 'reception') {
+            this.showLevel2SceneCard();
         } else if (scene.cardText && !isIntroScene) {
             const lines = scene.cardText.split('\n');
             sceneCard.className = 'scene-info-card';
@@ -5559,6 +5654,7 @@ class WebXRApp {
             sceneCard.style.display = 'block';
         } else if (sceneCard) {
             sceneCard.style.display = 'none';
+            sceneCard.innerHTML = '';
         }
 
         const hudLayer = document.getElementById('hud-layer');
@@ -5717,9 +5813,12 @@ class WebXRApp {
         this.receptionLiftUnlocked = true;
         this.receptionReturnFromVmv = false;
         this.receptionEntranceRightArrived = false;
+        // Exit copy is only for post-infographic step 25 — clear on every other land
+        if (step !== 25) this.receptionLevel2ProductDone = false;
         this.hideReceptionTip();
         this.closeLevel2WhoWeArePopup({ restoreScene: false });
         this.closeLevel2ProductAreasPopup({ restoreScene: false });
+        this.showLevel2SceneCard();
 
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
         if (!scene || this.currentSceneId !== 'reception' || !this.hotspots) return;
@@ -5886,30 +5985,49 @@ class WebXRApp {
                 this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
             }
         }
-        this.showLevel2ProductExitCard();
+        this.showLevel2SceneCard();
         if (this.devPanelOpen) {
             this.refreshDevHotspotList();
             this.refreshDevScreenOverlayList();
         }
     }
 
-    /** Bottom-right frosted card after Product/Therapeutic close on screen 25 */
-    showLevel2ProductExitCard() {
+    /** Bottom-right frosted Level 2 cards — Lobby label + post-infographic exit copy */
+    showLevel2SceneCard() {
         const sceneCard = document.getElementById('scene-info-card');
         if (!sceneCard) return;
-        if (!this.receptionLevel2Active
-            || !this.receptionLevel2ProductDone
-            || this.receptionLevel2Step !== 25) {
-            sceneCard.style.display = 'none';
-            sceneCard.innerHTML = '';
+
+        const step = typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0;
+        const active = !!this.receptionLevel2Active;
+
+        // Lobby (step 19) — Our Work in Action
+        if (active && step === 19) {
+            sceneCard.className = 'scene-info-card';
+            sceneCard.innerHTML = `
+                <div class="card-headline">Our Work in Action</div>
+            `;
+            sceneCard.style.display = 'block';
             return;
         }
-        sceneCard.className = 'scene-info-card';
-        sceneCard.innerHTML = `
-            <div class="card-headline">Behind every medicine are the people who make it possible.</div>
-            <div class="card-subline">Next stop: Riyadh Headquarters</div>
-        `;
-        sceneCard.style.display = 'block';
+
+        // After Product/Therapeutic close on screen 25 — Follow the arrow to Riyadh
+        if (active && this.receptionLevel2ProductDone && step === 25) {
+            sceneCard.className = 'scene-info-card';
+            sceneCard.innerHTML = `
+                <div class="card-headline">Behind every medicine are the people who make it possible.</div>
+                <div class="card-subline">Next stop: Riyadh Headquarters</div>
+            `;
+            sceneCard.style.display = 'block';
+            return;
+        }
+
+        sceneCard.style.display = 'none';
+        sceneCard.innerHTML = '';
+    }
+
+    /** @deprecated Use showLevel2SceneCard */
+    showLevel2ProductExitCard() {
+        this.showLevel2SceneCard();
     }
 
     /** Level 2 CTA — drop onto 57_D reception with Level 2 kiosk / standee */
@@ -6402,7 +6520,7 @@ class WebXRApp {
                 this.stopTipAvatar();
             }
             if (hotspot.id === 'reception_right_video') {
-                // Standee play → Who We Are popup (timeline → people → footprint → scale)
+                // Play → Who We Are popup (timeline → people → footprint → scale)
                 this.showTimelineCinematic();
                 return;
             }

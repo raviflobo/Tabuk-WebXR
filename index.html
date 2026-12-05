@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=22.61">
+    <link rel="stylesheet" href="css/style.css?v=22.86">
 </head>
 <body>
+
+    <!-- Live HTML Who We Are standee panel (corner-pinned; no raster banner) -->
+    <div id="who-we-are-standee-root" aria-hidden="true"></div>
 
     <!-- Launch loading screen — blocks until video/audio assets are ready -->
     <div id="asset-loading-screen" class="asset-loading-screen" role="status" aria-live="polite" aria-busy="true">
@@ -456,7 +459,7 @@
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_chro"
-                style="--thumb: url('assets/images/CAM_20261123095308_0060_D.JPG'); --look-x: 58%; --look-y: 46%;">
+                style="--thumb: url('assets/images/CAM_20261123095308_0060_D_v2.JPG'); --look-x: 58%; --look-y: 46%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">06 CHRO Welcome</span>
@@ -464,11 +467,11 @@
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_who_play"
-                style="--thumb: url('assets/images/CAM_20261123095308_0060_D.JPG'); --look-x: 43%; --look-y: 50%;">
+                style="--thumb: url('assets/images/CAM_20261123095308_0060_D_v2.JPG'); --look-x: 43%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">07 Who We Are</span>
-                    <span class="scene-nav-sub">60_D · standee</span>
+                    <span class="scene-nav-sub">60_D · play</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="timeline"
@@ -504,7 +507,7 @@
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_guides"
-                style="--thumb: url('assets/images/CAM_20261123095308_0060_D.JPG'); --look-x: 49%; --look-y: 46%;">
+                style="--thumb: url('assets/images/CAM_20261123095308_0060_D_v2.JPG'); --look-x: 49%; --look-y: 46%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">12 Guides</span>
@@ -849,6 +852,18 @@
             Screen Distance <strong id="dev-screen-radius-val">480.0</strong>
             <input type="range" id="dev-screen-radius" min="200" max="495" step="0.5" value="480">
         </label>
+        <label class="dev-orientation-label">
+            Image Rotation <strong id="dev-screen-rot-val">0.0°</strong>
+            <input type="range" id="dev-screen-rot" min="-45" max="45" step="0.5" value="0">
+        </label>
+        <label class="dev-orientation-label">
+            Top Tilt <strong id="dev-screen-tilt-top-val">0.0°</strong>
+            <input type="range" id="dev-screen-tilt-top" min="-30" max="30" step="0.1" value="0">
+        </label>
+        <label class="dev-orientation-label">
+            Bottom Tilt <strong id="dev-screen-tilt-bottom-val">0.0°</strong>
+            <input type="range" id="dev-screen-tilt-bottom" min="-30" max="30" step="0.1" value="0">
+        </label>
         <button type="button" id="dev-place-screen-corner" class="dev-secondary-btn">Place selected corner at view center</button>
 
         <div class="dev-section-title">Tip Avatar Placement</div>
@@ -1082,16 +1097,17 @@ tipAvatar: —</pre>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=21.81"></script>
-    <script src="js/assetLoader.js?v=20.41"></script>
+    <script src="js/courseData.js?v=22.04"></script>
+    <script src="js/assetLoader.js?v=20.48"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
-    <script src="js/viewer.js?v=21.15"></script>
+    <script src="js/viewer.js?v=21.18"></script>
+    <script src="js/whoWeAreStandee.js?v=2.5"></script>
     <script src="js/hotspots.js?v=20.36"></script>
     <script src="js/modal.js?v=15.1"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=41"></script>
-    <script src="js/app.js?v=21.93"></script>
+    <script src="js/app.js?v=21.98"></script>
 
 </body>
 </html>

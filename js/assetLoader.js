@@ -3,7 +3,7 @@
  * Skips assets already cached; only retries failed URLs.
  */
 (function () {
-    const CACHE_NAME = 'tabuk-webxr-media-v3';
+    const CACHE_NAME = 'tabuk-webxr-media-v7';
 
     const MEDIA_ASSETS = [
         { url: 'Videos/far_from_building_4k.mov', type: 'video', label: 'Approach 360' },
@@ -13,7 +13,7 @@
         { url: 'assets/images/CAM_20261123095413_0062_D.JPG', type: 'image', label: 'Guides corridor 0062' },
         { url: 'assets/images/CAM_20261123095509_0063_D.JPG', type: 'image', label: 'Near lift 0063' },
         { url: 'assets/images/CAM_20261123095600_0065_D.JPG', type: 'image', label: 'Reception left 65_D' },
-        { url: 'assets/images/CAM_20261123095308_0060_D.JPG', type: 'image', label: 'Reception right 60_D' },
+        { url: 'assets/images/CAM_20261123095308_0060_D_v2.JPG', type: 'image', label: 'Reception right 60_D (CHRO)' },
         { url: 'assets/images/CAM_20261123095245_0059_D.JPG', type: 'image', label: 'Reception right 0059_D (return path)' },
         // Level 2 tour screens 18–22
         { url: 'assets/images/Scene 2/CAM_20261110093554_0005_D.JPG', type: 'image', label: 'Level 2 screen 18 exterior' },
@@ -51,14 +51,13 @@
         { url: 'assets/images/tablet_chro.png', type: 'image', label: 'CHRO tablet' },
         { url: 'assets/images/welcome_tip_avatar.png', type: 'image', label: 'Welcome guide PNG' },
         { url: 'assets/models/welcome_guide.glb', type: 'model', label: 'Welcome guide 3D' },
-        { url: 'assets/models/digital_display_standee_sketchfab_export.glb', type: 'model', label: 'Digital display standee' },
         { url: 'assets/models/electronic_kiosk.glb', type: 'model', label: 'Level 2 electronic kiosk' },
         { url: 'assets/models/photo_frame.glb', type: 'model', label: 'VMV photo frame' },
         { url: 'assets/images/who_we_are_portrait.jpg', type: 'image', label: 'Who We Are portrait' },
+        { url: 'assets/images/who_we_are_frame_portrait.jpg', type: 'image', label: 'Who We Are standee banner' },
         // Level 2 kiosk portrait (shown with 57_D)
         { url: 'assets/images/level2_standee_portrait.jpg', type: 'image', label: 'Level 2 kiosk portrait' },
         { url: 'assets/images/vmv_iceberg_board_portrait.jpg', type: 'image', label: 'VMV iceberg portrait' },
-        { url: 'assets/images/who_we_are_outline.png', type: 'image', label: 'Who We Are outline plate' },
         { url: 'assets/images/video_chro_welcome.png', type: 'image', label: 'CEO welcome portrait' },
         { url: 'assets/images/video_executive_welcome.png', type: 'image', label: 'CHRO welcome portrait' },
         { url: 'assets/images/timeline_beat_1994.png', type: 'image', label: 'Timeline 1994 graphic' },
@@ -137,6 +136,13 @@
         async _openCache() {
             if (!('caches' in window)) return null;
             try {
+                // Drop prior media caches so replaced panoramas are not sticky
+                const keys = await caches.keys();
+                await Promise.all(
+                    keys
+                        .filter((k) => k.startsWith('tabuk-webxr-media-') && k !== CACHE_NAME)
+                        .map((k) => caches.delete(k))
+                );
                 return await caches.open(CACHE_NAME);
             } catch (e) {
                 return null;
@@ -145,7 +151,7 @@
 
         async _probeSize(url) {
             try {
-                const res = await fetch(url, { method: 'HEAD', cache: 'force-cache' });
+                const res = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
                 if (!res.ok) return 0;
                 const len = Number(res.headers.get('content-length') || 0);
                 return Number.isFinite(len) ? len : 0;
@@ -180,7 +186,8 @@
         }
 
         async _fetchWithProgress(url, knownSize, onChunk) {
-            const res = await fetch(url, { cache: 'force-cache' });
+            // no-cache: revalidate with server so replaced assets are not stuck on HTTP cache
+            const res = await fetch(url, { cache: 'no-cache' });
             if (!res.ok) {
                 throw new Error(`HTTP ${res.status}`);
             }

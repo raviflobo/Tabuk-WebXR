@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Who We Are — 2×5 Standee Flex Banner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1200px;
+    height: 3000px;
+    overflow: hidden;
+    background: #d6e4ec;
+  }
+
+  .banner {
+    width: 1200px;
+    height: 3000px;
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(214, 228, 236, 0.55) 0%, rgba(232, 238, 245, 0.72) 45%, rgba(210, 224, 234, 0.65) 100%),
+      url('_standee_bg_temp.jpg') center / cover no-repeat;
+    font-family: 'Montserrat', 'Gill Sans', 'Trebuchet MS', sans-serif;
+    color: #0a2a4a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 160px 90px 140px;
+  }
+
+  .frame {
+    position: absolute;
+    inset: 48px;
+    border: 3px solid rgba(10, 42, 74, 0.55);
+    pointer-events: none;
+  }
+
+  .brand {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #005696;
+    opacity: 0.85;
+    margin-bottom: 36px;
+  }
+
+  .title {
+    font-size: 92px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-align: center;
+    color: #062845;
+    line-height: 1.05;
+    margin-bottom: 28px;
+  }
+
+  .rule {
+    width: 280px;
+    height: 4px;
+    background: linear-gradient(90deg, #a4c639, #007a99);
+    border-radius: 2px;
+    margin-bottom: 72px;
+  }
+
+  .stack {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 28px;
+    max-width: 980px;
+  }
+
+  .metric {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 26px;
+  }
+
+  .badge-wrap {
+    position: relative;
+    width: 268px;
+    height: 268px;
+    display: grid;
+    place-items: center;
+  }
+
+  .ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid rgba(0, 86, 150, 0.22);
+  }
+
+  .ring.inner {
+    inset: 14px;
+    border-color: rgba(0, 122, 153, 0.35);
+  }
+
+  .badge {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #b4d23a 0%, #2aa87a 42%, #007a99 100%);
+    box-shadow:
+      0 18px 40px rgba(0, 86, 120, 0.28),
+      inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    display: grid;
+    place-items: center;
+    z-index: 1;
+  }
+
+  .badge svg {
+    width: 108px;
+    height: 108px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .label {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    color: #062845;
+    text-transform: uppercase;
+    max-width: 920px;
+  }
+</style>
+</head>
+<body>
+  <div class="banner" id="banner">
+    <div class="frame" aria-hidden="true"></div>
+    <div class="brand">Tabuk Pharmaceuticals</div>
+    <h1 class="title">WHO WE ARE</h1>
+    <div class="rule" aria-hidden="true"></div>
+
+    <div class="stack">
+      <div class="metric">
+        <div class="badge-wrap">
+          <span class="ring"></span>
+          <span class="ring inner"></span>
+          <div class="badge" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <path d="M32 12h8v4h7v24H32V12z"/>
+              <path d="M35 18h2M41 18h2M47 18h2M35 24h2M41 24h2M47 24h2M35 30h2M41 30h2M47 30h2"/>
+              <path d="M36 8h4v4"/>
+              <path d="M8 44c3 8 12 12 22 12h10c6 0 12-2 16-6"/>
+              <path d="M8 42h16l5-7 7 4 6-9 4 3"/>
+              <path d="M26 48c3-4 8-6 14-6"/>
+            </svg>
+          </div>
+        </div>
+        <p class="label">Founded 1994</p>
+      </div>
+
+      <div class="metric">
+        <div class="badge-wrap">
+          <span class="ring"></span>
+          <span class="ring inner"></span>
+          <div class="badge" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <!-- Simplified KSA / Arabian peninsula outline -->
+              <path d="M16 26c1-6 6-10 14-11 9-1 16 2 20 8l4 2c2 3 1 7-1 10-3 5-8 9-14 11-6 2-13 1-18-2-4-3-6-7-5-12v-6z"/>
+              <rect x="30" y="23" width="8" height="15" rx="1.2"/>
+              <path d="M31.5 23v-3h5v3"/>
+              <path d="M32 29h4M34 27v7"/>
+              <circle cx="23" cy="41" r="2.8" fill="#fff" stroke="none"/>
+              <circle cx="43" cy="42" r="2.8" fill="#fff" stroke="none"/>
+            </svg>
+          </div>
+        </div>
+        <p class="label">Largest Private<br>Pharma in KSA</p>
+      </div>
+
+      <div class="metric">
+        <div class="badge-wrap">
+          <span class="ring"></span>
+          <span class="ring inner"></span>
+          <div class="badge" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <circle cx="32" cy="14" r="5.5"/>
+              <circle cx="16" cy="18" r="4.5"/>
+              <circle cx="48" cy="18" r="4.5"/>
+              <path d="M22 32c0-4 4-7 10-7s10 3 10 7v3.5H22V32z"/>
+              <path d="M8 34c0-3 2.5-5 7-6"/>
+              <path d="M56 34c0-3-2.5-5-7-6"/>
+              <!-- Gear -->
+              <circle cx="32" cy="48" r="6.5"/>
+              <circle cx="32" cy="48" r="3"/>
+              <path d="M32 39.5v2.2M32 54.3v2.2M40.5 48h2.2M21.3 48h2.2M38.2 41.8l1.6-1.6M24.2 55.8l-1.6 1.6M38.2 54.2l1.6 1.6M24.2 40.2l-1.6-1.6"/>
+              <!-- Check -->
+              <path d="M28.5 48.2l2.3 2.3 4.6-4.8" stroke-width="2.6"/>
+            </svg>
+          </div>
+        </div>
+        <p class="label">2,400+ Professionals</p>
+      </div>
+
+      <div class="metric">
+        <div class="badge-wrap">
+          <span class="ring"></span>
+          <span class="ring inner"></span>
+          <div class="badge" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <circle cx="29" cy="31" r="17"/>
+              <ellipse cx="29" cy="31" rx="7" ry="17"/>
+              <path d="M12 31h34M14 23h30M14 39h30"/>
+              <path d="M46 14c6.5 0 12 5 12 12 0 9-12 20-12 20S34 35 34 26c0-7 5.5-12 12-12z"/>
+              <circle cx="46" cy="26" r="3.5" fill="#fff" stroke="none"/>
+            </svg>
+          </div>
+        </div>
+        <p class="label">17+ MENA Countries</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

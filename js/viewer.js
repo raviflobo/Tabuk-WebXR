@@ -1985,7 +1985,7 @@ class PanoramaViewer {
     syncScreenOverlays(overlayList = []) {
         this.clearScreenOverlays();
         (overlayList || []).forEach((data) => {
-            if (data && data.image) this.addScreenOverlay(data);
+            if (data && (data.image || data.htmlPanel)) this.addScreenOverlay(data);
         });
     }
 
@@ -1999,6 +1999,27 @@ class PanoramaViewer {
             bl: { ...(data.corners && data.corners.bl ? data.corners.bl : { pitch: 2, yaw: 0 }) }
         };
         const radius = typeof data.radius === 'number' ? data.radius : 480;
+        const htmlPanel = !!data.htmlPanel;
+
+        const entry = {
+            id: data.id || 'screen',
+            image: data.image || null,
+            htmlPanel,
+            corners,
+            radius,
+            // In-plane rotation (degrees) around overlay center — keeps art rectangular
+            rot: typeof data.rot === 'number' ? data.rot : 0,
+            // Pitch tilt (degrees): + = right side higher on that edge
+            tiltTop: typeof data.tiltTop === 'number' ? data.tiltTop : 0,
+            tiltBottom: typeof data.tiltBottom === 'number' ? data.tiltBottom : 0,
+            mesh: null
+        };
+
+        // HTML standee panel: keep corner state for DEV, no raster texture mesh
+        if (htmlPanel && !data.image) {
+            this._screenOverlays.push(entry);
+            return entry;
+        }
 
         const geometry = new THREE.BufferGeometry();
         const positions = new Float32Array(12);
@@ -2027,57 +2048,94 @@ class PanoramaViewer {
         mesh.frustumCulled = false;
         mesh.visible = !data.hidden;
         mesh.name = `screen-overlay-${data.id || 'unknown'}`;
-
-        const entry = {
-            id: data.id || 'screen',
-            image: data.image,
-            corners,
-            radius,
-            mesh
-        };
+        entry.mesh = mesh;
 
         this.scene.add(mesh);
         this._updateScreenOverlayGeometry(entry);
         this._screenOverlays.push(entry);
 
-        this.textureLoader.load(
-            this._resolveMediaUrl(data.image),
-            (texture) => {
-                // Large posters shown small need mipmaps + anisotropy to stay crisp
-                texture.generateMipmaps = true;
-                texture.minFilter = THREE.LinearMipmapLinearFilter;
-                texture.magFilter = THREE.LinearFilter;
-                texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-                if (THREE.LinearEncoding !== undefined) {
-                    texture.encoding = THREE.LinearEncoding;
-                }
-                if ('colorSpace' in texture && THREE.NoColorSpace !== undefined) {
-                    texture.colorSpace = THREE.NoColorSpace;
-                } else if ('colorSpace' in texture && THREE.LinearSRGBColorSpace !== undefined) {
-                    texture.colorSpace = THREE.LinearSRGBColorSpace;
-                }
-                material.map = texture;
-                material.needsUpdate = true;
-                mesh.visible = !data.hidden;
-            },
-            undefined,
-            (err) => console.warn('Screen overlay texture failed:', data.image, err)
-        );
+        if (data.image) {
+            this.textureLoader.load(
+                this._resolveMediaUrl(data.image),
+                (texture) => {
+                    // Large posters shown small need mipmaps + anisotropy to stay crisp
+                    texture.generateMipmaps = true;
+                    texture.minFilter = THREE.LinearMipmapLinearFilter;
+                    texture.magFilter = THREE.LinearFilter;
+                    texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+                    if (THREE.LinearEncoding !== undefined) {
+                        texture.encoding = THREE.LinearEncoding;
+                    }
+                    if ('colorSpace' in texture && THREE.NoColorSpace !== undefined) {
+                        texture.colorSpace = THREE.NoColorSpace;
+                    } else if ('colorSpace' in texture && THREE.LinearSRGBColorSpace !== undefined) {
+                        texture.colorSpace = THREE.LinearSRGBColorSpace;
+                    }
+                    material.map = texture;
+                    material.needsUpdate = true;
+                    mesh.visible = !data.hidden;
+                },
+                undefined,
+                (err) => console.warn('Screen overlay texture failed:', data.image, err)
+            );
+        }
 
         return entry;
     }
 
     _updateScreenOverlayGeometry(entry) {
-        if (!entry || !entry.mesh || !entry.mesh.geometry) return;
+        if (!entry || !entry.mesh || !entry.mesh.geometry || !window.THREE) return;
+        const THREE = window.THREE;
         const scale = (entry.radius || 480) / 500;
         const order = ['tl', 'tr', 'br', 'bl'];
         const posAttr = entry.mesh.geometry.attributes.position;
-        order.forEach((key, i) => {
-            const c = entry.corners[key] || { pitch: 0, yaw: 0 };
-            const v = this.coordsToVector3(c.pitch, c.yaw);
-            v.multiplyScalar(scale);
-            posAttr.setXYZ(i, v.x, v.y, v.z);
+
+        const tiltTop = Number(entry.tiltTop) || 0;
+        const tiltBottom = Number(entry.tiltBottom) || 0;
+        const pitched = {
+            tl: {
+                pitch: (entry.corners.tl?.pitch || 0) - tiltTop * 0.5,
+                yaw: entry.corners.tl?.yaw || 0
+            },
+            tr: {
+                pitch: (entry.corners.tr?.pitch || 0) + tiltTop * 0.5,
+                yaw: entry.corners.tr?.yaw || 0
+            },
+            br: {
+                pitch: (entry.corners.br?.pitch || 0) + tiltBottom * 0.5,
+                yaw: entry.corners.br?.yaw || 0
+            },
+            bl: {
+                pitch: (entry.corners.bl?.pitch || 0) - tiltBottom * 0.5,
+                yaw: entry.corners.bl?.yaw || 0
+            }
+        };
+
+        const vecs = order.map((key) => {
+            const c = pitched[key];
+            return this.coordsToVector3(c.pitch, c.yaw).multiplyScalar(scale);
         });
+
+        const rotDeg = Number(entry.rot) || 0;
+        if (Math.abs(rotDeg) > 0.01) {
+            const center = new THREE.Vector3()
+                .add(vecs[0]).add(vecs[1]).add(vecs[2]).add(vecs[3])
+                .multiplyScalar(0.25);
+            const edgeA = new THREE.Vector3().subVectors(vecs[1], vecs[0]);
+            const edgeB = new THREE.Vector3().subVectors(vecs[3], vecs[0]);
+            const normal = new THREE.Vector3().crossVectors(edgeA, edgeB).normalize();
+            if (normal.lengthSq() > 1e-8) {
+                const q = new THREE.Quaternion().setFromAxisAngle(
+                    normal,
+                    THREE.MathUtils.degToRad(rotDeg)
+                );
+                vecs.forEach((v) => {
+                    v.sub(center).applyQuaternion(q).add(center);
+                });
+            }
+        }
+
+        vecs.forEach((v, i) => posAttr.setXYZ(i, v.x, v.y, v.z));
         posAttr.needsUpdate = true;
         entry.mesh.geometry.computeBoundingSphere();
     }
@@ -2102,6 +2160,24 @@ class PanoramaViewer {
         return true;
     }
 
+    setScreenOverlayRot(id, rot) {
+        const entry = (this._screenOverlays || []).find((o) => o.id === id);
+        if (!entry) return false;
+        entry.rot = Math.round(Number(rot) * 10) / 10;
+        this._updateScreenOverlayGeometry(entry);
+        return true;
+    }
+
+    setScreenOverlayTilt(id, { tiltTop, tiltBottom } = {}) {
+        const entry = (this._screenOverlays || []).find((o) => o.id === id);
+        if (!entry) return false;
+        const round1 = (n) => Math.round(Number(n) * 10) / 10;
+        if (typeof tiltTop === 'number') entry.tiltTop = round1(tiltTop);
+        if (typeof tiltBottom === 'number') entry.tiltBottom = round1(tiltBottom);
+        this._updateScreenOverlayGeometry(entry);
+        return true;
+    }
+
     getScreenOverlaySettings(id) {
         const entry = (this._screenOverlays || []).find((o) => o.id === id);
         if (!entry) return null;
@@ -2109,6 +2185,9 @@ class PanoramaViewer {
             id: entry.id,
             image: entry.image,
             radius: entry.radius,
+            rot: typeof entry.rot === 'number' ? entry.rot : 0,
+            tiltTop: typeof entry.tiltTop === 'number' ? entry.tiltTop : 0,
+            tiltBottom: typeof entry.tiltBottom === 'number' ? entry.tiltBottom : 0,
             corners: {
                 tl: { ...entry.corners.tl },
                 tr: { ...entry.corners.tr },

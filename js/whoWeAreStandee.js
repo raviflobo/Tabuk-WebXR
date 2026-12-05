@@ -134,9 +134,10 @@
 
                         <footer class="who-standee-footer">
                             <div class="who-footer-media">
-                                <div class="who-footer-sci" role="img" aria-label="Pharmaceutical laboratory"></div>
-                                <div class="who-footer-net" role="img" aria-label="Global network"></div>
+                                <img class="who-footer-sci" src="assets/images/who_standee_footer_lab.jpg" alt="" draggable="false" />
+                                <img class="who-footer-net" src="assets/images/who_standee_footer_network.jpg" alt="" draggable="false" />
                             </div>
+                            <div class="who-footer-wave" aria-hidden="true"></div>
                         </footer>
                     </div>
                 </div>

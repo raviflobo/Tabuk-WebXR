@@ -126,6 +126,8 @@
         { url: 'assets/images/vmv_plant.png', type: 'image', label: 'vmv_plant.png' },
         { url: 'assets/images/welcome_tip_avatar.png', type: 'image', label: 'welcome_tip_avatar.png' },
         { url: 'assets/images/who_standee_logo.png', type: 'image', label: 'who_standee_logo.png' },
+        { url: 'assets/images/who_standee_footer_lab.jpg', type: 'image', label: 'Who We Are standee footer lab' },
+        { url: 'assets/images/who_standee_footer_network.jpg', type: 'image', label: 'Who We Are standee footer network' },
         { url: 'assets/images/who_we_are_frame_portrait.jpg', type: 'image', label: 'who_we_are_frame_portrait.jpg' },
         { url: 'assets/images/who_we_are_portrait.jpg', type: 'image', label: 'who_we_are_portrait.jpg' },
         { url: 'assets/images/who_we_are_standee_2x5.png', type: 'image', label: 'who_we_are_standee_2x5.png' },

@@ -174,10 +174,15 @@
             if (this.app && typeof this.app.closeFlowNavigator === 'function') {
                 this.app.closeFlowNavigator();
             }
-            requestAnimationFrame(() => {
-                this.root.classList.add('is-open', 'is-expanding');
-                setTimeout(() => this.root && this.root.classList.remove('is-expanding'), 700);
-            });
+            // Navigate teleport: show Vision/Mission/Values immediately with the 360
+            if (options.instant) {
+                this.root.classList.add('is-open');
+            } else {
+                requestAnimationFrame(() => {
+                    this.root.classList.add('is-open', 'is-expanding');
+                    setTimeout(() => this.root && this.root.classList.remove('is-expanding'), 700);
+                });
+            }
 
             if (options.devJump) {
                 this.devJump(options.devJump, { silent: true });

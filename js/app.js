@@ -2272,9 +2272,6 @@ class WebXRApp {
             ? gates.level2ProductDone
             : false;
 
-        // Always restore correct 360 media + look for this gate set
-        this._syncReceptionFlowMedia(gates, opts);
-
         const welcomeOverlay = document.getElementById('welcome-modal-overlay');
         if (welcomeOverlay && typeof gates.welcomeModal === 'boolean') {
             welcomeOverlay.classList.toggle('active', !!gates.welcomeModal);
@@ -2282,44 +2279,51 @@ class WebXRApp {
             else this.stopWelcomeEnterAudio();
         }
 
-        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
-        if (scene && this.hotspots) {
-            this.hotspots.setHotspots(this._buildHotspotList(scene));
-            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
-                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        const orientGen = this._flowOrientGen || 0;
+        const applyTips = () => {
+            if (gates.tip === 'left') {
+                this.showReceptionTip(
+                    'Follow the arrow to continue into reception.',
+                    { showAvatar: false }
+                );
+                this.stopCeoIntroAudio();
+                this.stopChroIntroAudio();
+            } else if (gates.tip === 'ceo') {
+                this.showReceptionTip(
+                    'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
+                    { showAvatar: false }
+                );
+            } else if (gates.tip === 'chro') {
+                this.showReceptionTip(
+                    'And now, a personal welcome from our CHRO.',
+                    { animate: true, showAvatar: false }
+                );
+            } else if (this.currentSceneId === 'reception') {
+                this.hideReceptionTip();
+                this.stopCeoIntroAudio();
+                this.stopChroIntroAudio();
             }
-        }
-        if (this.devPanelOpen) {
-            this.refreshDevHotspotList();
-            this.refreshDevScreenOverlayList();
-        }
+        };
 
-        // Keep Level 2 right-side cards in sync when Navigate jumps stay on reception
-        this.showLevel2SceneCard();
+        const mountWhenReady = () => {
+            if (orientGen !== this._flowOrientGen) return;
+            const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+            // Swap CTAs / VMV board in the same turn as the ready 360 (no empty gap)
+            this._mountFlowInteractiveContent(scene);
+            applyTips();
+            if (typeof opts.onInteractiveReady === 'function') {
+                opts.onInteractiveReady();
+            }
+        };
 
-        if (gates.tip === 'left') {
-            this.showReceptionTip(
-                'Follow the arrow to continue into reception.',
-                { showAvatar: false }
-            );
-            this.stopCeoIntroAudio();
-            this.stopChroIntroAudio();
-        } else if (gates.tip === 'ceo') {
-            this.showReceptionTip(
-                'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
-                { showAvatar: false }
-            );
-        } else if (gates.tip === 'chro') {
-            this.showReceptionTip(
-                'And now, a personal welcome from our CHRO.',
-                { animate: true, showAvatar: false }
-            );
-        } else if (this.currentSceneId === 'reception') {
-            this.hideReceptionTip();
-            this.stopCeoIntroAudio();
-            this.stopChroIntroAudio();
-        }
-
+        // Keep prior frame until media is ready, then hard-cut + mount together.
+        // Hiding first made the Vision/Mission/Values board vanish, then fade back in.
+        this._syncReceptionFlowMedia(gates, {
+            ...opts,
+            hardCut: true,
+            deferLookUntilReady: true,
+            onMediaReady: mountWhenReady
+        });
     }
 
     /**
@@ -2494,11 +2498,19 @@ class WebXRApp {
     /**
      * Force the reception 360 (still or lift video) + camera look for Navigate / DEV jumps.
      * Look/sphereYaw always apply immediately — even when media is unchanged.
+     * Navigate teleports use hardCut so CTAs can mount with the visible 360 (no late pop-in).
+     * @returns {boolean} true when a media reload was started
      */
     _syncReceptionFlowMedia(gates = {}, opts = {}) {
-        if (this.currentSceneId !== 'reception' || !this.viewer) return;
+        if (this.currentSceneId !== 'reception' || !this.viewer) {
+            if (typeof opts.onMediaReady === 'function') opts.onMediaReady({ reloaded: false });
+            return false;
+        }
         const resolvedMedia = this._resolveReceptionFlowMedia(gates, opts);
-        if (!resolvedMedia || !resolvedMedia.mediaUrl) return;
+        if (!resolvedMedia || !resolvedMedia.mediaUrl) {
+            if (typeof opts.onMediaReady === 'function') opts.onMediaReady({ reloaded: false });
+            return false;
+        }
 
         const { mediaType, mediaUrl, sphereYaw, lookPitch, lookYaw } = resolvedMedia;
         const resolved = (this.assets && typeof this.assets.getUrl === 'function')
@@ -2508,30 +2520,10 @@ class WebXRApp {
         const sig = `${mediaKey}|${sphereYaw}|${lookPitch}|${lookYaw}`;
         // Capture navigate generation (bumped in _devGotoScene) — do not bump here
         const orientGen = this._flowOrientGen || 0;
+        const hardCut = opts.hardCut !== false;
+        const deferLook = !!opts.deferLookUntilReady && hardCut;
 
-        // Always snap camera/sphere for this step first (don't wait on dissolve)
-        this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
-
-        if (this._flowMediaSig === sig && !opts.force) {
-            return;
-        }
-
-        // Same 360 media — only orientation changed; skip reload so look isn't raced by dissolve
-        if (this._flowMediaKey === mediaKey && !opts.force) {
-            this._flowMediaSig = sig;
-            return;
-        }
-
-        this._flowMediaKey = mediaKey;
-        this._flowMediaSig = sig;
-
-        const mediaOpts = {
-            sphereYaw,
-            targetPitch: lookPitch,
-            targetYaw: lookYaw,
-            targetFov: this.viewer.maxFov
-        };
-        const onReady = () => {
+        const finishOrient = () => {
             if (orientGen !== this._flowOrientGen) return;
             const pending = this._flowPendingOrient;
             if (pending) {
@@ -2548,11 +2540,57 @@ class WebXRApp {
             }
         };
 
+        const notifyReady = (reloaded) => {
+            if (orientGen !== this._flowOrientGen) return;
+            finishOrient();
+            if (typeof opts.onMediaReady === 'function') {
+                opts.onMediaReady({ reloaded: !!reloaded });
+            }
+        };
+
+        if (this._flowMediaSig === sig && !opts.force) {
+            // Same view — snap look now and remount CTAs / VMV board immediately
+            this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
+            notifyReady(false);
+            return false;
+        }
+
+        // Same 360 media — only orientation changed; skip reload so look isn't raced by dissolve
+        if (this._flowMediaKey === mediaKey && !opts.force) {
+            this._flowMediaSig = sig;
+            this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
+            notifyReady(false);
+            return false;
+        }
+
+        this._flowMediaKey = mediaKey;
+        this._flowMediaSig = sig;
+        this._flowPendingOrient = { sphereYaw, lookPitch, lookYaw };
+
+        // Navigate hard-cut: hold the previous 360/look until preload finishes, then cut + mount
+        if (!deferLook) {
+            this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
+        }
+
+        const mediaOpts = {
+            sphereYaw,
+            targetPitch: lookPitch,
+            targetYaw: lookYaw,
+            targetFov: this.viewer.maxFov,
+            hardCut
+        };
+        const onReady = () => notifyReady(true);
+
         if (mediaType === 'video' && typeof this.viewer.loadVideo === 'function') {
             this.viewer.loadVideo(resolved, onReady, mediaOpts);
         } else if (typeof this.viewer.loadTexture === 'function') {
             this.viewer.loadTexture(resolved, onReady, mediaOpts);
+        } else {
+            this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
+            notifyReady(false);
+            return false;
         }
+        return true;
     }
 
     /** Snap Approach / Welcome to authored scene orientation (Navigate flow jumps). */
@@ -2575,6 +2613,22 @@ class WebXRApp {
         this.syncDevOrientationPanel();
     }
 
+    /** Welcome / Approach Navigate gates (modal + portal hotspot). */
+    _applyWelcomeFlowGates(gates = {}) {
+        if (typeof gates.welcomePortal === 'boolean') {
+            this.welcomePortalUnlocked = gates.welcomePortal;
+        }
+        const welcomeOverlay = document.getElementById('welcome-modal-overlay');
+        if (welcomeOverlay && typeof gates.welcomeModal === 'boolean') {
+            welcomeOverlay.classList.toggle('active', !!gates.welcomeModal);
+            if (gates.welcomeModal) this.playWelcomeEnterAudio();
+            else this.stopWelcomeEnterAudio();
+        }
+        this._mountFlowInteractiveContent(
+            window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId]
+        );
+    }
+
     _devGotoScene(sceneId, gates = {}, opts = {}) {
         this._devCloseExperiences();
         this._flowMediaSig = null;
@@ -2582,6 +2636,10 @@ class WebXRApp {
         // Drop stale reception look so Approach / Welcome don't inherit it
         this._flowPendingOrient = null;
         this._flowOrientGen = (this._flowOrientGen || 0) + 1;
+        // Welcome portal/modal — always apply when present (not only with reception gates)
+        if (typeof gates.welcomePortal === 'boolean') {
+            this.welcomePortalUnlocked = gates.welcomePortal;
+        }
         // Pre-set gates so goToScene / _finishSceneUI see the target step state
         if (gates.chro !== undefined || gates.right !== undefined || gates.lift !== undefined
             || gates.liftArea !== undefined || gates.level2 !== undefined
@@ -2589,10 +2647,8 @@ class WebXRApp {
             || gates.leftArrived !== undefined || gates.chroArrived !== undefined
             || gates.guidesCorridor !== undefined
             || gates.returnFromVmv !== undefined || gates.entranceRight !== undefined
-            || gates.vmv !== undefined) {
-            if (typeof gates.welcomePortal === 'boolean') {
-                this.welcomePortalUnlocked = gates.welcomePortal;
-            }
+            || gates.vmv !== undefined
+            || gates.welcomePortal !== undefined || gates.welcomeModal !== undefined) {
             if (typeof gates.chro === 'boolean') this.receptionChroUnlocked = gates.chro;
             if (typeof gates.right === 'boolean') this.receptionRightUnlocked = gates.right;
             if (typeof gates.rightArrived === 'boolean') this.receptionRightArrived = gates.rightArrived;
@@ -2618,22 +2674,34 @@ class WebXRApp {
                 : false;
         }
         const alreadyThere = this.currentSceneId === sceneId;
-        if (!alreadyThere) {
-            this.goToScene(sceneId, { flowJump: true, slideId: opts.slideId });
-        } else if (sceneId === 'approach' || sceneId === 'welcome') {
-            this._syncIntroSceneOrientation(sceneId);
-        }
-        // Re-apply after HUD so Navigate / DEV gates win (hotspots + media + look).
-        // force:false — look always snaps inside _sync; media reloads only when needed.
-        requestAnimationFrame(() => {
-            if (sceneId === 'approach' || sceneId === 'welcome') {
+        if (sceneId === 'approach' || sceneId === 'welcome') {
+            const applyWelcome = () => {
+                this._applyWelcomeFlowGates(gates);
                 this._syncIntroSceneOrientation(sceneId);
-                setTimeout(() => this._syncIntroSceneOrientation(sceneId), 220);
-                return;
+            };
+            if (!alreadyThere) {
+                this.goToScene(sceneId, {
+                    flowJump: true,
+                    slideId: opts.slideId,
+                    deferInteractive: true,
+                    onInteractiveReady: applyWelcome
+                });
+            } else {
+                applyWelcome();
             }
-            this._devApplyGates(gates, opts);
-            setTimeout(() => this._devApplyGates(gates, opts), 220);
-        });
+            return;
+        }
+
+        if (!alreadyThere) {
+            // Scene id + HUD only — _devApplyGates loads 360 and mounts CTAs together
+            this.goToScene(sceneId, {
+                flowJump: true,
+                slideId: opts.slideId,
+                deferInteractive: true
+            });
+        }
+        // Hotspots / overlays mount in onMediaReady so they appear with the 360
+        this._devApplyGates(gates, opts);
     }
 
     devSlideNext() {
@@ -2674,14 +2742,30 @@ class WebXRApp {
                 vmv: false,
                 liftArea: false,
                 lift: false
-            }, { slideId: 'reception_who_play' });
-            setTimeout(() => this._devShowCinematicSlide(slide.mode), 140);
+            }, { slideId: slide.id });
+            setTimeout(() => this._devShowCinematicSlide(slide.mode), 280);
             return;
         }
 
         if (slide.kind === 'values') {
+            const openValues = () => {
+                if (!this.valuesExperience) return;
+                if (!this.valuesExperience.isOpen) {
+                    this.valuesExperience.open({ devJump: slide.mode, instant: true });
+                } else {
+                    this.valuesExperience.devJump(slide.mode, { silent: true });
+                }
+            };
+            // Already in Values on lift area — swap phase only (no close → reopen flash)
+            if (this.valuesExperience && this.valuesExperience.isOpen
+                && this.currentSceneId === 'reception'
+                && this.receptionLiftAreaArrived
+                && !this.receptionLevel2Active) {
+                openValues();
+                return;
+            }
             this._devCloseExperiences();
-            // Values open from lift area 360
+            // Values open from lift area 360 — show UI with the ready panorama (no 280ms lag)
             this._devGotoScene('reception', {
                 leftArrived: true,
                 chro: true,
@@ -2689,18 +2773,10 @@ class WebXRApp {
                 right: true,
                 rightArrived: true,
                 vmv: true,
+                guidesCorridor: true,
                 liftArea: true,
                 lift: false
-            }, { slideId: 'reception_lift_vmv' });
-            setTimeout(() => {
-                if (this.valuesExperience) {
-                    if (!this.valuesExperience.isOpen) {
-                        this.valuesExperience.open({ devJump: slide.mode });
-                    } else {
-                        this.valuesExperience.devJump(slide.mode, { silent: true });
-                    }
-                }
-            }, 160);
+            }, { slideId: slide.id, onInteractiveReady: openValues });
         }
     }
 
@@ -2909,6 +2985,9 @@ class WebXRApp {
         const overlay = document.getElementById('timeline-cinematic-overlay');
         if (!overlay) return;
 
+        this._clearTimelineBeats();
+        this._stopCinematicSpeech();
+
         const hotspotsLayer = document.getElementById('hotspots-layer');
         const hud = document.getElementById('hud-layer');
         if (hotspotsLayer) hotspotsLayer.style.visibility = 'hidden';
@@ -2923,7 +3002,23 @@ class WebXRApp {
         const posterHotspot = document.getElementById('vmv-poster-hotspot');
         if (posterHotspot) posterHotspot.hidden = true;
 
-        // 09–12 Timeline / People / Footprint / Scale → WIP placeholder
+        // Who We Are Timeline / People / Footprint / Scale → WIP (rebuild in progress)
+        const wip = overlay.querySelector('.who-wip-screen');
+        const stage = overlay.querySelector('.timeline-cinematic-stage');
+        const people = overlay.querySelector('.people-purpose-screen');
+        const footprint = overlay.querySelector('.footprint-screen');
+        const scale = overlay.querySelector('.scale-impact-screen');
+        const closing = overlay.querySelector('.who-closing-screen');
+        [stage, people, footprint, scale, closing].forEach((el) => {
+            if (!el) return;
+            el.hidden = true;
+            el.setAttribute('aria-hidden', 'true');
+        });
+        if (wip) {
+            wip.hidden = false;
+            wip.setAttribute('aria-hidden', 'false');
+        }
+
         overlay.hidden = false;
         overlay.className = 'timeline-cinematic is-open is-wip';
         document.body.classList.add('is-who-we-are-open');
@@ -4925,14 +5020,63 @@ class WebXRApp {
         this.syncDevOrientationPanel();
     }
 
-    _finishSceneUI(scene) {
-        this.hotspots.setHotspots(this._buildHotspotList(scene));
-        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
-            this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+    /** Show CTA / arrow layer after WIP, Values, or popup closes left it hidden. */
+    _restoreHotspotsHudVisibility() {
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        const hud = document.getElementById('hud-layer');
+        if (hotspotsLayer) {
+            hotspotsLayer.style.visibility = '';
+            hotspotsLayer.style.opacity = '';
+            hotspotsLayer.style.pointerEvents = '';
         }
+        if (hud) {
+            hud.style.visibility = '';
+            hud.style.opacity = '';
+        }
+    }
+
+    /** Hide CTAs / overlays while Navigate teleports so they appear with the new 360. */
+    _hideFlowInteractiveContent() {
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        if (hotspotsLayer) {
+            hotspotsLayer.style.visibility = 'hidden';
+            hotspotsLayer.style.opacity = '0';
+        }
+        if (this.hotspots) this.hotspots.setHotspots([]);
+        if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
+            this.viewer.clearScreenOverlays();
+        }
+        if (this.viewer && typeof this.viewer.setScreenOverlaysOpacity === 'function') {
+            this.viewer.setScreenOverlaysOpacity(1);
+        }
+    }
+
+    /** Mount CTAs / TV overlays / Level 2 cards for the current gate state. */
+    _mountFlowInteractiveContent(scene) {
+        if (!scene) {
+            scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+        }
+        this._restoreHotspotsHudVisibility();
+        if (scene && this.hotspots) {
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+            }
+            if (this.viewer && typeof this.viewer.setScreenOverlaysOpacity === 'function') {
+                this.viewer.setScreenOverlaysOpacity(1);
+            }
+        }
+        this.showLevel2SceneCard();
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
+    }
+
+    _finishSceneUI(scene) {
+        this._mountFlowInteractiveContent(scene);
         this.updateHUD(scene);
         this.syncDevOrientationPanel();
-        if (this.devPanelOpen) this.refreshDevScreenOverlayList();
     }
 
     goToScene(sceneId, options = {}) {
@@ -4951,8 +5095,8 @@ class WebXRApp {
         this.currentSceneId = sceneId;
         this.visitedScenes.add(sceneId);
 
-        // Welcome portal only after ENTER TABUK on this visit
-        if (sceneId === 'welcome') {
+        // Welcome portal only after ENTER TABUK — Navigate flowJump may unlock it via gates
+        if (sceneId === 'welcome' && !options.flowJump) {
             this.welcomePortalUnlocked = false;
         }
 
@@ -5018,8 +5162,15 @@ class WebXRApp {
         let mediaType = scene.bgVideo ? 'video' : 'image';
         let mediaUrl = scene.bgVideo || scene.bgImage;
 
-        // Reception Navigate / DEV jumps — use gate-resolved 360 + look (0057 / 65 / 60 / Lift)
+        // Reception Navigate — scene state only; _devApplyGates loads 360 + mounts CTAs together
         const flowOrientGen = this._flowOrientGen || 0;
+        if (sceneId === 'reception' && options.flowJump && options.deferInteractive) {
+            this._hideFlowInteractiveContent();
+            this.updateHUD(scene);
+            this.syncDevOrientationPanel();
+            return;
+        }
+
         if (sceneId === 'reception' && options.flowJump) {
             const flow = this._resolveReceptionFlowMedia(
                 this._receptionGatesSnapshot(),
@@ -5056,6 +5207,9 @@ class WebXRApp {
             }
         }
 
+        const deferInteractive = !!options.deferInteractive || !!options.flowJump;
+        if (deferInteractive) this._hideFlowInteractiveContent();
+
         const onMediaReady = () => {
             if (!this.viewer) return;
             // Ignore stale load callbacks after a newer Navigate jump
@@ -5070,11 +5224,22 @@ class WebXRApp {
             this.viewer.setLookAt(p, y);
             if (mediaType === 'video') this.viewer.setMinZoom();
             this.syncDevOrientationPanel();
+            // Navigate / teleport: CTAs appear with the ready 360, not before
+            if (typeof options.onInteractiveReady === 'function') {
+                options.onInteractiveReady();
+            } else if (deferInteractive) {
+                this._finishSceneUI(scene);
+            }
         };
         const resolvedUrl = (this.assets && typeof this.assets.getUrl === 'function')
             ? this.assets.getUrl(mediaUrl)
             : mediaUrl;
-        const orientOpts = { sphereYaw, targetPitch: pitch, targetYaw: yaw };
+        const orientOpts = {
+            sphereYaw,
+            targetPitch: pitch,
+            targetYaw: yaw,
+            hardCut: deferInteractive
+        };
         this.viewer.setMinZoom();
         if (mediaType === 'video') {
             this.viewer.loadVideo(resolvedUrl, onMediaReady, {
@@ -5088,7 +5253,7 @@ class WebXRApp {
             });
         }
 
-        this._finishSceneUI(scene);
+        if (!deferInteractive) this._finishSceneUI(scene);
     }
 
     handleWelcomeVideoClosed(profile, ended) {
@@ -5446,11 +5611,15 @@ class WebXRApp {
             if (this.whoWeAreStandee && this.whoWeAreStandee.visible) {
                 this.whoWeAreStandee.beginSceneCrossfade();
             }
-            if (this.vmvPosterPanel && this.vmvPosterPanel.visible) {
+            // VMV board already force-hidden on return-from-VMV — don't revive it for a fade
+            if (this.vmvPosterPanel && this.vmvPosterPanel.visible
+                && !(hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv)) {
                 this.vmvPosterPanel.beginSceneCrossfade();
             }
-            // Clear first-sphere elements so nothing ghosts under the blackout
-            if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
+            // Clear mesh + HTML standees together
+            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays([]);
+            } else if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
                 this.viewer.clearScreenOverlays();
             }
             setNextElementsOpacity(0);
@@ -5472,8 +5641,19 @@ class WebXRApp {
             if (this.vmvPosterPanel) this.vmvPosterPanel.endSceneCrossfade();
         };
         this.hotspots.setHotspots([]);
-        if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
+        // Clear mesh + HTML standees (clearScreenOverlays alone leaves VMV board up)
+        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+            this.viewer.syncScreenOverlays([]);
+        } else if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
             this.viewer.clearScreenOverlays();
+        }
+        // Return to reception back — drop Vision board immediately (it sits on the same left side)
+        if (hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv) {
+            this.receptionReturnFromVmv = true;
+            this.receptionLiftAreaArrived = false;
+            if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
+                this.vmvPosterPanel.setVisible(false);
+            }
         }
         setNextElementsOpacity(0);
         this.hideReceptionTip();
@@ -5739,6 +5919,10 @@ class WebXRApp {
         this.receptionEntranceRightArrived = false;
         this.receptionLevel2Active = false;
         this.receptionLevel2Step = 0;
+        // Corridor 0062 — Vision / Mission / Values board must not remain on screen
+        if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
+            this.vmvPosterPanel.setVisible(false);
+        }
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
         if (scene && this.hotspots) {
             this.hotspots.setHotspots(this._buildHotspotList(scene));
@@ -6283,6 +6467,7 @@ class WebXRApp {
             this._flowMediaSig = `${this._flowMediaKey}|${sphereYaw}|${lookPitch}|${lookYaw}`;
         }
 
+        this._restoreHotspotsHudVisibility();
         this.hotspots.setHotspots(this._buildHotspotList(scene));
         if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
             this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));

@@ -167,7 +167,7 @@
             this._hidePanelNow();
         }
 
-        setVisible(show) {
+        setVisible(show, options = {}) {
             if (!this.panel) {
                 this.visible = !!show;
                 return;
@@ -180,18 +180,33 @@
                 this._fadingOut = false;
                 this._fadeOutMs = 0;
                 this.panel.classList.remove('is-fading-out', 'is-hiding');
-                this.panel.style.transition = '';
                 this.visible = true;
                 this.panel.setAttribute('aria-hidden', 'false');
-                // Stay off-screen until update() has a valid corner pin (avoids top-left flash)
+
+                // Already pinned — refresh transform only (Navigate remount must not fade out→in)
+                const alreadyOn = !this.panel.hidden && this.panel.classList.contains('is-on');
+                if (alreadyOn && !options.force) {
+                    this.panel.style.transition = '';
+                    this.update();
+                    return;
+                }
+
+                // Instant pin with the 360 — skip opacity fade that reads as "hidden then showing"
+                this.panel.style.transition = 'none';
                 this.panel.hidden = true;
                 this.panel.classList.remove('is-on');
                 this.panel.style.opacity = '0';
                 this.panel.style.transform = 'none';
                 this.update();
+                if (this.panel && !this.panel.hidden) {
+                    this.panel.style.opacity = '1';
+                }
+                requestAnimationFrame(() => {
+                    if (this.panel) this.panel.style.transition = '';
+                });
                 return;
             }
-            if (this._fadingOut) return;
+            // Always force-hide (even mid crossfade) so return-from-VMV never leaves the board up
             this.visible = false;
             this.panel.setAttribute('aria-hidden', 'true');
             this._hidePanelNow();

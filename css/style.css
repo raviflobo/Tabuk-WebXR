@@ -3022,7 +3022,12 @@ html, body {
     cursor: pointer;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        opacity 0.45s ease,
+        visibility 0.45s ease;
 }
 
 .flow-nav-fab:hover {
@@ -3034,8 +3039,11 @@ html, body {
     transform: translateX(-50%) scale(0.97);
 }
 
-.flow-nav-fab.is-open {
-    background: rgba(0, 168, 89, 0.92);
+.flow-nav-fab.is-open,
+.flow-nav-fab.is-auto-hidden {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
 }
 
 .flow-nav-fab-icon {
@@ -3066,7 +3074,7 @@ body.is-vmv-open .flow-nav-fab {
     bottom: 0;
     left: 50%;
     transform: translate(-50%, 110%);
-    width: min(96vw, 1120px);
+    width: min(100vw, 100%);
     max-width: none;
     max-height: min(52vh, 420px);
     overflow: hidden;
@@ -3086,7 +3094,7 @@ body.is-vmv-open .flow-nav-fab {
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-bottom: none;
     border-radius: 22px 22px 0 0;
-    padding: 18px 18px 16px;
+    padding: 14px 10px 12px;
     z-index: 55;
     color: #ffffff;
     box-shadow:
@@ -3133,8 +3141,8 @@ body.is-vmv-open .flow-nav-fab {
     justify-content: space-between;
     align-items: flex-start;
     gap: 16px;
-    margin-bottom: 14px;
-    padding: 0 4px;
+    margin-bottom: 12px;
+    padding: 0 2px;
 }
 
 .menu-drawer-heading {
@@ -3242,13 +3250,13 @@ body.is-vmv-open .flow-nav-fab {
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: stretch;
-    gap: 14px;
-    margin: 0 -6px 14px;
-    padding: 8px 10px 18px;
+    gap: 12px;
+    margin: 0 0 12px;
+    padding: 6px 2px 16px;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: 12px;
+    scroll-padding-inline: 4px;
     -webkit-overflow-scrolling: touch;
     cursor: grab;
     user-select: none;
@@ -3364,8 +3372,8 @@ body.is-vmv-open .flow-nav-fab {
     width: 100%;
     height: 100%;
     background-image: var(--thumb);
-    background-size: 220% auto;
-    background-position: var(--look-x) var(--look-y);
+    background-size: cover;
+    background-position: center center;
     background-repeat: no-repeat;
     transform: scale(1.04);
     transition: transform 0.35s var(--transition-smooth), filter 0.25s ease;
@@ -3413,22 +3421,32 @@ body.is-vmv-open .flow-nav-fab {
 
 .drawer-actions-row {
     display: flex;
-    gap: 10px;
-    padding: 0 4px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 0 2px;
 }
 
 .drawer-action-btn {
-    flex: 1;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 100%;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: #ffffff;
-    padding: 10px 12px;
+    padding: 8px 14px;
     border-radius: 999px;
     font-family: var(--font-body);
     font-size: 12px;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+#btn-toggle-audio {
+    min-width: 0;
+    padding-inline: 12px 14px;
 }
 
 .drawer-action-btn:hover {

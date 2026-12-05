@@ -237,6 +237,12 @@
                 this.panel.style.transition = '';
                 this.visible = true;
                 this.panel.setAttribute('aria-hidden', 'false');
+                // Stay off-screen until update() has a valid corner pin (avoids top-left flash)
+                this.panel.hidden = true;
+                this.panel.classList.remove('is-on');
+                this.panel.style.opacity = '0';
+                this.panel.style.transform = 'none';
+                this.update();
                 return;
             }
             if (this._fadingOut) return;
@@ -264,12 +270,18 @@
             // Planar 3D → screen (avoids non-planar sphere pins folding into a ghost copy)
             const screen = Pin.planarScreenCorners(this.viewer, corners, this.config.radius);
             if (!screen) {
-                this._hidePanelNow();
+                this.panel.hidden = true;
+                this.panel.classList.remove('is-on');
+                this.panel.style.opacity = '0';
+                this.panel.style.transform = 'none';
                 return;
             }
             const { tl, tr, br, bl } = screen;
             if ([tl, tr, br, bl].some((p) => !p || !p.visible)) {
-                this._hidePanelNow();
+                this.panel.hidden = true;
+                this.panel.classList.remove('is-on');
+                this.panel.style.opacity = '0';
+                this.panel.style.transform = 'none';
                 return;
             }
 
@@ -282,7 +294,10 @@
                 { x: bl.x, y: bl.y }
             );
             if (!m) {
-                this._hidePanelNow();
+                this.panel.hidden = true;
+                this.panel.classList.remove('is-on');
+                this.panel.style.opacity = '0';
+                this.panel.style.transform = 'none';
                 return;
             }
 

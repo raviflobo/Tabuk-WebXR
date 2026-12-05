@@ -16,7 +16,8 @@
         { url: 'assets/images/CAM_20261123095308_0060_D_v2.JPG', type: 'image', label: 'Reception right 60_D (CHRO)' },
         { url: 'assets/images/CAM_20261123095245_0059_D.JPG', type: 'image', label: 'Reception right 0059_D (return path)' },
         // Level 2 tour screens 18–22
-        { url: 'assets/images/Scene 2/CAM_20261110093554_0005_D.JPG', type: 'image', label: 'Level 2 screen 18 exterior' },
+        { url: 'assets/images/Scene 2/Firefly Generated Image.png', type: 'image', label: 'Level 2 screen 18 exterior' },
+        { url: 'assets/images/Scene 3/CAM_20261123095922_0068_D.JPG', type: 'image', label: 'Level 3 screen 01 lobby' },
         { url: 'assets/images/Scene 2/CAM_20261110093847_0007_D.JPG', type: 'image', label: 'Level 2 screen 19 lobby' },
         { url: 'assets/images/Scene 2/CAM_20261110094031_0009_D.JPG', type: 'image', label: 'Level 2 screen 20 lounge' },
         { url: 'assets/images/Scene 2/CAM_20261110094114_0010_D.JPG', type: 'image', label: 'Level 2 screen 21 reception' },

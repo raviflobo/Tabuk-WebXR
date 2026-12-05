@@ -461,7 +461,7 @@ window.COURSE_DATA = {
                     revealPitch: 1,
                     revealYaw: 90,
                     stayInScene: true,
-                    transitionImage: "assets/images/Scene 2/CAM_20261110093554_0005_D.JPG",
+                    transitionImage: "assets/images/Scene 2/Firefly Generated Image.png",
                     // Media only — screen 18 look comes from level2_follow_19
                     arriveLevel2Step: 18
                 },
@@ -641,7 +641,7 @@ window.COURSE_DATA = {
                     lookYaw: 98
                 },
                 {
-                    // After Product/Therapeutic close — Follow the arrow (no next scene yet)
+                    // After Product/Therapeutic close — Follow the arrow → Level 3
                     id: "level2_follow_hq",
                     type: "portal",
                     icon: "arrow",
@@ -654,9 +654,23 @@ window.COURSE_DATA = {
                     arrowScale: 0.76,
                     sphereYaw: 0,
                     lookPitch: 0,
-                    lookYaw: 98
+                    lookYaw: 98,
+                    targetScene: "level3"
                 }
             ]
+        },
+        "level3": {
+            id: "level3",
+            title: "Level 3 · Office Lobby",
+            subtitle: "Workplace introduction",
+            envType: "intro",
+            envIndex: 3,
+            bgImage: "assets/images/Scene 3/CAM_20261123095922_0068_D.JPG",
+            initialPitch: 0,
+            initialYaw: 0,
+            sphereYaw: 116,
+            cardText: "Level 3\nOffice Lobby",
+            hotspots: []
         },
         "riyadh_hq": {
             id: "riyadh_hq",

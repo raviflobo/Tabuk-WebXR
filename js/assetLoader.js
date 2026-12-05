@@ -86,7 +86,17 @@
             this.blobUrls = new Map(); // normalized url -> object URL
             this.ready = new Set();
             this.failed = new Map(); // url -> error message
-            this._progress = { loadedBytes: 0, totalBytes: 0, completed: 0, total: this.assets.length, percent: 0 };
+            this._progress = {
+                loadedBytes: 0,
+                totalBytes: 0,
+                completed: 0,
+                total: this.assets.length,
+                percent: 0,
+                currentReceived: 0,
+                currentTotal: 0,
+                currentLabel: '',
+                phase: 'idle'
+            };
             this._onProgress = null;
             this._sizes = new Map();
         }
@@ -119,15 +129,19 @@
         }
 
         _recomputePercent() {
-            const { loadedBytes, totalBytes, completed, total } = this._progress;
-            if (totalBytes > 0) {
-                // Blend byte progress with file completion so last file finishing hits 100%
-                const bytePct = (loadedBytes / totalBytes) * 100;
-                const countPct = (completed / Math.max(1, total)) * 100;
-                this._progress.percent = Math.min(100, Math.round(bytePct * 0.85 + countPct * 0.15));
-            } else {
-                this._progress.percent = Math.round((completed / Math.max(1, total)) * 100);
-            }
+            const {
+                completed,
+                total,
+                currentReceived = 0,
+                currentTotal = 0
+            } = this._progress;
+            // Prefer per-file progress so the bar moves as soon as the first download starts
+            // (avoids waiting on a slow HEAD size-probe of every asset).
+            const partial = currentTotal > 0
+                ? Math.min(1, currentReceived / currentTotal)
+                : 0;
+            const pct = ((completed + partial) / Math.max(1, total)) * 100;
+            this._progress.percent = Math.min(99, Math.round(pct));
             if (completed >= total && this.failed.size === 0) {
                 this._progress.percent = 100;
             }
@@ -236,14 +250,21 @@
                 return;
             }
 
+            this._progress.currentLabel = asset.label || url;
+            this._progress.currentReceived = 0;
+            this._progress.currentTotal = this._sizes.get(url) || 0;
+
             // Prefer Cache Storage (skip network if already cached)
             let blob = await this._readCachedBlob(cache, url);
             if (blob && blob.size > 0) {
                 this._registerBlob(url, blob);
                 const size = this._sizes.get(url) || blob.size;
+                this._sizes.set(url, size);
                 byteOffsets.set(url, size);
                 this._progress.loadedBytes = Array.from(byteOffsets.values()).reduce((a, b) => a + b, 0);
                 this._progress.completed = this.ready.size;
+                this._progress.currentReceived = 0;
+                this._progress.currentTotal = 0;
                 this._recomputePercent();
                 this._emit();
                 return;
@@ -257,6 +278,8 @@
                 }
                 byteOffsets.set(url, received);
                 this._progress.loadedBytes = Array.from(byteOffsets.values()).reduce((a, b) => a + b, 0);
+                this._progress.currentReceived = received;
+                this._progress.currentTotal = total || knownSize || received;
                 this._recomputePercent();
                 this._emit();
             });
@@ -268,6 +291,8 @@
             this._progress.totalBytes = Array.from(this._sizes.values()).reduce((a, b) => a + b, 0);
             this._progress.loadedBytes = Array.from(byteOffsets.values()).reduce((a, b) => a + b, 0);
             this._progress.completed = this.ready.size;
+            this._progress.currentReceived = 0;
+            this._progress.currentTotal = 0;
             this._recomputePercent();
             this._emit();
         }
@@ -285,27 +310,15 @@
 
             this._progress.total = this.assets.length;
             this._progress.completed = this.ready.size;
+            this._progress.currentReceived = 0;
+            this._progress.currentTotal = 0;
+            this._progress.phase = 'preparing';
+            this._recomputePercent();
+            this._emit();
 
-            // Probe sizes for assets still pending (skip cached when possible)
+            // Open cache only — do NOT sequential HEAD-probe every asset first.
+            // That probe blocked the UI at 0% for a long time before downloads began.
             const cache = await this._openCache();
-            let totalBytes = 0;
-            for (const asset of this.assets) {
-                if (this.ready.has(asset.url) && this.blobUrls.has(asset.url)) {
-                    const size = this._sizes.get(asset.url) || 0;
-                    totalBytes += size;
-                    continue;
-                }
-                const cached = await this._readCachedBlob(cache, asset.url);
-                if (cached && cached.size > 0) {
-                    this._sizes.set(asset.url, cached.size);
-                    totalBytes += cached.size;
-                    continue;
-                }
-                const size = await this._probeSize(asset.url);
-                this._sizes.set(asset.url, size);
-                totalBytes += size;
-            }
-            this._progress.totalBytes = totalBytes;
 
             // Seed loadedBytes from already-ready assets
             let loaded = 0;
@@ -316,6 +329,8 @@
                 loaded += size;
             });
             this._progress.loadedBytes = loaded;
+            this._progress.totalBytes = loaded;
+            this._progress.phase = 'download';
             this._recomputePercent();
             this._emit();
 
@@ -327,6 +342,8 @@
                     const message = (err && err.message) ? err.message : 'Load failed';
                     this.failed.set(asset.url, message);
                     console.error('[AssetLoader] Failed:', asset.url, err);
+                    this._progress.currentReceived = 0;
+                    this._progress.currentTotal = 0;
                     this._recomputePercent();
                     this._emit();
                 }

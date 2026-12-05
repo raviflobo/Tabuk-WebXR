@@ -81,21 +81,11 @@ html, body {
 }
 
 .asset-loading-logo {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
+    width: min(280px, 72%);
+    height: auto;
     object-fit: contain;
-    margin-bottom: 16px;
-    box-shadow: 0 8px 28px rgba(0, 168, 89, 0.35);
-}
-
-.asset-loading-title {
-    font-family: var(--font-heading);
-    font-size: clamp(16px, 2.4vw, 20px);
-    font-weight: 800;
-    letter-spacing: 1.2px;
-    color: #F8FAFC;
-    margin-bottom: 8px;
+    margin: 0 auto 20px;
+    display: block;
 }
 
 .asset-loading-subtitle {
@@ -131,13 +121,6 @@ html, body {
     font-variant-numeric: tabular-nums;
     color: #F8FAFC;
     letter-spacing: 0.5px;
-}
-
-.asset-loading-status {
-    margin-top: 6px;
-    font-size: 12px;
-    color: #64748B;
-    min-height: 1.2em;
 }
 
 .asset-loading-error {

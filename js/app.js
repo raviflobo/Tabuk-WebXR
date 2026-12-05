@@ -200,10 +200,9 @@ class WebXRApp {
         }
     }
 
-    updateAssetLoadingUI(progress, { statusText = null, error = null } = {}) {
+    updateAssetLoadingUI(progress, { error = null } = {}) {
         const fill = document.getElementById('asset-loading-bar-fill');
         const percentEl = document.getElementById('asset-loading-percent');
-        const statusEl = document.getElementById('asset-loading-status');
         const errorBox = document.getElementById('asset-loading-error');
         const errorText = document.getElementById('asset-loading-error-text');
         const screen = document.getElementById('asset-loading-screen');
@@ -211,10 +210,6 @@ class WebXRApp {
         const pct = Math.max(0, Math.min(100, progress.percent || 0));
         if (fill) fill.style.width = `${pct}%`;
         if (percentEl) percentEl.textContent = `${pct}%`;
-        if (statusEl) {
-            statusEl.textContent = statusText
-                || `Loading media ${progress.completed || 0} of ${progress.total || 0}`;
-        }
 
         if (error) {
             if (errorBox) errorBox.hidden = false;
@@ -247,9 +242,7 @@ class WebXRApp {
             screen.setAttribute('aria-hidden', 'false');
         }
 
-        this.updateAssetLoadingUI(this.assets.getProgress(), {
-            statusText: onlyFailed ? 'Retrying failed assets…' : 'Loading media assets…'
-        });
+        this.updateAssetLoadingUI(this.assets.getProgress());
 
         this.assets.onProgress((progress) => {
             this.updateAssetLoadingUI(progress);
@@ -261,15 +254,12 @@ class WebXRApp {
             const failed = result.failed || [];
             const names = failed.map((f) => f.url.split('/').pop()).join(', ');
             this.updateAssetLoadingUI(result.progress, {
-                statusText: 'Waiting for retry',
                 error: `Could not load: ${names || 'some media files'}. Check your connection and tap Retry.`
             });
             return;
         }
 
-        this.updateAssetLoadingUI({ ...result.progress, percent: 100 }, {
-            statusText: 'Ready'
-        });
+        this.updateAssetLoadingUI({ ...result.progress, percent: 100 });
         this.hideAssetLoadingScreen();
 
         // First screen only after everything is ready

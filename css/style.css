@@ -4829,6 +4829,7 @@ body.is-dragging-avatar * {
 .values-experience {
     --vmv-backdrop-blur: 4px;
     --vmv-backdrop-dim: 0.36;
+    --vmv-fit-scale: 1;
     position: fixed;
     inset: 0;
     z-index: 46;
@@ -4836,6 +4837,7 @@ body.is-dragging-avatar * {
     align-items: center;
     justify-content: center;
     padding: clamp(16px, 3vh, 36px) clamp(12px, 2.5vw, 28px);
+    overflow: hidden;
     /* Same glass overlay as Who We Are — 360 stays visible behind */
     background:
         linear-gradient(
@@ -4863,8 +4865,8 @@ body.is-dragging-avatar * {
 }
 
 @keyframes vmvFrameExpand {
-    0% { transform: scale(0.94) translateY(10px); opacity: 0.4; }
-    100% { transform: none; opacity: 1; }
+    0% { transform: scale(calc(var(--vmv-fit-scale) * 0.94)) translateY(10px); opacity: 0.4; }
+    100% { transform: scale(var(--vmv-fit-scale)); opacity: 1; }
 }
 
 .vmv-frame {
@@ -4872,9 +4874,11 @@ body.is-dragging-avatar * {
     z-index: 1;
     display: flex;
     flex-direction: column;
-    width: min(1480px, 97vw);
-    height: min(90vh, 960px);
-    max-height: min(90vh, 960px);
+    /* 15% narrower than prior min(1480px, 97vw) */
+    width: min(1258px, 82.45vw);
+    /* 30% shorter than prior min(90vh, 960px) */
+    height: min(63vh, 672px);
+    max-height: min(63vh, 672px);
     overflow: hidden;
     border-radius: 18px;
     border: 1px solid rgba(255, 255, 255, 0.22);
@@ -4884,6 +4888,29 @@ body.is-dragging-avatar * {
     background:
         linear-gradient(#071220b3, #071220b3),
         url("../assets/images/vmv_lobby.png") center / cover no-repeat;
+    transform: scale(var(--vmv-fit-scale));
+    transform-origin: center center;
+}
+
+/* 15" / short laptop browser chrome — keep design-size layout, scale whole popup */
+@media (max-height: 920px) {
+    .values-experience {
+        --vmv-fit-scale: 0.84;
+        padding: 12px;
+    }
+
+    .values-experience .vmv-frame {
+        width: min(1258px, calc(82.45vw / var(--vmv-fit-scale)));
+        height: min(672px, calc((100vh - 24px) / var(--vmv-fit-scale)));
+        max-height: none;
+    }
+}
+
+@media (max-height: 800px) {
+    .values-experience {
+        --vmv-fit-scale: 0.76;
+        padding: 10px;
+    }
 }
 
 .values-experience.is-values .vmv-frame {
@@ -6705,9 +6732,9 @@ body.is-dragging-avatar * {
     display: grid;
     grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
     column-gap: 3.4%;
-    padding: 10.2% 4% 4%;
+    padding: 4% 4%;
     box-sizing: border-box;
-    align-items: stretch;
+    align-items: center;
 }
 
 /* ---- Left control column ------------------------------------------------ */
@@ -7049,6 +7076,7 @@ body.is-dragging-avatar * {
     grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: clamp(12px, 1.8vw, 26px);
     align-self: stretch;
+    box-sizing: border-box;
 }
 
 .values-experience.is-vault .vmv-board.vmv-vault .vmv-panel-card {

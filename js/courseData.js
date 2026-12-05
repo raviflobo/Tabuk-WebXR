@@ -125,7 +125,7 @@ window.COURSE_DATA = {
                     corners: {
                         tl: { pitch: 3.1, yaw: 156.2 },
                         tr: { pitch: 5.0, yaw: 178.9 },
-                        br: { pitch: -35.0, yaw: 177.8 },
+                        br: { pitch: -36.6, yaw: 178.3 },
                         bl: { pitch: -35.7, yaw: 155.6 }
                     }
                 },
@@ -301,7 +301,7 @@ window.COURSE_DATA = {
                     promptOffsetY: 6,
                     arrowScale: 0.72,
                     stayInScene: true,
-                    transitionImage: "assets/images/CAM_20261123095509_0063_D.JPG",
+                    transitionImage: "assets/images/CAM_20261123095509_0063_D_vmv.jpg",
                     arriveLiftVmv: true,
                     // Screen 15 — 0, 0, 128
                     sphereYaw: 0,
@@ -397,10 +397,10 @@ window.COURSE_DATA = {
                     arrowScale: 0.72,
                     stayInScene: true,
                     transitionImage: "assets/images/CAM_20261123095245_0059_D.JPG?v=2",
-                    // Arrival on 0059_D — sphereYaw, pitch, yaw
+                    // Arrival on 0059_D — sphereYaw, pitch, yaw (screen 26)
                     sphereYaw: 0,
-                    lookPitch: 2,
-                    lookYaw: 91,
+                    lookPitch: -1,
+                    lookYaw: 86,
                     arriveReceptionRightFromVmv: true
                 },
                 {
@@ -469,9 +469,9 @@ window.COURSE_DATA = {
                     promptWidth: 170,
                     playOnWhite: true,
                     outlineHit: true,
-                    // Camera look when 57_D Level 2 map TV is active
-                    revealPitch: -6,
-                    revealYaw: 263,
+                    // Camera look when 57_D Level 2 map TV is active (screen 27)
+                    revealPitch: -1,
+                    revealYaw: 97,
                     stayInScene: true,
                     transitionImage: "assets/images/Scene 2/Firefly Generated Image.png",
                     // Media only — screen 18 look comes from level2_follow_19

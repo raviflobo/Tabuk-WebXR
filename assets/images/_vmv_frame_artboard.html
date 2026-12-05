@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>VMV gold frame artboard (no icons)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1800px;
+    height: 2400px;
+    overflow: hidden;
+    background: #000;
+  }
+  .vmv-standee-frame {
+    width: 1800px;
+    height: 2400px;
+    box-sizing: border-box;
+    padding: 48px;
+    border-radius: 8px;
+    background:
+      linear-gradient(145deg, #f0d78a 0%, #e8c86a 12%, #c9a030 28%, #a67c1a 48%, #8b6914 62%, #d4af37 78%, #f2e2a0 92%, #c9a030 100%);
+    box-shadow:
+      0 0 0 4px rgba(90, 60, 10, 0.55),
+      inset 0 4px 0 rgba(255, 240, 180, 0.75),
+      inset 0 -8px 16px rgba(70, 45, 5, 0.45),
+      inset 8px 0 12px rgba(255, 230, 150, 0.25),
+      inset -8px 0 12px rgba(80, 50, 8, 0.35);
+  }
+  .vmv-standee-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #020814;
+    font-family: 'Sora', 'Manrope', 'Gill Sans', sans-serif;
+    color: #f2f6fb;
+    box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.55);
+  }
+  .vmv-standee-iceberg {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    z-index: 1;
+  }
+  .vmv-standee-iceberg img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+  }
+  .vmv-standee-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(2, 8, 20, 0.72) 0%, rgba(2, 8, 20, 0.28) 28%, transparent 42%, transparent 58%, rgba(2, 8, 20, 0.28) 72%, rgba(2, 8, 20, 0.72) 100%),
+      linear-gradient(180deg, rgba(2, 8, 20, 0.55) 0%, transparent 16%, transparent 84%, rgba(2, 8, 20, 0.5) 100%);
+  }
+  .vmv-standee-waterline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 38%;
+    height: 8px;
+    z-index: 4;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(140, 220, 255, 0.2) 10%,
+      rgba(180, 240, 255, 0.7) 50%,
+      rgba(140, 220, 255, 0.2) 90%,
+      transparent 100%);
+    box-shadow: 0 0 48px rgba(100, 200, 255, 0.55);
+    pointer-events: none;
+  }
+  .vmv-standee-logo-wrap {
+    position: absolute;
+    left: 50%;
+    top: 2.2%;
+    transform: translateX(-50%);
+    z-index: 6;
+    width: 46%;
+    display: flex;
+    justify-content: center;
+  }
+  .vmv-standee-logo {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 144px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.45));
+  }
+  .vmv-standee-vision,
+  .vmv-standee-mission {
+    position: absolute;
+    top: 10%;
+    width: 32%;
+    z-index: 6;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .vmv-standee-vision { left: 2.5%; }
+  .vmv-standee-mission { right: 2.5%; }
+  .vmv-standee-section-title {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 56px;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    text-shadow: 0 0 32px rgba(0, 0, 0, 0.9), 0 8px 16px rgba(0, 0, 0, 0.85);
+  }
+  .vmv-standee-section-title.values {
+    font-style: normal;
+    font-family: 'Sora', 'Manrope', sans-serif;
+    font-size: 60px;
+    letter-spacing: 0.03em;
+  }
+  .vmv-standee-body {
+    margin: 0;
+    font-size: 38px;
+    line-height: 1.4;
+    font-weight: 500;
+    color: #f3f7fc;
+    text-shadow: 0 0 24px rgba(0, 0, 0, 0.95), 0 4px 8px rgba(0, 0, 0, 0.9);
+  }
+  .vmv-standee-values-head {
+    position: absolute;
+    left: 3%;
+    top: 54%;
+    width: 26%;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .vmv-standee-values-list {
+    position: absolute;
+    right: 0%;
+    left: auto;
+    top: 48%;
+    width: 28%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .vmv-standee-value {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    position: relative;
+    padding-left: 0;
+  }
+  .vmv-standee-value-label {
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    text-shadow: 0 0 24px rgba(0, 0, 0, 0.95), 0 4px 8px rgba(0, 0, 0, 0.85);
+    line-height: 1.2;
+  }
+  .vmv-standee-value-line {
+    position: absolute;
+    right: calc(100% + 24px);
+    top: 50%;
+    width: 88px;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, rgba(180, 220, 255, 0.7));
+  }
+  .vmv-standee-team {
+    position: absolute;
+    left: 3%;
+    bottom: 3%;
+    margin: 0;
+    z-index: 6;
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #d5e2f0;
+    text-transform: uppercase;
+    text-shadow: 0 0 32px rgba(0, 0, 0, 0.9), 0 4px 12px rgba(0, 0, 0, 0.8);
+  }
+</style>
+</head>
+<body>
+  <div class="vmv-standee-frame">
+    <div class="vmv-standee-inner">
+      <figure class="vmv-standee-iceberg" aria-hidden="true">
+        <img src="vmv_iceberg_frame_bg.png" alt="" />
+      </figure>
+      <div class="vmv-standee-scrim" aria-hidden="true"></div>
+      <div class="vmv-standee-waterline" aria-hidden="true"></div>
+
+      <header class="vmv-standee-logo-wrap">
+        <img class="vmv-standee-logo" src="../logo_en.png" alt="Tabuk Pharmaceuticals" />
+      </header>
+
+      <section class="vmv-standee-vision">
+        <h3 class="vmv-standee-section-title">Our Vision</h3>
+        <p class="vmv-standee-body">To be a leading pharmaceutical company valued for its trusted and diversified products.</p>
+      </section>
+
+      <section class="vmv-standee-mission">
+        <h3 class="vmv-standee-section-title">Our Mission</h3>
+        <p class="vmv-standee-body">Investing in differentiated technologies to deliver high-quality, affordable generic medicines for better global healthcare</p>
+      </section>
+
+      <section class="vmv-standee-values-head">
+        <h3 class="vmv-standee-section-title values">Our Values</h3>
+      </section>
+
+      <ul class="vmv-standee-values-list">
+        <li class="vmv-standee-value">
+          <span class="vmv-standee-value-label">Integrity</span>
+          <span class="vmv-standee-value-line" aria-hidden="true"></span>
+        </li>
+        <li class="vmv-standee-value">
+          <span class="vmv-standee-value-label">Results</span>
+          <span class="vmv-standee-value-line" aria-hidden="true"></span>
+        </li>
+        <li class="vmv-standee-value">
+          <span class="vmv-standee-value-label">Respect for people</span>
+          <span class="vmv-standee-value-line" aria-hidden="true"></span>
+        </li>
+        <li class="vmv-standee-value">
+          <span class="vmv-standee-value-label">Stakeholder Centric</span>
+          <span class="vmv-standee-value-line" aria-hidden="true"></span>
+        </li>
+      </ul>
+
+      <p class="vmv-standee-team" aria-hidden="true">ONE TABUK TEAM</p>
+    </div>
+  </div>
+</body>
+</html>

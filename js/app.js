@@ -1756,47 +1756,95 @@ class WebXRApp {
     }
 
     /**
-     * Popup media (therapeutic card, anatomy, Who We Are maps, logos):
+     * Popup media (CHRO/CEO, VMV iceberg, office/plant/lab, maps, logos):
      * no native image-drag, and pointerdown on the image never reaches the 360 look-drag.
      */
     _bindPopupMediaPointerLock() {
-        const roots = [
-            document.getElementById('level2-therapeutic-overlay'),
-            document.getElementById('level2-product-overlay'),
-            document.getElementById('level2-who-overlay'),
-            document.getElementById('timeline-cinematic-overlay')
-        ].filter(Boolean);
+        const rootSelectors = [
+            '#level2-therapeutic-overlay',
+            '#level2-product-overlay',
+            '#level2-who-overlay',
+            '#timeline-cinematic-overlay',
+            '#values-experience',
+            '#modal-overlay',
+            '#welcome-modal-overlay',
+            '#assessment-modal-overlay',
+            '#completion-modal-overlay'
+        ];
+
+        const lockMedia = (el) => {
+            if (!el || el.dataset.dragLocked === '1') return;
+            el.dataset.dragLocked = '1';
+            el.setAttribute('draggable', 'false');
+            el.addEventListener('dragstart', (e) => e.preventDefault());
+        };
+
+        const lockRootImages = (root) => {
+            if (!root) return;
+            root.querySelectorAll('img, video').forEach(lockMedia);
+        };
 
         const blockDrag = (e) => {
-            const img = e.target && e.target.closest ? e.target.closest('img') : null;
-            if (!img) return;
+            const media = e.target && e.target.closest ? e.target.closest('img, video') : null;
+            if (!media) return;
+            if (!media.closest(rootSelectors.join(','))) return;
             e.preventDefault();
         };
 
         const absorbLook = (e) => {
-            // Only absorb on media surfaces — pills/buttons still work via their own handlers
             const media = e.target && e.target.closest
                 ? e.target.closest(
-                    '.level2-therapeutic-visual, .level2-therapeutic-card-img, .level2-product-anatomy, .level2-who-map, .footprint-map-wrap img, .timeline-cinematic-popup img'
+                    [
+                        '.level2-therapeutic-visual',
+                        '.level2-therapeutic-card-img',
+                        '.level2-product-anatomy',
+                        '.level2-who-map',
+                        '.footprint-map-wrap img',
+                        '.timeline-cinematic-popup img',
+                        '.vmv-iceberg img',
+                        '.vmv-support-slot img',
+                        '.vmv-poster-frame img',
+                        '.people-purpose-photo',
+                        '.deck-video-visual',
+                        '.deck-bubble-img',
+                        '.iceberg-board-img',
+                        '.values-experience img',
+                        '.modal-overlay img'
+                    ].join(', ')
                 )
                 : null;
             if (!media) return;
-            // Anatomy hit buttons sit above the image — let those through
-            if (e.target.closest && e.target.closest('.level2-anatomy-hit, button, a, input, select, textarea, .footprint-handle, .footprint-edge')) {
+            // Interactive controls still work; scenario drag cards keep their own handlers
+            if (
+                e.target.closest
+                && e.target.closest(
+                    '.level2-anatomy-hit, button, a, input, select, textarea, .footprint-handle, .footprint-edge, [data-drag-card]'
+                )
+            ) {
                 return;
             }
+            e.preventDefault();
             e.stopPropagation();
         };
 
-        roots.forEach((root) => {
+        // Document capture so dynamically injected popup images (VMV / CHRO) stay locked
+        if (!document.documentElement.dataset.popupMediaLockBound) {
+            document.documentElement.dataset.popupMediaLockBound = '1';
+            document.addEventListener('dragstart', blockDrag, true);
+            document.addEventListener('pointerdown', absorbLook, true);
+        }
+
+        rootSelectors.forEach((sel) => {
+            const root = document.querySelector(sel);
+            if (!root) return;
+            lockRootImages(root);
             if (root.dataset.mediaLockBound === '1') return;
             root.dataset.mediaLockBound = '1';
-            root.addEventListener('dragstart', blockDrag, true);
-            root.querySelectorAll('img').forEach((img) => {
-                img.setAttribute('draggable', 'false');
-                img.addEventListener('dragstart', (e) => e.preventDefault());
-            });
-            root.addEventListener('pointerdown', absorbLook, true);
+            // Re-lock images when popups inject new media (VMV stages, video modals)
+            if (typeof MutationObserver === 'function') {
+                const mo = new MutationObserver(() => lockRootImages(root));
+                mo.observe(root, { childList: true, subtree: true });
+            }
         });
     }
 
@@ -2428,7 +2476,7 @@ class WebXRApp {
         } else if (liftArea) {
             // Near-lift 360 (0063) — navigation point rotation only
             const liftHs = nearLift || guides;
-            mediaUrl = (liftHs && liftHs.transitionImage) || 'assets/images/CAM_20261123095509_0063_D.JPG';
+            mediaUrl = (liftHs && liftHs.transitionImage) || 'assets/images/CAM_20261123095509_0063_D_vmv.jpg';
             sphereYaw = typeof (liftHs && liftHs.sphereYaw) === 'number' ? liftHs.sphereYaw : 0;
             if (liftHs && typeof liftHs.lookPitch === 'number') lookPitch = liftHs.lookPitch;
             if (liftHs && typeof liftHs.lookYaw === 'number') lookYaw = liftHs.lookYaw;
@@ -2450,8 +2498,17 @@ class WebXRApp {
             if (typeof left.lookYaw === 'number') lookYaw = left.lookYaw;
         }
 
-        // Guides arrow still on 60_D — use that step's reveal rotation only
-        if (vmvUnlocked && !guidesCorridor && !liftArea && !level2 && guides) {
+        // Guides arrow still on 60_D — use that step's reveal rotation only.
+        // Never override arrival looks for return-from-VMV / entrance-right (screen 26).
+        if (
+            vmvUnlocked
+            && !guidesCorridor
+            && !liftArea
+            && !level2
+            && !entranceRight
+            && !returnFromVmv
+            && guides
+        ) {
             if (chroArrived && chroArrow) {
                 mediaUrl = chroArrow.transitionImage || mediaUrl;
                 sphereYaw = typeof chroArrow.sphereYaw === 'number' ? chroArrow.sphereYaw : sphereYaw;
@@ -4831,6 +4888,23 @@ class WebXRApp {
 
         // CEO / CHRO / Who We Are TV plates until later steps; VMV board only on lift-area step
         return scene.screenOverlays.filter((overlay) => {
+            // Corridor / entrance / Level 2 — never keep lobby or lift TV boards
+            if (this.receptionReturnFromVmv
+                || this.receptionEntranceRightArrived
+                || this.receptionGuidesCorridorArrived
+                || this.receptionLevel2Active) {
+                if (overlay.id === 'ceo_welcome_tv'
+                    || overlay.id === 'chro_welcome_tv'
+                    || overlay.id === 'who_we_are_tv') {
+                    return false;
+                }
+            }
+            if (this.receptionReturnFromVmv
+                || this.receptionEntranceRightArrived
+                || this.receptionLevel2Active
+                || (this.receptionGuidesCorridorArrived && !this.receptionLiftAreaArrived)) {
+                if (overlay.id === 'vmv_board_tv') return false;
+            }
             if (overlay.id === 'ceo_welcome_tv') {
                 // Only on 65_D after left arrow (with CEO play)
                 return this.receptionLeftArrived
@@ -4838,6 +4912,7 @@ class WebXRApp {
                     && !this.receptionRightArrived
                     && !this.receptionGuidesCorridorArrived
                     && !this.receptionLiftAreaArrived
+                    && !this.receptionReturnFromVmv
                     && !this.receptionLevel2Active;
             }
             if (overlay.id === 'chro_welcome_tv') {
@@ -4846,6 +4921,7 @@ class WebXRApp {
                     && !this.receptionGuidesCorridorArrived
                     && !this.receptionLiftAreaArrived
                     && !this.receptionEntranceRightArrived
+                    && !this.receptionReturnFromVmv
                     && !this.receptionLevel2Active;
             }
             if (overlay.id === 'who_we_are_tv') {
@@ -4854,12 +4930,14 @@ class WebXRApp {
                     && !this.receptionGuidesCorridorArrived
                     && !this.receptionLiftAreaArrived
                     && !this.receptionEntranceRightArrived
+                    && !this.receptionReturnFromVmv
                     && !this.receptionLevel2Active;
             }
             if (overlay.id === 'vmv_board_tv') {
-                // Same lift-area gate as the former vmv_board_frame GLB
+                // Lift-area 0063 only — never on return corridor 0062 / entrance / Level 2
                 return this.receptionLiftAreaArrived
                     && !this.receptionReturnFromVmv
+                    && !this.receptionEntranceRightArrived
                     && !this.receptionLevel2Active;
             }
             if (overlay.id === 'level2_map_tv') {
@@ -5066,6 +5144,11 @@ class WebXRApp {
                 this.viewer.setScreenOverlaysOpacity(1);
             }
         }
+        // Re-pin HTML standees after look/media are ready
+        requestAnimationFrame(() => {
+            if (this.whoWeAreStandee && this.whoWeAreStandee.visible) this.whoWeAreStandee.update();
+            if (this.vmvPosterPanel && this.vmvPosterPanel.visible) this.vmvPosterPanel.update();
+        });
         this.showLevel2SceneCard();
         if (this.devPanelOpen) {
             this.refreshDevHotspotList();
@@ -5335,6 +5418,12 @@ class WebXRApp {
         if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
             this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
         }
+        // Re-pin Who We Are after look settles (avoids hidden standee from failed first pin)
+        requestAnimationFrame(() => {
+            if (this.whoWeAreStandee && this.whoWeAreStandee.visible) {
+                this.whoWeAreStandee.update();
+            }
+        });
         if (this.devPanelOpen) {
             this.refreshDevHotspotList();
             this.refreshDevScreenOverlayList();
@@ -5480,19 +5569,31 @@ class WebXRApp {
         if (hotspot.id === 'discover_what_guides' || hotspot.arriveGuidesCorridor) {
             gates.guidesCorridor = true;
             gates.rightArrived = true;
+            gates.liftArea = false;
+            gates.returnFromVmv = false;
         }
         if (hotspot.id === 'near_lift_for_vmv' || hotspot.arriveLiftVmv) {
             gates.guidesCorridor = true;
             gates.liftArea = true;
             gates.rightArrived = true;
+            gates.returnFromVmv = false;
+            gates.entranceRight = false;
         }
         if (hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv) {
             gates.returnFromVmv = true;
             gates.liftArea = false;
+            gates.guidesCorridor = true;
+            gates.entranceRight = false;
+            gates.level2 = false;
         }
         if (hotspot.id === 'follow_to_reception_right' || hotspot.arriveReceptionRightFromVmv) {
             gates.entranceRight = true;
             gates.returnFromVmv = false;
+            gates.guidesCorridor = false;
+            gates.liftArea = false;
+            gates.chroArrived = false;
+            gates.level2 = false;
+            gates.level2Step = 0;
         }
         if (typeof hotspot.arriveLevel2Step === 'number') {
             gates.level2 = true;
@@ -5509,13 +5610,27 @@ class WebXRApp {
 
     /**
      * Destination orientation for a same-scene next 360 — same source as Navigate.
-     * (sphereYaw + look for the arrival media, not the portal's current-sphere show pose.)
+     * Uses the portal's authored arrival look (lookPitch/lookYaw/sphereYaw), never the
+     * current-sphere hotspot pitch/yaw (arrow position on the outgoing 360).
      */
     _portalDestinationOrientation(hotspot) {
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
         const fallback = scene
             ? this._sceneOrientation(scene)
             : { pitch: 0, yaw: 0, sphereYaw: 0 };
+
+        // Authored arrival on the portal wins (e.g. screen 26: lookPitch -1, lookYaw 86)
+        if (
+            hotspot
+            && typeof hotspot.lookPitch === 'number'
+            && typeof hotspot.lookYaw === 'number'
+        ) {
+            return {
+                pitch: hotspot.lookPitch,
+                yaw: hotspot.lookYaw,
+                sphereYaw: typeof hotspot.sphereYaw === 'number' ? hotspot.sphereYaw : fallback.sphereYaw
+            };
+        }
 
         if (this.currentSceneId === 'reception' && hotspot) {
             const flow = this._resolveReceptionFlowMedia(this._gatesAfterPortal(hotspot));
@@ -5528,10 +5643,9 @@ class WebXRApp {
             }
         }
 
-        // Non-reception / missing flow — prefer authored arrival fields on the portal
         return {
-            pitch: typeof hotspot.lookPitch === 'number' ? hotspot.lookPitch : fallback.pitch,
-            yaw: typeof hotspot.lookYaw === 'number' ? hotspot.lookYaw : fallback.yaw,
+            pitch: fallback.pitch,
+            yaw: fallback.yaw,
             sphereYaw: typeof hotspot.sphereYaw === 'number' ? hotspot.sphereYaw : fallback.sphereYaw
         };
     }
@@ -5546,7 +5660,8 @@ class WebXRApp {
         const hotspotsLayer = document.getElementById('hotspots-layer');
         let nextElementsArmed = false;
 
-        const setNextElementsOpacity = (op) => {
+        /** Incoming CTAs / overlays only — never zero outgoing standees mid-fade. */
+        const setIncomingElementsOpacity = (op) => {
             const v = Math.max(0, Math.min(1, Number(op) || 0));
             if (this.viewer && typeof this.viewer.setScreenOverlaysOpacity === 'function') {
                 this.viewer.setScreenOverlaysOpacity(v);
@@ -5561,6 +5676,28 @@ class WebXRApp {
         };
 
         let overlaysArmed = false;
+        let outgoingOverlaysCleared = false;
+        const isReturnFromVmv = !!(hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv);
+        const isEntranceFromVmv = !!(hotspot.id === 'follow_to_reception_right' || hotspot.arriveReceptionRightFromVmv);
+
+        /** Drop outgoing standees / TV meshes — must run before the destination 360 is revealed. */
+        const clearOutgoingOverlays = () => {
+            if (outgoingOverlaysCleared) return;
+            outgoingOverlaysCleared = true;
+            if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
+                this.vmvPosterPanel.setVisible(false);
+            }
+            if (this.whoWeAreStandee && typeof this.whoWeAreStandee.setVisible === 'function') {
+                this.whoWeAreStandee.setVisible(false);
+            }
+            // sync([]) clears meshes and runs HTML hide helpers (clearScreenOverlays alone skips HTML)
+            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays([]);
+            } else if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
+                this.viewer.clearScreenOverlays();
+            }
+        };
+
         /** Apply arrival gates + mount next-sphere elements, but keep them invisible. */
         const armNextSphereElements = ({ withOverlays = false } = {}) => {
             if (!nextElementsArmed) {
@@ -5572,21 +5709,34 @@ class WebXRApp {
                 } else if (hotspot.id === 'discover_what_guides' || hotspot.arriveGuidesCorridor) {
                     this.receptionGuidesCorridorArrived = true;
                     this.receptionRightArrived = true;
+                    this.receptionLiftAreaArrived = false;
+                    this.receptionReturnFromVmv = false;
                 } else if (hotspot.id === 'near_lift_for_vmv' || hotspot.arriveLiftVmv) {
                     this.receptionGuidesCorridorArrived = true;
                     this.receptionLiftAreaArrived = true;
                     this.receptionRightArrived = true;
-                } else if (hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv) {
-                    this.receptionReturnFromVmv = true;
+                    this.receptionReturnFromVmv = false;
+                    this.receptionEntranceRightArrived = false;
+                } else if (isReturnFromVmv) {
+                    this.receptionGuidesCorridorArrived = true;
                     this.receptionLiftAreaArrived = false;
-                } else if (hotspot.id === 'follow_to_reception_right' || hotspot.arriveReceptionRightFromVmv) {
+                    this.receptionLiftUnlocked = true;
+                    this.receptionReturnFromVmv = true;
+                    this.receptionEntranceRightArrived = false;
+                    this.receptionLevel2Active = false;
+                    this.receptionLevel2Step = 0;
+                } else if (isEntranceFromVmv) {
                     this.receptionEntranceRightArrived = true;
                     this.receptionReturnFromVmv = false;
+                    this.receptionGuidesCorridorArrived = false;
+                    this.receptionLiftAreaArrived = false;
+                    this.receptionChroArrived = false;
                 } else if (typeof hotspot.arriveLevel2Step === 'number') {
                     this.receptionLevel2Active = true;
                     this.receptionLevel2Step = hotspot.arriveLevel2Step;
                     this.receptionEntranceRightArrived = true;
                     this.receptionReturnFromVmv = false;
+                    this.receptionLiftAreaArrived = false;
                 } else if (hotspot.stayInScene) {
                     this.receptionRightArrived = true;
                 }
@@ -5599,63 +5749,81 @@ class WebXRApp {
             // HTML frames (VMV / Who We Are) only after blackout — needs valid look + pin
             if (withOverlays && !overlaysArmed) {
                 overlaysArmed = true;
+                clearOutgoingOverlays();
                 const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
                 if (scene && this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
                     this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
                 }
+                // Destination must not keep a fading board from the previous sphere
+                const destNeedsWho = !!(this.receptionChroArrived
+                    && !this.receptionGuidesCorridorArrived
+                    && !this.receptionLiftAreaArrived
+                    && !this.receptionReturnFromVmv
+                    && !this.receptionEntranceRightArrived
+                    && !this.receptionLevel2Active);
+                const destNeedsVmv = !!(this.receptionLiftAreaArrived
+                    && !this.receptionReturnFromVmv
+                    && !this.receptionEntranceRightArrived
+                    && !this.receptionLevel2Active);
+                if (!destNeedsVmv && this.vmvPosterPanel) this.vmvPosterPanel.setVisible(false);
+                if (!destNeedsWho && this.whoWeAreStandee) this.whoWeAreStandee.setVisible(false);
             }
-            setNextElementsOpacity(0);
+            setIncomingElementsOpacity(0);
         };
 
+        // Destination gates (from portal) — if the next sphere shouldn't have a board, kill it before in-phase
+        const destGates = this._gatesAfterPortal(hotspot);
+        const destNeedsWho = !!(destGates.chroArrived
+            && !destGates.guidesCorridor
+            && !destGates.liftArea
+            && !destGates.returnFromVmv
+            && !destGates.entranceRight
+            && !destGates.level2);
+        const destNeedsVmv = !!(destGates.liftArea
+            && !destGates.returnFromVmv
+            && !destGates.entranceRight
+            && !destGates.level2);
+
         const beginHtmlCrossfade = () => {
+            // Fade with dissolve only when the next scene still needs that board;
+            // otherwise hide at veil start so it never ghosts onto the destination look.
             if (this.whoWeAreStandee && this.whoWeAreStandee.visible) {
-                this.whoWeAreStandee.beginSceneCrossfade();
+                if (destNeedsWho) this.whoWeAreStandee.beginSceneCrossfade();
+                else this.whoWeAreStandee.setVisible(false);
             }
-            // VMV board already force-hidden on return-from-VMV — don't revive it for a fade
-            if (this.vmvPosterPanel && this.vmvPosterPanel.visible
-                && !(hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv)) {
-                this.vmvPosterPanel.beginSceneCrossfade();
+            if (this.vmvPosterPanel && this.vmvPosterPanel.visible) {
+                if (destNeedsVmv) this.vmvPosterPanel.beginSceneCrossfade();
+                else this.vmvPosterPanel.setVisible(false);
             }
-            // Clear mesh + HTML standees together
-            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
-                this.viewer.syncScreenOverlays([]);
-            } else if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
-                this.viewer.clearScreenOverlays();
-            }
-            setNextElementsOpacity(0);
+            // Mesh TVs: dissolve fades opacity; clear before destination reveal below
         };
         const progressHtmlCrossfade = (_progress, outgoingOp, meta = {}) => {
             if (this.whoWeAreStandee) this.whoWeAreStandee.setCrossfadeOpacity(outgoingOp);
             if (this.vmvPosterPanel) this.vmvPosterPanel.setCrossfadeOpacity(outgoingOp);
 
-            // Hotspots fade in with 360; HTML board frames wait until blackout is done
+            // Camera already aims at the destination during dissolve — drop previous boards
+            // into the veil so they never sit on the next 360 (return / corridor / entrance).
+            const veilOp = typeof meta.veilOp === 'number' ? meta.veilOp : 0;
+            if (meta.phase === 'in' || outgoingOp < 0.2 || veilOp > 0.85) {
+                clearOutgoingOverlays();
+            }
+
             if (meta.phase === 'in') {
                 armNextSphereElements({ withOverlays: !!meta.blackoutDone });
-                setNextElementsOpacity(meta.incomingOp);
-            } else {
-                setNextElementsOpacity(0);
+                setIncomingElementsOpacity(meta.incomingOp);
             }
         };
         const endHtmlCrossfade = () => {
             if (this.whoWeAreStandee) this.whoWeAreStandee.endSceneCrossfade();
             if (this.vmvPosterPanel) this.vmvPosterPanel.endSceneCrossfade();
+            clearOutgoingOverlays();
         };
+        // Remove clickable CTAs only — keep standee / overlay images for the dissolve fade
         this.hotspots.setHotspots([]);
-        // Clear mesh + HTML standees (clearScreenOverlays alone leaves VMV board up)
-        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
-            this.viewer.syncScreenOverlays([]);
-        } else if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
-            this.viewer.clearScreenOverlays();
+        if (hotspotsLayer) {
+            hotspotsLayer.style.opacity = '0';
+            hotspotsLayer.style.visibility = 'hidden';
         }
-        // Return to reception back — drop Vision board immediately (it sits on the same left side)
-        if (hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv) {
-            this.receptionReturnFromVmv = true;
-            this.receptionLiftAreaArrived = false;
-            if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
-                this.vmvPosterPanel.setVisible(false);
-            }
-        }
-        setNextElementsOpacity(0);
         this.hideReceptionTip();
         this.stopWelcomeEnterAudio();
         this.stopCeoIntroAudio();
@@ -5672,15 +5840,19 @@ class WebXRApp {
 
         const finish = () => {
             this._sceneTransitioning = false;
+            clearOutgoingOverlays();
             // Ensure next elements are armed + fully visible with the clear 360
             armNextSphereElements({ withOverlays: true });
-            setNextElementsOpacity(1);
-            if (this.vmvPosterPanel && typeof this.vmvPosterPanel.update === 'function') {
-                this.vmvPosterPanel.update();
-            }
-            if (this.whoWeAreStandee && typeof this.whoWeAreStandee.update === 'function') {
-                this.whoWeAreStandee.update();
-            }
+            setIncomingElementsOpacity(1);
+            // Only re-pin standees that belong on the destination (never revive after return)
+            requestAnimationFrame(() => {
+                if (this.vmvPosterPanel && this.vmvPosterPanel.visible) {
+                    this.vmvPosterPanel.update();
+                }
+                if (this.whoWeAreStandee && this.whoWeAreStandee.visible) {
+                    this.whoWeAreStandee.update();
+                }
+            });
 
             // Tips / audio / extra UI — gates + overlays already applied during blackout clear
             if (hotspot.id === 'enter_hq' || hotspot.arriveReceptionLeft) {
@@ -5691,16 +5863,16 @@ class WebXRApp {
                 this.revealGuidesCorridor(hotspot);
             } else if (hotspot.id === 'near_lift_for_vmv' || hotspot.arriveLiftVmv) {
                 this.revealLiftAreaForVmv(hotspot);
-            } else if (hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv) {
+            } else if (isReturnFromVmv) {
                 this.revealReturnFromVmv(hotspot);
-            } else if (hotspot.id === 'follow_to_reception_right' || hotspot.arriveReceptionRightFromVmv) {
+            } else if (isEntranceFromVmv) {
                 this.revealReceptionRightFromVmv(hotspot);
             } else if (typeof hotspot.arriveLevel2Step === 'number') {
                 this.revealLevel2Step(hotspot.arriveLevel2Step);
             } else if (hotspot.stayInScene) {
                 this.revealReceptionRightArrival();
             }
-            setNextElementsOpacity(1);
+            setIncomingElementsOpacity(1);
         };
 
         this.viewer.setMinZoom();
@@ -5861,6 +6033,8 @@ class WebXRApp {
     revealGuidesCorridor(hotspot) {
         this.receptionGuidesCorridorArrived = true;
         this.receptionRightArrived = true;
+        this.receptionLiftAreaArrived = false;
+        this.receptionReturnFromVmv = false;
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
         // Look already settled by transitionSphere — do not snap
         if (scene && this.hotspots) {
@@ -5868,6 +6042,13 @@ class WebXRApp {
         }
         if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function' && scene) {
             this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        }
+        // 0062 corridor — no CHRO / Who We Are / CEO / VMV boards
+        if (this.whoWeAreStandee && typeof this.whoWeAreStandee.setVisible === 'function') {
+            this.whoWeAreStandee.setVisible(false);
+        }
+        if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
+            this.vmvPosterPanel.setVisible(false);
         }
         this.hideGuideCharacter(true);
         if (this.devPanelOpen) {
@@ -5883,6 +6064,8 @@ class WebXRApp {
         this.receptionGuidesCorridorArrived = true;
         this.receptionLiftAreaArrived = true;
         this.receptionRightArrived = true;
+        this.receptionReturnFromVmv = false;
+        this.receptionEntranceRightArrived = false;
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
         // Look already settled by transitionSphere — do not snap
         if (scene && this.hotspots) {
@@ -5897,6 +6080,10 @@ class WebXRApp {
         }
         if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function' && scene) {
             this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        }
+        // Lift area — only VMV board; never keep Who We Are standee from 60_D
+        if (this.whoWeAreStandee && typeof this.whoWeAreStandee.setVisible === 'function') {
+            this.whoWeAreStandee.setVisible(false);
         }
         this.hideGuideCharacter(true);
         if (this.devPanelOpen) {
@@ -5929,6 +6116,9 @@ class WebXRApp {
         }
         if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function' && scene) {
             this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        }
+        if (this.whoWeAreStandee && typeof this.whoWeAreStandee.setVisible === 'function') {
+            this.whoWeAreStandee.setVisible(false);
         }
         this.hideGuideCharacter(true);
         if (this.devPanelOpen) {
@@ -5997,6 +6187,12 @@ class WebXRApp {
         }
         if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function' && scene) {
             this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        }
+        if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
+            this.vmvPosterPanel.setVisible(false);
+        }
+        if (this.whoWeAreStandee && typeof this.whoWeAreStandee.setVisible === 'function') {
+            this.whoWeAreStandee.setVisible(false);
         }
         this.hideGuideCharacter(false);
         if (this.devPanelOpen) {

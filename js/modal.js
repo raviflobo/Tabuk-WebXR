@@ -195,7 +195,7 @@ class ModalManager {
                                  onmouseleave="window.modalManager.unhoverLeader()"
                                  onclick="window.modalManager.selectLeader(${l.id})">
                                 <div class="deck-leader-circle ${idx === 0 ? 'ismail-highlight' : ''}">
-                                    <img src="${l.img}" alt="${l.name}" />
+                                    <img src="${l.img}" alt="${l.name}" draggable="false" />
                                 </div>
                                 <div class="deck-leader-info">
                                     <div class="deck-leader-name">${l.name}</div>
@@ -279,7 +279,7 @@ class ModalManager {
                     <div class="deck-speech-bubble-1994">
                         <div class="deck-bubble-pointer"></div>
                         <div class="deck-bubble-img-wrap">
-                            <img src="assets/images/scene0_exterior.jpg" alt="Riyadh HQ Building" class="deck-bubble-img" />
+                            <img src="assets/images/scene0_exterior.jpg" alt="Riyadh HQ Building" class="deck-bubble-img" draggable="false" />
                         </div>
                         <p class="deck-bubble-text">
                             In <strong>1994</strong>, a vision took root in Riyadh. A vision to build something Saudi Arabia could be proud of.
@@ -300,7 +300,7 @@ class ModalManager {
 
                     <div class="deck-values-split">
                         <div class="deck-values-iceberg-graphic">
-                            <img src="assets/images/scene1_elevator_values.jpg" alt="Tabuk Iceberg Model" class="iceberg-board-img" />
+                            <img src="assets/images/scene1_elevator_values.jpg" alt="Tabuk Iceberg Model" class="iceberg-board-img" draggable="false" />
                         </div>
                         <div class="deck-values-list">
                             <div class="deck-val-card">
@@ -332,8 +332,8 @@ class ModalManager {
                 ? window.app.assets.getUrl(mediaPath)
                 : mediaPath;
             const visualHtml = profile.video
-                ? `<video id="deck-video-element" src="${portraitSrc}" class="deck-video-visual" playsinline preload="auto"></video>`
-                : `<img src="${portraitSrc}" alt="${profile.label}" class="deck-video-visual" />`;
+                ? `<video id="deck-video-element" src="${portraitSrc}" class="deck-video-visual" playsinline preload="auto" draggable="false"></video>`
+                : `<img src="${portraitSrc}" alt="${profile.label}" class="deck-video-visual" draggable="false" />`;
             innerHtml = `
                 <div class="deck-modal-video-player is-tv-screen">
                     <button type="button" class="video-close-btn" onclick="window.modalManager.closeVideoPlayer()" aria-label="Close video">&times;</button>
@@ -344,7 +344,7 @@ class ModalManager {
                         ${visualHtml}
                         <div class="deck-video-overlay-gradient"></div>
 
-                        <img class="deck-video-brand-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="120" height="32">
+                        <img class="deck-video-brand-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="120" height="32" draggable="false">
 
                         <div class="deck-video-speaker-title" id="video-speaker-title">
                             ${profile.speakerTitle || ''}

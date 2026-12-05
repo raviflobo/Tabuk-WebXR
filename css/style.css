@@ -41,6 +41,28 @@
     -webkit-user-select: none;
 }
 
+/* Popup / modal / VMV media — never native click-drag ghost */
+.timeline-cinematic img,
+.timeline-cinematic video,
+.values-experience img,
+.values-experience video,
+.modal-overlay img,
+.modal-overlay video,
+.vmv-iceberg img,
+.vmv-support-slot img,
+.vmv-poster-frame img,
+.people-purpose-photo,
+.footprint-map,
+.deck-video-visual,
+.deck-bubble-img,
+.iceberg-board-img,
+.level2-who-map {
+    -webkit-user-drag: none;
+    user-drag: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
 html, body {
     width: 100%;
     height: 100%;

@@ -246,7 +246,7 @@
                 this.update();
                 return;
             }
-            if (this._fadingOut) return;
+            // Always force-hide (even mid crossfade) so corridor / lift never keep the standee
             this.visible = false;
             this.panel.setAttribute('aria-hidden', 'true');
             this._hidePanelNow();

@@ -519,7 +519,7 @@
                 const state = index < step ? 'is-done' : index === step ? 'is-active' : 'is-pending';
                 const mark = index < step ? '✓' : index === step ? '●' : '○';
                 const img = index <= step
-                    ? `<img src="${esc(item.image)}" alt="${esc(item.label)}">`
+                    ? `<img src="${esc(item.image)}" alt="${esc(item.label)}" draggable="false">`
                     : '';
                 return `<figure class="vmv-support-slot ${item.id} ${state}">
                     ${img}
@@ -535,7 +535,7 @@
                 <div class="vmv-board is-vision is-step-${step}">
                     <div class="vmv-waterline" aria-hidden="true"></div>
                     <figure class="vmv-iceberg">
-                        <img src="assets/images/vmv_iceberg_hd.png" alt="">
+                        <img src="assets/images/vmv_iceberg_hd.png" alt="" draggable="false">
                     </figure>
                     <article class="vmv-panel vmv-vision">
                         <h2 class="vmv-kicker">
@@ -561,7 +561,7 @@
                 <div class="vmv-board is-mission">
                     <div class="vmv-waterline" aria-hidden="true"></div>
                     <figure class="vmv-iceberg">
-                        <img src="assets/images/vmv_iceberg_hd.png" alt="">
+                        <img src="assets/images/vmv_iceberg_hd.png" alt="" draggable="false">
                     </figure>
                     <article class="vmv-panel vmv-vision is-quiet">
                         <h2 class="vmv-kicker">

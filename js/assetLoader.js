@@ -3,7 +3,7 @@
  * Skips assets already cached; only retries failed URLs.
  */
 (function () {
-    const CACHE_NAME = 'tabuk-webxr-media-v14';
+    const CACHE_NAME = 'tabuk-webxr-media-v15';
 
     const MEDIA_ASSETS = [
         { url: 'Audios/CEO_Intro.mp3', type: 'audio', label: 'CEO_Intro.mp3' },
@@ -19,7 +19,7 @@
         { url: 'assets/images/CAM_20261123095245_0059_D.JPG', type: 'image', label: 'CAM_20261123095245_0059_D.JPG' },
         { url: 'assets/images/CAM_20261123095308_0060_D_v2.JPG', type: 'image', label: 'CAM_20261123095308_0060_D_v2.JPG' },
         { url: 'assets/images/CAM_20261123095413_0062_D.JPG', type: 'image', label: 'CAM_20261123095413_0062_D.JPG' },
-        { url: 'assets/images/CAM_20261123095509_0063_D.JPG', type: 'image', label: 'CAM_20261123095509_0063_D.JPG' },
+        { url: 'assets/images/CAM_20261123095509_0063_D_vmv.jpg', type: 'image', label: 'CAM_20261123095509_0063_D_vmv.jpg' },
         { url: 'assets/images/CAM_20261123095600_0065_D.JPG', type: 'image', label: 'CAM_20261123095600_0065_D.JPG' },
         { url: 'assets/images/Scene 2/CAM_20261110093847_0007_D.JPG', type: 'image', label: 'CAM_20261110093847_0007_D.JPG' },
         { url: 'assets/images/Scene 2/CAM_20261110094031_0009_D.JPG', type: 'image', label: 'CAM_20261110094031_0009_D.JPG' },

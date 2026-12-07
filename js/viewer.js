@@ -775,12 +775,58 @@ class PanoramaViewer {
         });
     }
 
+    /**
+     * Clamp sphere stills to GPU maxTextureSize (preserve aspect).
+     * Oversized maps (e.g. 15520×7760) cause rotate shimmer / hitch when uploaded raw.
+     */
+    _clampTextureToGpuLimit(texture) {
+        if (!texture || !texture.image || !this.renderer) return texture;
+        const img = texture.image;
+        const srcW = img.naturalWidth || img.width || 0;
+        const srcH = img.naturalHeight || img.height || 0;
+        if (!srcW || !srcH) return texture;
+
+        const gpuMax = (this.renderer.capabilities
+            && this.renderer.capabilities.maxTextureSize)
+            ? this.renderer.capabilities.maxTextureSize
+            : 8192;
+        // Soft cap 8192 — huge equirects (15k+) shimmer/hitch on rotate even when GPU allows more
+        const maxSize = Math.min(gpuMax, 8192);
+        if (srcW <= maxSize && srcH <= maxSize) return texture;
+
+        const scale = Math.min(maxSize / srcW, maxSize / srcH);
+        const dstW = Math.max(1, Math.floor(srcW * scale));
+        const dstH = Math.max(1, Math.floor(srcH * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = dstW;
+        canvas.height = dstH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return texture;
+        ctx.drawImage(img, 0, 0, dstW, dstH);
+
+        const clamped = new THREE.CanvasTexture(canvas);
+        clamped.minFilter = THREE.LinearFilter;
+        clamped.magFilter = THREE.LinearFilter;
+        clamped.generateMipmaps = false;
+        clamped.needsUpdate = true;
+        if (THREE.LinearEncoding !== undefined) {
+            clamped.encoding = THREE.LinearEncoding;
+        }
+        if ('colorSpace' in clamped && THREE.NoColorSpace !== undefined) {
+            clamped.colorSpace = THREE.NoColorSpace;
+        } else if ('colorSpace' in clamped && THREE.LinearSRGBColorSpace !== undefined) {
+            clamped.colorSpace = THREE.LinearSRGBColorSpace;
+        }
+        try { texture.dispose(); } catch (_) { /* ignore */ }
+        return clamped;
+    }
+
     preloadTexture(imageUrl) {
         const resolved = this._resolveMediaUrl(imageUrl);
         return new Promise((resolve, reject) => {
             this.textureLoader.load(
                 resolved,
-                (texture) => resolve(texture),
+                (texture) => resolve(this._clampTextureToGpuLimit(texture)),
                 undefined,
                 (err) => reject(err || new Error('Error loading texture: ' + imageUrl))
             );

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=23.52">
+    <link rel="stylesheet" href="css/style.css?v=23.56">
 </head>
 <body>
 
@@ -459,16 +459,18 @@
                 <div class="level3-ns-nav">
                     <button type="button" class="level3-ns-nav-btn level3-ns-prev" id="level3-next-steps-prev" hidden>Back</button>
                     <button type="button" class="level3-ns-nav-btn level3-ns-next" id="level3-next-steps-next">Next</button>
-                    <div class="level3-ns-nav-trail" aria-hidden="true">
-                        <div class="level3-ns-dots">
-                            <span class="is-active">1</span><span>2</span><span>3</span>
+                    <div class="level3-ns-nav-trail">
+                        <div class="level3-ns-dots" role="tablist" aria-label="Your Support Team sections">
+                            <button type="button" class="level3-ns-dot is-active" data-ns-goto="0" aria-label="Go to section 1">1</button>
+                            <button type="button" class="level3-ns-dot" data-ns-goto="1" aria-label="Go to section 2">2</button>
+                            <button type="button" class="level3-ns-dot" data-ns-goto="2" aria-label="Go to section 3">3</button>
                         </div>
-                        <p id="level3-ns-scroll-hint" class="level3-ns-scroll-hint" aria-live="polite">
+                        <button type="button" id="level3-ns-scroll-hint" class="level3-ns-scroll-hint" aria-live="polite">
                             <span class="level3-ns-scroll-hint-text">Scroll down for more</span>
                             <span class="level3-ns-scroll-hint-chevron" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
                             </span>
-                        </p>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -640,287 +642,252 @@
 
         <div class="scene-nav-rail" id="flow-nav-list">
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="approach"
-                style="--thumb: url('/assets/images/nav-thumbs/approach.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/approach.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">01. Approach</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="welcome"
-                style="--thumb: url('/assets/images/nav-thumbs/welcome.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/welcome.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">02. Welcome</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="welcome_portal"
-                style="--thumb: url('/assets/images/nav-thumbs/welcome.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/welcome.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">03. Welcome portal</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_left_arrow"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_left_arrow.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_left_arrow.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">04. Reception</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_ceo"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_ceo.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_ceo.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">05. CEO Welcome</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_chro_arrow"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_chro_arrow.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_chro_arrow.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">06. CHRO Arrow</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_chro"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_chro.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_chro.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">07. CHRO Welcome</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_who_play"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_who_play.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_who_play.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">08. Who We Are</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="timeline"
-                style="--thumb: url('/assets/images/nav-thumbs/timeline.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/timeline.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">09. Timeline</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="people"
-                style="--thumb: url('/assets/images/nav-thumbs/people.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/people.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">10. People</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="footprint"
-                style="--thumb: url('/assets/images/nav-thumbs/footprint.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/footprint.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">11. Footprint</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="scale"
-                style="--thumb: url('/assets/images/nav-thumbs/scale.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/scale.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">12. Scale</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_guides"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_guides.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_guides.jpg?v=5'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">13. Guides</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_guides_corridor"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_return_back.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_guides_corridor.jpg?v=5'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">14. Guides corridor</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_lift_vmv"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_lift_vmv.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_lift_vmv.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">15. VMV</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="vision"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_lift_vmv.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_lift_vmv.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">16. Vision</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="mission"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_lift_vmv.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_lift_vmv.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">17. Mission</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="values"
-                style="--thumb: url('/assets/images/nav-thumbs/vault.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/vault.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">18. Values</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="vault"
-                style="--thumb: url('/assets/images/nav-thumbs/vault.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/vault.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">19. Vault</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="scenario1"
-                style="--thumb: url('/assets/images/nav-thumbs/vault.jpg'); --look-x: 50%; --look-y: 50%;">
-                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
-                <span class="scene-nav-meta">
-                    <span class="scene-nav-name">20. Scenario 1</span>
-                </span>
-            </button>
-            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="scenario2"
-                style="--thumb: url('/assets/images/nav-thumbs/vault.jpg'); --look-x: 50%; --look-y: 50%;">
-                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
-                <span class="scene-nav-meta">
-                    <span class="scene-nav-name">21. Scenario 2</span>
-                </span>
-            </button>
-            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="scenario3"
-                style="--thumb: url('/assets/images/nav-thumbs/vault.jpg'); --look-x: 50%; --look-y: 50%;">
-                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
-                <span class="scene-nav-meta">
-                    <span class="scene-nav-name">22. Scenario 3</span>
-                </span>
-            </button>
-            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="scenario4"
-                style="--thumb: url('/assets/images/nav-thumbs/vault.jpg'); --look-x: 50%; --look-y: 50%;">
-                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
-                <span class="scene-nav-meta">
-                    <span class="scene-nav-name">23. Scenario 4</span>
-                </span>
-            </button>
-            <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="summary"
-                style="--thumb: url('/assets/images/nav-thumbs/vault.jpg'); --look-x: 50%; --look-y: 50%;">
-                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
-                <span class="scene-nav-meta">
-                    <span class="scene-nav-name">24. Summary</span>
-                </span>
-            </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_return_back"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_return_back.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_return_back.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">25. Return back</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_entrance_right"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_entrance_right.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_entrance_right.jpg?v=6'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">26. Main entrance</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="1" data-flow-step="reception_level2"
-                style="--thumb: url('/assets/images/nav-thumbs/reception_level2.jpg?v=2'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/reception_level2.jpg?v=6'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">27. Move to Level 2</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen18"
-                style="--thumb: url('/assets/images/nav-thumbs/level2_screen18.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level2_screen18.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">01. Exterior</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen19"
-                style="--thumb: url('/assets/images/nav-thumbs/level2_screen19.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level2_screen19.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">02. Lobby</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen20"
-                style="--thumb: url('/assets/images/nav-thumbs/level2_screen20.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level2_screen20.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">03. Who We Are</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen21"
-                style="--thumb: url('/assets/images/nav-thumbs/level2_screen21.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level2_screen21.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">04. Reception</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen22"
-                style="--thumb: url('/assets/images/nav-thumbs/level2_screen22.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level2_screen22.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">05. Hallway</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen23"
-                style="--thumb: url('/assets/images/nav-thumbs/level2_screen23.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level2_screen23.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">06. Corridor</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen24"
-                style="--thumb: url('/assets/images/nav-thumbs/level2_screen24.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level2_screen24.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">07. Passage</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen25"
-                style="--thumb: url('/assets/images/nav-thumbs/level2_screen25.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level2_screen25.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">08. Product areas</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_lobby"
-                style="--thumb: url('/assets/images/nav-thumbs/level3_lobby.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level3_step1.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">01. Office Lobby</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step2"
-                style="--thumb: url('/assets/images/nav-thumbs/level3_lobby.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level3_step2.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">02. Corridor</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step3"
-                style="--thumb: url('/assets/images/nav-thumbs/level3_lobby.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level3_step3.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">03. Leadership</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step4"
-                style="--thumb: url('/assets/images/nav-thumbs/level3_lobby.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level3_step4.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">04. Toward HR</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step5"
-                style="--thumb: url('/assets/images/nav-thumbs/level3_lobby.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level3_step5.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">05. HR Services</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step6"
-                style="--thumb: url('/assets/images/nav-thumbs/level3_lobby.jpg'); --look-x: 50%; --look-y: 50%;">
+                style="--thumb: url('/assets/images/nav-thumbs/level3_step6.jpg?v=4'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">06. Next Steps</span>
@@ -953,8 +920,14 @@
             <span class="dev-space-hint">Space / Esc to hide</span>
         </div>
         <div class="dev-scene-id" id="dev-scene-id">scene: —</div>
+        <div class="dev-foot-dock" style="margin:8px 0 12px;">
+            <button type="button" id="dev-save-to-files" class="dev-copy-btn" data-dev-save="all">Save all</button>
+            <button type="button" id="dev-capture-nav-thumb" class="dev-secondary-btn">Capture nav thumb</button>
+            <button type="button" id="dev-capture-level3-thumbs" class="dev-secondary-btn">Capture Level 3 thumbs</button>
+        </div>
+        <p id="dev-save-status" class="dev-space-hint" style="margin:0 0 12px;opacity:0.85;">Each section has Save · Capture grabs the live 360 view into nav-thumbs · needs python3 scripts/dev_save_server.py on :8787</p>
 
-        <div class="dev-section-title">360 Orientation</div>
+        <div class="dev-section-title"><span>360 Orientation</span><button type="button" class="dev-section-save" data-dev-save="orientation">Save</button></div>
         <label class="dev-orientation-label">
             Sphere Yaw <strong id="dev-sphere-yaw-val">0°</strong>
             <input type="range" id="dev-sphere-yaw" min="0" max="360" step="1" value="0">
@@ -968,7 +941,7 @@
             <input type="range" id="dev-cam-yaw" min="0" max="360" step="1" value="0">
         </label>
 
-        <div class="dev-section-title">Hotspot Placement</div>
+        <div class="dev-section-title"><span>Hotspot Placement</span><button type="button" class="dev-section-save" data-dev-save="hotspot">Save</button></div>
         <label class="dev-orientation-label">
             Hotspot
             <select id="dev-hotspot-select" class="dev-select"></select>
@@ -983,7 +956,7 @@
         </label>
         <button type="button" id="dev-place-at-view" class="dev-secondary-btn">Place hotspot at view center</button>
 
-        <div class="dev-section-title">Arrow Size & Prompt</div>
+        <div class="dev-section-title"><span>Arrow Size &amp; Prompt</span><button type="button" class="dev-section-save" data-dev-save="arrow">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Select a portal arrow — curve v2: count + bend + spacing</p>
         <label class="dev-orientation-label">
             Arrow Scale <strong id="dev-arrow-scale-val">100%</strong>
@@ -1010,7 +983,7 @@
             <input type="range" id="dev-prompt-gap" min="-40" max="80" step="1" value="6">
         </label>
 
-        <div class="dev-section-title">Kiosk Prompt Box</div>
+        <div class="dev-section-title"><span>Kiosk Prompt Box</span><button type="button" class="dev-section-save" data-dev-save="kiosk">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Legacy glue-kiosk prompt box (unused — Level 2 is a standee now)</p>
         <label class="dev-orientation-label">
             Prompt Box X <strong id="dev-kiosk-prompt-x-val">0px</strong>
@@ -1021,7 +994,7 @@
             <input type="range" id="dev-kiosk-prompt-y" min="-200" max="200" step="1" value="0">
         </label>
 
-        <div class="dev-section-title">TV / Tablet Play</div>
+        <div class="dev-section-title"><span>TV / Tablet Play</span><button type="button" class="dev-section-save" data-dev-save="play">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Select CEO TV or tablet — play offset + prompt width</p>
         <label class="dev-orientation-label">
             Play Offset Y <strong id="dev-play-y-val">-48px</strong>
@@ -1040,7 +1013,7 @@
             <input type="range" id="dev-label-x" min="-120" max="120" step="1" value="0">
         </label>
 
-        <div class="dev-section-title">3D Model Placement</div>
+        <div class="dev-section-title"><span>3D Model Placement</span><button type="button" class="dev-section-save" data-dev-save="model">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Drag the 3D model (or gold pin) in the 360 to place it · or use Click to place</p>
         <label class="dev-orientation-label">
             Model
@@ -1101,7 +1074,7 @@
         <pre id="dev-model-export" class="dev-orientation-values" style="max-height:110px;">model: —</pre>
         <button type="button" id="dev-model-copy" class="dev-copy-btn">Copy model values</button>
 
-        <div class="dev-section-title">Frame / Poster Look (VMV)</div>
+        <div class="dev-section-title"><span>Frame / Poster Look (VMV)</span><button type="button" class="dev-section-save" data-dev-save="frame">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Gold rim + poster backlight — auto-targets VMV photo frame</p>
         <label class="dev-orientation-label">
             Frame Metalness <strong id="dev-frame-metal-val">72%</strong>
@@ -1124,7 +1097,7 @@
             <input type="range" id="dev-poster-bright" min="50" max="160" step="1" value="125">
         </label>
 
-        <div class="dev-section-title">Name Tag (Tariq)</div>
+        <div class="dev-section-title"><span>Name Tag (Tariq)</span><button type="button" class="dev-section-save" data-dev-save="nametag">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Floating — pitch/yaw/rotation like a hotspot</p>
         <label class="dev-orientation-label">
             Name Pitch <strong id="dev-name-pitch-val">-18°</strong>
@@ -1140,7 +1113,7 @@
         </label>
         <button type="button" id="dev-place-name-at-view" class="dev-secondary-btn">Place name tag at view center</button>
 
-        <div class="dev-section-title">TV Screen Overlay (4 corners)</div>
+        <div class="dev-section-title"><span>TV Screen Overlay (4 corners)</span><button type="button" class="dev-section-save" data-dev-save="screen">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Pin CEO / CHRO TV plates — pick overlay, aim view, place each corner</p>
         <label class="dev-orientation-label">
             Overlay
@@ -1181,7 +1154,7 @@
         </label>
         <button type="button" id="dev-place-screen-corner" class="dev-secondary-btn">Place selected corner at view center</button>
 
-        <div class="dev-section-title">Tip Avatar Placement</div>
+        <div class="dev-section-title"><span>Tip Avatar Placement</span><button type="button" class="dev-section-save" data-dev-save="tip">Save</button></div>
         <label class="dev-orientation-label">
             Left <strong id="dev-tip-left-val">20px</strong>
             <input type="range" id="dev-tip-left" min="0" max="200" step="1" value="20">
@@ -1209,7 +1182,7 @@
         <button type="button" id="dev-tip-show" class="dev-secondary-btn">Show tip + avatar</button>
         <button type="button" id="dev-tip-reset" class="dev-secondary-btn">Reset tip placement</button>
 
-        <div class="dev-section-title">Who We Are popup</div>
+        <div class="dev-section-title"><span>Who We Are popup</span><button type="button" class="dev-section-save" data-dev-save="who">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Backdrop blur / dim over 360 while the popup is open</p>
         <label class="dev-orientation-label">
             Backdrop Blur <strong id="dev-who-blur-val">4px</strong>
@@ -1220,7 +1193,7 @@
             <input type="range" id="dev-who-dim" min="0" max="70" step="1" value="36">
         </label>
 
-        <div class="dev-section-title">Product anatomy infographic</div>
+        <div class="dev-section-title"><span>Product anatomy infographic</span><button type="button" class="dev-section-save" data-dev-save="product">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Opacity / transparency of the Product panel background (image stays solid)</p>
         <label class="dev-orientation-label">
             BG Opacity <strong id="dev-product-opacity-val">25%</strong>
@@ -1232,7 +1205,7 @@
         </label>
         <button type="button" id="dev-product-opacity-reset" class="dev-secondary-btn">Reset opacity</button>
 
-        <div class="dev-section-title">Therapeutic card (left image)</div>
+        <div class="dev-section-title"><span>Therapeutic card (left image)</span><button type="button" class="dev-section-save" data-dev-save="card">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Inner glass frost (never fully solid) — 0% = clear 360, 100% = max frost ~55%</p>
         <label class="dev-orientation-label">
             Card BG Opacity <strong id="dev-card-opacity-val">25%</strong>
@@ -1260,7 +1233,7 @@
         <button type="button" id="dev-card-frame-reset" class="dev-secondary-btn">Reset frame color</button>
         <button type="button" id="dev-card-copy-json" class="dev-secondary-btn">Copy card DEV JSON</button>
 
-        <div class="dev-section-title">Therapeutic card 360 background</div>
+        <div class="dev-section-title"><span>Therapeutic card 360 background</span><button type="button" class="dev-section-save" data-dev-save="card360">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Assign any Card 360 Content image/video to a hotspot — applies live when that card is open</p>
         <label class="dev-orientation-label">
             Card hotspot
@@ -1288,7 +1261,8 @@
         <button type="button" id="dev-card-360-preview" class="dev-secondary-btn">Preview selected media</button>
         <button type="button" id="dev-card-360-reset" class="dev-secondary-btn">Reset media map</button>
 
-        <p class="dev-space-hint" style="margin:12px 0 8px;opacity:0.75;">6 pill hotspots + body pins — open Product popup, then place each</p>
+        <div class="dev-section-title"><span>Anatomy hits</span><button type="button" class="dev-section-save" data-dev-save="anatomy">Save</button></div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">6 pill hotspots + body pins — open Product popup, then place each</p>
         <label class="dev-orientation-label">
             Anatomy hit
             <select id="dev-anatomy-hit" class="dev-select">
@@ -1334,7 +1308,7 @@
             <button type="button" id="dev-slide-next" class="dev-secondary-btn">Next →</button>
         </div>
 
-        <div class="dev-section-title">Footprint Map Pins</div>
+        <div class="dev-section-title"><span>Footprint Map Pins</span><button type="button" class="dev-section-save" data-dev-save="footprint">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Click the map or drag a handle. Positions are % of the image and stay stuck when it resizes.</p>
         <label class="dev-orientation-label">
             Pin
@@ -1412,12 +1386,13 @@ tipAvatar: —</pre>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=22.27"></script>
+    <script src="js/courseData.js?v=22.30"></script>
+    <script src="js/devSavedSettings.js?v=1.0"></script>
     <script src="js/level3Data.js?v=1.1"></script>
     <script src="js/assetLoader.js?v=20.63"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
-    <script src="js/viewer.js?v=21.39"></script>
+    <script src="js/viewer.js?v=21.41"></script>
     <script src="js/htmlCornerPin.js?v=1.3"></script>
     <script src="js/whoWeAreStandee.js?v=3.12"></script>
     <script src="js/vmvPosterPanel.js?v=1.12"></script>
@@ -1425,8 +1400,8 @@ tipAvatar: —</pre>
     <script src="js/modal.js?v=15.4"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=44"></script>
-    <script src="js/app.js?v=22.47"></script>
-    <script src="js/level3Flow.js?v=1.16"></script>
+    <script src="js/app.js?v=22.57"></script>
+    <script src="js/level3Flow.js?v=1.20"></script>
 
 </body>
 </html>

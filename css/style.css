@@ -3760,6 +3760,10 @@ body.is-dragging-avatar * {
 }
 
 .dev-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     font-size: 11px;
     font-weight: 800;
     color: #FDE68A;
@@ -3768,6 +3772,35 @@ body.is-dragging-avatar * {
     margin: 12px 0 8px;
     padding-top: 8px;
     border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+.dev-section-title > span {
+    min-width: 0;
+}
+.dev-section-save {
+    flex: 0 0 auto;
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    background: rgba(251, 191, 36, 0.14);
+    color: #FDE68A;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+.dev-section-save:hover {
+    background: rgba(251, 191, 36, 0.24);
+}
+.dev-section-save:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.dev-section-save.is-saved {
+    background: rgba(34, 197, 94, 0.22);
+    border-color: rgba(34, 197, 94, 0.55);
+    color: #86efac;
 }
 
 .dev-orientation-label {
@@ -9753,21 +9786,52 @@ body.is-dev-panel-open .level2-anatomy-pin {
 .hotspot-item.hotspot-hr-pill .hr-pill-links {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
+    align-items: flex-start;
 }
 .hotspot-item.hotspot-hr-pill .hr-pill-links[hidden] {
     display: none !important;
+}
+/* Three option buttons only — 90% size; main HR pill stays full */
+.hotspot-item.hotspot-hr-pill .hr-pill-link {
+    width: 100%;
+    transform: scale(0.9);
+    transform-origin: left center;
+    margin: -2px 0;
+}
+.hotspot-item.hotspot-hr-pill .hr-pill-link:hover,
+.hotspot-item.hotspot-hr-pill .hr-pill-link:focus-visible {
+    transform: translateY(-1px) scale(0.9);
+    box-shadow:
+        0 0 0 1px rgba(94, 231, 255, 0.7),
+        0 10px 30px rgba(0, 40, 80, 0.2),
+        0 0 28px rgba(94, 231, 255, 0.4);
+    outline: none;
 }
 .hotspot-item.hotspot-hr-pill.is-hr-expanded .hr-pill-link {
     animation: level3HrHotspotIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(var(--hr-i, 0) * 70ms);
 }
 @keyframes level3HrHotspotIn {
-    from { opacity: 0; transform: translateY(12px) scale(0.92); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 0; transform: translateY(12px) scale(0.82); }
+    to { opacity: 1; transform: translateY(0) scale(0.9); }
 }
 .hotspot-item.hotspot-hr-pill .hr-pill-link.is-hr-visited {
-    box-shadow: 0 0 0 1px rgba(30, 91, 184, 0.35), 0 4px 16px rgba(0, 30, 60, 0.12);
+    box-shadow:
+        0 0 0 2px #22c55e,
+        0 0 0 5px rgba(34, 197, 94, 0.22),
+        0 4px 16px rgba(0, 30, 60, 0.12);
+    outline: 2px solid #16a34a;
+    outline-offset: 2px;
+}
+.hotspot-item.hotspot-hr-pill .hr-pill-link.is-hr-visited:hover,
+.hotspot-item.hotspot-hr-pill .hr-pill-link.is-hr-visited:focus-visible {
+    box-shadow:
+        0 0 0 2px #22c55e,
+        0 0 0 5px rgba(34, 197, 94, 0.3),
+        0 10px 30px rgba(0, 40, 80, 0.18);
+    outline: 2px solid #16a34a;
+    outline-offset: 2px;
 }
 
 /* ========== Level 3 — HR hub + cinematic panels ========== */
@@ -9938,16 +10002,23 @@ body.is-dev-panel-open .level2-anatomy-pin {
 }
 .level3-hr-hub.is-expanded.is-links-in .level3-hr-link {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translateX(0) scale(0.9);
+    transform-origin: left center;
 }
 .level3-hr-link:hover,
 .level3-hr-link:focus-visible {
-    transform: translateY(-1px) translateX(0) scale(1);
+    transform: translateY(-1px) translateX(0) scale(0.9);
+    transform-origin: left center;
     box-shadow: 0 0 0 1px rgba(94, 231, 255, 0.55), 0 8px 20px rgba(0, 40, 80, 0.16);
     outline: none;
 }
 .level3-hr-link.is-visited {
-    box-shadow: 0 0 0 1px rgba(30, 91, 184, 0.35), 0 4px 16px rgba(0, 30, 60, 0.12);
+    box-shadow:
+        0 0 0 2px #22c55e,
+        0 0 0 5px rgba(34, 197, 94, 0.22),
+        0 4px 16px rgba(0, 30, 60, 0.12);
+    outline: 2px solid #16a34a;
+    outline-offset: 2px;
 }
 .level3-hr-link-icon {
     width: 34px;
@@ -10732,7 +10803,10 @@ body.is-dev-panel-open .level2-anatomy-pin {
     align-items: center;
     justify-content: flex-end;
 }
-.level3-ns-dots span {
+.level3-ns-dots span,
+.level3-ns-dot {
+    appearance: none;
+    border: 0;
     min-width: 28px;
     height: 28px;
     padding: 0 8px;
@@ -10742,11 +10816,19 @@ body.is-dev-panel-open .level2-anatomy-pin {
     justify-content: center;
     background: rgba(13, 44, 90, 0.1);
     color: #5a6b80;
+    font: inherit;
     font-size: 12px;
     font-weight: 800;
     line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
-.level3-ns-dots span.is-active {
+.level3-ns-dot:hover {
+    background: rgba(0, 114, 206, 0.18);
+    color: #0072ce;
+}
+.level3-ns-dots span.is-active,
+.level3-ns-dot.is-active {
     background: #0072ce;
     color: #fff;
     box-shadow: 0 4px 12px rgba(0, 114, 206, 0.28);
@@ -10758,15 +10840,20 @@ body.is-dev-panel-open .level2-anatomy-pin {
     justify-content: flex-end;
     gap: 8px;
     color: #0072ce;
+    font: inherit;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     opacity: 0.92;
     transition: opacity 0.25s ease;
-    pointer-events: none;
+    cursor: pointer;
     user-select: none;
     text-align: right;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
 }
 .level3-ns-scroll-hint[hidden],
 .level3-ns-scroll-hint.is-hidden {

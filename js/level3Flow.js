@@ -87,11 +87,30 @@
             bindClose('level3-growing-close', this.closeLevel3GrowingPopup);
             bindClose('level3-peopletech-close', this.closeLevel3PeopleTechPopup);
             const nsDone = document.getElementById('level3-next-steps-done');
-            if (nsDone) nsDone.addEventListener('click', () => this.closeLevel3NextStepsPopup());
+            if (nsDone) nsDone.addEventListener('click', () => this.finishLevel3NextStepsToStart());
             const nsPrev = document.getElementById('level3-next-steps-prev');
             const nsNext = document.getElementById('level3-next-steps-next');
             if (nsPrev) nsPrev.addEventListener('click', () => this.setLevel3NextStepsSlide((this.level3NsSlide || 0) - 1));
             if (nsNext) nsNext.addEventListener('click', () => this.setLevel3NextStepsSlide((this.level3NsSlide || 0) + 1));
+            const nsDots = document.querySelector('#level3-next-steps-overlay .level3-ns-dots');
+            if (nsDots && !nsDots._nsDotsBound) {
+                nsDots._nsDotsBound = true;
+                nsDots.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-ns-goto]');
+                    if (!btn) return;
+                    const idx = Number(btn.getAttribute('data-ns-goto'));
+                    if (Number.isFinite(idx)) this.setLevel3NextStepsSlide(idx);
+                });
+            }
+            const nsHint = document.getElementById('level3-ns-scroll-hint');
+            if (nsHint && !nsHint._nsHintBound) {
+                nsHint._nsHintBound = true;
+                nsHint.addEventListener('click', () => {
+                    const slides = document.querySelectorAll('#level3-next-steps-overlay .level3-ns-slide');
+                    const next = Math.min(slides.length - 1, (this.level3NsSlide || 0) + 1);
+                    this.setLevel3NextStepsSlide(next);
+                });
+            }
             const nsSlider = document.getElementById('level3-ns-slider');
             if (nsSlider && !nsSlider._nsScrollBound) {
                 nsSlider._nsScrollBound = true;
@@ -180,11 +199,23 @@
                 hub.hidden = true;
                 hub.classList.remove('is-visible', 'is-expanded', 'is-links-in');
             }
-            this._refreshLevel3Hotspots();
+            /* Clicking HR unlocks the Follow the arrow (next) */
+            if (expanded) this.unlockLevel3HrNextArrow();
+            else this._refreshLevel3Hotspots();
         };
 
         proto.toggleLevel3HrHubExpanded = function toggleLevel3HrHubExpanded() {
             this.setLevel3HrHubExpanded(!this.level3HrHubExpanded);
+        };
+
+        /** Show Follow the arrow on HR step after the user engages HR Services. */
+        proto.unlockLevel3HrNextArrow = function unlockLevel3HrNextArrow() {
+            this.level3HrDone = true;
+            this.level3HrHubExpanded = true;
+            this._refreshLevel3Hotspots();
+            if (this.devPanelOpen && typeof this.refreshDevHotspotList === 'function') {
+                this.refreshDevHotspotList();
+            }
         };
 
         proto.syncLevel3HrHub = function syncLevel3HrHub() {
@@ -210,16 +241,9 @@
 
         proto.markLevel3HrVisited = function markLevel3HrVisited(key) {
             this.level3HrVisited.add(key);
-            if (this.level3HrVisited.has('onboarding')
-                && this.level3HrVisited.has('growing')
-                && this.level3HrVisited.has('peopletech')) {
-                this.level3HrDone = true;
-            }
+            /* Any HR option click also enables the next arrow */
+            this.unlockLevel3HrNextArrow();
             this.syncLevel3HrHub();
-            if (this.level3HrDone && this.currentSceneId === 'level3' && this.hotspots) {
-                const scene = window.COURSE_DATA.scenes.level3;
-                if (scene) this.hotspots.setHotspots(this._buildHotspotList(scene));
-            }
         };
 
         proto.closeLevel3HrContentPopups = function closeLevel3HrContentPopups(opts = {}) {
@@ -277,6 +301,8 @@
             if (this.hotspots) this.hotspots.setHotspots([]);
             this.renderLevel3LeadershipGrid();
             this.showLevel3LeadershipGrid();
+            /* Visiting the Leadership Team unlocks the Follow the arrow */
+            this.level3LeadershipDone = true;
             openCinematic('level3-leadership-overlay', 'level3-leadership-cinematic');
             // Sync after open so body.is-level3-popup-open hides the HR hub
             this.syncLevel3HrHub();
@@ -284,6 +310,15 @@
 
         proto.closeLevel3LeadershipPopup = function closeLevel3LeadershipPopup(opts = {}) {
             closeCinematic('level3-leadership-overlay', this, opts.restoreScene !== false);
+            /* Reveal Follow the arrow on step 3 once the team has been visited */
+            if (opts.restoreScene !== false
+                && this.currentSceneId === 'level3'
+                && this.level3Step === 3
+                && this.level3LeadershipDone
+                && this.hotspots
+                && window.COURSE_DATA?.scenes?.level3) {
+                this.hotspots.setHotspots(this._buildHotspotList(window.COURSE_DATA.scenes.level3));
+            }
         };
 
         proto.openLevel3LeaderDetail = function openLevel3LeaderDetail(leaderId) {
@@ -297,9 +332,7 @@
 
             if (!leader.vacant) {
                 this.level3LeadersVisited.add(leader.id);
-                if (this.level3LeadersVisited.size >= 3) {
-                    this.level3LeadershipDone = true;
-                }
+                this.level3LeadershipDone = true;
             }
 
             detail.hidden = false;
@@ -474,8 +507,12 @@
             const slider = document.getElementById('level3-ns-slider');
             if (slider) slider.setAttribute('data-ns-slide', String(i));
             slides.forEach((slide, idx) => slide.classList.toggle('is-active', idx === i));
-            const dots = document.querySelectorAll('#level3-next-steps-overlay .level3-ns-dots span');
-            dots.forEach((dot, idx) => dot.classList.toggle('is-active', idx === i));
+            const dots = document.querySelectorAll('#level3-next-steps-overlay .level3-ns-dots .level3-ns-dot, #level3-next-steps-overlay .level3-ns-dots span');
+            dots.forEach((dot, idx) => {
+                const active = idx === i;
+                dot.classList.toggle('is-active', active);
+                if (dot.setAttribute) dot.setAttribute('aria-current', active ? 'true' : 'false');
+            });
             const prev = document.getElementById('level3-next-steps-prev');
             const next = document.getElementById('level3-next-steps-next');
             if (prev) prev.hidden = i === 0;
@@ -485,6 +522,7 @@
                 const onLast = i >= slides.length - 1;
                 hint.hidden = onLast;
                 hint.classList.toggle('is-hidden', onLast);
+                hint.disabled = onLast;
             }
         };
 
@@ -541,6 +579,25 @@
         proto.closeLevel3NextStepsPopup = function closeLevel3NextStepsPopup(opts = {}) {
             document.body.classList.remove('is-level3-next-steps-open');
             closeCinematic('level3-next-steps-overlay', this, opts.restoreScene !== false);
+        };
+
+        /** END — close Next Steps and return the experience to the start. */
+        proto.finishLevel3NextStepsToStart = function finishLevel3NextStepsToStart() {
+            this.closeLevel3NextStepsPopup({ restoreScene: false });
+            /* Reset Level 3 progress so a fresh run can replay the tour */
+            this.level3Step = 1;
+            this.level3LeadersVisited = new Set();
+            this.level3LeadershipDone = false;
+            this.level3HrVisited = new Set();
+            this.level3HrDone = false;
+            this.level3HrHubExpanded = false;
+            this.level3NsSlide = 0;
+            document.body.classList.remove('is-level3-popup-open', 'is-level3-next-steps-open');
+            if (typeof this.jumpToFlowStep === 'function') {
+                this.jumpToFlowStep('approach');
+            } else if (typeof this.loadScene === 'function') {
+                this.loadScene('approach');
+            }
         };
     }
 

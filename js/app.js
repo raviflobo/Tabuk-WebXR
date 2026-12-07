@@ -114,6 +114,9 @@ class WebXRApp {
     init() {
         console.log("%c[Tabuk WebXR Induction] Initializing...", "color:#0072CE; font-weight:bold; font-size:14px;");
 
+        // Apply last DEV Save snapshot into COURSE_DATA before scenes mount
+        this.applyDevSavedSettings();
+
         // 1. Initialize SCORM (off while SCORM_ENABLED is false in scorm.js)
         if (window.SCORM_ENABLED && window.scorm) {
             window.scorm.init();
@@ -1131,6 +1134,750 @@ class WebXRApp {
         this.bindTherapeuticCardCopyDev();
         this.bindTherapeuticCard360MediaDev();
         this.bindProductAnatomyHits();
+        this.bindDevSaveToFiles();
+    }
+
+    /** DEV: wire per-section Save + Save all → local save server */
+    bindDevSaveToFiles() {
+        const buttons = document.querySelectorAll('[data-dev-save]');
+        buttons.forEach((btn) => {
+            if (btn.dataset.bound === '1') return;
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', () => {
+                const section = btn.getAttribute('data-dev-save') || 'all';
+                this.saveDevSettingsToFiles(section, btn).catch((err) => {
+                    console.warn('[DEV Save]', err);
+                    this._setDevSaveStatus(`Save failed: ${err && err.message ? err.message : err}`, true);
+                });
+            });
+        });
+        const captureBtn = document.getElementById('dev-capture-nav-thumb');
+        if (captureBtn && captureBtn.dataset.bound !== '1') {
+            captureBtn.dataset.bound = '1';
+            captureBtn.addEventListener('click', () => {
+                this.captureCurrentNavThumb().catch((err) => {
+                    console.warn('[DEV Capture]', err);
+                    this._setDevSaveStatus(`Capture failed: ${err && err.message ? err.message : err}`, true);
+                });
+            });
+        }
+        const captureL3 = document.getElementById('dev-capture-level3-thumbs');
+        if (captureL3 && captureL3.dataset.bound !== '1') {
+            captureL3.dataset.bound = '1';
+            captureL3.addEventListener('click', () => {
+                this.captureLevel3NavThumbs().catch((err) => {
+                    console.warn('[DEV Capture L3]', err);
+                    this._setDevSaveStatus(`Level 3 capture failed: ${err && err.message ? err.message : err}`, true);
+                });
+            });
+        }
+        this._pingDevSaveServer().then((ok) => {
+            if (ok) this._setDevSaveStatus('Save server ready on :8787 — Save / Capture nav thumbs available.');
+        }).catch(() => { /* ignore */ });
+    }
+
+    /** Snapshot the live WebGL view as a 720×405 JPEG data URL. */
+    captureViewerThumbDataUrl() {
+        if (!this.viewer || !this.viewer.renderer) {
+            throw new Error('Viewer not ready');
+        }
+        this.viewer.renderer.render(this.viewer.scene, this.viewer.camera);
+        const src = this.viewer.renderer.domElement;
+        const outW = 720;
+        const outH = 405;
+        const out = document.createElement('canvas');
+        out.width = outW;
+        out.height = outH;
+        const ctx = out.getContext('2d');
+        const sw = src.width;
+        const sh = src.height;
+        const target = outW / outH;
+        const ratio = sw / sh;
+        let sx = 0;
+        let sy = 0;
+        let cw = sw;
+        let ch = sh;
+        if (ratio > target) {
+            cw = sh * target;
+            sx = (sw - cw) / 2;
+        } else {
+            ch = sw / target;
+            sy = (sh - ch) / 2;
+        }
+        ctx.drawImage(src, sx, sy, cw, ch, 0, 0, outW, outH);
+        return out.toDataURL('image/jpeg', 0.78);
+    }
+
+    _navThumbFilenameForCurrent() {
+        if (this.currentSceneId === 'level3') {
+            const step = typeof this.level3Step === 'number' ? this.level3Step : 1;
+            if (step === 1) return 'level3_step1.jpg';
+            return `level3_step${step}.jpg`;
+        }
+        if (this.currentSceneId === 'reception' && this.receptionLevel2Active) {
+            const step = typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0;
+            if (step >= 18 && step <= 25) return `level2_screen${step}.jpg`;
+        }
+        const id = this.currentSceneId || 'scene';
+        return `${id}.jpg`;
+    }
+
+    /**
+     * Snap the live viewer to COURSE_DATA orientation for the current scene/step
+     * (not the drifted camera). Used before nav-thumb capture.
+     */
+    _snapViewerToSavedSceneOrientation() {
+        if (!this.viewer) return null;
+        const sceneId = this.currentSceneId;
+
+        if (sceneId === 'level3' && typeof this._level3MediaForStep === 'function') {
+            const l3 = this._level3MediaForStep(this.level3Step || 1);
+            if (l3) {
+                if (typeof this.viewer.setSphereRotationY === 'function') {
+                    this.viewer.setSphereRotationY(l3.sphereYaw);
+                }
+                if (typeof this.viewer.setLookAt === 'function') {
+                    this.viewer.setLookAt(l3.lookPitch, l3.lookYaw);
+                }
+                this.syncDevOrientationPanel();
+                return l3;
+            }
+        }
+
+        if (sceneId === 'approach' || sceneId === 'welcome') {
+            this._syncIntroSceneOrientation(sceneId);
+            return this._readLiveOrientation();
+        }
+
+        if (sceneId === 'reception') {
+            const gates = this._receptionGatesSnapshot();
+            const resolved = this._resolveReceptionFlowMedia(gates);
+            if (resolved) {
+                this._applyReceptionFlowOrientation(
+                    resolved.sphereYaw,
+                    resolved.lookPitch,
+                    resolved.lookYaw
+                );
+                return resolved;
+            }
+        }
+
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes
+            ? window.COURSE_DATA.scenes[sceneId]
+            : null;
+        if (scene && typeof this._sceneOrientation === 'function') {
+            const o = this._sceneOrientation(scene);
+            if (typeof this.viewer.setSphereRotationY === 'function') {
+                this.viewer.setSphereRotationY(o.sphereYaw);
+            }
+            if (typeof this.viewer.setLookAt === 'function') {
+                this.viewer.setLookAt(o.pitch, o.yaw);
+            }
+            this.syncDevOrientationPanel();
+            return { lookPitch: o.pitch, lookYaw: o.yaw, sphereYaw: o.sphereYaw };
+        }
+        return null;
+    }
+
+    async captureCurrentNavThumb(filename) {
+        const name = filename || this._navThumbFilenameForCurrent();
+        this._setDevSaveStatus(`Capturing ${name}…`);
+        const orient = this._snapViewerToSavedSceneOrientation();
+        // Let setLookAt settle into the render loop before reading pixels
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const dataUrl = this.captureViewerThumbDataUrl();
+        const res = await fetch('http://127.0.0.1:8787/dev/save-thumb', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: name, dataUrl })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+            throw new Error((data && data.error) || `HTTP ${res.status}`);
+        }
+        const look = orient
+            ? ` · look ${orient.lookPitch ?? orient.pitch ?? '?'}° / ${orient.lookYaw ?? orient.yaw ?? '?'}°`
+            : '';
+        this._setDevSaveStatus(`Captured → ${data.wrote} (${data.bytes} bytes)${look}`);
+        this.playTone(700, 'sine', 0.08);
+        return { ...data, orient };
+    }
+
+    async captureNavThumbsForSteps(stepIds) {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const results = [];
+        for (const stepId of stepIds) {
+            if (typeof this.jumpToFlowStep === 'function') {
+                this.jumpToFlowStep(stepId);
+            }
+            await wait(1200);
+            this._snapViewerToSavedSceneOrientation();
+            await wait(150);
+            const file = this._navThumbFilenameForCurrent();
+            // Prefer explicit filenames for known Level 1 cards
+            const named = {
+                reception_guides: 'reception_guides.jpg',
+                reception_guides_corridor: 'reception_guides_corridor.jpg',
+                reception_return_back: 'reception_return_back.jpg',
+                reception_entrance_right: 'reception_entrance_right.jpg',
+                reception_level2: 'reception_level2.jpg'
+            }[stepId] || file;
+            results.push(await this.captureCurrentNavThumb(named));
+            await wait(200);
+        }
+        return results;
+    }
+
+    async captureLevel3NavThumbs() {
+        const map = [
+            { step: 1, file: 'level3_step1.jpg', also: 'level3_lobby.jpg' },
+            { step: 2, file: 'level3_step2.jpg' },
+            { step: 3, file: 'level3_step3.jpg' },
+            { step: 4, file: 'level3_step4.jpg' },
+            { step: 5, file: 'level3_step5.jpg' },
+            { step: 6, file: 'level3_step6.jpg' }
+        ];
+        this._setDevSaveStatus('Capturing Level 3 thumbs from saved scene orientation…');
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        for (const item of map) {
+            const slideId = item.step === 1 ? 'level3_lobby' : `level3_step${item.step}`;
+            if (typeof this.jumpToFlowStep === 'function') {
+                this.jumpToFlowStep(slideId);
+            }
+            await wait(1200);
+            this._snapViewerToSavedSceneOrientation();
+            await wait(150);
+            await this.captureCurrentNavThumb(item.file);
+            if (item.also) await this.captureCurrentNavThumb(item.also);
+            await wait(200);
+        }
+        this._setDevSaveStatus('Level 3 nav thumbs captured from scene orientation.');
+        // bump cache on nav cards
+        document.querySelectorAll('.scene-nav-item[data-nav-level="3"]').forEach((btn) => {
+            const style = btn.getAttribute('style') || '';
+            btn.setAttribute('style', style.replace(/(\.jpg)(\?v=\d+)?/g, `$1?v=${Date.now()}`));
+        });
+    }
+
+    _setDevSaveStatus(msg, isError) {
+        const el = document.getElementById('dev-save-status');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.color = isError ? '#f87171' : '';
+        el.style.opacity = '0.95';
+    }
+
+    async _pingDevSaveServer() {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 600) : null;
+        try {
+            const res = await fetch('http://127.0.0.1:8787/health', {
+                method: 'GET',
+                signal: ctrl ? ctrl.signal : undefined
+            });
+            return !!(res && res.ok);
+        } catch (_) {
+            return false;
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
+
+    _roundDevNum(n, places = 2) {
+        const x = Number(n);
+        if (!Number.isFinite(x)) return 0;
+        const m = 10 ** places;
+        return Math.round(x * m) / m;
+    }
+
+    /** Live 360 orientation from DEV sliders (preferred) or viewer. */
+    _readLiveOrientation() {
+        const sphereEl = document.getElementById('dev-sphere-yaw');
+        const pitchEl = document.getElementById('dev-cam-pitch');
+        const yawEl = document.getElementById('dev-cam-yaw');
+        const fromSlider = (el, fallback) => {
+            if (!el) return fallback;
+            const n = Number(el.value);
+            return Number.isFinite(n) ? n : fallback;
+        };
+        const sphereYaw = fromSlider(
+            sphereEl,
+            this.viewer && typeof this.viewer.sphereRotationY === 'number'
+                ? this.viewer.sphereRotationY : 0
+        );
+        const pitch = fromSlider(
+            pitchEl,
+            this.viewer && typeof this.viewer.targetPitch === 'number'
+                ? this.viewer.targetPitch : 0
+        );
+        let yaw = fromSlider(
+            yawEl,
+            this.viewer && typeof this.viewer.targetYaw === 'number'
+                ? this.viewer.targetYaw : 0
+        );
+        yaw = ((yaw % 360) + 360) % 360;
+        return {
+            sphereYaw: this._roundDevNum(sphereYaw, 1),
+            lookPitch: this._roundDevNum(pitch, 1),
+            lookYaw: this._roundDevNum(yaw, 1)
+        };
+    }
+
+    /**
+     * Where 360 orientation should persist for the CURRENT view:
+     * - Level 3 step 1 / normal scenes → scene root initialPitch/Yaw + sphereYaw
+     * - Level 3 step ≥2 → portal with arriveLevel3Step === step (lookPitch/Yaw + sphereYaw)
+     * - Reception flow beats (entrance / return / guides / lift / Level 2) → their portal
+     *   Never write 26/27 look into reception scene root (that owns card 04 defaults).
+     */
+    _orientationSaveTarget() {
+        const sceneId = this.currentSceneId || 'reception';
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes
+            ? window.COURSE_DATA.scenes[sceneId]
+            : null;
+        if (!scene) return { kind: 'scene', sceneId, scene: null, hotspot: null, step: 0 };
+        const find = (id) => (scene.hotspots || []).find((h) => h.id === id) || null;
+
+        if (sceneId === 'level3') {
+            const step = typeof this.level3Step === 'number' ? this.level3Step : 1;
+            if (step > 1) {
+                const hotspot = (scene.hotspots || []).find((h) => h.arriveLevel3Step === step) || null;
+                return { kind: 'portal', sceneId, scene, hotspot, step };
+            }
+            return { kind: 'scene', sceneId, scene, hotspot: null, step };
+        }
+
+        if (sceneId === 'reception') {
+            if (this.receptionLevel2Active) {
+                const step = typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0;
+                if (step > 0) {
+                    const hotspot = (scene.hotspots || []).find((h) => h.arriveLevel2Step === step) || null;
+                    if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step };
+                }
+                // Screen 27 — 57_D kiosk look lives on revealPitch/Yaw (+ sphereYaw)
+                const kiosk = find('level2_kiosk');
+                if (kiosk) return { kind: 'reveal', sceneId, scene, hotspot: kiosk, step: 0 };
+            }
+            if (this.receptionEntranceRightArrived) {
+                const hotspot = find('follow_to_reception_right');
+                if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step: 26 };
+            }
+            if (this.receptionReturnFromVmv) {
+                const hotspot = find('follow_arrow_level2');
+                if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step: 25 };
+            }
+            if (this.receptionLiftAreaArrived && !this.receptionLevel2Active) {
+                const hotspot = find('near_lift_for_vmv') || find('discover_what_guides');
+                if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step: 15 };
+            }
+            if (this.receptionGuidesCorridorArrived && !this.receptionLiftAreaArrived) {
+                const hotspot = find('discover_what_guides');
+                if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step: 14 };
+            }
+        }
+
+        return { kind: 'scene', sceneId, scene, hotspot: null, step: 0 };
+    }
+
+    /** Write live orientation into COURSE_DATA for the current scene/step. */
+    _persistLiveOrientationToCourseData() {
+        const orient = this._readLiveOrientation();
+        const target = this._orientationSaveTarget();
+        if (!target.scene) return { ...orient, target };
+
+        if ((target.kind === 'portal' || target.kind === 'reveal') && target.hotspot) {
+            if (target.kind === 'reveal') {
+                target.hotspot.revealPitch = orient.lookPitch;
+                target.hotspot.revealYaw = orient.lookYaw;
+                target.hotspot.sphereYaw = orient.sphereYaw;
+            } else {
+                target.hotspot.lookPitch = orient.lookPitch;
+                target.hotspot.lookYaw = orient.lookYaw;
+                target.hotspot.sphereYaw = orient.sphereYaw;
+            }
+            const live = this.hotspots ? this.hotspots.getHotspotById(target.hotspot.id) : null;
+            if (live) {
+                if (target.kind === 'reveal') {
+                    live.revealPitch = orient.lookPitch;
+                    live.revealYaw = orient.lookYaw;
+                } else {
+                    live.lookPitch = orient.lookPitch;
+                    live.lookYaw = orient.lookYaw;
+                }
+                live.sphereYaw = orient.sphereYaw;
+            }
+        } else {
+            target.scene.initialPitch = orient.lookPitch;
+            target.scene.initialYaw = orient.lookYaw;
+            target.scene.sphereYaw = orient.sphereYaw;
+        }
+        return { ...orient, target };
+    }
+
+    collectDevSavePayload() {
+        const sceneId = this.currentSceneId || 'reception';
+        const liveScene = window.COURSE_DATA && window.COURSE_DATA.scenes
+            ? window.COURSE_DATA.scenes[sceneId]
+            : null;
+
+        // Persist 360 orientation into the CURRENT scene/step target before snapshot
+        const orientWrite = this._persistLiveOrientationToCourseData();
+
+        const hotspots = (liveScene && Array.isArray(liveScene.hotspots))
+            ? liveScene.hotspots.map((h) => {
+                const live = this.hotspots ? this.hotspots.getHotspotById(h.id) : null;
+                const src = live || h;
+                const out = { id: h.id, type: h.type };
+                [
+                    'pitch', 'yaw', 'radius', 'worldHeight', 'worldWidth',
+                    'worldRot', 'worldRotX', 'worldRotZ', 'modelScale',
+                    'offsetX', 'offsetY', 'labelOffsetY', 'labelOffsetX',
+                    'playOffsetY', 'promptWidth', 'promptOffsetX', 'promptOffsetY',
+                    'arrowScale', 'arrowYaw', 'arrowCount', 'arrowCurve', 'arrowSpacing',
+                    'rot', 'lookPitch', 'lookYaw', 'sphereYaw', 'revealPitch', 'revealYaw'
+                ].forEach((key) => {
+                    if (typeof src[key] === 'number') out[key] = this._roundDevNum(src[key], 3);
+                });
+                return out;
+            })
+            : [];
+
+        const blurEl = document.getElementById('dev-who-blur');
+        const dimEl = document.getElementById('dev-who-dim');
+        const anatomyOrder = ['cns', 'cardiovascular', 'musculoskeletal', 'infectious', 'respiratory', 'gi'];
+        const anatomyHits = {};
+        anatomyOrder.forEach((id) => {
+            const hotspot = document.querySelector(`.level2-anatomy-hotspot[data-anatomy="${id}"]`);
+            if (!hotspot) return;
+            const num = (prop, fallback) => {
+                const n = parseFloat(String(hotspot.style.getPropertyValue(prop) || '').replace('%', ''));
+                return Number.isFinite(n) ? this._roundDevNum(n, 1) : fallback;
+            };
+            anatomyHits[id] = {
+                left: num('--ax', 0),
+                top: num('--ay', 0),
+                height: num('--ah', 9),
+                pinLeft: num('--px', 50),
+                pinTop: num('--py', 50)
+            };
+        });
+
+        const orientationTarget = orientWrite.target || this._orientationSaveTarget();
+        const sceneOrientation = {
+            initialPitch: liveScene && typeof liveScene.initialPitch === 'number'
+                ? liveScene.initialPitch : orientWrite.lookPitch,
+            initialYaw: liveScene && typeof liveScene.initialYaw === 'number'
+                ? liveScene.initialYaw : orientWrite.lookYaw,
+            sphereYaw: liveScene && typeof liveScene.sphereYaw === 'number'
+                ? liveScene.sphereYaw : orientWrite.sphereYaw
+        };
+
+        // Ensure portal / reveal look fields are present in hotspot snapshot for file patch
+        if ((orientationTarget.kind === 'portal' || orientationTarget.kind === 'reveal')
+            && orientationTarget.hotspot) {
+            const hid = orientationTarget.hotspot.id;
+            const row = hotspots.find((h) => h.id === hid);
+            const patch = orientationTarget.kind === 'reveal'
+                ? {
+                    revealPitch: orientWrite.lookPitch,
+                    revealYaw: orientWrite.lookYaw,
+                    sphereYaw: orientWrite.sphereYaw
+                }
+                : {
+                    lookPitch: orientWrite.lookPitch,
+                    lookYaw: orientWrite.lookYaw,
+                    sphereYaw: orientWrite.sphereYaw
+                };
+            if (row) Object.assign(row, patch);
+            else hotspots.push({ id: hid, ...patch });
+        }
+
+        return {
+            savedAt: new Date().toISOString(),
+            section: 'all',
+            sceneId,
+            level3Step: sceneId === 'level3'
+                ? (typeof this.level3Step === 'number' ? this.level3Step : 1)
+                : undefined,
+            level2Step: sceneId === 'reception' && this.receptionLevel2Active
+                ? (typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0)
+                : undefined,
+            orientationTarget: {
+                kind: orientationTarget.kind,
+                hotspotId: orientationTarget.hotspot ? orientationTarget.hotspot.id : null,
+                step: orientationTarget.step || 0
+            },
+            scene: {
+                ...sceneOrientation,
+                hotspots,
+                screenOverlays: liveScene && Array.isArray(liveScene.screenOverlays)
+                    ? JSON.parse(JSON.stringify(liveScene.screenOverlays))
+                    : []
+            },
+            tipPlacement: { ...(this.tipPlacement || {}) },
+            whoBackdrop: {
+                blur: blurEl ? Number(blurEl.value) : 4,
+                dim: dimEl ? Number(dimEl.value) : 36
+            },
+            productAnatomyOpacity: typeof this._productAnatomyOpacity === 'number'
+                ? this._productAnatomyOpacity : 25,
+            therapeuticCard: {
+                bgOpacity: typeof this._therapeuticCardBgOpacity === 'number'
+                    ? this._therapeuticCardBgOpacity : 25,
+                blurPx: typeof this._therapeuticCardBlur === 'number'
+                    ? this._therapeuticCardBlur : 3,
+                glassColor: this._therapeuticCardGlassColor || '#0c284e',
+                frameColor: this._therapeuticCardFrameColor || '#a39e9e'
+            },
+            therapeuticMediaMap: typeof this._ensureTherapeuticMediaMap === 'function'
+                ? { ...this._ensureTherapeuticMediaMap() }
+                : {},
+            footprintPins: this.footprintPins
+                ? JSON.parse(JSON.stringify(this.footprintPins))
+                : null,
+            anatomyHits
+        };
+    }
+
+    /** Slice full snapshot down to one DEV section for partial file writes. */
+    sliceDevSavePayload(section) {
+        const full = this.collectDevSavePayload();
+        const key = section || 'all';
+        if (key === 'all') return full;
+
+        const pickHotspotKeys = (keys) => (full.scene.hotspots || []).map((h) => {
+            const out = { id: h.id };
+            if (h.type) out.type = h.type;
+            keys.forEach((k) => {
+                if (typeof h[k] === 'number') out[k] = h[k];
+            });
+            return out;
+        });
+
+        const base = {
+            savedAt: full.savedAt,
+            section: key,
+            sceneId: full.sceneId
+        };
+
+        switch (key) {
+            case 'orientation': {
+                const target = full.orientationTarget || { kind: 'scene' };
+                if ((target.kind === 'portal' || target.kind === 'reveal') && target.hotspotId) {
+                    const portal = (full.scene.hotspots || []).find((h) => h.id === target.hotspotId);
+                    const hotspotRow = portal
+                        ? (target.kind === 'reveal'
+                            ? {
+                                id: portal.id,
+                                revealPitch: portal.revealPitch,
+                                revealYaw: portal.revealYaw,
+                                sphereYaw: portal.sphereYaw
+                            }
+                            : {
+                                id: portal.id,
+                                lookPitch: portal.lookPitch,
+                                lookYaw: portal.lookYaw,
+                                sphereYaw: portal.sphereYaw
+                            })
+                        : null;
+                    return {
+                        ...base,
+                        level3Step: full.level3Step,
+                        level2Step: full.level2Step,
+                        orientationTarget: target,
+                        scene: { hotspots: hotspotRow ? [hotspotRow] : [] }
+                    };
+                }
+                return {
+                    ...base,
+                    level3Step: full.level3Step,
+                    level2Step: full.level2Step,
+                    orientationTarget: target,
+                    scene: {
+                        initialPitch: full.scene.initialPitch,
+                        initialYaw: full.scene.initialYaw,
+                        sphereYaw: full.scene.sphereYaw,
+                        hotspots: []
+                    }
+                };
+            }
+            case 'hotspot':
+                return {
+                    ...base,
+                    scene: { hotspots: pickHotspotKeys(['pitch', 'yaw']) }
+                };
+            case 'arrow':
+                return {
+                    ...base,
+                    scene: {
+                        hotspots: pickHotspotKeys([
+                            'promptOffsetX', 'promptOffsetY', 'arrowScale', 'arrowYaw',
+                            'arrowCount', 'arrowCurve', 'arrowSpacing'
+                        ])
+                    }
+                };
+            case 'kiosk':
+                return {
+                    ...base,
+                    scene: { hotspots: pickHotspotKeys(['promptOffsetX', 'promptOffsetY']) }
+                };
+            case 'play':
+                return {
+                    ...base,
+                    scene: {
+                        hotspots: pickHotspotKeys([
+                            'playOffsetY', 'promptWidth', 'labelOffsetY', 'labelOffsetX'
+                        ])
+                    }
+                };
+            case 'model':
+                return {
+                    ...base,
+                    scene: {
+                        hotspots: pickHotspotKeys([
+                            'pitch', 'yaw', 'radius', 'worldHeight', 'worldWidth',
+                            'worldRot', 'worldRotX', 'worldRotZ', 'modelScale',
+                            'offsetX', 'offsetY'
+                        ])
+                    }
+                };
+            case 'frame':
+                return {
+                    ...base,
+                    scene: {
+                        hotspots: pickHotspotKeys([
+                            'pitch', 'yaw', 'worldRot', 'worldRotX', 'worldRotZ',
+                            'lookPitch', 'lookYaw', 'sphereYaw'
+                        ])
+                    }
+                };
+            case 'nametag':
+                return {
+                    ...base,
+                    scene: { hotspots: pickHotspotKeys(['pitch', 'yaw', 'rot']) }
+                };
+            case 'screen':
+                return {
+                    ...base,
+                    scene: { screenOverlays: full.scene.screenOverlays || [] }
+                };
+            case 'tip':
+                return { ...base, tipPlacement: full.tipPlacement };
+            case 'who':
+                return { ...base, whoBackdrop: full.whoBackdrop };
+            case 'product':
+                return { ...base, productAnatomyOpacity: full.productAnatomyOpacity };
+            case 'card':
+                return { ...base, therapeuticCard: full.therapeuticCard };
+            case 'card360':
+                return { ...base, therapeuticMediaMap: full.therapeuticMediaMap };
+            case 'anatomy':
+                return { ...base, anatomyHits: full.anatomyHits };
+            case 'footprint':
+                return { ...base, footprintPins: full.footprintPins };
+            default:
+                return full;
+        }
+    }
+
+    async saveDevSettingsToFiles(section = 'all', btnEl = null) {
+        const btn = btnEl || document.querySelector(`[data-dev-save="${section}"]`)
+            || document.getElementById('dev-save-to-files');
+        const payload = this.sliceDevSavePayload(section);
+        const label = section === 'all' ? 'all settings' : section;
+        this._setDevSaveStatus(`Saving ${label} (${payload.sceneId})…`);
+        if (btn) btn.disabled = true;
+        try {
+            const res = await fetch('http://127.0.0.1:8787/dev/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) {
+                throw new Error((data && data.error) || `HTTP ${res.status}`);
+            }
+            if (data.merged) window.TABUK_DEV_SAVED = data.merged;
+            else window.TABUK_DEV_SAVED = payload;
+            const courseNote = data.courseData && data.courseData.patched
+                ? ` · courseData patched`
+                : '';
+            const ot = payload.orientationTarget;
+            const where = (section === 'orientation' || section === 'all') && ot
+                ? ((ot.kind === 'portal' || ot.kind === 'reveal') && ot.hotspotId
+                    ? ` → ${ot.hotspotId} (${ot.kind}${ot.step ? ` step ${ot.step}` : ''})`
+                    : ` → ${payload.sceneId} scene root`)
+                : '';
+            this._setDevSaveStatus(`Saved ${label}${where} → js/devSavedSettings.js${courseNote}`);
+            this.playTone(640, 'sine', 0.09);
+            if (btn) {
+                const prev = btn.textContent;
+                btn.classList.add('is-saved');
+                btn.textContent = 'Saved';
+                setTimeout(() => {
+                    btn.textContent = prev || (section === 'all' ? 'Save all' : 'Save');
+                    btn.classList.remove('is-saved');
+                }, 1400);
+            }
+            return data;
+        } catch (err) {
+            const msg = (err && err.name === 'TypeError')
+                ? 'Save server not running — start: python3 scripts/dev_save_server.py'
+                : (err && err.message ? err.message : String(err));
+            this._setDevSaveStatus(msg, true);
+            throw err;
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    /** Merge TABUK_DEV_SAVED into COURSE_DATA (+ remember UI prefs for later binds). */
+    applyDevSavedSettings() {
+        const saved = window.TABUK_DEV_SAVED;
+        if (!saved || typeof saved !== 'object') return;
+        const scenes = window.COURSE_DATA && window.COURSE_DATA.scenes;
+        if (scenes && saved.sceneId && saved.scene && scenes[saved.sceneId]) {
+            const target = scenes[saved.sceneId];
+            ['initialPitch', 'initialYaw', 'sphereYaw'].forEach((key) => {
+                if (typeof saved.scene[key] === 'number') target[key] = saved.scene[key];
+            });
+            if (Array.isArray(saved.scene.hotspots) && Array.isArray(target.hotspots)) {
+                saved.scene.hotspots.forEach((patch) => {
+                    const hs = target.hotspots.find((h) => h.id === patch.id);
+                    if (!hs) return;
+                    Object.keys(patch).forEach((key) => {
+                        if (key === 'id' || key === 'type') return;
+                        if (typeof patch[key] === 'number') hs[key] = patch[key];
+                    });
+                });
+            }
+            if (Array.isArray(saved.scene.screenOverlays) && saved.scene.screenOverlays.length) {
+                target.screenOverlays = saved.scene.screenOverlays;
+            }
+        }
+        if (saved.tipPlacement) this.tipPlacement = { ...saved.tipPlacement };
+        if (saved.footprintPins) this.footprintPins = saved.footprintPins;
+        if (saved.whoBackdrop) this._devSavedWhoBackdrop = saved.whoBackdrop;
+        if (typeof saved.productAnatomyOpacity === 'number') {
+            this._productAnatomyOpacity = saved.productAnatomyOpacity;
+        }
+        if (saved.therapeuticCard) {
+            if (typeof saved.therapeuticCard.bgOpacity === 'number') {
+                this._therapeuticCardBgOpacity = saved.therapeuticCard.bgOpacity;
+            }
+            if (typeof saved.therapeuticCard.blurPx === 'number') {
+                this._therapeuticCardBlur = saved.therapeuticCard.blurPx;
+            }
+            if (saved.therapeuticCard.glassColor) {
+                this._therapeuticCardGlassColor = saved.therapeuticCard.glassColor;
+            }
+            if (saved.therapeuticCard.frameColor) {
+                this._therapeuticCardFrameColor = saved.therapeuticCard.frameColor;
+            }
+        }
+        if (saved.therapeuticMediaMap) this._therapeuticMediaMap = { ...saved.therapeuticMediaMap };
+        if (saved.anatomyHits) this._devSavedAnatomyHits = saved.anatomyHits;
+        console.log('%c[DEV Save] Applied js/devSavedSettings.js', 'color:#22c55e');
     }
 
     /** DEV: live-tune Who We Are popup backdrop blur / dim over the 360. */
@@ -1150,6 +1897,15 @@ class WebXRApp {
             if (blurVal) blurVal.textContent = `${blur}px`;
             if (dimVal) dimVal.textContent = `${dimPct}%`;
         };
+
+        if (this._devSavedWhoBackdrop) {
+            if (blurEl && typeof this._devSavedWhoBackdrop.blur === 'number') {
+                blurEl.value = String(this._devSavedWhoBackdrop.blur);
+            }
+            if (dimEl && typeof this._devSavedWhoBackdrop.dim === 'number') {
+                dimEl.value = String(this._devSavedWhoBackdrop.dim);
+            }
+        }
 
         if (blurEl) blurEl.addEventListener('input', apply);
         if (dimEl) dimEl.addEventListener('input', apply);
@@ -2089,6 +2845,19 @@ class WebXRApp {
                 }, 1200);
             });
         }
+        if (this._devSavedAnatomyHits) {
+            Object.keys(this._devSavedAnatomyHits).forEach((id) => {
+                const box = this._devSavedAnatomyHits[id];
+                if (!box) return;
+                applyHit(id, {
+                    left: box.left,
+                    top: box.top,
+                    h: box.height != null ? box.height : box.h,
+                    pinLeft: box.pinLeft,
+                    pinTop: box.pinTop
+                });
+            });
+        }
         this._syncDevAnatomyHitSliders();
         this.layoutAnatomyConnectors();
     }
@@ -2492,10 +3261,12 @@ class WebXRApp {
         } else if (level2) {
             // Level 2 on default reception 57_D
             mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.JPG';
-            sphereYaw = orient.sphereYaw;
             if (kiosk) {
+                sphereYaw = typeof kiosk.sphereYaw === 'number' ? kiosk.sphereYaw : orient.sphereYaw;
                 lookPitch = typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : lookPitch;
                 lookYaw = typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : lookYaw;
+            } else {
+                sphereYaw = orient.sphereYaw;
             }
         } else if (entranceRight && rightEntrance) {
             // Reception right entrance 0059_D
@@ -3723,6 +4494,7 @@ class WebXRApp {
             this.syncDevFootprintSliders();
             this.applyFootprintPins();
             this.applyDevPanelSide();
+            this._syncDevSlideSelectToCurrent();
             this._updateDevSlideLabel();
             if (typeof this._syncDevAnatomyHitSliders === 'function') this._syncDevAnatomyHitSliders();
         }
@@ -4226,14 +4998,20 @@ class WebXRApp {
             opt.textContent = `${h.label || h.id} [${kind}]${hiddenTag}`;
             hotSelect.appendChild(opt);
         });
-        if (prev && list.some((h) => h.id === prev)) {
-            hotSelect.value = prev;
-        } else {
-            const play = list.find((h) => h.id === 'reception_right_video');
-            const avatar = list.find((h) => h.type === 'avatar');
-            if (play && !play.hidden) hotSelect.value = play.id;
-            else if (avatar) hotSelect.value = avatar.id;
-        }
+        /* Auto-select the active (visible) hotspot for the current scene/step */
+        const visible = list.filter((h) => !h.hidden);
+        const prevVisible = prev && visible.some((h) => h.id === prev) ? prev : '';
+        const firstVisible = visible.length ? visible[0].id : '';
+        const play = list.find((h) => h.id === 'reception_right_video' && !h.hidden);
+        const avatar = list.find((h) => h.type === 'avatar' && !h.hidden);
+        const pick = prevVisible
+            || firstVisible
+            || (play && play.id)
+            || (avatar && avatar.id)
+            || (prev && list.some((h) => h.id === prev) ? prev : '')
+            || (list[0] && list[0].id)
+            || '';
+        if (pick) hotSelect.value = pick;
         this.refreshDevModelList();
         this.loadSelectedHotspotIntoDevSliders();
         this.loadAvatarImageSettingsIntoDevSliders();
@@ -4244,6 +5022,61 @@ class WebXRApp {
         this.refreshDevScreenOverlayList();
         this.updateDevModelExport();
         this._syncDevAvatarPinDrag();
+        this._syncDevSlideSelectToCurrent();
+    }
+
+    /** Keep Jump-to dropdown on the slide that matches the live scene/step. */
+    _syncDevSlideSelectToCurrent() {
+        const slides = this._devSlides || [];
+        if (!slides.length) return;
+        let idx = -1;
+        const sceneId = this.currentSceneId;
+
+        if (sceneId === 'level3') {
+            const step = typeof this.level3Step === 'number' ? this.level3Step : 1;
+            idx = slides.findIndex((s) => s.scene === 'level3'
+                && s.gates
+                && s.gates.level3Step === step);
+            if (idx < 0 && step === 1) {
+                idx = slides.findIndex((s) => s.id === 'level3_lobby');
+            }
+        } else if (sceneId === 'reception') {
+            // Prefer exact flow-beat match so 26/27 never snap to card 04 (first reception slide)
+            if (this.receptionLevel2Active) {
+                const step = typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0;
+                idx = slides.findIndex((s) => s.gates
+                    && s.gates.level2 === true
+                    && (typeof s.gates.level2Step === 'number' ? s.gates.level2Step : 0) === step);
+            } else if (this.receptionEntranceRightArrived) {
+                idx = slides.findIndex((s) => s.id === 'reception_entrance_right');
+            } else if (this.receptionReturnFromVmv) {
+                idx = slides.findIndex((s) => s.id === 'reception_return_back');
+            } else if (this.receptionLiftAreaArrived) {
+                idx = slides.findIndex((s) => s.id === 'reception_lift_vmv');
+            } else if (this.receptionGuidesCorridorArrived) {
+                idx = slides.findIndex((s) => s.id === 'reception_guides_corridor');
+            } else if (this.receptionVmvEntryUnlocked && !this.receptionGuidesCorridorArrived) {
+                idx = slides.findIndex((s) => s.id === 'reception_guides');
+            } else if (this.receptionChroArrived) {
+                idx = slides.findIndex((s) => s.id === 'reception_chro'
+                    || s.id === 'reception_who_play');
+            } else if (this.receptionChroUnlocked && !this.receptionChroArrived) {
+                idx = slides.findIndex((s) => s.id === 'reception_chro_arrow');
+            } else if (this.receptionLeftArrived) {
+                idx = slides.findIndex((s) => s.id === 'reception_ceo');
+            } else {
+                idx = slides.findIndex((s) => s.id === 'reception_left_arrow');
+            }
+        } else {
+            idx = slides.findIndex((s) => s.scene === sceneId && s.kind === 'scene'
+                && (!s.gates || Object.keys(s.gates).length === 0));
+            if (idx < 0) idx = slides.findIndex((s) => s.id === sceneId || s.scene === sceneId);
+        }
+
+        if (idx >= 0) {
+            this._devSlideIndex = idx;
+            this._updateDevSlideLabel();
+        }
     }
 
     refreshDevScreenOverlayList() {
@@ -6362,7 +7195,8 @@ class WebXRApp {
                     sphereYaw,
                     targetPitch: lookPitch,
                     targetYaw: lookYaw,
-                    targetFov: this.viewer.maxFov
+                    targetFov: this.viewer.maxFov,
+                    hardCut: true
                 });
             }
         }
@@ -6649,9 +7483,9 @@ class WebXRApp {
             envBadge.style.display = 'none';
         }
 
-        // Scene Card (frosted card in bottom right) — hide on intro screens
+        // Scene Card (frosted card in bottom right) — hide on intro / Level 3 lobby
         // Level 2 Lobby / Product-exit cards sync via showLevel2SceneCard
-        const isIntroScene = scene.id === 'welcome' || scene.id === 'approach' || scene.id === 'reception';
+        const isIntroScene = scene.id === 'welcome' || scene.id === 'approach' || scene.id === 'reception' || scene.id === 'level3';
         if (scene.id === 'reception') {
             this.showLevel2SceneCard();
         } else if (scene.cardText && !isIntroScene) {

@@ -75,8 +75,8 @@ window.TABUK_DEV_SAVED = {
       },
       {
         "id": "level2_kiosk",
-        "revealPitch": -1,
-        "revealYaw": 88,
+        "revealPitch": 0,
+        "revealYaw": 263,
         "sphereYaw": 101
       }
     ],

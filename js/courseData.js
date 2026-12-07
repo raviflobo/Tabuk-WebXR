@@ -190,7 +190,10 @@ window.COURSE_DATA = {
                     playOffsetY: 0,
                     promptWidth: 160,
                     playOnWhite: true,
-                    modalId: "modal_video_welcome"
+                    modalId: "modal_video_welcome",
+                    // Front view of CEO TV on left reception (65_D) — screen 05
+                    lookPitch: 1,
+                    lookYaw: 123
                 },
                 {
                     // After CEO — Follow the arrow → 60_D right reception
@@ -209,6 +212,9 @@ window.COURSE_DATA = {
                     sphereYaw: 155,
                     lookPitch: 0,
                     lookYaw: 289,
+                    // Front view while arrow is still on left reception (65_D) — screen 06
+                    revealPitch: -14,
+                    revealYaw: 224,
                     arriveReceptionChro: true
                 },
                 {
@@ -224,7 +230,10 @@ window.COURSE_DATA = {
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,
-                    modalId: "modal_video_chro"
+                    modalId: "modal_video_chro",
+                    // Front view of CHRO TV on 60_D — screen 07 (distinct from portal arrival look)
+                    lookPitch: 2,
+                    lookYaw: 211
                 },
                 {
                     id: "enter_hq",
@@ -258,7 +267,10 @@ window.COURSE_DATA = {
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,
-                    outlineHit: true
+                    outlineHit: true,
+                    // Front view of Who We Are standee on 60_D — screen 08
+                    lookPitch: -8,
+                    lookYaw: 165
                 },
                 {
                     // After Who We Are — guide-us corridor 360 (0062)
@@ -285,7 +297,7 @@ window.COURSE_DATA = {
                     lookPitch: 0,
                     lookYaw: 263,
                     // Camera when this arrow appears (after Who We Are) — screen 13
-                    revealPitch: -18,
+                    revealPitch: 0,
                     revealYaw: 117
                 },
                 {
@@ -396,10 +408,10 @@ window.COURSE_DATA = {
                     promptOffsetY: 6,
                     arrowScale: 0.72,
                     stayInScene: true,
-                    transitionImage: "assets/images/CAM_20261123095245_0059_D.JPG?v=2",
+                    transitionImage: "assets/images/CAM_20261123095245_0059_D.JPG",
                     // Arrival on 0059_D — sphereYaw, pitch, yaw (screen 26)
                     sphereYaw: 0,
-                    lookPitch: -1,
+                    lookPitch: 0,
                     lookYaw: 86,
                     arriveReceptionRightFromVmv: true
                 },
@@ -416,6 +428,9 @@ window.COURSE_DATA = {
                     promptOffsetY: 6,
                     arrowScale: 0.98,
                     stayInScene: true,
+                    // Front view of Main entrance CTA on 0059_D — screen 26 nav thumb
+                    revealPitch: 0,
+                    revealYaw: 156,
                     // Level 2 starts on 57_D with kiosk — media loaded in enterLevel2Reception
                     arriveLevel2Reception: true
                 },
@@ -469,9 +484,9 @@ window.COURSE_DATA = {
                     promptWidth: 170,
                     playOnWhite: true,
                     outlineHit: true,
-                    // Camera look when 57_D Level 2 map TV is active (screen 27)
-                    revealPitch: -1,
-                    revealYaw: 88,
+                    // Front view of Level 2 map kiosk on 57_D — screen 27 nav thumb / jump
+                    revealPitch: 0,
+                    revealYaw: 263,
                     stayInScene: true,
                     transitionImage: "assets/images/Scene 2/Firefly Generated Image.png",
                     // Media only — screen 18 look comes from level2_follow_19

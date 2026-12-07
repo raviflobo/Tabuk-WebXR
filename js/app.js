@@ -28,6 +28,12 @@ class WebXRApp {
         this.receptionLevel2Active = false;
         this.receptionLevel2Step = 0;
         this.receptionLevel2ProductDone = false;
+        this.level3Step = 1;
+        this.level3LeadersVisited = new Set();
+        this.level3LeadershipDone = false;
+        this.level3HrVisited = new Set();
+        this.level3HrDone = false;
+        this.level3HrHubExpanded = false;
         this._flowNavLevel = 1;
         this._devSlideIndex = -1;
         this._devModelPlaceMode = false;
@@ -72,7 +78,12 @@ class WebXRApp {
             { id: 'level2_screen23', label: '33 Level 2 · 22 corridor · 0018_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 23 } },
             { id: 'level2_screen24', label: '34 Level 2 · 23 passage · 0039_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 24 } },
             { id: 'level2_screen25', label: '35 Level 2 · 24 Product areas · 0051_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 25 } },
-            { id: 'level3_lobby', label: '36 Level 3 · Office Lobby', kind: 'scene', scene: 'level3' }
+            { id: 'level3_lobby', label: '36 Level 3 · Office Lobby', kind: 'scene', scene: 'level3', gates: { level3Step: 1 } },
+            { id: 'level3_step2', label: '37 Level 3 · Corridor 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 2 } },
+            { id: 'level3_step3', label: '38 Level 3 · Leadership 81_D', kind: 'scene', scene: 'level3', gates: { level3Step: 3, level3LeadershipDone: true } },
+            { id: 'level3_step4', label: '39 Level 3 · Toward HR 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 4, level3LeadershipDone: true } },
+            { id: 'level3_step5', label: '40 Level 3 · HR Services 91_D', kind: 'scene', scene: 'level3', gates: { level3Step: 5, level3LeadershipDone: true, level3HrDone: false } },
+            { id: 'level3_step6', label: '41 Level 3 · Next Steps 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 6, level3LeadershipDone: true, level3HrDone: true } }
         ];
         this.welcomePortalUnlocked = false;
         this._receptionTipTimer = null;
@@ -151,6 +162,20 @@ class WebXRApp {
         // 5. Bind UI Controls
         this.valuesExperience = new window.ValuesExperience(this);
         this.bindUI();
+        if (typeof this.initLevel3Ui === 'function') {
+            this.initLevel3Ui();
+        } else {
+            // level3Flow may attach one tick later — retry briefly
+            let tries = 0;
+            const waitL3 = () => {
+                if (typeof this.initLevel3Ui === 'function') {
+                    this.initLevel3Ui();
+                    return;
+                }
+                if (++tries < 50) setTimeout(waitL3, 20);
+            };
+            setTimeout(waitL3, 0);
+        }
 
         // 6. Preload all video/audio, then open first scene
         this.assets = new window.AssetLoader();
@@ -2319,6 +2344,19 @@ class WebXRApp {
         this.receptionLevel2ProductDone = typeof gates.level2ProductDone === 'boolean'
             ? gates.level2ProductDone
             : false;
+        if (typeof gates.level3Step === 'number') this.level3Step = gates.level3Step;
+        if (typeof gates.level3LeadershipDone === 'boolean') {
+            this.level3LeadershipDone = gates.level3LeadershipDone;
+        }
+        if (typeof gates.level3HrDone === 'boolean') {
+            this.level3HrDone = gates.level3HrDone;
+            if (gates.level3HrDone) {
+                this.level3HrVisited = new Set(['onboarding', 'growing', 'peopletech']);
+            } else {
+                this.level3HrVisited = new Set();
+                this.level3HrHubExpanded = false;
+            }
+        }
 
         const welcomeOverlay = document.getElementById('welcome-modal-overlay');
         if (welcomeOverlay && typeof gates.welcomeModal === 'boolean') {
@@ -2730,6 +2768,22 @@ class WebXRApp {
                 ? gates.level2ProductDone
                 : false;
         }
+        if (typeof gates.level3Step === 'number' || typeof gates.level3LeadershipDone === 'boolean'
+            || typeof gates.level3HrDone === 'boolean') {
+            if (typeof gates.level3Step === 'number') this.level3Step = gates.level3Step;
+            if (typeof gates.level3LeadershipDone === 'boolean') {
+                this.level3LeadershipDone = gates.level3LeadershipDone;
+            }
+            if (typeof gates.level3HrDone === 'boolean') {
+                this.level3HrDone = gates.level3HrDone;
+                if (gates.level3HrDone) {
+                    this.level3HrVisited = new Set(['onboarding', 'growing', 'peopletech']);
+                } else {
+                    this.level3HrVisited = new Set();
+                    this.level3HrHubExpanded = false;
+                }
+            }
+        }
         const alreadyThere = this.currentSceneId === sceneId;
         if (sceneId === 'approach' || sceneId === 'welcome') {
             const applyWelcome = () => {
@@ -2756,6 +2810,33 @@ class WebXRApp {
                 slideId: opts.slideId,
                 deferInteractive: true
             });
+        } else if (sceneId === 'level3' && typeof gates.level3Step === 'number' && this.viewer) {
+            // Already in Level 3 — hard-cut to the target step panorama
+            const l3 = this._level3MediaForStep(gates.level3Step);
+            if (l3) {
+                const resolved = (this.assets && typeof this.assets.getUrl === 'function')
+                    ? this.assets.getUrl(l3.mediaUrl)
+                    : l3.mediaUrl;
+                this.viewer.setSphereRotationY(l3.sphereYaw);
+                this.viewer.setLookAt(l3.lookPitch, l3.lookYaw);
+                this.viewer.loadTexture(resolved, () => {
+                    this.viewer.setSphereRotationY(l3.sphereYaw);
+                    this.viewer.setLookAt(l3.lookPitch, l3.lookYaw);
+                    if (typeof this.revealLevel3Step === 'function') {
+                        this.revealLevel3Step(gates.level3Step);
+                    } else {
+                        this.level3Step = gates.level3Step;
+                        this._mountFlowInteractiveContent(window.COURSE_DATA.scenes.level3);
+                    }
+                    this.syncDevOrientationPanel();
+                }, {
+                    sphereYaw: l3.sphereYaw,
+                    targetPitch: l3.lookPitch,
+                    targetYaw: l3.lookYaw,
+                    hardCut: true,
+                    targetFov: this.viewer.maxFov
+                });
+            }
         }
         // Hotspots / overlays mount in onMediaReady so they appear with the 360
         this._devApplyGates(gates, opts);
@@ -2865,7 +2946,7 @@ class WebXRApp {
     _revealNavFab() {
         const menuBtn = document.getElementById('menu-toggle-btn');
         if (!menuBtn) return;
-        // Stay hidden while drawer / overlays own the UI
+        // Stay hidden while drawer / overlays own the UI (Next Steps keeps Navigate visible)
         if (menuBtn.classList.contains('is-open')
             || document.body.classList.contains('is-who-we-are-open')
             || document.body.classList.contains('is-vmv-open')) {
@@ -2874,11 +2955,13 @@ class WebXRApp {
         }
         menuBtn.classList.remove('is-auto-hidden');
         this._clearNavFabHideTimer();
+        if (document.body.classList.contains('is-level3-next-steps-open')) return;
         this._navFabHideTimer = setTimeout(() => {
             this._navFabHideTimer = null;
             if (menuBtn.classList.contains('is-open')) return;
             if (document.body.classList.contains('is-who-we-are-open')
-                || document.body.classList.contains('is-vmv-open')) return;
+                || document.body.classList.contains('is-vmv-open')
+                || document.body.classList.contains('is-level3-next-steps-open')) return;
             menuBtn.classList.add('is-auto-hidden');
         }, this._navFabIdleMs);
     }
@@ -4653,6 +4736,45 @@ class WebXRApp {
                 return { ...h };
             });
         }
+        if (scene.id === 'level3') {
+            const step = typeof this.level3Step === 'number' ? this.level3Step : 1;
+            const level3TourIds = {
+                level3_follow_2: 1,
+                level3_follow_3: 2,
+                level3_leadership: 3,
+                level3_follow_4: 3,
+                level3_follow_5: 4,
+                level3_hr_services: 5,
+                level3_follow_6: 5,
+                level3_next_steps: 6
+            };
+            hotspotList = hotspotList.map((h) => {
+                if (h.id === 'level3_follow_4') {
+                    return { ...h, hidden: step !== 3 || !this.level3LeadershipDone };
+                }
+                if (h.id === 'level3_follow_6') {
+                    return { ...h, hidden: step !== 5 || !this.level3HrDone };
+                }
+                if (h.id === 'level3_hr_services') {
+                    // Single 360-stuck hub — expand state + visited flags drive inner HTML stack
+                    return {
+                        ...h,
+                        hidden: step !== 5,
+                        hrExpanded: !!this.level3HrHubExpanded,
+                        hrVisited: {
+                            onboarding: this.level3HrVisited.has('onboarding'),
+                            growing: this.level3HrVisited.has('growing'),
+                            peopletech: this.level3HrVisited.has('peopletech')
+                        }
+                    };
+                }
+                if (Object.prototype.hasOwnProperty.call(level3TourIds, h.id)) {
+                    return { ...h, hidden: level3TourIds[h.id] !== step };
+                }
+                return { ...h, hidden: true };
+            });
+            return hotspotList;
+        }
         if (scene.id === 'reception') {
             // Level 2 — 57_D kiosk (step 0) or tour screens 18–22
             if (this.receptionLevel2Active) {
@@ -5160,6 +5282,16 @@ class WebXRApp {
         this._mountFlowInteractiveContent(scene);
         this.updateHUD(scene);
         this.syncDevOrientationPanel();
+        if (scene && scene.id === 'level3') {
+            if (!this.level3Step) this.level3Step = 1;
+            if (typeof this.syncLevel3HrHub === 'function') this.syncLevel3HrHub();
+        } else if (typeof this.syncLevel3HrHub === 'function') {
+            const hub = document.getElementById('level3-hr-hub');
+            if (hub) {
+                hub.hidden = true;
+                hub.classList.remove('is-visible');
+            }
+        }
     }
 
     goToScene(sceneId, options = {}) {
@@ -5181,6 +5313,16 @@ class WebXRApp {
         // Welcome portal only after ENTER TABUK — Navigate flowJump may unlock it via gates
         if (sceneId === 'welcome' && !options.flowJump) {
             this.welcomePortalUnlocked = false;
+        }
+
+        // Entering Level 3 from another scene starts at lobby (step 1) unless Navigate set gates
+        if (sceneId === 'level3' && !options.flowJump) {
+            this.level3Step = 1;
+            this.level3LeadersVisited = new Set();
+            this.level3LeadershipDone = false;
+            this.level3HrVisited = new Set();
+            this.level3HrDone = false;
+            this.level3HrHubExpanded = false;
         }
 
         // Update SCORM suspend data
@@ -5244,6 +5386,18 @@ class WebXRApp {
         let sphereYaw;
         let mediaType = scene.bgVideo ? 'video' : 'image';
         let mediaUrl = scene.bgVideo || scene.bgImage;
+
+        // Level 3 stay-in-scene steps — swap panorama to the active step still
+        if (sceneId === 'level3') {
+            const l3 = this._level3MediaForStep(this.level3Step || 1);
+            if (l3) {
+                mediaType = 'image';
+                mediaUrl = l3.mediaUrl;
+                pitch = l3.lookPitch;
+                yaw = l3.lookYaw;
+                sphereYaw = l3.sphereYaw;
+            }
+        }
 
         // Reception Navigate — scene state only; _devApplyGates loads 360 + mounts CTAs together
         const flowOrientGen = this._flowOrientGen || 0;
@@ -5757,6 +5911,8 @@ class WebXRApp {
                     this.receptionEntranceRightArrived = true;
                     this.receptionReturnFromVmv = false;
                     this.receptionLiftAreaArrived = false;
+                } else if (typeof hotspot.arriveLevel3Step === 'number') {
+                    this.level3Step = hotspot.arriveLevel3Step;
                 } else if (hotspot.stayInScene) {
                     this.receptionRightArrived = true;
                 }
@@ -5764,6 +5920,9 @@ class WebXRApp {
                 const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
                 if (scene && this.hotspots) {
                     this.hotspots.setHotspots(this._buildHotspotList(scene));
+                }
+                if (typeof hotspot.arriveLevel3Step === 'number' && typeof this.syncLevel3HrHub === 'function') {
+                    this.syncLevel3HrHub();
                 }
             }
             // HTML frames (VMV / Who We Are) only after blackout — needs valid look + pin
@@ -5889,6 +6048,12 @@ class WebXRApp {
                 this.revealReceptionRightFromVmv(hotspot);
             } else if (typeof hotspot.arriveLevel2Step === 'number') {
                 this.revealLevel2Step(hotspot.arriveLevel2Step);
+            } else if (typeof hotspot.arriveLevel3Step === 'number') {
+                if (typeof this.revealLevel3Step === 'function') {
+                    this.revealLevel3Step(hotspot.arriveLevel3Step);
+                } else {
+                    this.level3Step = hotspot.arriveLevel3Step;
+                }
             } else if (hotspot.stayInScene) {
                 this.revealReceptionRightArrival();
             }
@@ -6651,6 +6816,38 @@ class WebXRApp {
         );
     }
 
+    /** Level 3 panorama + look for a stay-in-scene step (1–6). */
+    _level3MediaForStep(step) {
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.level3;
+        if (!scene) return null;
+        const hotspots = scene.hotspots || [];
+        const findArrive = (n) => hotspots.find((h) => h.arriveLevel3Step === n);
+        const orient = this._sceneOrientation(scene);
+        if (!step || step <= 1) {
+            return {
+                mediaUrl: scene.bgImage,
+                lookPitch: orient.pitch,
+                lookYaw: orient.yaw,
+                sphereYaw: orient.sphereYaw
+            };
+        }
+        const portal = findArrive(step);
+        if (!portal || !portal.transitionImage) {
+            return {
+                mediaUrl: scene.bgImage,
+                lookPitch: orient.pitch,
+                lookYaw: orient.yaw,
+                sphereYaw: orient.sphereYaw
+            };
+        }
+        return {
+            mediaUrl: portal.transitionImage,
+            lookPitch: typeof portal.lookPitch === 'number' ? portal.lookPitch : 0,
+            lookYaw: typeof portal.lookYaw === 'number' ? portal.lookYaw : 0,
+            sphereYaw: typeof portal.sphereYaw === 'number' ? portal.sphereYaw : 0
+        };
+    }
+
     /** Level 2 tour — land on a Scene 2 still (screens 18–22) */
     revealLevel2Step(step) {
         this.receptionLevel2Active = true;
@@ -7393,6 +7590,37 @@ class WebXRApp {
                 this.showLevel2ProductAreasPopup();
                 return;
             }
+            // Level 3 — Leadership / HR / Next Steps
+            if (hotspot.id === 'level3_leadership') {
+                if (typeof this.showLevel3LeadershipPopup === 'function') {
+                    this.showLevel3LeadershipPopup();
+                }
+                return;
+            }
+            if (hotspot.id === 'level3_hr_services') {
+                if (typeof this.toggleLevel3HrHubExpanded === 'function') {
+                    this.toggleLevel3HrHubExpanded();
+                }
+                return;
+            }
+            if (hotspot.id === 'level3_hr_onboarding') {
+                if (typeof this.openLevel3OnboardingPopup === 'function') this.openLevel3OnboardingPopup();
+                return;
+            }
+            if (hotspot.id === 'level3_hr_growing') {
+                if (typeof this.openLevel3GrowingPopup === 'function') this.openLevel3GrowingPopup();
+                return;
+            }
+            if (hotspot.id === 'level3_hr_peopletech') {
+                if (typeof this.openLevel3PeopleTechPopup === 'function') this.openLevel3PeopleTechPopup();
+                return;
+            }
+            if (hotspot.id === 'level3_next_steps') {
+                if (typeof this.showLevel3NextStepsPopup === 'function') {
+                    this.showLevel3NextStepsPopup();
+                }
+                return;
+            }
             if (!hotspot.modalId) return;
             window.modalManager.showComplexModal(hotspot.modalId);
         } else if (hotspot.type === 'info') {
@@ -7443,6 +7671,9 @@ class WebXRApp {
         `;
     }
 }
+
+// Expose for level3Flow / DEV helpers (class declarations are not window properties)
+window.WebXRApp = WebXRApp;
 
 window.addEventListener('DOMContentLoaded', () => {
     window.app = new WebXRApp();

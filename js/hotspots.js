@@ -82,13 +82,15 @@ class HotspotManager {
         const wrapper = document.createElement('div');
         const isAvatar = data.type === 'avatar';
         const isNametag = data.type === 'nametag';
-        const typeClass = data.type === 'portal'
-            ? 'hotspot-portal'
-            : isAvatar
-                ? 'hotspot-avatar'
-                : isNametag
-                    ? 'hotspot-nametag'
-                    : 'hotspot-info';
+        const typeClass = data.icon === 'hrPill'
+            ? 'hotspot-hr-pill-wrap'
+            : data.type === 'portal'
+                ? 'hotspot-portal'
+                : isAvatar
+                    ? 'hotspot-avatar'
+                    : isNametag
+                        ? 'hotspot-nametag'
+                        : 'hotspot-info';
         wrapper.className = `hotspot-item ${typeClass}${data.locked ? ' hotspot-locked' : ''}`;
         wrapper.setAttribute('data-id', data.id);
         wrapper.setAttribute('data-icon', data.icon || '');
@@ -226,6 +228,45 @@ class HotspotManager {
                     </div>
                 `;
             }
+        } else if (data.icon === 'hrPill') {
+            // Level 3 HR — one 360-stuck glass hub (same stick model as Follow the arrow)
+            const stroke = '#fff';
+            const icons = {
+                hr: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>`,
+                onboarding: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 0v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>`,
+                growing: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V11"/><path d="M12 11c-4-1-6-4-6-8 5 0 6 3 6 8z"/><path d="M12 13c4-1 6-4 6-7-4 0-6 2-6 7z"/></svg>`,
+                peopletech: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 0v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
+            };
+            const expanded = !!data.hrExpanded;
+            const visited = data.hrVisited || {};
+            wrapper.classList.add('hotspot-hr-pill', 'hotspot-hr-hub');
+            if (expanded) wrapper.classList.add('is-hr-expanded');
+            const title = data.prompt || 'HR Services';
+            const sub = data.promptSub || 'Tap to explore';
+            const link = (action, label, tone, delay) => `
+                <button type="button" class="hr-pill hr-pill-link${visited[action] ? ' is-hr-visited' : ''}"
+                    data-hr-action="${action}" style="--hr-i:${delay}">
+                    <span class="hr-pill-icon is-${tone}" aria-hidden="true">${icons[action]}</span>
+                    <span class="hr-pill-label">${label}</span>
+                    <span class="hr-pill-chevron" aria-hidden="true">›</span>
+                </button>`;
+            wrapper.innerHTML = `
+                <div class="hr-pill-stack" role="presentation">
+                    <button type="button" class="hr-pill hr-pill-main" data-hr-action="toggle" aria-expanded="${expanded ? 'true' : 'false'}">
+                        <span class="hr-pill-icon" aria-hidden="true">${icons.hr}</span>
+                        <span class="hr-pill-sep" aria-hidden="true"></span>
+                        <span class="hr-pill-copy">
+                            <strong>${title}</strong>
+                            <em>${sub}</em>
+                        </span>
+                    </button>
+                    <div class="hr-pill-links"${expanded ? '' : ' hidden'}>
+                        ${link('onboarding', 'Onboarding Journey', 'blue', 0)}
+                        ${link('growing', 'Growing with Tabuk', 'green', 1)}
+                        ${link('peopletech', 'PeopleTech', 'purple', 2)}
+                    </div>
+                </div>
+            `;
         } else if (data.icon === 'monitor' || data.icon === 'ipad') {
             // Glued 3D tablet — play on screen + name box above (offsets from courseData / DEV)
             const labelY = typeof data.labelOffsetY === 'number' ? data.labelOffsetY : -36;
@@ -268,6 +309,13 @@ class HotspotManager {
                     markerIcon = `<svg class="hotspot-play-icon hotspot-navigate-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${playFill}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="3"/>
                             <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+                       </svg>`;
+                } else if (data.promptIcon === 'leadership') {
+                    markerIcon = `<svg class="hotspot-play-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${playFill}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 0v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                        </svg>`;
                 } else if (data.promptIcon === 'product') {
                     // Product / therapeutic areas — capsule + grid (matches play-white theme)
@@ -325,15 +373,47 @@ class HotspotManager {
         }
 
         if (!isNametag && data.interactive !== false) {
-            const handleTrigger = (e) => {
+            const handleTrigger = (e, payload = data) => {
                 e.stopPropagation();
                 if (this.onHotspotClick) {
-                    this.onHotspotClick(data);
+                    this.onHotspotClick(payload);
                 }
             };
 
-            const clickTarget = (data.outlineHit && wrapper.querySelector('.hotspot-monitor-play-click'))
-                || wrapper;
+            // HR hub — main + option pills are separate click targets (one 360 stick point)
+            if (data.icon === 'hrPill' && data.hrHub) {
+                const bindHr = (el, payload) => {
+                    if (!el) return;
+                    el.addEventListener('pointerdown', (e) => {
+                        if (this.viewer && typeof this.viewer.onPointerDown === 'function') {
+                            this.viewer.onPointerDown(e);
+                        }
+                    });
+                    el.addEventListener('click', (e) => {
+                        if (this.viewer && typeof this.viewer.didLookDrag === 'function' && this.viewer.didLookDrag()) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            return;
+                        }
+                        handleTrigger(e, payload);
+                    });
+                };
+                bindHr(wrapper.querySelector('[data-hr-action="toggle"]'), data);
+                wrapper.querySelectorAll('.hr-pill-link[data-hr-action]').forEach((btn) => {
+                    const action = btn.getAttribute('data-hr-action');
+                    bindHr(btn, {
+                        ...data,
+                        id: `level3_hr_${action}`,
+                        hrAction: action
+                    });
+                });
+            } else {
+
+            // Prefer whole plate stack (play + label) when present so the prompt is also clickable
+            const clickTarget = (data.outlineHit && (
+                wrapper.querySelector('.hotspot-monitor-plate-stack')
+                || wrapper.querySelector('.hotspot-monitor-play-click')
+            )) || wrapper;
 
             clickTarget.addEventListener('pointerdown', (e) => {
                 if (this.viewer && typeof this.viewer.onPointerDown === 'function') {
@@ -367,12 +447,23 @@ class HotspotManager {
                                 ? 'Navigate'
                                 : data.promptIcon === 'product'
                                     ? 'Product and Therapeutic Areas'
-                                    : 'Play')
+                                    : data.promptIcon === 'leadership'
+                                        ? 'Our Leadership Team'
+                                        : data.promptIcon === 'hr'
+                                            ? 'HR Services'
+                                            : data.promptIcon === 'hr-onboard'
+                                                ? 'Onboarding Journey'
+                                                : data.promptIcon === 'hr-grow'
+                                                    ? 'Growing with Tabuk'
+                                                    : data.promptIcon === 'hr-peopletech'
+                                                        ? 'PeopleTech'
+                                                        : 'Play')
                 );
                 clickTarget.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') handleTrigger(e);
                 });
             }
+            } // end non-hrPill click wiring
         }
 
         return wrapper;
@@ -420,6 +511,10 @@ class HotspotManager {
                     const rot = typeof data.rot === 'number' ? data.rot : 0;
                     el.style.transform =
                         `translate3d(${screen.x}px, ${screen.y}px, 0) translate(-50%, -50%) rotate(${rot}deg)`;
+                } else if (data.icon === 'hrPill') {
+                    // Stick like Follow the arrow: anchor top-center at pitch/yaw, stack grows down
+                    el.style.transform =
+                        `translate3d(${screen.x}px, ${screen.y}px, 0) translate(-50%, 0)`;
                 } else {
                     el.style.transform = `translate3d(${screen.x}px, ${screen.y}px, 0)`;
                 }

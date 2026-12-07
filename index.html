@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=23.20">
+    <link rel="stylesheet" href="css/style.css?v=23.52">
 </head>
 <body>
 
@@ -253,6 +253,225 @@
                 <p class="level2-therapeutic-body" id="level2-therapeutic-body">A rich generic portfolio for blockbuster products in hypertension, hypercholesterolaemia, atherosclerosis and angina.</p>
                 <p class="level2-therapeutic-tags" id="level2-therapeutic-tags">Hypertension · Cholesterol · Atherosclerosis · Angina</p>
             </article>
+        </div>
+    </div>
+
+    <!-- Level 3 — HR Services hub (on-360 glass menu, step 5) -->
+    <div id="level3-hr-hub" class="level3-hr-hub is-hotspot-driven" hidden aria-label="HR Services options">
+        <div class="level3-hr-hub-inner">
+            <svg class="level3-hr-connectors" viewBox="0 0 280 180" preserveAspectRatio="none" aria-hidden="true">
+                <path class="level3-hr-connector-line" data-line="1" d="M24 28 H70 V28"></path>
+                <path class="level3-hr-connector-line" data-line="2" d="M70 28 V90 H24"></path>
+                <path class="level3-hr-connector-line" data-line="3" d="M70 90 V152 H24"></path>
+            </svg>
+            <div id="level3-hr-links" class="level3-hr-links" hidden>
+                <button type="button" class="level3-hr-link" data-hr-action="onboarding" style="--hr-i:0">
+                    <span class="level3-hr-link-icon is-blue" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 0v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+                    </span>
+                    <span class="level3-hr-link-label">Onboarding Journey</span>
+                    <span class="level3-hr-chevron" aria-hidden="true">›</span>
+                </button>
+                <button type="button" class="level3-hr-link" data-hr-action="growing" style="--hr-i:1">
+                    <span class="level3-hr-link-icon is-green" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 22V11"/><path d="M12 11c-4-1-6-4-6-8 5 0 6 3 6 8z"/><path d="M12 13c4-1 6-4 6-7-4 0-6 2-6 7z"/></svg>
+                    </span>
+                    <span class="level3-hr-link-label">Growing with Tabuk</span>
+                    <span class="level3-hr-chevron" aria-hidden="true">›</span>
+                </button>
+                <button type="button" class="level3-hr-link" data-hr-action="peopletech" style="--hr-i:2">
+                    <span class="level3-hr-link-icon is-purple" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 0v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </span>
+                    <span class="level3-hr-link-label">PeopleTech</span>
+                    <span class="level3-hr-chevron" aria-hidden="true">›</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level 3 — Leadership popup -->
+    <div id="level3-leadership-overlay" class="timeline-cinematic level3-cinematic" hidden>
+        <div class="timeline-cinematic-popup level3-popup" role="dialog" aria-modal="true" aria-labelledby="level3-leadership-title">
+            <header class="timeline-cinematic-popup-header">
+                <div class="timeline-cinematic-popup-brand" aria-label="Tabuk Pharmaceuticals">
+                    <img class="timeline-cinematic-popup-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="160" height="42">
+                    <div class="timeline-cinematic-popup-titles">
+                        <p id="level3-leadership-title" class="timeline-cinematic-popup-title">Our Leadership Team</p>
+                        <p class="timeline-cinematic-popup-meta">People, Leadership &amp; Next Steps &middot; Induction</p>
+                    </div>
+                </div>
+                <button type="button" id="level3-leadership-close" class="timeline-cinematic-close" aria-label="Close Leadership">&times;</button>
+            </header>
+            <div class="timeline-cinematic-popup-body level3-leadership-body">
+                <div id="level3-leadership-grid-view" class="level3-leadership-grid-view">
+                    <p class="level3-leadership-hint">Tap a leader to learn more about their role</p>
+                    <div id="level3-leadership-grid" class="level3-leadership-grid"></div>
+                </div>
+                <div id="level3-leadership-detail-view" class="level3-leadership-detail-view" hidden></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level 3 — Onboarding Journey -->
+    <div id="level3-onboarding-overlay" class="timeline-cinematic level3-cinematic" hidden>
+        <div class="timeline-cinematic-popup level3-popup" role="dialog" aria-modal="true" aria-labelledby="level3-onboarding-title">
+            <header class="timeline-cinematic-popup-header">
+                <div class="timeline-cinematic-popup-brand" aria-label="Tabuk Pharmaceuticals">
+                    <img class="timeline-cinematic-popup-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="160" height="42">
+                    <div class="timeline-cinematic-popup-titles">
+                        <p id="level3-onboarding-title" class="timeline-cinematic-popup-title">Onboarding Journey</p>
+                        <p class="timeline-cinematic-popup-meta">1 of 3 &middot; HR Services</p>
+                    </div>
+                </div>
+                <button type="button" id="level3-onboarding-close" class="timeline-cinematic-close" aria-label="Close Onboarding">&times;</button>
+            </header>
+            <div id="level3-onboarding-body" class="timeline-cinematic-popup-body level3-onboard-body"></div>
+        </div>
+    </div>
+
+    <!-- Level 3 — Growing with Tabuk -->
+    <div id="level3-growing-overlay" class="timeline-cinematic level3-cinematic" hidden>
+        <div class="timeline-cinematic-popup level3-popup level3-growing-popup" role="dialog" aria-modal="true" aria-labelledby="level3-growing-title">
+            <header class="timeline-cinematic-popup-header">
+                <div class="timeline-cinematic-popup-brand" aria-label="Tabuk Pharmaceuticals">
+                    <img class="timeline-cinematic-popup-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="160" height="42">
+                    <div class="timeline-cinematic-popup-titles">
+                        <p id="level3-growing-title" class="timeline-cinematic-popup-title">Growing with Tabuk</p>
+                        <p class="timeline-cinematic-popup-meta">2 of 3 &middot; HR Services</p>
+                    </div>
+                </div>
+                <button type="button" id="level3-growing-close" class="timeline-cinematic-close" aria-label="Close Growing with Tabuk">&times;</button>
+            </header>
+            <div id="level3-growing-body" class="timeline-cinematic-popup-body level3-growing-body"></div>
+        </div>
+    </div>
+
+    <!-- Level 3 — PeopleTech ESS iframe -->
+    <div id="level3-peopletech-overlay" class="timeline-cinematic level3-cinematic" hidden>
+        <div class="timeline-cinematic-popup level3-popup level3-peopletech-popup" role="dialog" aria-modal="true" aria-labelledby="level3-peopletech-title">
+            <header class="timeline-cinematic-popup-header">
+                <div class="timeline-cinematic-popup-brand" aria-label="Tabuk Pharmaceuticals">
+                    <img class="timeline-cinematic-popup-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="160" height="42">
+                    <div class="timeline-cinematic-popup-titles">
+                        <p id="level3-peopletech-title" class="timeline-cinematic-popup-title">PeopleTech</p>
+                        <p class="timeline-cinematic-popup-meta">3 of 3 &middot; HR Services</p>
+                    </div>
+                </div>
+                <button type="button" id="level3-peopletech-close" class="timeline-cinematic-close" aria-label="Close PeopleTech">&times;</button>
+            </header>
+            <div class="timeline-cinematic-popup-body level3-peopletech-body">
+                <iframe id="level3-peopletech-frame" title="PeopleTech ESS Guided Tour" sandbox="allow-scripts allow-same-origin allow-forms" loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level 3 — Your Next Steps fullscreen scroll (slides 27–29) -->
+    <div id="level3-next-steps-overlay" class="timeline-cinematic level3-cinematic" hidden>
+        <div class="timeline-cinematic-popup level3-popup level3-next-steps-popup" role="dialog" aria-modal="true" aria-labelledby="level3-next-steps-title">
+            <header class="timeline-cinematic-popup-header">
+                <div class="timeline-cinematic-popup-brand" aria-label="Tabuk Pharmaceuticals">
+                    <img class="timeline-cinematic-popup-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="160" height="42">
+                    <div class="timeline-cinematic-popup-titles">
+                        <p id="level3-next-steps-title" class="timeline-cinematic-popup-title">Your Support Team</p>
+                        <p id="level3-next-steps-meta" class="timeline-cinematic-popup-meta">People, Leadership &amp; Next Steps &middot; Induction</p>
+                    </div>
+                </div>
+            </header>
+            <div class="timeline-cinematic-popup-body level3-next-steps-body">
+                <div class="level3-ns-slider" data-ns-slide="0" id="level3-ns-slider">
+                    <div class="level3-ns-track">
+                    <div class="level3-ns-flow" aria-hidden="true"></div>
+
+                    <section class="level3-ns-slide is-active" data-ns-index="0" aria-label="Your Support Team">
+                        <span class="level3-ns-node" aria-hidden="true">1</span>
+                        <div class="level3-ns-slide-inner">
+                            <h2>You're not navigating this alone.</h2>
+                            <p>You can reach out to <strong>HRIS</strong> directly. They are here to support you through your onboarding and beyond.</p>
+                            <ul class="level3-ns-chips level3-ns-chips--row">
+                                <li>
+                                    <span class="level3-ns-chip-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+                                    </span>
+                                    <span>Questions about your first week</span>
+                                </li>
+                                <li>
+                                    <span class="level3-ns-chip-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M2 20h20"/></svg>
+                                    </span>
+                                    <span>Help with setup</span>
+                                </li>
+                                <li>
+                                    <span class="level3-ns-chip-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M4 8h10l2 2-2 2H4z"/><path d="M20 14H10l-2 2 2 2h10z"/></svg>
+                                    </span>
+                                    <span>Support to help you find your feet</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="level3-ns-slide" data-ns-index="1" aria-label="Induction summary">
+                        <span class="level3-ns-node" aria-hidden="true">2</span>
+                        <div class="level3-ns-slide-inner level3-ns-slide-inner--explored">
+                            <p class="level3-ns-explored-label">Across this induction you've explored</p>
+                            <div class="level3-ns-stamps" role="list">
+                                <article class="level3-ns-stamp" role="listitem">
+                                    <span class="level3-ns-stamp-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/><path d="M3 10h2M19 10h2M12 2v2"/></svg>
+                                    </span>
+                                    <strong>Who We Are</strong>
+                                    <span>The Company</span>
+                                </article>
+                                <span class="level3-ns-stamp-connector" aria-hidden="true"></span>
+                                <article class="level3-ns-stamp" role="listitem">
+                                    <span class="level3-ns-stamp-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-6h6v6"/></svg>
+                                    </span>
+                                    <strong>How We Work</strong>
+                                    <span>Operations</span>
+                                </article>
+                                <span class="level3-ns-stamp-connector" aria-hidden="true"></span>
+                                <article class="level3-ns-stamp" role="listitem">
+                                    <span class="level3-ns-stamp-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                    </span>
+                                    <strong>Who Makes It Happen</strong>
+                                    <span>The People</span>
+                                </article>
+                            </div>
+                            <h2 class="level3-ns-explored-headline">You've taken your first step inside Tabuk Pharmaceuticals.</h2>
+                            <p class="level3-ns-explored-body">The work you'll be doing here will support patients across the region.</p>
+                        </div>
+                    </section>
+
+                    <section class="level3-ns-slide level3-ns-welcome" data-ns-index="2" aria-label="Welcome">
+                        <span class="level3-ns-node" aria-hidden="true">3</span>
+                        <div class="level3-ns-slide-inner level3-ns-welcome-inner">
+                            <img class="level3-ns-welcome-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="220" height="58">
+                            <h2>Welcome to the team.</h2>
+                            <button type="button" class="level3-ns-end-btn" id="level3-next-steps-done">END</button>
+                        </div>
+                    </section>
+                    </div>
+                </div>
+
+                <div class="level3-ns-nav">
+                    <button type="button" class="level3-ns-nav-btn level3-ns-prev" id="level3-next-steps-prev" hidden>Back</button>
+                    <button type="button" class="level3-ns-nav-btn level3-ns-next" id="level3-next-steps-next">Next</button>
+                    <div class="level3-ns-nav-trail" aria-hidden="true">
+                        <div class="level3-ns-dots">
+                            <span class="is-active">1</span><span>2</span><span>3</span>
+                        </div>
+                        <p id="level3-ns-scroll-hint" class="level3-ns-scroll-hint" aria-live="polite">
+                            <span class="level3-ns-scroll-hint-text">Scroll down for more</span>
+                            <span class="level3-ns-scroll-hint-chevron" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -670,6 +889,41 @@
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
                     <span class="scene-nav-name">01. Office Lobby</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step2"
+                style="--thumb: url('/assets/images/nav-thumbs/level3_lobby.jpg'); --look-x: 50%; --look-y: 50%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">02. Corridor</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step3"
+                style="--thumb: url('/assets/images/nav-thumbs/level3_lobby.jpg'); --look-x: 50%; --look-y: 50%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">03. Leadership</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step4"
+                style="--thumb: url('/assets/images/nav-thumbs/level3_lobby.jpg'); --look-x: 50%; --look-y: 50%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">04. Toward HR</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step5"
+                style="--thumb: url('/assets/images/nav-thumbs/level3_lobby.jpg'); --look-x: 50%; --look-y: 50%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">05. HR Services</span>
+                </span>
+            </button>
+            <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step6"
+                style="--thumb: url('/assets/images/nav-thumbs/level3_lobby.jpg'); --look-x: 50%; --look-y: 50%;">
+                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
+                <span class="scene-nav-meta">
+                    <span class="scene-nav-name">06. Next Steps</span>
                 </span>
             </button>
         </div>
@@ -1158,19 +1412,21 @@ tipAvatar: —</pre>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=22.26"></script>
-    <script src="js/assetLoader.js?v=20.62"></script>
+    <script src="js/courseData.js?v=22.27"></script>
+    <script src="js/level3Data.js?v=1.1"></script>
+    <script src="js/assetLoader.js?v=20.63"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
     <script src="js/viewer.js?v=21.39"></script>
     <script src="js/htmlCornerPin.js?v=1.3"></script>
     <script src="js/whoWeAreStandee.js?v=3.12"></script>
     <script src="js/vmvPosterPanel.js?v=1.12"></script>
-    <script src="js/hotspots.js?v=20.37"></script>
-    <script src="js/modal.js?v=15.3"></script>
+    <script src="js/hotspots.js?v=20.39"></script>
+    <script src="js/modal.js?v=15.4"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=44"></script>
-    <script src="js/app.js?v=22.44"></script>
+    <script src="js/app.js?v=22.47"></script>
+    <script src="js/level3Flow.js?v=1.16"></script>
 
 </body>
 </html>

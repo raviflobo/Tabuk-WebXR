@@ -1,0 +1,565 @@
+/**
+ * Level 3 UI — leadership grid/detail, HR hub + panels, Next Steps scroll.
+ * Attaches helpers onto WebXRApp.prototype after app.js loads.
+ */
+(function () {
+    const DATA = () => window.LEVEL3_DATA || {};
+
+    function iconSvg(kind) {
+        const common = 'viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+        switch (kind) {
+            case 'briefcase':
+                return `<svg ${common}><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>`;
+            case 'handshake':
+                return `<svg ${common}><path d="M11 17l-2 2a2.5 2.5 0 0 1-3.5-3.5l5.5-5.5"/><path d="M13 7l2-2a2.5 2.5 0 0 1 3.5 3.5L13 14"/><path d="M8 12l3 3"/><path d="M14 8l-1.5 1.5"/></svg>`;
+            case 'laptop':
+                return `<svg ${common}><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M2 20h20"/></svg>`;
+            case 'team':
+                return `<svg ${common}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+            case 'graduate':
+                return `<svg ${common}><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>`;
+            case 'chart':
+                return `<svg ${common}><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>`;
+            case 'signpost':
+                return `<svg ${common}><path d="M12 3v18"/><path d="M4 8h10l2 2-2 2H4z"/><path d="M20 14H10l-2 2 2 2h10z"/></svg>`;
+            case 'people':
+                return `<svg ${common}><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M15 15c2.2 0 4 1.3 4 3.5V20"/><path d="M12 4.5l1 2 2 .3-1.5 1.4.4 2.1L12 9.2l-1.9 1.1.4-2.1L9 6.8l2-.3z"/></svg>`;
+            case 'sprout':
+                return `<svg ${common}><path d="M12 22V11"/><path d="M12 11c-4-1-6-4-6-8 5 0 6 3 6 8z"/><path d="M12 13c4-1 6-4 6-7-4 0-6 2-6 7z"/></svg>`;
+            case 'onboard':
+                return `<svg ${common}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>`;
+            case 'grow':
+                return `<svg ${common}><path d="M12 22V11"/><path d="M12 11c-4-1-6-4-6-8 5 0 6 3 6 8z"/><path d="M12 13c4-1 6-4 6-7-4 0-6 2-6 7z"/></svg>`;
+            case 'peopletech':
+                return `<svg ${common}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 0v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+            default:
+                return `<svg ${common}><circle cx="12" cy="12" r="9"/></svg>`;
+        }
+    }
+
+    function openCinematic(overlayId, bodyClass) {
+        const overlay = document.getElementById(overlayId);
+        if (!overlay) return null;
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        const hud = document.getElementById('hud-layer');
+        if (hotspotsLayer) hotspotsLayer.style.visibility = 'hidden';
+        if (hud) hud.style.visibility = 'hidden';
+        document.body.classList.add('is-level3-popup-open');
+        overlay.hidden = false;
+        overlay.className = `timeline-cinematic level3-cinematic${bodyClass ? ` ${bodyClass}` : ''}`;
+        requestAnimationFrame(() => overlay.classList.add('is-open'));
+        return overlay;
+    }
+
+    function closeCinematic(overlayId, app, restore) {
+        const overlay = document.getElementById(overlayId);
+        if (!overlay) return;
+        overlay.className = 'timeline-cinematic level3-cinematic';
+        overlay.hidden = true;
+        document.body.classList.remove('is-level3-popup-open', 'is-level3-next-steps-open');
+        if (restore !== false && app) {
+            app._restoreHotspotsHudVisibility();
+            const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.level3;
+            if (scene && app.currentSceneId === 'level3' && app.hotspots) {
+                app.hotspots.setHotspots(app._buildHotspotList(scene));
+            }
+            if (typeof app.syncLevel3HrHub === 'function') app.syncLevel3HrHub();
+        }
+    }
+
+    function attachLevel3Methods(proto) {
+        proto.initLevel3Ui = function initLevel3Ui() {
+            if (this._level3UiReady) return;
+            this._level3UiReady = true;
+            if (typeof this.level3Step !== 'number') this.level3Step = 1;
+            this.level3LeadersVisited = this.level3LeadersVisited || new Set();
+            this.level3LeadershipDone = !!this.level3LeadershipDone;
+            this.level3HrVisited = this.level3HrVisited || new Set();
+            this.level3HrDone = !!this.level3HrDone;
+            this.level3HrHubExpanded = !!this.level3HrHubExpanded;
+
+            const bindClose = (id, fn) => {
+                const btn = document.getElementById(id);
+                if (btn) btn.addEventListener('click', () => fn.call(this));
+            };
+            bindClose('level3-leadership-close', this.closeLevel3LeadershipPopup);
+            bindClose('level3-onboarding-close', this.closeLevel3OnboardingPopup);
+            bindClose('level3-growing-close', this.closeLevel3GrowingPopup);
+            bindClose('level3-peopletech-close', this.closeLevel3PeopleTechPopup);
+            const nsDone = document.getElementById('level3-next-steps-done');
+            if (nsDone) nsDone.addEventListener('click', () => this.closeLevel3NextStepsPopup());
+            const nsPrev = document.getElementById('level3-next-steps-prev');
+            const nsNext = document.getElementById('level3-next-steps-next');
+            if (nsPrev) nsPrev.addEventListener('click', () => this.setLevel3NextStepsSlide((this.level3NsSlide || 0) - 1));
+            if (nsNext) nsNext.addEventListener('click', () => this.setLevel3NextStepsSlide((this.level3NsSlide || 0) + 1));
+            const nsSlider = document.getElementById('level3-ns-slider');
+            if (nsSlider && !nsSlider._nsScrollBound) {
+                nsSlider._nsScrollBound = true;
+                let ticking = false;
+                nsSlider.addEventListener('scroll', () => {
+                    if (ticking) return;
+                    ticking = true;
+                    requestAnimationFrame(() => {
+                        ticking = false;
+                        if (typeof this.syncLevel3NextStepsFromScroll === 'function') {
+                            this.syncLevel3NextStepsFromScroll();
+                        }
+                    });
+                }, { passive: true });
+            }
+
+            const hub = document.getElementById('level3-hr-hub');
+            if (hub) {
+                hub.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-hr-action]');
+                    if (!btn) return;
+                    const action = btn.getAttribute('data-hr-action');
+                    if (action === 'onboarding') this.openLevel3OnboardingPopup();
+                    else if (action === 'growing') this.openLevel3GrowingPopup();
+                    else if (action === 'peopletech') this.openLevel3PeopleTechPopup();
+                });
+            }
+
+            const grid = document.getElementById('level3-leadership-grid');
+            if (grid) {
+                grid.addEventListener('click', (e) => {
+                    const card = e.target.closest('[data-leader-id]');
+                    if (!card) return;
+                    this.openLevel3LeaderDetail(card.getAttribute('data-leader-id'));
+                });
+            }
+            const back = document.getElementById('level3-leadership-back');
+            if (back) {
+                back.addEventListener('click', () => this.showLevel3LeadershipGrid());
+            }
+        };
+
+        proto.revealLevel3Step = function revealLevel3Step(step) {
+            this.level3Step = step;
+            if (step !== 3) {
+                /* keep leadershipDone once earned */
+            }
+            if (step !== 5) {
+                this.closeLevel3HrContentPopups({ restore: false });
+            }
+            this.hideReceptionTip();
+            this.closeLevel3LeadershipPopup({ restoreScene: false });
+            this.closeLevel3NextStepsPopup({ restoreScene: false });
+
+            const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.level3;
+            if (!scene || this.currentSceneId !== 'level3' || !this.hotspots) return;
+
+            this._restoreHotspotsHudVisibility();
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+            this.syncLevel3HrHub();
+
+            const slideId = `level3_step${step}`;
+            const slideIdx = (this._devSlides || []).findIndex((s) => s.id === slideId);
+            if (slideIdx >= 0) {
+                this._devSlideIndex = slideIdx;
+                this._updateDevSlideLabel();
+                this._syncFlowNavigatorCurrent();
+            }
+            if (this.devPanelOpen) {
+                this.refreshDevHotspotList();
+            }
+            this.syncDevOrientationPanel();
+        };
+
+        proto._refreshLevel3Hotspots = function _refreshLevel3Hotspots() {
+            if (this.currentSceneId !== 'level3' || !this.hotspots || !window.COURSE_DATA?.scenes?.level3) return;
+            // Rebuild single stuck HR hub (expanded/visited baked into hotspot data)
+            this.hotspots.setHotspots(this._buildHotspotList(window.COURSE_DATA.scenes.level3));
+        };
+
+        proto.setLevel3HrHubExpanded = function setLevel3HrHubExpanded(expanded) {
+            this.level3HrHubExpanded = !!expanded;
+            // Legacy 2D hub stays hidden — options are 3D hotspots in the 360
+            const hub = document.getElementById('level3-hr-hub');
+            if (hub) {
+                hub.hidden = true;
+                hub.classList.remove('is-visible', 'is-expanded', 'is-links-in');
+            }
+            this._refreshLevel3Hotspots();
+        };
+
+        proto.toggleLevel3HrHubExpanded = function toggleLevel3HrHubExpanded() {
+            this.setLevel3HrHubExpanded(!this.level3HrHubExpanded);
+        };
+
+        proto.syncLevel3HrHub = function syncLevel3HrHub() {
+            const hub = document.getElementById('level3-hr-hub');
+            if (hub) {
+                hub.hidden = true;
+                hub.classList.remove('is-visible', 'is-expanded', 'is-links-in');
+            }
+            const onStep = this.currentSceneId === 'level3' && this.level3Step === 5
+                && !document.body.classList.contains('is-level3-popup-open');
+            if (!onStep) {
+                this.level3HrHubExpanded = false;
+                return;
+            }
+            if (this.level3HrDone) {
+                // Keep options visible after completion so user can revisit; Follow arrow also shows
+                this.level3HrHubExpanded = true;
+            } else if (this.level3HrVisited && this.level3HrVisited.size > 0) {
+                this.level3HrHubExpanded = true;
+            }
+            this._refreshLevel3Hotspots();
+        };
+
+        proto.markLevel3HrVisited = function markLevel3HrVisited(key) {
+            this.level3HrVisited.add(key);
+            if (this.level3HrVisited.has('onboarding')
+                && this.level3HrVisited.has('growing')
+                && this.level3HrVisited.has('peopletech')) {
+                this.level3HrDone = true;
+            }
+            this.syncLevel3HrHub();
+            if (this.level3HrDone && this.currentSceneId === 'level3' && this.hotspots) {
+                const scene = window.COURSE_DATA.scenes.level3;
+                if (scene) this.hotspots.setHotspots(this._buildHotspotList(scene));
+            }
+        };
+
+        proto.closeLevel3HrContentPopups = function closeLevel3HrContentPopups(opts = {}) {
+            this.closeLevel3OnboardingPopup({ restoreScene: false });
+            this.closeLevel3GrowingPopup({ restoreScene: false });
+            this.closeLevel3PeopleTechPopup({ restoreScene: false });
+            if (opts.restore !== false) {
+                this._restoreHotspotsHudVisibility();
+                this.syncLevel3HrHub();
+            }
+        };
+
+        proto.renderLevel3LeadershipGrid = function renderLevel3LeadershipGrid() {
+            const grid = document.getElementById('level3-leadership-grid');
+            if (!grid) return;
+            const team = (DATA().LEADERSHIP_TEAM || []);
+            const visited = this.level3LeadersVisited || new Set();
+            grid.innerHTML = team.map((l) => {
+                const seen = visited.has(l.id) ? ' is-visited' : '';
+                if (l.vacant) {
+                    return `
+                        <button type="button" class="level3-leader-card is-vacant${seen}" data-leader-id="${l.id}" aria-label="Chief Financial Officer vacant">
+                            <span class="level3-leader-avatar is-vacant" aria-hidden="true">
+                                <span class="level3-leader-vacant-mark">TBC</span>
+                            </span>
+                            <span class="level3-leader-meta">
+                                <span class="level3-leader-name">To be confirmed</span>
+                                <span class="level3-leader-role">${l.gridRole}</span>
+                            </span>
+                        </button>`;
+                }
+                return `
+                    <button type="button" class="level3-leader-card${seen}" data-leader-id="${l.id}" aria-label="${l.name}, ${l.gridRole}">
+                        <span class="level3-leader-avatar">
+                            <img src="${l.img}" alt="" draggable="false">
+                        </span>
+                        <span class="level3-leader-meta">
+                            <span class="level3-leader-name">${l.name}</span>
+                            <span class="level3-leader-role">${l.gridRole}</span>
+                        </span>
+                    </button>`;
+            }).join('');
+        };
+
+        proto.showLevel3LeadershipGrid = function showLevel3LeadershipGrid() {
+            const gridWrap = document.getElementById('level3-leadership-grid-view');
+            const detail = document.getElementById('level3-leadership-detail-view');
+            if (gridWrap) gridWrap.hidden = false;
+            if (detail) detail.hidden = true;
+        };
+
+        proto.showLevel3LeadershipPopup = function showLevel3LeadershipPopup() {
+            this.closeFlowNavigator();
+            this.hideReceptionTip();
+            if (this.hotspots) this.hotspots.setHotspots([]);
+            this.renderLevel3LeadershipGrid();
+            this.showLevel3LeadershipGrid();
+            openCinematic('level3-leadership-overlay', 'level3-leadership-cinematic');
+            // Sync after open so body.is-level3-popup-open hides the HR hub
+            this.syncLevel3HrHub();
+        };
+
+        proto.closeLevel3LeadershipPopup = function closeLevel3LeadershipPopup(opts = {}) {
+            closeCinematic('level3-leadership-overlay', this, opts.restoreScene !== false);
+        };
+
+        proto.openLevel3LeaderDetail = function openLevel3LeaderDetail(leaderId) {
+            const team = DATA().LEADERSHIP_TEAM || [];
+            const leader = team.find((l) => l.id === leaderId);
+            if (!leader) return;
+            const gridWrap = document.getElementById('level3-leadership-grid-view');
+            const detail = document.getElementById('level3-leadership-detail-view');
+            if (gridWrap) gridWrap.hidden = true;
+            if (!detail) return;
+
+            if (!leader.vacant) {
+                this.level3LeadersVisited.add(leader.id);
+                if (this.level3LeadersVisited.size >= 3) {
+                    this.level3LeadershipDone = true;
+                }
+            }
+
+            detail.hidden = false;
+            if (leader.vacant) {
+                detail.innerHTML = `
+                    <button type="button" id="level3-leadership-back" class="level3-leadership-back">
+                        <span aria-hidden="true">←</span> Back to team
+                    </button>
+                    <article class="level3-leader-detail-card is-vacant">
+                        <div class="level3-leader-detail-aside">
+                            <div class="level3-leader-detail-photo is-vacant" aria-hidden="true">TBC</div>
+                        </div>
+                        <div class="level3-leader-detail-copy">
+                            <p class="level3-leader-detail-role">${leader.role}</p>
+                            <h2 class="level3-leader-detail-name">Position to be confirmed</h2>
+                            <p class="level3-leader-detail-bio">${leader.bio}</p>
+                        </div>
+                    </article>`;
+            } else {
+                const paragraphs = String(leader.bio || '')
+                    .split(/\n\n+/)
+                    .map((p) => `<p class="level3-leader-detail-bio">${p}</p>`)
+                    .join('');
+                detail.innerHTML = `
+                    <button type="button" id="level3-leadership-back" class="level3-leadership-back">
+                        <span aria-hidden="true">←</span> Back to team
+                    </button>
+                    <article class="level3-leader-detail-card">
+                        <div class="level3-leader-detail-aside">
+                            <div class="level3-leader-detail-photo">
+                                <img src="${leader.img}" alt="${leader.name}" draggable="false">
+                            </div>
+                            <button type="button" class="level3-linkedin-btn" disabled title="LinkedIn link coming soon">LinkedIn Profile</button>
+                        </div>
+                        <div class="level3-leader-detail-copy">
+                            <p class="level3-leader-detail-role">${leader.role}</p>
+                            <h2 class="level3-leader-detail-name">${leader.name}</h2>
+                            ${leader.badge ? `<p class="level3-leader-detail-badge"><span aria-hidden="true">★</span> ${leader.badge}</p>` : ''}
+                            <div class="level3-leader-detail-bios">${paragraphs}</div>
+                        </div>
+                    </article>`;
+            }
+            const back = document.getElementById('level3-leadership-back');
+            if (back) {
+                back.addEventListener('click', () => {
+                    this.showLevel3LeadershipGrid();
+                    this.renderLevel3LeadershipGrid();
+                });
+            }
+        };
+
+        proto.openLevel3OnboardingPopup = function openLevel3OnboardingPopup() {
+            this.markLevel3HrVisited('onboarding');
+            this.closeFlowNavigator();
+            if (this.hotspots) this.hotspots.setHotspots([]);
+            const body = document.getElementById('level3-onboarding-body');
+            if (body) {
+                const items = DATA().ONBOARDING_ITEMS || [];
+                body.innerHTML = `
+                    <p class="level3-onboard-kicker"><span>1 of 3</span> Onboarding Journey</p>
+                    <h2 class="level3-onboard-title">Your first steps at Tabuk.</h2>
+                    <p class="level3-onboard-sub">HR supports you from day one.</p>
+                    <ul class="level3-onboard-list">
+                        ${items.map((it) => `
+                            <li class="level3-onboard-item">
+                                <span class="level3-onboard-icon" aria-hidden="true">${iconSvg(it.icon)}</span>
+                                <span>${it.text}</span>
+                            </li>`).join('')}
+                    </ul>`;
+            }
+            openCinematic('level3-onboarding-overlay', 'level3-hr-panel-cinematic');
+            this.syncLevel3HrHub();
+        };
+
+        proto.closeLevel3OnboardingPopup = function closeLevel3OnboardingPopup(opts = {}) {
+            closeCinematic('level3-onboarding-overlay', this, opts.restoreScene !== false);
+        };
+
+        proto.openLevel3GrowingPopup = function openLevel3GrowingPopup() {
+            this.markLevel3HrVisited('growing');
+            this.closeFlowNavigator();
+            if (this.hotspots) this.hotspots.setHotspots([]);
+            const body = document.getElementById('level3-growing-body');
+            if (body) {
+                const segs = DATA().GROWING_SEGMENTS || [];
+                const alt = segs.map((s) => `${s.title}: ${s.text}`).join(' · ');
+                body.innerHTML = `
+                    <p class="level3-growing-intro">Opportunities for you to learn, perform, grow and build a rewarding career.</p>
+                    <div class="level3-growing-arch level3-growing-arch--image" role="img" aria-label="Growing with Tabuk career path. ${alt}">
+                        <img
+                            class="level3-growing-arch-img"
+                            src="assets/growing-with-tabuk-arch-transparent.png?v=1"
+                            alt=""
+                            width="1800"
+                            height="1108"
+                            decoding="async"
+                        />
+                    </div>`;
+            }
+            openCinematic('level3-growing-overlay', 'level3-hr-panel-cinematic level3-growing-cinematic');
+            this.syncLevel3HrHub();
+        };
+
+        proto.closeLevel3GrowingPopup = function closeLevel3GrowingPopup(opts = {}) {
+            closeCinematic('level3-growing-overlay', this, opts.restoreScene !== false);
+        };
+
+        proto._fitLevel3PeopleTechFrame = function _fitLevel3PeopleTechFrame() {
+            const frame = document.getElementById('level3-peopletech-frame');
+            if (!frame) return;
+            let doc;
+            try { doc = frame.contentDocument; } catch (e) { return; }
+            if (!doc || !doc.body) return;
+            const wrap = doc.querySelector('.wrap') || doc.body;
+            const next = Math.ceil(wrap.getBoundingClientRect().height + 4);
+            if (next > 120) frame.style.height = `${next}px`;
+        };
+
+        proto.openLevel3PeopleTechPopup = function openLevel3PeopleTechPopup() {
+            this.markLevel3HrVisited('peopletech');
+            this.closeFlowNavigator();
+            if (this.hotspots) this.hotspots.setHotspots([]);
+            const frame = document.getElementById('level3-peopletech-frame');
+            const src = DATA().PEOPLETECH_SRC || 'PeopleTech ESS – Interactive User Manual.html';
+            const busted = `${src}${src.includes('?') ? '&' : '?'}v=5`;
+            const fit = () => {
+                this._fitLevel3PeopleTechFrame();
+                requestAnimationFrame(() => this._fitLevel3PeopleTechFrame());
+            };
+            const bindFitHooks = () => {
+                fit();
+                let doc;
+                try { doc = frame.contentDocument; } catch (e) { return; }
+                if (!doc || doc._level3FitBound) return;
+                doc._level3FitBound = true;
+                ['next', 'prev', 'go'].forEach((id) => {
+                    const btn = doc.getElementById(id);
+                    if (btn) btn.addEventListener('click', () => setTimeout(fit, 80));
+                });
+                if (typeof ResizeObserver !== 'undefined') {
+                    const ro = new ResizeObserver(() => fit());
+                    const wrap = doc.querySelector('.wrap');
+                    if (wrap) ro.observe(wrap);
+                }
+            };
+            if (frame) {
+                if (frame.getAttribute('src') !== busted) {
+                    frame.onload = bindFitHooks;
+                    frame.setAttribute('src', busted);
+                } else {
+                    bindFitHooks();
+                }
+            }
+            openCinematic('level3-peopletech-overlay', 'level3-hr-panel-cinematic level3-peopletech-cinematic');
+            this.syncLevel3HrHub();
+            setTimeout(bindFitHooks, 400);
+        };
+
+        proto.closeLevel3PeopleTechPopup = function closeLevel3PeopleTechPopup(opts = {}) {
+            const frame = document.getElementById('level3-peopletech-frame');
+            if (frame && opts.restoreScene !== false) {
+                // keep src cached for faster reopen
+            }
+            closeCinematic('level3-peopletech-overlay', this, opts.restoreScene !== false);
+        };
+
+        proto.updateLevel3NextStepsChrome = function updateLevel3NextStepsChrome(index) {
+            const slides = Array.from(document.querySelectorAll('#level3-next-steps-overlay .level3-ns-slide'));
+            if (!slides.length) return;
+            const i = Math.max(0, Math.min(slides.length - 1, index | 0));
+            this.level3NsSlide = i;
+            const slider = document.getElementById('level3-ns-slider');
+            if (slider) slider.setAttribute('data-ns-slide', String(i));
+            slides.forEach((slide, idx) => slide.classList.toggle('is-active', idx === i));
+            const dots = document.querySelectorAll('#level3-next-steps-overlay .level3-ns-dots span');
+            dots.forEach((dot, idx) => dot.classList.toggle('is-active', idx === i));
+            const prev = document.getElementById('level3-next-steps-prev');
+            const next = document.getElementById('level3-next-steps-next');
+            if (prev) prev.hidden = i === 0;
+            if (next) next.hidden = i >= slides.length - 1;
+            const hint = document.getElementById('level3-ns-scroll-hint');
+            if (hint) {
+                const onLast = i >= slides.length - 1;
+                hint.hidden = onLast;
+                hint.classList.toggle('is-hidden', onLast);
+            }
+        };
+
+        proto.syncLevel3NextStepsFromScroll = function syncLevel3NextStepsFromScroll() {
+            const slider = document.getElementById('level3-ns-slider');
+            if (!slider) return;
+            const slides = Array.from(slider.querySelectorAll('.level3-ns-slide'));
+            if (!slides.length) return;
+            const mid = slider.scrollTop + slider.clientHeight * 0.5;
+            let best = 0;
+            let bestDist = Infinity;
+            slides.forEach((slide, idx) => {
+                const center = slide.offsetTop + slide.offsetHeight * 0.5;
+                const dist = Math.abs(center - mid);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    best = idx;
+                }
+            });
+            if (best !== this.level3NsSlide) this.updateLevel3NextStepsChrome(best);
+        };
+
+        proto.setLevel3NextStepsSlide = function setLevel3NextStepsSlide(index) {
+            const slider = document.getElementById('level3-ns-slider');
+            const slides = Array.from(document.querySelectorAll('#level3-next-steps-overlay .level3-ns-slide'));
+            if (!slides.length) return;
+            const i = Math.max(0, Math.min(slides.length - 1, index | 0));
+            this.updateLevel3NextStepsChrome(i);
+            const target = slides[i];
+            if (slider && target) {
+                slider.scrollTo({ top: target.offsetTop, behavior: 'smooth' });
+            }
+        };
+
+        proto.showLevel3NextStepsPopup = function showLevel3NextStepsPopup() {
+            this.closeFlowNavigator();
+            this.hideReceptionTip();
+            if (this.hotspots) this.hotspots.setHotspots([]);
+            openCinematic('level3-next-steps-overlay', 'level3-next-steps-cinematic');
+            document.body.classList.add('is-level3-next-steps-open');
+            const slider = document.getElementById('level3-ns-slider');
+            if (slider) slider.scrollTop = 0;
+            this.updateLevel3NextStepsChrome(0);
+            this.syncLevel3HrHub();
+            /* Keep Navigate FAB visible on this fullscreen panel */
+            const menuBtn = document.getElementById('menu-toggle-btn');
+            if (menuBtn) {
+                menuBtn.classList.remove('is-open', 'is-auto-hidden');
+                menuBtn.setAttribute('aria-expanded', 'false');
+            }
+            if (typeof this._revealNavFab === 'function') this._revealNavFab();
+        };
+
+        proto.closeLevel3NextStepsPopup = function closeLevel3NextStepsPopup(opts = {}) {
+            document.body.classList.remove('is-level3-next-steps-open');
+            closeCinematic('level3-next-steps-overlay', this, opts.restoreScene !== false);
+        };
+    }
+
+    function boot(attempt) {
+        const App = window.WebXRApp;
+        if (!App || !App.prototype) {
+            if ((attempt || 0) < 100) {
+                setTimeout(() => boot((attempt || 0) + 1), 20);
+            } else {
+                console.error('[Level3] WebXRApp not found — leadership / HR UI not attached');
+            }
+            return;
+        }
+        attachLevel3Methods(App.prototype);
+        // If app already constructed (race), bind UI listeners now
+        if (window.app && typeof window.app.initLevel3Ui === 'function' && !window.app._level3UiReady) {
+            window.app.initLevel3Ui();
+            window.app._level3UiReady = true;
+        }
+    }
+    boot(0);
+})();

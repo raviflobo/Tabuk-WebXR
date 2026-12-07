@@ -20,19 +20,18 @@ class ModalManager {
             }
         });
 
-        // Leadership member data
-        this.leadershipData = [
-            { id: 1, name: "Ismail Shehada", role: "Chief Executive Officer", img: "assets/images/leader1.png?v=10.0" },
-            { id: 2, name: "Dr. Khalid Mansoor", role: "VP - Strategy & Corporate Development", img: "assets/images/leader2.png?v=10.0" },
-            { id: 3, name: "Fahad Al-Otaibi", role: "VP - Government & Healthcare Affairs", img: "assets/images/leader3.png?v=10.0" },
-            { id: 4, name: "Tariq Al-Hamad", role: "VP - Technical Operations & Manufacturing", img: "assets/images/leader4.png?v=10.0" },
-            { id: 5, name: "Dr. Sami Al-Nasser", role: "VP - Medical Affairs & Regulatory Compliance", img: "assets/images/leader5.png?v=10.0" },
-            { id: 6, name: "Ahmed Al-Ghamdi", role: "Chief Financial Officer (CFO)", img: "assets/images/leader6.png?v=10.0" },
-            { id: 7, name: "Majed Al-Mutairi", role: "VP - Human Capital & Culture", img: "assets/images/leader7.png?v=10.0" },
-            { id: 8, name: "Omar Al-Khatib", role: "VP - Supply Chain & Distribution", img: "assets/images/leader8.png?v=10.0" },
-            { id: 9, name: "Dr. Youssef Al-Zahrani", role: "VP - Quality Assurance & Control", img: "assets/images/leader9.png?v=10.0" },
-            { id: 10, name: "Bandar Al-Harbi", role: "General Counsel & Corporate Governance", img: "assets/images/leader10.png?v=10.0" }
-        ];
+        // Leadership member data — Env3 V3 roster (see docs/leadership-team-verification.md)
+        const team = (window.LEVEL3_DATA && window.LEVEL3_DATA.LEADERSHIP_TEAM) || [];
+        this.leadershipData = team.map((l, idx) => ({
+            id: idx + 1,
+            slug: l.id,
+            name: l.vacant ? 'Vacant' : l.name,
+            role: l.gridRole || l.role,
+            img: l.img || 'assets/images/leadership/ismail-shehada.jpg',
+            vacant: !!l.vacant,
+            bio: l.bio || '',
+            badge: l.badge || null
+        }));
         this.activeLeaderId = 1;
         this.hoveredLeaderId = null;
         this.activeVideoProfile = null;

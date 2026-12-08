@@ -195,12 +195,17 @@ def replace_hotspot_fields(src: str, scene_id: str, hotspot: dict) -> tuple[str,
             updated, n = key_re.subn(rf"\g<1>{fmt_num(hotspot[key])}", updated, count=1)
             count += n
         else:
-            # Insert before closing brace
-            updated = re.sub(
-                r"\}\s*$",
-                f"    {key}: {fmt_num(hotspot[key])},\n                }}",
-                updated,
-                count=1,
+            # Insert before closing brace — add a trailing comma on the prior property
+            # if missing (otherwise lookYaw: 199\nsphereYaw: 1 breaks JS parse).
+            m_close = re.search(r"\}\s*$", updated)
+            if not m_close:
+                continue
+            head = updated[: m_close.start()].rstrip()
+            if head and not head.endswith(","):
+                head += ","
+            updated = (
+                f"{head}\n                    {key}: {fmt_num(hotspot[key])},\n"
+                "                }"
             )
             count += 1
     if updated == block:
@@ -304,10 +309,38 @@ def write_saved_settings(payload: dict) -> dict:
     return merged
 
 
+def _js_syntax_ok(src: str) -> tuple[bool, str]:
+    """Quick sanity check — reject patches that would break courseData.js parse."""
+    try:
+        import subprocess
+
+        proc = subprocess.run(
+            ["node", "--check"],
+            input=src.encode("utf-8"),
+            capture_output=True,
+            timeout=8,
+        )
+        if proc.returncode == 0:
+            return True, ""
+        err = (proc.stderr or proc.stdout or b"").decode("utf-8", errors="replace").strip()
+        return False, err or f"node --check exit {proc.returncode}"
+    except Exception as exc:  # noqa: BLE001
+        # If node is unavailable, fall back to a brace-balance check
+        if src.count("{") != src.count("}"):
+            return False, f"brace mismatch / node check failed: {exc}"
+        return True, ""
+
+
 def patch_course_data(payload: dict) -> dict:
     scene_id = payload.get("sceneId")
     scene = payload.get("scene") or {}
-    result = {"patched": False, "sceneScalars": [], "hotspotFields": 0, "missing": False}
+    result = {
+        "patched": False,
+        "sceneScalars": [],
+        "hotspotFields": 0,
+        "missing": False,
+        "syntaxError": None,
+    }
     if not scene_id or not COURSE_DATA.exists():
         result["missing"] = True
         return result
@@ -325,6 +358,13 @@ def patch_course_data(payload: dict) -> dict:
             changed = True
             result["hotspotFields"] += n
     if changed:
+        ok, err = _js_syntax_ok(src)
+        if not ok:
+            # Never write a broken courseData.js — keeps reload from sticking on Preparing
+            result["syntaxError"] = err
+            result["patched"] = False
+            print(f"[dev-save] REFUSED courseData patch — syntax error:\n{err}")
+            return result
         COURSE_DATA.write_text(src, encoding="utf-8")
         result["patched"] = True
     return result

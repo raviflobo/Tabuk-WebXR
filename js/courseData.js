@@ -43,9 +43,9 @@ window.COURSE_DATA = {
             envType: "intro",
             bgVideo: "Videos/welcome_360_4k.mov",
             bgImage: "assets/images/scene0_exterior.jpg",
-            initialPitch: 3,
-            initialYaw: 165,
-            sphereYaw: 0,
+            initialPitch: 0,
+            initialYaw: 10,
+            sphereYaw: 157,
             cardText: "Arrival & Welcome\nRiyadh HQ",
             hotspots: [
                 {
@@ -53,10 +53,12 @@ window.COURSE_DATA = {
                     type: "portal",
                     icon: "arrow",
                     label: "Enter Reception",
-                    pitch: -10,
-                    yaw: 165,
+                    pitch: -16,
+                    yaw: 10,
                     arrowYaw: 0,
-                    targetScene: "reception"
+                    targetScene: "reception",
+                    promptOffsetY: 0,
+                    arrowScale: 1,
                 }
             ]
         },
@@ -68,9 +70,9 @@ window.COURSE_DATA = {
             // Replaced Videos/51_D_4k.mov with still 360
             // bgVideo: "Videos/51_D_4k.mov",
             bgImage: "assets/images/CAM_20261123095205_0057_D.JPG",
-            initialPitch: -1,
-            initialYaw: 180,
-            sphereYaw: 101,
+            initialPitch: 0,
+            initialYaw: 126,
+            sphereYaw: 155,
             cardText: "Corporate Reception\nFind the marker to continue",
             // Glue panels onto screens in the 360 — pin 4 corners in DEV
             screenOverlays: [
@@ -205,13 +207,14 @@ window.COURSE_DATA = {
                     pitch: -14,
                     yaw: 224,
                     arrowYaw: 0,
-                    promptOffsetY: 1,
-                    arrowScale: 0.76,
+                    promptOffsetY: 0,
+                    arrowScale: 1,
                     stayInScene: true,
                     transitionImage: "assets/images/CAM_20261123095308_0060_D_v2.JPG",
                     sphereYaw: 155,
-                    lookPitch: 0,
-                    lookYaw: 289,
+                    // Land facing the CHRO TV on 60_D (same as Navigate screen 07 / video_chro)
+                    lookPitch: 2,
+                    lookYaw: 211,
                     // Front view while arrow is still on left reception (65_D) — screen 06
                     revealPitch: -14,
                     revealYaw: 224,
@@ -231,9 +234,10 @@ window.COURSE_DATA = {
                     promptWidth: 170,
                     playOnWhite: true,
                     modalId: "modal_video_chro",
-                    // Front view of CHRO TV on 60_D — screen 07 (distinct from portal arrival look)
-                    lookPitch: 2,
-                    lookYaw: 211
+                    // Front view of CHRO TV on 60_D — screen 07
+                    lookPitch: 0,
+                    lookYaw: 199,
+                    sphereYaw: 155,
                 },
                 {
                     id: "enter_hq",
@@ -244,8 +248,8 @@ window.COURSE_DATA = {
                     pitch: -15,
                     yaw: 144,
                     arrowYaw: 0,
-                    promptOffsetY: -15,
-                    arrowScale: 0.81,
+                    promptOffsetY: 0,
+                    arrowScale: 1,
                     // Left path — swap to 65_D still 360 (arrival look)
                     stayInScene: true,
                     transitionImage: "assets/images/CAM_20261123095600_0065_D.JPG",
@@ -281,11 +285,6 @@ window.COURSE_DATA = {
                     prompt: "Follow the arrow to discover what guides us.",
                     pitch: -18,
                     yaw: 117,
-                    // v2 curve path — DEV: arrowCount + arrowCurve (0–100) + arrowSpacing (0.4–2)
-                    arrowVersion: "v2",
-                    arrowCount: 6,
-                    arrowCurve: 100,
-                    arrowSpacing: 1,
                     arrowYaw: 0,
                     promptOffsetY: 6,
                     arrowScale: 0.7,
@@ -373,24 +372,21 @@ window.COURSE_DATA = {
                     hideArrow: true
                 },
                 {
-                    // After Values close/end — return to reception back on corridor 0062
+                    // After Values close/end — land straight on Level 2 (57_D); skip mid 0062 / 0059
                     id: "follow_arrow_level2",
                     type: "portal",
                     icon: "arrow",
-                    label: "Return to the reception back",
-                    prompt: "Return to the reception back",
+                    label: "Follow the arrow",
+                    prompt: "Follow the arrow",
                     pitch: -31,
                     yaw: 307,
                     arrowYaw: 0,
-                    promptOffsetY: 6,
-                    arrowScale: 0.72,
+                    promptOffsetY: 48,
+                    arrowScale: 1,
                     stayInScene: true,
-                    transitionImage: "assets/images/CAM_20261123095413_0062_D.JPG",
-                    // Arrival on 0062 — sphereYaw, pitch, yaw
-                    sphereYaw: 101,
-                    lookPitch: 0,
-                    lookYaw: 173,
+                    // Level 2 arrival look comes from follow_to_level2_reception / enterLevel2Reception
                     arriveReturnFromVmv: true,
+                    arriveLevel2Reception: true,
                     // Keep camera on the photo frame when this arrow appears (on 0063)
                     revealPitch: -15,
                     revealYaw: 187
@@ -433,8 +429,8 @@ window.COURSE_DATA = {
                     revealYaw: 156,
                     // Arrival look on 57_D when walking 26 → 27 (distinct from kiosk front view)
                     sphereYaw: 101,
-                    lookPitch: -1,
-                    lookYaw: 88,
+                    lookPitch: -4,
+                    lookYaw: 212,
                     // Level 2 starts on 57_D with kiosk — media loaded in enterLevel2Reception
                     arriveLevel2Reception: true
                 },
@@ -504,11 +500,11 @@ window.COURSE_DATA = {
                     icon: "arrow",
                     label: "18 → 19 Follow the arrow",
                     prompt: "Follow the arrow",
-                    pitch: -4,
-                    yaw: 69,
+                    pitch: -9,
+                    yaw: 72,
                     arrowYaw: 0,
-                    promptOffsetY: 6,
-                    arrowScale: 0.76,
+                    promptOffsetY: 0,
+                    arrowScale: 1,
                     stayInScene: true,
                     transitionImage: "assets/images/Scene 2/CAM_20261110093847_0007_D.JPG",
                     // 360 look where this hotspot shows (screen 18)
@@ -538,17 +534,17 @@ window.COURSE_DATA = {
                     arriveLevel2Step: 20
                 },
                 {
-                    // Screen 20 — Who We Are play (no glued TV overlay)
+                    // Screen 20 — Manufacturing and Distribution play (no glued TV overlay)
                     id: "level2_who_we_are",
                     type: "modal",
                     icon: "monitor",
                     hideLabel: true,
-                    label: "20 Who we are play",
-                    prompt: "Who we are",
-                    pitch: -30,
-                    yaw: 165,
+                    label: "20 Manufacturing and Distribution play",
+                    prompt: "Manufacturing and Distribution",
+                    pitch: 22,
+                    yaw: 286,
                     playOffsetY: 0,
-                    promptWidth: 160,
+                    promptWidth: 260,
                     playOnWhite: true,
                     outlineHit: true
                 },

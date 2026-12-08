@@ -72,7 +72,7 @@ class WebXRApp {
             { id: 'reception_level2', label: '27 Move to Level 2 · 57_D kiosk', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 0 } },
             { id: 'level2_screen18', label: '28 Level 2 start · 17 exterior', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 18 } },
             { id: 'level2_screen19', label: '29 Level 2 · 18 lobby', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 19 } },
-            { id: 'level2_screen20', label: '30 Level 2 · 19 Who We Are', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 20 } },
+            { id: 'level2_screen20', label: '30 Level 2 · 19 Manufacturing and Distribution', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 20 } },
             { id: 'level2_screen21', label: '31 Level 2 · 20 reception', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 21 } },
             { id: 'level2_screen22', label: '32 Level 2 · 21 hallway', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 22 } },
             { id: 'level2_screen23', label: '33 Level 2 · 22 corridor · 0018_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 23 } },
@@ -615,6 +615,11 @@ class WebXRApp {
             const yaw = ((Number(camYaw.value) % 360) + 360) % 360;
             this.viewer.setSphereRotationY(Number(sphereYaw.value));
             this.viewer.setLookAt(Number(camPitch.value), yaw);
+            // Write into the current slide's look/reveal target so Navigate / reload keep it
+            // (same owner as DEV Save → courseData / devSavedSettings)
+            if (typeof this._persistLiveOrientationToCourseData === 'function') {
+                this._persistLiveOrientationToCourseData();
+            }
             this.updateDevOrientationReadout();
         };
 
@@ -1516,8 +1521,17 @@ class WebXRApp {
                 if (kiosk) return { kind: 'reveal', sceneId, scene, hotspot: kiosk, step: 0 };
             }
             if (this.receptionEntranceRightArrived) {
-                const hotspot = find('follow_to_reception_right');
-                if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step: 26 };
+                // Screen 26 Navigate / thumbs face Main entrance CTA (reveal*), not arrival look*
+                const hotspot = find('follow_to_level2_reception') || find('follow_to_reception_right');
+                if (hotspot) {
+                    return {
+                        kind: hotspot.id === 'follow_to_level2_reception' ? 'reveal' : 'portal',
+                        sceneId,
+                        scene,
+                        hotspot,
+                        step: 26
+                    };
+                }
             }
             if (this.receptionReturnFromVmv) {
                 const hotspot = find('follow_arrow_level2');
@@ -1530,6 +1544,38 @@ class WebXRApp {
             if (this.receptionGuidesCorridorArrived && !this.receptionLiftAreaArrived) {
                 const hotspot = find('discover_what_guides');
                 if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step: 14 };
+            }
+            // Screen 13 — Discover guides arrow still on 60_D (reveal*), before corridor
+            if (
+                this.receptionVmvEntryUnlocked
+                && !this.receptionGuidesCorridorArrived
+                && !this.receptionLiftAreaArrived
+                && !this.receptionEntranceRightArrived
+                && !this.receptionReturnFromVmv
+                && !this.receptionLevel2Active
+            ) {
+                const hotspot = find('discover_what_guides');
+                if (hotspot) return { kind: 'reveal', sceneId, scene, hotspot, step: 13 };
+            }
+            // Screens 05–08 — must match _resolveReceptionFlowMedia (never scene.initial*)
+            if (this.receptionChroArrived) {
+                // Screen 08 Who We Are play, or screen 07 CHRO TV
+                if (this.receptionRightArrived || this.receptionRightUnlocked) {
+                    const hotspot = find('reception_right_video');
+                    if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step: 8 };
+                }
+                const hotspot = find('video_chro');
+                if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step: 7 };
+            }
+            if (this.receptionLeftArrived) {
+                // Screen 06 CHRO Follow arrow (reveal on left 65_D)
+                if (this.receptionChroUnlocked && !this.receptionChroArrived) {
+                    const hotspot = find('video_chro_welcome');
+                    if (hotspot) return { kind: 'reveal', sceneId, scene, hotspot, step: 6 };
+                }
+                // Screen 05 CEO TV
+                const hotspot = find('video_welcome');
+                if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step: 5 };
             }
         }
 
@@ -3212,6 +3258,7 @@ class WebXRApp {
                 this.stopCeoIntroAudio();
                 this.stopChroIntroAudio();
             } else if (gates.tip === 'ceo') {
+                this.stopCeoIntroAudio();
                 this.showReceptionTip(
                     'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
                     { showAvatar: false }
@@ -5794,14 +5841,15 @@ class WebXRApp {
                             || this.receptionRightArrived
                     };
                 }
-                // CHRO play stays on 60_D; hide when leaving that context
+                // CHRO play stays on 60_D — keep visible on Guide Us so learners can revisit
                 if (h.id === 'video_chro') {
                     return {
                         ...h,
                         hidden: !this.receptionChroArrived
-                            || this.receptionVmvEntryUnlocked
+                            || this.receptionGuidesCorridorArrived
                             || this.receptionLiftAreaArrived
                             || this.receptionEntranceRightArrived
+                            || this.receptionReturnFromVmv
                             || this.receptionLevel2Active
                     };
                 }
@@ -5816,12 +5864,15 @@ class WebXRApp {
                     };
                 }
                 if (h.id === 'reception_right_video') {
-                    // Play → Who We Are popup — after CHRO, until guides unlock
+                    // Who We Are play — stay on 60_D with Guide Us for revisit
                     return {
                         ...h,
                         hidden: !this.receptionRightUnlocked
-                            || this.receptionVmvEntryUnlocked
+                            || this.receptionGuidesCorridorArrived
+                            || this.receptionLiftAreaArrived
                             || this.receptionEntranceRightArrived
+                            || this.receptionReturnFromVmv
+                            || this.receptionLevel2Active
                     };
                 }
                 // Legacy right arrow removed — play hotspot is the Who We Are entry
@@ -5870,12 +5921,9 @@ class WebXRApp {
                             || this.receptionLevel2Active
                     };
                 }
-                // On 0062 return screen — Follow the arrow to right to reception (0059_D)
+                // Mid return 0062 / 0059 path retired — Return goes straight to Level 2
                 if (h.id === 'follow_to_reception_right') {
-                    return {
-                        ...h,
-                        hidden: !this.receptionReturnFromVmv || this.receptionLevel2Active
-                    };
+                    return { ...h, hidden: true };
                 }
                 // On 0059_D entrance right — Follow the arrow → Level 2 reception (57_D)
                 if (h.id === 'follow_to_level2_reception') {
@@ -6110,13 +6158,22 @@ class WebXRApp {
                     sphereYaw
                 };
             }
-            // Reception right entrance (0059_D) after return — 0, 2, 91
+            // Reception right entrance (0059_D) — same as Navigate: face Main entrance CTA
             if (this.receptionEntranceRightArrived) {
                 const right = (scene.hotspots || []).find((h) => h.id === 'follow_to_reception_right');
+                const main = (scene.hotspots || []).find((h) => h.id === 'follow_to_level2_reception');
+                const sphereYaw = typeof (right && right.sphereYaw) === 'number' ? right.sphereYaw : 0;
+                if (main && (typeof main.revealPitch === 'number' || typeof main.revealYaw === 'number')) {
+                    return {
+                        pitch: typeof main.revealPitch === 'number' ? main.revealPitch : 0,
+                        yaw: typeof main.revealYaw === 'number' ? main.revealYaw : 156,
+                        sphereYaw
+                    };
+                }
                 return {
-                    pitch: (right && typeof right.lookPitch === 'number') ? right.lookPitch : 2,
-                    yaw: (right && typeof right.lookYaw === 'number') ? right.lookYaw : 91,
-                    sphereYaw: typeof (right && right.sphereYaw) === 'number' ? right.sphereYaw : 0
+                    pitch: (right && typeof right.lookPitch === 'number') ? right.lookPitch : 0,
+                    yaw: (right && typeof right.lookYaw === 'number') ? right.lookYaw : 86,
+                    sphereYaw
                 };
             }
             // Return-from-VMV on 0062 — 101, 0, 173
@@ -6213,6 +6270,14 @@ class WebXRApp {
         if (this.hotspots) this.hotspots.setHotspots([]);
         if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
             this.viewer.clearScreenOverlays();
+        }
+        // clearScreenOverlays skips HTML panels — drop VMV / Who We Are so they
+        // never flash during Values → Level 2 (or any hard-cut) transitions
+        if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
+            this.vmvPosterPanel.setVisible(false);
+        }
+        if (this.whoWeAreStandee && typeof this.whoWeAreStandee.setVisible === 'function') {
+            this.whoWeAreStandee.setVisible(false);
         }
         if (this.viewer && typeof this.viewer.setScreenOverlaysOpacity === 'function') {
             this.viewer.setScreenOverlaysOpacity(1);
@@ -6522,12 +6587,12 @@ class WebXRApp {
             this.refreshDevScreenOverlayList();
         }
         this.syncDevOrientationPanel();
-        // CEO welcome starts here (after left next-360)
+        // CEO play — tip only (no VO); Welcome Notes audio removed from this beat
+        this.stopCeoIntroAudio();
         this.showReceptionTip(
             'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
             { showAvatar: false }
         );
-        this.playCeoIntroAudio();
     }
 
     /** Land on 60_D — CHRO tip + play control (after Follow the arrow). */
@@ -6761,7 +6826,42 @@ class WebXRApp {
             }
         }
 
-        // Authored arrival on the portal wins (e.g. screen 26: lookPitch -1, lookYaw 86)
+        // CHRO 60_D — land on the TV front view (same as Navigate screen 07), not doors
+        if (
+            hotspot
+            && this.currentSceneId === 'reception'
+            && (hotspot.id === 'video_chro_welcome' || hotspot.arriveReceptionChro)
+        ) {
+            const flow = this._resolveReceptionFlowMedia({
+                ...this._gatesAfterPortal(hotspot),
+                tip: 'chro'
+            });
+            if (flow) {
+                return {
+                    pitch: flow.lookPitch,
+                    yaw: flow.lookYaw,
+                    sphereYaw: flow.sphereYaw
+                };
+            }
+        }
+
+        // Screen 26 — land facing Main entrance CTA (same as Navigate), not arrival look*
+        if (
+            hotspot
+            && this.currentSceneId === 'reception'
+            && (hotspot.id === 'follow_to_reception_right' || hotspot.arriveReceptionRightFromVmv)
+        ) {
+            const flow = this._resolveReceptionFlowMedia(this._gatesAfterPortal(hotspot));
+            if (flow) {
+                return {
+                    pitch: flow.lookPitch,
+                    yaw: flow.lookYaw,
+                    sphereYaw: flow.sphereYaw
+                };
+            }
+        }
+
+        // Authored arrival on the portal wins (e.g. Level 2 step lookPitch / lookYaw)
         if (
             hotspot
             && typeof hotspot.lookPitch === 'number'
@@ -7444,8 +7544,7 @@ class WebXRApp {
 
         const begin = () => {
             paint();
-            // Static avatar — play welcome VO that used to live in the tip video
-            this.playCeoIntroAudio();
+            // Static tip avatar only — no Welcome Notes VO on CEO play
         };
 
         if (img.complete && img.naturalWidth > 0) {
@@ -7661,11 +7760,12 @@ class WebXRApp {
                     { showAvatar: false }
                 );
             } else if (!this.receptionChroUnlocked) {
+                // Tip only — no Welcome Notes VO on CEO play
+                this.stopCeoIntroAudio();
                 this.showReceptionTip(
                     'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
                     { showAvatar: false }
                 );
-                this.playCeoIntroAudio();
             } else if (!this.receptionChroArrived) {
                 // Follow the arrow to 60_D — CHRO tip waits until land
                 this.hideReceptionTip();
@@ -8053,6 +8153,14 @@ class WebXRApp {
         this.receptionEntranceRightArrived = false;
         this._sceneTransitioning = false;
         if (this.viewer) this.viewer._transitioning = false;
+
+        // Drop VMV board immediately — before look/media swap (avoids board flash mid-cut)
+        if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
+            this.vmvPosterPanel.setVisible(false);
+        }
+        if (this.whoWeAreStandee && typeof this.whoWeAreStandee.setVisible === 'function') {
+            this.whoWeAreStandee.setVisible(false);
+        }
 
         this.hideReceptionTip();
         this.stopTipAvatar();
@@ -8523,15 +8631,18 @@ class WebXRApp {
                 if (this.valuesExperience) this.valuesExperience.open({ start: 'vision' });
                 return;
             }
+            // After Values — Return lands straight on Level 2 (skip mid 0062 / 0059)
+            if (hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv) {
+                this.enterLevel2Reception();
+                return;
+            }
             // On 0059_D entrance — Follow the arrow → Level 2 reception (57_D)
             if (hotspot.id === 'follow_to_level2_reception' || hotspot.arriveLevel2Reception) {
                 this.enterLevel2Reception();
                 return;
             }
-            // Return path: 0062 → 0059 entrance
-            if (hotspot.id === 'follow_arrow_level2'
-                || hotspot.arriveReturnFromVmv
-                || hotspot.id === 'follow_to_reception_right'
+            // Legacy mid path (DEV): 0062 → 0059 entrance
+            if (hotspot.id === 'follow_to_reception_right'
                 || hotspot.arriveReceptionRightFromVmv) {
                 this.playPortalTransitionVideo(hotspot);
                 return;

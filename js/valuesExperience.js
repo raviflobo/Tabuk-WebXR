@@ -740,23 +740,30 @@
             window.removeEventListener('pointercancel', this._onWindowPointerUp);
         }
 
+        _dragScale() {
+            // .vmv-frame uses transform: scale(--vmv-fit-scale); child translate() is in local CSS px.
+            const raw = this.root
+                && getComputedStyle(this.root).getPropertyValue('--vmv-fit-scale').trim();
+            const scale = Number.parseFloat(raw);
+            return Number.isFinite(scale) && scale > 0 ? scale : 1;
+        }
+
         _onPointerDown(event) {
             const card = event.target.closest('[data-drag-card]');
             if (!card || event.button > 0) return;
             event.preventDefault();
-            const rect = card.getBoundingClientRect();
             this._drag = {
                 card,
                 pointerId: event.pointerId,
-                x: event.clientX,
-                y: event.clientY,
-                offsetX: event.clientX - rect.left,
-                offsetY: event.clientY - rect.top,
-                width: rect.width,
+                originX: event.clientX,
+                originY: event.clientY,
+                scale: this._dragScale(),
                 moved: false
             };
             card.classList.add('is-dragging');
-            card.style.transform = 'none';
+            card.style.zIndex = '20';
+            card.style.willChange = 'transform';
+            card.style.transform = 'translate(0px, 0px) rotate(-1.5deg)';
             try { card.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
             this._bindWindowDrag();
         }
@@ -764,16 +771,16 @@
         _onPointerMove(event) {
             if (!this._drag || event.pointerId !== this._drag.pointerId) return;
             if (event.cancelable) event.preventDefault();
-            const dx = event.clientX - this._drag.x;
-            const dy = event.clientY - this._drag.y;
-            if (Math.abs(dx) + Math.abs(dy) > 4) this._drag.moved = true;
+            const dxView = event.clientX - this._drag.originX;
+            const dyView = event.clientY - this._drag.originY;
+            if (Math.abs(dxView) + Math.abs(dyView) > 4) this._drag.moved = true;
+            const scale = this._drag.scale || 1;
+            const dx = dxView / scale;
+            const dy = dyView / scale;
             const card = this._drag.card;
-            card.style.position = 'fixed';
-            card.style.left = `${event.clientX - this._drag.offsetX}px`;
-            card.style.top = `${event.clientY - this._drag.offsetY}px`;
-            card.style.width = `${this._drag.width}px`;
-            card.style.margin = '0';
-            card.style.transform = 'none';
+            // Translate in frame-local space so the card stays under the cursor
+            // even when .vmv-frame is CSS-scaled (fixed left/top would be wrong).
+            card.style.transform = `translate(${dx}px, ${dy}px) rotate(-1.5deg)`;
             card.style.zIndex = '20';
         }
 
@@ -784,12 +791,8 @@
             this._drag = null;
             const card = drag.card;
             card.classList.remove('is-dragging');
-            card.style.position = '';
-            card.style.left = '';
-            card.style.top = '';
-            card.style.width = '';
-            card.style.margin = '';
             card.style.zIndex = '';
+            card.style.willChange = '';
             card.style.transform = '';
             if (!drag.moved) return;
             card.style.pointerEvents = 'none';
@@ -805,12 +808,8 @@
             if (this._drag && this._drag.card) {
                 const card = this._drag.card;
                 card.classList.remove('is-dragging');
-                card.style.position = '';
-                card.style.left = '';
-                card.style.top = '';
-                card.style.width = '';
-                card.style.margin = '';
                 card.style.zIndex = '';
+                card.style.willChange = '';
                 card.style.transform = '';
             }
             this._drag = null;

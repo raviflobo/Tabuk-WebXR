@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 7,
     "dim": 40
   },
-  "savedAt": "2026-12-07T15:36:45.200Z",
-  "lastSection": "orientation",
+  "savedAt": "2026-12-08T11:44:19.778Z",
+  "lastSection": "hotspot",
   "scene": {
     "hotspots": [
       {
@@ -77,11 +77,215 @@ window.TABUK_DEV_SAVED = {
         "id": "level2_kiosk",
         "revealPitch": -1,
         "revealYaw": 88,
+        "sphereYaw": 101,
+        "type": "modal",
+        "pitch": -11,
+        "yaw": 263
+      },
+      {
+        "id": "enter_reception",
+        "type": "portal",
+        "pitch": -16,
+        "yaw": 10,
+        "promptOffsetY": 0,
+        "arrowScale": 1,
+        "arrowYaw": 0
+      },
+      {
+        "id": "video_welcome",
+        "type": "modal",
+        "pitch": 1,
+        "yaw": 123
+      },
+      {
+        "id": "video_chro_welcome",
+        "type": "portal",
+        "pitch": -14,
+        "yaw": 224,
+        "promptOffsetY": 0,
+        "arrowScale": 1,
+        "arrowYaw": 0
+      },
+      {
+        "id": "video_chro",
+        "type": "modal",
+        "pitch": 2,
+        "yaw": 211,
+        "lookPitch": 0,
+        "lookYaw": 199,
+        "sphereYaw": 155
+      },
+      {
+        "id": "enter_hq",
+        "type": "portal",
+        "pitch": -15,
+        "yaw": 144,
+        "promptOffsetY": 0,
+        "arrowScale": 1,
+        "arrowYaw": 0
+      },
+      {
+        "id": "reception_right_video",
+        "type": "modal",
+        "pitch": -20,
+        "yaw": 165
+      },
+      {
+        "id": "discover_what_guides",
+        "type": "portal",
+        "pitch": -18,
+        "yaw": 117,
+        "promptOffsetY": 6,
+        "arrowScale": 0.7,
+        "arrowYaw": 0
+      },
+      {
+        "id": "near_lift_for_vmv",
+        "type": "portal",
+        "pitch": -25,
+        "yaw": 356,
+        "promptOffsetY": 6,
+        "arrowScale": 0.72,
+        "arrowYaw": 0
+      },
+      {
+        "id": "vmv_board_frame",
+        "type": "avatar",
+        "pitch": -15,
+        "yaw": 187
+      },
+      {
+        "id": "vision_mission_values",
+        "type": "portal",
+        "pitch": -27,
+        "yaw": 163,
+        "promptOffsetY": 6,
+        "arrowScale": 0.7,
+        "arrowYaw": 0
+      },
+      {
+        "id": "follow_arrow_level2",
+        "type": "portal",
+        "pitch": -31,
+        "yaw": 307,
+        "promptOffsetY": 48,
+        "arrowScale": 1,
+        "arrowYaw": 0
+      },
+      {
+        "id": "follow_to_reception_right",
+        "type": "portal",
+        "pitch": -18,
+        "yaw": 143,
+        "promptOffsetY": 6,
+        "arrowScale": 0.72,
+        "arrowYaw": 0
+      },
+      {
+        "id": "follow_to_level2_reception",
+        "type": "portal",
+        "pitch": -23,
+        "yaw": 156,
+        "promptOffsetY": 6,
+        "arrowScale": 0.98,
+        "arrowYaw": 0,
+        "lookPitch": -4,
+        "lookYaw": 212,
         "sphereYaw": 101
+      },
+      {
+        "id": "level2_standee",
+        "type": "avatar",
+        "pitch": -9.5,
+        "yaw": 280
+      },
+      {
+        "id": "level2_follow_19",
+        "type": "portal",
+        "pitch": -9,
+        "yaw": 72,
+        "promptOffsetY": 0,
+        "arrowScale": 1,
+        "arrowYaw": 0
+      },
+      {
+        "id": "level2_follow_20",
+        "type": "portal",
+        "pitch": -11,
+        "yaw": 165,
+        "promptOffsetY": 6,
+        "arrowScale": 0.76,
+        "arrowYaw": 0
+      },
+      {
+        "id": "level2_who_we_are",
+        "type": "modal",
+        "pitch": 22,
+        "yaw": 286
+      },
+      {
+        "id": "level2_follow_21",
+        "type": "portal",
+        "pitch": -26,
+        "yaw": 123,
+        "promptOffsetY": 6,
+        "arrowScale": 0.76,
+        "arrowYaw": 0
+      },
+      {
+        "id": "level2_follow_22",
+        "type": "portal",
+        "pitch": -20,
+        "yaw": 183,
+        "promptOffsetY": 6,
+        "arrowScale": 0.76,
+        "arrowYaw": 0
+      },
+      {
+        "id": "level2_follow_23",
+        "type": "portal",
+        "pitch": -23,
+        "yaw": 273,
+        "promptOffsetY": 6,
+        "arrowScale": 0.76,
+        "arrowYaw": 0
+      },
+      {
+        "id": "level2_follow_24",
+        "type": "portal",
+        "pitch": -11,
+        "yaw": 185,
+        "promptOffsetY": 6,
+        "arrowScale": 0.76,
+        "arrowYaw": 0
+      },
+      {
+        "id": "level2_follow_25",
+        "type": "portal",
+        "pitch": -17,
+        "yaw": 185,
+        "promptOffsetY": 6,
+        "arrowScale": 0.76,
+        "arrowYaw": 0
+      },
+      {
+        "id": "level2_product_areas",
+        "type": "modal",
+        "pitch": -17,
+        "yaw": 95
+      },
+      {
+        "id": "level2_follow_hq",
+        "type": "portal",
+        "pitch": -32,
+        "yaw": 148,
+        "promptOffsetY": 6,
+        "arrowScale": 0.76,
+        "arrowYaw": 0
       }
     ],
-    "initialPitch": -1,
-    "initialYaw": 180,
-    "sphereYaw": 101
+    "initialPitch": 0,
+    "initialYaw": 126,
+    "sphereYaw": 155
   }
 };

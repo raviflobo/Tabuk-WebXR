@@ -259,6 +259,17 @@ html, body {
     outline: none;
 }
 
+/* Play / monitor CTAs above large portal hit boxes (Guide Us arrow overlaps Who We Are) */
+.hotspot-item[data-icon="monitor"],
+.hotspot-item[data-icon="ipad"],
+.hotspot-item.hotspot-monitor-play-white {
+    z-index: 4;
+}
+
+.hotspot-item.hotspot-portal {
+    z-index: 1;
+}
+
 /* Storyboard Concentric Pulsing Hotspot — one shared center stack */
 .hotspot-info {
     position: relative;
@@ -945,7 +956,8 @@ html, body {
     align-items: center;
     width: 180px;
     height: 160px;
-    transform: scale(var(--arrow-scale, 1));
+    /* Scale only the arrow stage — keep prompt + gap unscaled so label never merges into chevrons */
+    transform: none;
     transform-origin: center top;
 }
 
@@ -1009,6 +1021,8 @@ html, body {
     justify-content: center;
     overflow: visible;
     filter: drop-shadow(0 6px 12px rgba(0, 40, 80, 0.4));
+    transform: scale(var(--arrow-scale, 1));
+    transform-origin: center top;
 }
 
 .portal-arrow-3d {
@@ -1110,10 +1124,11 @@ html, body {
     animation-delay: -2.133s;
 }
 
-/* One step = gap between chevrons → seamless loop */
+/* One step = gap between chevrons → seamless loop
+   Keep upward travel modest so chevrons never ride into the prompt label */
 @keyframes chevronLoop {
     0% {
-        transform: translateX(-50%) translateY(40px);
+        transform: translateX(-50%) translateY(36px);
         opacity: 0;
     }
     18% {
@@ -1123,7 +1138,7 @@ html, body {
         opacity: 1;
     }
     100% {
-        transform: translateX(-50%) translateY(-40px);
+        transform: translateX(-50%) translateY(-12px);
         opacity: 0;
     }
 }
@@ -2325,15 +2340,19 @@ html, body {
     --button-border-gradient-angle: 262deg;
     --button-gradient-colorstop-1: 14.51%;
     --button-gradient-colorstop-2: 95.96%;
-    display: inline-block;
-    align-self: flex-start;
+    /* Same inset on both sides so left/right arrow swap never overlaps label or resizes popup */
+    --button-arrow-inset: calc(22px + 1.1em);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
     position: relative;
     z-index: 1;
     width: max-content;
     max-width: 100%;
     min-width: 58px;
-    margin: 22px 0 0;
-    padding: 12px 28px 13px calc(26px + 1.42857em);
+    margin: 22px auto 0;
+    padding: 12px var(--button-arrow-inset);
     border-width: var(--button-border-width);
     border-style: solid;
     border-color: transparent;
@@ -2342,20 +2361,22 @@ html, body {
     background-origin: border-box !important;
     box-shadow: none;
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
-    line-height: 1.6em;
-    letter-spacing: normal;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
     text-align: center;
     text-decoration: none;
     text-transform: none;
-    color: #333333;
+    color: #004B87;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     cursor: pointer;
     outline: none;
     pointer-events: auto;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    transition: all 0.3s;
+    transition: color 0.3s, box-shadow 0.3s;
     animation: closerBreathe 3.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
@@ -2425,39 +2446,50 @@ html, body {
 .welcome-side-closer.neuros-button .icon-button-arrow {
     font: 400 normal 0.642857em "fontello";
     position: absolute;
-    left: 23px;
-    top: 50%;
-    transform: translateY(-50%);
+    left: 18px;
+    top: 0;
+    bottom: 0;
+    width: 1.1em;
+    height: 1.1em;
+    margin: auto 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: none;
     transition: opacity 0.3s, transform 0.3s;
     color: inherit;
     pointer-events: none;
+    line-height: 0;
 }
 
 .welcome-side-closer.neuros-button .icon-button-arrow::before {
-    /* Exact Explore override from tabukpharmaceuticals.com */
+    /* Previous Explore icon — keep glyph, only middle-align with label */
     content: "\203A" !important;
     font-size: 40px !important;
-    line-height: 7px !important;
+    line-height: 1 !important;
     speak: never;
-    display: inline-block;
+    display: block;
     text-decoration: inherit;
     text-align: center;
     font-variant: normal;
     text-transform: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* › glyph sits low in the em box — nudge up to match text midline */
+    transform: translateY(-0.12em);
 }
 
 .welcome-side-closer.neuros-button .icon-button-arrow.right {
     opacity: 0;
-    right: 24px;
-    left: initial;
-    transform: translateY(-50%) translateX(1em);
+    right: 18px;
+    left: auto;
+    transform: translateX(0.55em);
 }
 
 .welcome-side-closer.neuros-button:hover {
     color: #ffffff;
-    padding: 10px calc(23px + 1.42857em) 11px 24px;
+    /* Same padding as rest — arrow gutters already reserved on both sides */
+    padding: 12px var(--button-arrow-inset);
     box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
     animation: none;
     transform: none;
@@ -2473,12 +2505,16 @@ html, body {
 
 .welcome-side-closer.neuros-button:hover .icon-button-arrow.left {
     opacity: 0;
-    transform: translateY(-50%) translateX(-1em);
+    transform: translateX(-1em);
 }
 
 .welcome-side-closer.neuros-button:hover .icon-button-arrow.right {
     opacity: 1;
-    transform: translateY(-50%) translateX(0);
+    transform: translateX(0);
+}
+
+.welcome-side-closer.neuros-button:hover .icon-button-arrow.right::before {
+    transform: translateY(-0.12em);
 }
 
 .welcome-side-closer.neuros-button:active {
@@ -6987,8 +7023,10 @@ body.is-dragging-avatar * {
 }
 
 .values-experience.is-vault .vmv-board.vmv-vault .vmv-card.is-dragging {
-    transform: rotate(-1.5deg);
+    /* transform is driven by JS translate so the card tracks the cursor
+       under .vmv-frame's CSS scale (fixed left/top is frame-local). */
     box-shadow: 0 24px 48px rgba(0, 49, 89, 0.28), 0 0 0 3px rgba(0, 98, 155, 0.2);
+    pointer-events: none;
 }
 
 /* ---- Instruction / action bar ----------------------------------------- */
@@ -7407,12 +7445,18 @@ body.is-dragging-avatar * {
     -webkit-backdrop-filter: blur(16px) saturate(1.05);
 }
 
+.modal-overlay:has(.deck-modal-video-player) .modal-container {
+    /* Room for 1.25× TV player (920 → 1150) */
+    max-width: min(96vw, 1150px);
+}
+
 .deck-modal-video-player,
 .deck-modal-video-player.is-tv-screen {
     position: relative;
-    max-width: 920px;
-    width: min(92vw, 920px);
-    padding: 14px 14px 0;
+    /* 1.25× previous 920px TV popup */
+    max-width: 1150px;
+    width: min(96vw, 1150px);
+    padding: 18px 18px 0;
     box-sizing: border-box;
     border-radius: 22px 22px 18px 18px;
     background:
@@ -7464,17 +7508,17 @@ body.is-dragging-avatar * {
 
 .deck-modal-video-player .video-close-btn {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: 12px;
+    right: 12px;
     z-index: 40;
-    width: 36px;
-    height: 36px;
+    width: 45px;
+    height: 45px;
     margin: 0;
     border-radius: 50%;
     background: rgba(12, 16, 24, 0.82);
     color: #ffffff;
     border: 1.5px solid rgba(255, 255, 255, 0.4);
-    font-size: 22px;
+    font-size: 26px;
     line-height: 1;
     display: flex;
     align-items: center;
@@ -7511,14 +7555,14 @@ body.is-dragging-avatar * {
 .deck-modal-video-player .deck-video-speaker-title {
     position: absolute;
     top: auto;
-    left: 14px;
-    bottom: 14px;
+    left: 18px;
+    bottom: 18px;
     z-index: 12;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     width: auto;
-    max-width: calc(100% - 28px);
+    max-width: calc(100% - 36px);
     margin: 0;
     padding: 0;
     border-radius: 0;
@@ -7526,7 +7570,7 @@ body.is-dragging-avatar * {
     background: transparent;
     color: #ffffff;
     font-family: var(--font-heading);
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: -0.01em;
@@ -7565,11 +7609,11 @@ body.is-dragging-avatar * {
     bottom: 0;
     z-index: 14;
     margin: 0;
-    height: 56px;
-    min-height: 56px;
-    max-height: 56px;
-    padding: 10px 14px;
-    gap: 10px;
+    height: 70px;
+    min-height: 70px;
+    max-height: 70px;
+    padding: 12px 18px;
+    gap: 12px;
     border: 0;
     border-radius: 0;
     background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.78) 55%, rgba(0, 0, 0, 0.92) 100%);

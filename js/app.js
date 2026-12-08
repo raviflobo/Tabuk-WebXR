@@ -2649,6 +2649,11 @@ class WebXRApp {
             '#level2-product-overlay',
             '#level2-who-overlay',
             '#timeline-cinematic-overlay',
+            '#level3-leadership-overlay',
+            '#level3-onboarding-overlay',
+            '#level3-growing-overlay',
+            '#level3-peopletech-overlay',
+            '#level3-next-steps-overlay',
             '#values-experience',
             '#modal-overlay',
             '#welcome-modal-overlay',
@@ -8127,7 +8132,7 @@ class WebXRApp {
             sceneCard.className = 'scene-info-card';
             sceneCard.innerHTML = `
                 <div class="card-headline">Behind every medicine are the people who make it possible.</div>
-                <div class="card-subline">Next stop: Riyadh Headquarters</div>
+                <div class="card-subline">Let's meet Our Leaders &amp; Explore Your Tabuk Journey</div>
             `;
             sceneCard.style.display = 'block';
             return;

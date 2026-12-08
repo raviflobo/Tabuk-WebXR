@@ -255,7 +255,9 @@ html, body {
     left: 0;
     pointer-events: auto;
     cursor: pointer;
-    will-change: transform;
+    /* Positioned via left/top each frame — will-change:transform freezes
+       portals while looking around (composited layer ignores left/top). */
+    will-change: left, top;
     outline: none;
 }
 
@@ -1079,7 +1081,6 @@ html, body {
     transform-origin: 50% 70%;
     transform-style: preserve-3d;
     transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) rotate(var(--rotz));
-    will-change: transform, opacity;
     animation: curveChevronPulse 2.4s ease-in-out infinite;
 }
 
@@ -1104,7 +1105,7 @@ html, body {
     transform-style: preserve-3d;
     /* Seamless infinite forward loop — staggered so it never stops */
     animation: chevronLoop 3.2s linear infinite;
-    will-change: transform, opacity;
+    /* No will-change: avoids a stuck composited layer while parent left/top moves */
 }
 
 .portal-chevron svg {
@@ -1459,12 +1460,15 @@ html, body {
     width: 100%;
     height: 100%;
     background: rgba(10, 25, 47, 0.35);
-    backdrop-filter: blur(4px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     z-index: 10;
     display: none;
     align-items: center;
     justify-content: center;
     padding: 24px;
+    /* Backdrop must not capture drag — 360 look stays interactive around the card */
+    pointer-events: none;
 }
 
 .modal-overlay.active {
@@ -1476,6 +1480,7 @@ html, body {
     width: 100%;
     max-height: 90vh;
     position: relative;
+    pointer-events: auto;
 }
 
 /* Universal Card Close Button matching Storyboard */
@@ -3990,12 +3995,12 @@ body.is-dragging-avatar * {
 
 /* ================= 1994 → TODAY CINEMATIC ================= */
 .timeline-cinematic {
-    --who-backdrop-blur: 4px;
+    --who-backdrop-blur: 0px;
     --who-backdrop-dim: 0.36;
     position: fixed;
     inset: 0;
     z-index: 40;
-    /* macOS vibrancy glass over 360 — popup card sits centered like CEO/CHRO modals */
+    /* Dim only — keep 360 sharp behind the popup (no env blur) */
     background:
         linear-gradient(
             165deg,
@@ -4004,8 +4009,8 @@ body.is-dragging-avatar * {
             rgba(8, 14, 24, var(--who-backdrop-dim)) 55%,
             rgba(4, 10, 18, calc(var(--who-backdrop-dim) + 0.08)) 100%
         );
-    backdrop-filter: saturate(180%) blur(var(--who-backdrop-blur));
-    -webkit-backdrop-filter: saturate(180%) blur(var(--who-backdrop-blur));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     display: none;
     align-items: center;
     justify-content: center;
@@ -4023,7 +4028,8 @@ body.is-dragging-avatar * {
 .timeline-cinematic.is-open {
     display: flex;
     opacity: 1;
-    pointer-events: auto;
+    /* Pass look/drag through dimmed 360; only the popup card captures input */
+    pointer-events: none;
 }
 
 /* Keep people/footprint/scale inside the popup — never go full-bleed */
@@ -4078,6 +4084,7 @@ body.is-dragging-avatar * {
     max-height: min(88vh, 900px);
     overflow: hidden;
     border-radius: 18px;
+    pointer-events: auto;
     background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 16%, transparent 40%),
         rgba(10, 18, 30, 0.78);
@@ -4918,7 +4925,7 @@ body.is-dragging-avatar * {
 }
 
 .values-experience {
-    --vmv-backdrop-blur: 4px;
+    --vmv-backdrop-blur: 0px;
     --vmv-backdrop-dim: 0.36;
     --vmv-fit-scale: 1;
     position: fixed;
@@ -4929,7 +4936,7 @@ body.is-dragging-avatar * {
     justify-content: center;
     padding: clamp(16px, 3vh, 36px) clamp(12px, 2.5vw, 28px);
     overflow: hidden;
-    /* Same glass overlay as Who We Are — 360 stays visible behind */
+    /* Dim only — keep 360 sharp behind the popup (no env blur) */
     background:
         linear-gradient(
             165deg,
@@ -4938,8 +4945,8 @@ body.is-dragging-avatar * {
             rgba(8, 14, 24, var(--vmv-backdrop-dim)) 55%,
             rgba(4, 10, 18, calc(var(--vmv-backdrop-dim) + 0.08)) 100%
         );
-    backdrop-filter: saturate(180%) blur(var(--vmv-backdrop-blur));
-    -webkit-backdrop-filter: saturate(180%) blur(var(--vmv-backdrop-blur));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     color: #ffffff;
     opacity: 0;
     pointer-events: none;
@@ -4948,7 +4955,8 @@ body.is-dragging-avatar * {
 
 .values-experience.is-open {
     opacity: 1;
-    pointer-events: auto;
+    /* Dim/blur stays visual-only — drag outside the frame still pans the 360 */
+    pointer-events: none;
 }
 
 .values-experience.is-expanding .vmv-frame {
@@ -4965,6 +4973,7 @@ body.is-dragging-avatar * {
     z-index: 1;
     display: flex;
     flex-direction: column;
+    pointer-events: auto;
     /* 15% narrower than prior min(1480px, 97vw) */
     width: min(1258px, 82.45vw);
     /* 30% shorter than prior min(90vh, 960px) */
@@ -8717,6 +8726,7 @@ body.is-dev-panel-open .level2-anatomy-pin {
     align-items: stretch;
     justify-content: center;
     flex: 0 0 auto;
+    pointer-events: auto;
     /* Match detail height without expanding the flex line (height:0 + min-height:100%) */
     height: 0;
     min-height: 100%;

@@ -2709,6 +2709,14 @@ class PanoramaViewer {
         const deltaY = (event.clientY - this.onPointerDownPointerY) * 0.15;
         this.targetYaw = this.onPointerDownYaw + deltaX;
         this.targetPitch = this.clampPitch(this.onPointerDownPitch + deltaY);
+        // Snap look during drag so HTML floor arrows stay glued to the 360
+        // (dampening alone makes portals feel screen-locked while panning)
+        if (this._lookMoved) {
+            this.yaw = this.targetYaw;
+            this.pitch = this.targetPitch;
+            this._applyCameraFromLook();
+            if (typeof this.onSceneRendered === 'function') this.onSceneRendered();
+        }
         if (this._lookMoved && event.cancelable) event.preventDefault();
     }
 
@@ -2885,6 +2893,12 @@ class PanoramaViewer {
                 this.pitch = this.targetPitch;
                 this.yaw = this.targetYaw;
                 this.fov = this.targetFov;
+                this._applyCameraFromLook();
+            } else if (this.isUserInteracting && this._lookMoved) {
+                // Look-drag already snapped in onPointerMove — keep camera in sync
+                this.yaw = this.targetYaw;
+                this.pitch = this.targetPitch;
+                this.camera.fov += (this.targetFov - this.camera.fov) * 0.15;
                 this._applyCameraFromLook();
             } else {
                 // Smooth dampening

@@ -502,22 +502,67 @@ class HotspotManager {
         }
     }
 
+    /**
+     * Screen-space Z rotation so a floor arrow stays glued to the 360 while panning.
+     * arrowYaw 0 = toward horizon along the hotspot meridian; 90 = +yaw (right on floor).
+     * CSS rotateZ(0) points chevrons "up" on the tilted stage, so return atan2(dx, -dy).
+     */
+    _portalArrowScreenYaw(data) {
+        const authored = typeof data.arrowYaw === 'number' ? data.arrowYaw : 0;
+        const pitch = Number(data.pitch);
+        const yaw = Number(data.yaw);
+        if (!Number.isFinite(pitch) || !Number.isFinite(yaw)) return authored;
+
+        const stepDeg = 3;
+        const rad = (authored * Math.PI) / 180;
+        const cosPitch = Math.cos((pitch * Math.PI) / 180);
+        const pitchStep = stepDeg * Math.cos(rad);
+        const yawStep = (stepDeg * Math.sin(rad)) / Math.max(0.25, Math.abs(cosPitch));
+
+        const origin = this.viewer.projectToScreen(pitch, yaw);
+        const tip = this.viewer.projectToScreen(pitch + pitchStep, yaw + yawStep);
+        if (!origin.visible || !tip.visible) return authored;
+
+        const dx = tip.x - origin.x;
+        const dy = tip.y - origin.y;
+        if ((dx * dx) + (dy * dy) < 0.25) return authored;
+
+        // CSS Y-down: positive rotateZ is clockwise from up — matches atan2(dx, -dy)
+        let screenYaw = (Math.atan2(dx, -dy) * 180) / Math.PI;
+        if (!Number.isFinite(screenYaw)) return authored;
+        screenYaw = ((screenYaw % 360) + 360) % 360;
+        if (screenYaw > 180) screenYaw -= 360;
+        return Math.round(screenYaw * 10) / 10;
+    }
+
+    _applyPortalArrowScreenYaw(el, data) {
+        if (data.type !== 'portal' || data.hideArrow || (data.glue && data.image)) return;
+        if (!el.querySelector('.portal-arrow-3d, .portal-arrow-curve')) return;
+        const screenYaw = this._portalArrowScreenYaw(data);
+        const yawTargets = el.querySelectorAll('.portal-indicator, .portal-arrow-curve');
+        yawTargets.forEach((node) => node.style.setProperty('--arrow-yaw', `${screenYaw}deg`));
+    }
+
     updatePositions() {
         this.elements.forEach(({ data, el }) => {
             const screen = this.viewer.projectToScreen(data.pitch, data.yaw);
             if (!data.hidden && screen.visible) {
                 el.style.display = 'block';
+                // Position with left/top — keep transform free for chevron scale/animation
+                // (parent translate3d + child transform animations can freeze the arrow on drag)
+                el.style.left = `${screen.x}px`;
+                el.style.top = `${screen.y}px`;
                 if (data.type === 'nametag') {
                     const rot = typeof data.rot === 'number' ? data.rot : 0;
-                    el.style.transform =
-                        `translate3d(${screen.x}px, ${screen.y}px, 0) translate(-50%, -50%) rotate(${rot}deg)`;
+                    el.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
                 } else if (data.icon === 'hrPill') {
                     // Stick like Follow the arrow: anchor top-center at pitch/yaw, stack grows down
-                    el.style.transform =
-                        `translate3d(${screen.x}px, ${screen.y}px, 0) translate(-50%, 0)`;
+                    el.style.transform = 'translate(-50%, 0)';
                 } else {
-                    el.style.transform = `translate3d(${screen.x}px, ${screen.y}px, 0)`;
+                    el.style.transform = '';
                 }
+                // Keep floor chevrons pointing along the pano path while the sphere/view rotates
+                this._applyPortalArrowScreenYaw(el, data);
             } else {
                 el.style.display = 'none';
             }
@@ -589,7 +634,7 @@ class HotspotManager {
         return true;
     }
 
-    /** Floor arrow turn: 0 = straight, 90 = right, -90 = left (also rotates v2 curve path) */
+    /** Floor arrow turn in pano space: 0 = straight (horizon), 90 = right, -90 = left */
     setArrowYaw(id, arrowYaw) {
         const hotspot = this.getHotspotById(id);
         const entry = this.elements.find((e) => e.data.id === id);
@@ -601,8 +646,8 @@ class HotspotManager {
         hotspot.arrowYaw = yaw;
         if (entry) {
             entry.data.arrowYaw = yaw;
-            const yawTargets = entry.el.querySelectorAll('.portal-indicator, .portal-arrow-curve');
-            yawTargets.forEach((node) => node.style.setProperty('--arrow-yaw', `${yaw}deg`));
+            // Screen CSS yaw is view-compensated so the arrow stays glued while panning
+            this._applyPortalArrowScreenYaw(entry.el, entry.data);
         }
         return true;
     }
@@ -625,7 +670,6 @@ class HotspotManager {
         const count = typeof hotspot.arrowCount === 'number' ? hotspot.arrowCount : 6;
         const curve = typeof hotspot.arrowCurve === 'number' ? hotspot.arrowCurve : 100;
         const spacing = typeof hotspot.arrowSpacing === 'number' ? hotspot.arrowSpacing : 1;
-        const yaw = typeof hotspot.arrowYaw === 'number' ? hotspot.arrowYaw : 0;
 
         if (entry) {
             entry.data.arrowCount = count;
@@ -636,7 +680,7 @@ class HotspotManager {
                 host.setAttribute('data-arrow-count', String(count));
                 host.setAttribute('data-arrow-curve', String(curve));
                 host.setAttribute('data-arrow-spacing', String(spacing));
-                host.style.setProperty('--arrow-yaw', `${yaw}deg`);
+                this._applyPortalArrowScreenYaw(entry.el, entry.data);
                 const slots = HotspotManager.layoutArrowCurve(count, curve, spacing);
                 host.innerHTML = slots.map((slot, i) => `
                     <div class="portal-curve-chevron" data-curve-i="${i}" style="${slot.style}" aria-hidden="true">

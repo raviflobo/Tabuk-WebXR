@@ -80,3 +80,6 @@ crashlytics-build.properties
 implementation_plan.md
 .cursor/
 storyboard_export/
+
+# Local Photoshop sources (too large for GitHub)
+*.psd

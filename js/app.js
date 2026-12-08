@@ -1508,7 +1508,10 @@ class WebXRApp {
                         || null;
                     if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step };
                 }
-                // Screen 27 — 57_D kiosk look lives on revealPitch/Yaw (+ sphereYaw)
+                // Screen 27 — DEV save writes 26→27 arrival look on the Main entrance portal.
+                // Kiosk revealPitch/Yaw stays the Navigate / thumb front view (map CTA).
+                const portal = find('follow_to_level2_reception');
+                if (portal) return { kind: 'portal', sceneId, scene, hotspot: portal, step: 0 };
                 const kiosk = find('level2_kiosk');
                 if (kiosk) return { kind: 'reveal', sceneId, scene, hotspot: kiosk, step: 0 };
             }
@@ -3324,14 +3327,26 @@ class WebXRApp {
                 if (typeof showHs.lookYaw === 'number') lookYaw = showHs.lookYaw;
             }
         } else if (level2) {
-            // Level 2 on default reception 57_D
+            // Screen 27 — 57_D hold the authored 360 look (portal arrival).
+            // Do NOT aim at level2_kiosk hotspot pitch/yaw.
+            const mainEntrance = find('follow_to_level2_reception');
             mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.JPG';
-            if (kiosk) {
-                sphereYaw = typeof kiosk.sphereYaw === 'number' ? kiosk.sphereYaw : orient.sphereYaw;
-                lookPitch = typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : lookPitch;
-                lookYaw = typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : lookYaw;
+            if (mainEntrance && typeof mainEntrance.sphereYaw === 'number') {
+                sphereYaw = mainEntrance.sphereYaw;
+            } else if (kiosk && typeof kiosk.sphereYaw === 'number') {
+                sphereYaw = kiosk.sphereYaw;
             } else {
                 sphereYaw = orient.sphereYaw;
+            }
+            if (mainEntrance && typeof mainEntrance.lookPitch === 'number') {
+                lookPitch = mainEntrance.lookPitch;
+            } else if (kiosk && typeof kiosk.revealPitch === 'number') {
+                lookPitch = kiosk.revealPitch;
+            }
+            if (mainEntrance && typeof mainEntrance.lookYaw === 'number') {
+                lookYaw = mainEntrance.lookYaw;
+            } else if (kiosk && typeof kiosk.revealYaw === 'number') {
+                lookYaw = kiosk.revealYaw;
             }
         } else if (entranceRight && rightEntrance) {
             // Reception right entrance 0059_D — face Main entrance CTA when present
@@ -6055,11 +6070,21 @@ class WebXRApp {
                         sphereYaw: showHs && typeof showHs.sphereYaw === 'number' ? showHs.sphereYaw : 0
                     };
                 }
+                // Screen 27 — keep 360 arrival look; never rotate toward kiosk hotspot
+                const portal = (scene.hotspots || []).find((h) => h.id === 'follow_to_level2_reception');
                 const kiosk = (scene.hotspots || []).find((h) => h.id === 'level2_kiosk');
                 return {
-                    pitch: kiosk && typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : 0,
-                    yaw: kiosk && typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : 90,
-                    sphereYaw: typeof scene.sphereYaw === 'number' ? scene.sphereYaw : 101
+                    pitch: (portal && typeof portal.lookPitch === 'number')
+                        ? portal.lookPitch
+                        : (kiosk && typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : -1),
+                    yaw: (portal && typeof portal.lookYaw === 'number')
+                        ? portal.lookYaw
+                        : (kiosk && typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : 88),
+                    sphereYaw: (portal && typeof portal.sphereYaw === 'number')
+                        ? portal.sphereYaw
+                        : (kiosk && typeof kiosk.sphereYaw === 'number'
+                            ? kiosk.sphereYaw
+                            : (typeof scene.sphereYaw === 'number' ? scene.sphereYaw : 101))
                 };
             }
             // Near-lift 0063 — after Values, hold look on the VMV photo frame
@@ -8050,31 +8075,44 @@ class WebXRApp {
         this.currentSceneId = 'reception';
         this.visitedScenes.add('reception');
 
-        // 57_D + kiosk reveal look (never scene initialYaw — that is card 04 lobby look)
+        // 57_D arrival from Main entrance (26→27) uses portal lookPitch/Yaw.
+        const portal = (scene.hotspots || []).find((h) => h.id === 'follow_to_level2_reception');
         const kiosk = (scene.hotspots || []).find((h) => h.id === 'level2_kiosk');
         const sceneOrient = this._sceneOrientation(scene);
-        const lookPitch = (kiosk && typeof kiosk.revealPitch === 'number')
-            ? kiosk.revealPitch
-            : sceneOrient.pitch;
-        const lookYaw = (kiosk && typeof kiosk.revealYaw === 'number')
-            ? kiosk.revealYaw
-            : sceneOrient.yaw;
-        const sphereYaw = (kiosk && typeof kiosk.sphereYaw === 'number')
-            ? kiosk.sphereYaw
-            : sceneOrient.sphereYaw;
+        const lookPitch = (portal && typeof portal.lookPitch === 'number')
+            ? portal.lookPitch
+            : (kiosk && typeof kiosk.revealPitch === 'number' ? kiosk.revealPitch : sceneOrient.pitch);
+        const lookYaw = (portal && typeof portal.lookYaw === 'number')
+            ? portal.lookYaw
+            : (kiosk && typeof kiosk.revealYaw === 'number' ? kiosk.revealYaw : sceneOrient.yaw);
+        const sphereYaw = (portal && typeof portal.sphereYaw === 'number')
+            ? portal.sphereYaw
+            : (kiosk && typeof kiosk.sphereYaw === 'number' ? kiosk.sphereYaw : sceneOrient.sphereYaw);
         const mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.JPG';
 
         if (this.viewer && typeof this.viewer.preloadTexture === 'function') {
             this.viewer.preloadTexture(mediaUrl);
         }
 
+        // Don't mount the map TV on the outgoing 0059 — dissolve fades overlays to 0
+        // and never remounts them. Hold CTAs until 57_D is ready (same as Navigate).
+        this._hideFlowInteractiveContent();
+
         this.viewer.setMinZoom();
-        const onReceptionReady = () => this._applySceneMediaReady(scene);
+        const onReceptionReady = () => {
+            this._applySceneMediaReady(scene);
+            this._finishSceneUI(scene);
+            this.hideGuideCharacter(false);
+            if (this.viewer && typeof this.viewer.setScreenOverlaysOpacity === 'function') {
+                this.viewer.setScreenOverlaysOpacity(1);
+            }
+        };
         const receptionOpts = {
             sphereYaw,
             targetPitch: lookPitch,
             targetYaw: lookYaw,
-            targetFov: this.viewer.maxFov
+            targetFov: this.viewer.maxFov,
+            hardCut: true
         };
         if (scene.bgVideo) {
             this.viewer.loadVideo(scene.bgVideo, onReceptionReady, receptionOpts);
@@ -8089,9 +8127,6 @@ class WebXRApp {
         this._flowMediaKey = `image|${resolved}`;
         this._flowMediaSig = `${this._flowMediaKey}|${sphereYaw}|${lookPitch}|${lookYaw}`;
         this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
-
-        this._finishSceneUI(scene);
-        this.hideGuideCharacter(false);
 
         const slideIdx = (this._devSlides || []).findIndex((s) => s.id === 'reception_level2');
         if (slideIdx >= 0) {

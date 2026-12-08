@@ -721,6 +721,10 @@ class PanoramaViewer {
                     blackoutDone: true
                 });
             } catch (_) { /* ignore */ }
+        } else {
+            // Paths that mounted overlays before dissolve (no app opacity driver)
+            // left them at 0 after the outgoing fade — restore so map/TV plates show.
+            this.setScreenOverlaysOpacity(1);
         }
 
         if (!keepLookDuringFade) {

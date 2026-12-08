@@ -431,6 +431,10 @@ window.COURSE_DATA = {
                     // Front view of Main entrance CTA on 0059_D — screen 26 nav thumb
                     revealPitch: 0,
                     revealYaw: 156,
+                    // Arrival look on 57_D when walking 26 → 27 (distinct from kiosk front view)
+                    sphereYaw: 101,
+                    lookPitch: -1,
+                    lookYaw: 88,
                     // Level 2 starts on 57_D with kiosk — media loaded in enterLevel2Reception
                     arriveLevel2Reception: true
                 },
@@ -484,9 +488,9 @@ window.COURSE_DATA = {
                     promptWidth: 170,
                     playOnWhite: true,
                     outlineHit: true,
-                    // Front view of Level 2 map kiosk on 57_D — screen 27 nav thumb / jump
-                    revealPitch: 0,
-                    revealYaw: 263,
+                    // Screen 27 360 hold look (same as 26→27 arrival) — not hotspot pitch/yaw
+                    revealPitch: -1,
+                    revealYaw: 88,
                     stayInScene: true,
                     transitionImage: "assets/images/Scene 2/Firefly Generated Image.png",
                     // Media only — screen 18 look comes from level2_follow_19

@@ -148,6 +148,8 @@ class WebXRApp {
             'hotspots-layer',
             (hotspotData) => this.handleHotspotClick(hotspotData)
         );
+        // Shared visited set — play markers flip to a tick after interaction
+        this.hotspots.visitedIds = this.visitedHotspots;
 
         // 4. Initialize Assessment Engine
         this.assessment = new window.AssessmentEngine('assessment-overlay-content', (score) => {
@@ -8636,6 +8638,9 @@ class WebXRApp {
 
         this.playTone(660, 'sine', 0.15);
         this.visitedHotspots.add(hotspot.id);
+        if (this.hotspots && typeof this.hotspots.markVisited === 'function') {
+            this.hotspots.markVisited(hotspot.id);
+        }
 
         if (hotspot.type === 'portal') {
             // CEO / CHRO message arrows open a video modal instead of navigating

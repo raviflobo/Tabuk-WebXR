@@ -515,6 +515,42 @@ html, body {
     fill: #ffffff;
 }
 
+/* Visited interactive play markers — same blue circle, centered tick */
+.hotspot-item.is-visited .hotspot-monitor-play,
+.hotspot-item.is-visited .hotspot-monitor-play-click,
+.hotspot-item.is-visited .hotspot-inner-circle {
+    animation: none;
+}
+.hotspot-item.is-visited.hotspot-monitor-play-white .hotspot-monitor-play,
+.hotspot-item.is-visited.hotspot-monitor-play-white .hotspot-monitor-play-click {
+    background: var(--tabuk-blue);
+    box-shadow: 0 4px 16px rgba(56, 107, 183, 0.45);
+}
+.hotspot-item.is-visited .hotspot-pulse-ring,
+.hotspot-item.is-visited .hotspot-pulse-ring-outer {
+    animation: none;
+    opacity: 0;
+}
+
+/* Kill play-triangle optical nudge / stroke rules so the tick sits true-center */
+.hotspot-item .hotspot-check-icon,
+.hotspot-item.is-visited .hotspot-check-icon,
+.hotspot-item.hotspot-monitor-play-white .hotspot-monitor-play .hotspot-check-icon,
+.hotspot-item.hotspot-monitor-play-white .hotspot-monitor-play-click .hotspot-check-icon,
+.hotspot-item.hotspot-monitor-play-white.hotspot-monitor-has-plate .hotspot-monitor-play-click .hotspot-check-icon,
+.hotspot-portal.hotspot-portal-play-only .hotspot-check-icon {
+    display: block;
+    width: 18px !important;
+    height: 18px !important;
+    margin: 0;
+    padding: 0;
+    transform: none !important;
+    translate: 0 !important;
+    fill: #ffffff !important;
+    stroke: none !important;
+    overflow: visible;
+}
+
 .hotspot-item.hotspot-monitor-play-white .hotspot-monitor-prompt {
     top: calc(50% + 36px);
     width: var(--prompt-width, 160px);

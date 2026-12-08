@@ -78,10 +78,56 @@ class HotspotManager {
         this.updatePositions();
     }
 
+    _isHotspotVisited(data) {
+        if (!data) return false;
+        if (data.visited) return true;
+        return !!(this.visitedIds && data.id && this.visitedIds.has(data.id));
+    }
+
+    _supportsVisitedCheck(data) {
+        if (!data || data.interactive === false) return false;
+        if (data.hitOnly) return false;
+        if (data.icon === 'monitor' || data.icon === 'ipad') return true;
+        if (data.icon === 'play') return true;
+        if (data.type === 'portal' && data.showPlay && data.hideArrow) return true;
+        return false;
+    }
+
+    _checkIconSvg(fill = '#ffffff', size = 14) {
+        // Filled tick, optically centered in the 24×24 circle (matches white play glyph)
+        return `<svg class="hotspot-play-icon hotspot-check-icon" viewBox="0 0 24 24" width="${size}" height="${size}" fill="${fill}" aria-hidden="true"><path d="M10.1 16.85 5.7 12.45l1.55-1.55 2.85 2.85 6.7-6.7 1.55 1.55z"/></svg>`;
+    }
+
+    _playIconSvg(fill = '#ffffff', size = 14) {
+        return `<svg class="hotspot-play-icon" viewBox="0 0 24 24" width="${size}" height="${size}" fill="${fill}" aria-hidden="true"><path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/></svg>`;
+    }
+
+    /** Swap play-style markers to a tick after the user visits that hotspot. */
+    markVisited(id) {
+        if (!id) return false;
+        if (this.visitedIds) this.visitedIds.add(id);
+        const entry = this.elements.find((e) => e.data && e.data.id === id);
+        if (!entry) return false;
+        if (!this._supportsVisitedCheck(entry.data)) return false;
+        entry.data.visited = true;
+        entry.el.classList.add('is-visited');
+        const hosts = entry.el.querySelectorAll('.hotspot-monitor-play, .hotspot-inner-circle');
+        hosts.forEach((host) => {
+            const existing = host.querySelector('.hotspot-play-icon');
+            if (!existing || existing.classList.contains('hotspot-check-icon')) return;
+            const size = existing.getAttribute('width') || '14';
+            const fill = '#ffffff';
+            existing.outerHTML = this._checkIconSvg(fill, size);
+        });
+        return true;
+    }
+
     createHotspotElement(data) {
         const wrapper = document.createElement('div');
         const isAvatar = data.type === 'avatar';
         const isNametag = data.type === 'nametag';
+        const visited = this._isHotspotVisited(data);
+        if (visited) data.visited = true;
         const typeClass = data.icon === 'hrPill'
             ? 'hotspot-hr-pill-wrap'
             : data.type === 'portal'
@@ -91,7 +137,7 @@ class HotspotManager {
                     : isNametag
                         ? 'hotspot-nametag'
                         : 'hotspot-info';
-        wrapper.className = `hotspot-item ${typeClass}${data.locked ? ' hotspot-locked' : ''}`;
+        wrapper.className = `hotspot-item ${typeClass}${data.locked ? ' hotspot-locked' : ''}${visited && this._supportsVisitedCheck(data) ? ' is-visited' : ''}`;
         wrapper.setAttribute('data-id', data.id);
         wrapper.setAttribute('data-icon', data.icon || '');
         if (isAvatar || isNametag || data.interactive === false) {
@@ -186,16 +232,18 @@ class HotspotManager {
                 wrapper.classList.add('hotspot-portal-play-only');
                 if (data.playOnWhite) wrapper.classList.add('hotspot-portal-play-white');
                 wrapper.setAttribute('data-icon', 'play');
-                const playFill = data.playOnWhite ? '#0072CE' : '#ffffff';
+                // Glyph is white on the blue/green circle (CSS may recolor play-white)
+                const playFill = '#ffffff';
+                const markerGlyph = visited
+                    ? this._checkIconSvg(playFill, 20)
+                    : this._playIconSvg(playFill, 20);
                 wrapper.innerHTML = `
                     <div class="portal-indicator portal-play-only-indicator">
                         <div class="hotspot-marker">
                             <div class="hotspot-pulse-ring" aria-hidden="true"></div>
                             <div class="hotspot-pulse-ring-outer" aria-hidden="true"></div>
                             <div class="hotspot-inner-circle">
-                                <svg class="hotspot-play-icon" viewBox="0 0 24 24" width="20" height="20" fill="${playFill}" aria-hidden="true">
-                                    <path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/>
-                                </svg>
+                                ${markerGlyph}
                             </div>
                         </div>
                         <div class="portal-arrow-prompt">${promptText}</div>
@@ -204,9 +252,7 @@ class HotspotManager {
             } else {
                 const playBtn = data.showPlay
                     ? `<div class="portal-video-btn" aria-hidden="true">
-                            <svg class="hotspot-play-icon" viewBox="0 0 24 24" width="16" height="16" fill="#ffffff">
-                                <path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/>
-                            </svg>
+                            ${visited ? this._checkIconSvg('#ffffff', 16) : this._playIconSvg('#ffffff', 16)}
                        </div>`
                     : '';
                 const arrowBody = arrowVersion === 'v2'
@@ -300,8 +346,11 @@ class HotspotManager {
                 const needsWhitePlate = !!(data.playOnWhite && data.outlineHit);
                 if (needsWhitePlate) wrapper.classList.add('hotspot-monitor-has-plate');
                 // Location pin, navigate compass, product grid, or default play triangle
+                // Visited interactive markers become a matching tick on the same blue circle
                 let markerIcon;
-                if (data.promptIcon === 'location') {
+                if (visited) {
+                    markerIcon = this._checkIconSvg(playFill, 14);
+                } else if (data.promptIcon === 'location') {
                     markerIcon = `<svg class="hotspot-play-icon hotspot-location-icon" viewBox="0 0 24 24" width="15" height="15" fill="${playFill}" aria-hidden="true">
                             <path d="M12 2.5c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 5.4 10.8 6.1 11.6a.6.6 0 0 0 .9 0c.7-.8 6.1-6.9 6.1-11.6 0-3.5-2.9-6.3-6.6-6.3zm0 8.6a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8z"/>
                        </svg>`;
@@ -327,9 +376,7 @@ class HotspotManager {
                             <path d="M17.5 14v7"/>
                        </svg>`;
                 } else {
-                    markerIcon = `<svg class="hotspot-play-icon" viewBox="0 0 24 24" width="14" height="14" fill="${playFill}" aria-hidden="true">
-                            <path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/>
-                       </svg>`;
+                    markerIcon = this._playIconSvg(playFill, 14);
                 }
                 const playBlock = `
                     <div class="hotspot-monitor-hit" aria-hidden="true">
@@ -357,7 +404,9 @@ class HotspotManager {
             }
         } else {
             // Concentric pulsing circular marker — rings + icon share one center stack
-            const iconSvg = this.getIconSvg(data.icon || 'info');
+            const iconSvg = (visited && (data.icon === 'play' || !data.icon))
+                ? this._checkIconSvg('#ffffff', 20)
+                : this.getIconSvg(data.icon || 'info');
             wrapper.innerHTML = `
                 <div class="hotspot-marker">
                     <div class="hotspot-pulse-ring" aria-hidden="true"></div>

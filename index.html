@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=23.77">
+    <link rel="stylesheet" href="css/style.css?v=23.83">
 </head>
 <body>
 
@@ -115,14 +115,14 @@
 
     <!-- Environment 4: Assessment Modal Overlay -->
     <div id="assessment-modal-overlay" class="modal-overlay">
-        <div class="modal-container" style="max-width: 680px;">
+        <div class="modal-container">
             <div id="assessment-overlay-content"></div>
         </div>
     </div>
 
     <!-- Completion & Certificate Modal Overlay -->
     <div id="completion-modal-overlay" class="modal-overlay">
-        <div class="modal-container" style="max-width: 650px;">
+        <div class="modal-container">
             <div id="completion-overlay-content"></div>
         </div>
     </div>
@@ -366,7 +366,7 @@
         </div>
     </div>
 
-    <!-- Level 3 — Your Next Steps fullscreen scroll (slides 27–29) -->
+    <!-- Level 3 — Your Support Team / Next Steps (shared popup + maximize) -->
     <div id="level3-next-steps-overlay" class="timeline-cinematic level3-cinematic" hidden>
         <div class="timeline-cinematic-popup level3-popup level3-next-steps-popup" role="dialog" aria-modal="true" aria-labelledby="level3-next-steps-title">
             <header class="timeline-cinematic-popup-header">
@@ -377,6 +377,14 @@
                         <p id="level3-next-steps-meta" class="timeline-cinematic-popup-meta">People, Leadership &amp; Next Steps &middot; Induction</p>
                     </div>
                 </div>
+                <button type="button" id="level3-next-steps-maximize" class="level3-ns-maximize-btn" aria-label="Maximize view" aria-pressed="false" title="Maximize view">
+                    <svg class="level3-ns-maximize-icon-expand" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+                    </svg>
+                    <svg class="level3-ns-maximize-icon-collapse" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" hidden>
+                        <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>
+                    </svg>
+                </button>
             </header>
             <div class="timeline-cinematic-popup-body level3-next-steps-body">
                 <div class="level3-ns-slider" data-ns-slide="0" id="level3-ns-slider">
@@ -457,8 +465,10 @@
                 </div>
 
                 <div class="level3-ns-nav">
-                    <button type="button" class="level3-ns-nav-btn level3-ns-prev" id="level3-next-steps-prev" hidden>Back</button>
-                    <button type="button" class="level3-ns-nav-btn level3-ns-next" id="level3-next-steps-next">Next</button>
+                    <button type="button" class="level3-ns-nav-btn level3-ns-prev" id="level3-next-steps-prev" aria-label="Previous section" disabled>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                        <span>Previous</span>
+                    </button>
                     <div class="level3-ns-nav-trail">
                         <div class="level3-ns-dots" role="tablist" aria-label="Your Support Team sections">
                             <button type="button" class="level3-ns-dot is-active" data-ns-goto="0" aria-label="Go to section 1">1</button>
@@ -472,6 +482,10 @@
                             </span>
                         </button>
                     </div>
+                    <button type="button" class="level3-ns-nav-btn level3-ns-next" id="level3-next-steps-next" aria-label="Next section">
+                        <span>Next</span>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                    </button>
                 </div>
             </div>
         </div>
@@ -1175,8 +1189,8 @@
             <input type="range" id="dev-who-blur" min="0" max="40" step="1" value="0">
         </label>
         <label class="dev-orientation-label">
-            Backdrop Dim <strong id="dev-who-dim-val">36%</strong>
-            <input type="range" id="dev-who-dim" min="0" max="70" step="1" value="36">
+            Backdrop Dim <strong id="dev-who-dim-val">0%</strong>
+            <input type="range" id="dev-who-dim" min="0" max="70" step="1" value="0">
         </label>
 
         <div class="dev-section-title"><span>Product anatomy infographic</span><button type="button" class="dev-section-save" data-dev-save="product">Save</button></div>
@@ -1374,7 +1388,7 @@ tipAvatar: —</pre>
     <script src="js/scorm.js?v=12.6"></script>
     <script src="js/courseData.js?v=22.49"></script>
     <script src="js/devSavedSettings.js?v=1.10"></script>
-    <script src="js/level3Data.js?v=1.1"></script>
+    <script src="js/level3Data.js?v=1.2"></script>
     <script src="js/assetLoader.js?v=20.67"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
@@ -1386,8 +1400,8 @@ tipAvatar: —</pre>
     <script src="js/modal.js?v=15.4"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=44"></script>
-    <script src="js/app.js?v=22.73"></script>
-    <script src="js/level3Flow.js?v=1.20"></script>
+    <script src="js/app.js?v=22.74"></script>
+    <script src="js/level3Flow.js?v=1.23"></script>
 
 </body>
 </html>

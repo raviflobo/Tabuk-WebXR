@@ -993,6 +993,12 @@ class WebXRApp {
                 this.loadTabletLabelOffsetIntoDevSliders();
                 this.loadArrowPromptGapIntoDevSliders();
                 this.loadKioskPromptBoxIntoDevSliders();
+                // Force the selected hotspot into view while editing (even if normally gated)
+                if (this.devPanelOpen && hotSelect.value && this.hotspots
+                    && typeof this.hotspots.setHotspotHidden === 'function') {
+                    this.hotspots.setHotspotHidden(hotSelect.value, false);
+                    this.refreshDevHotspotList();
+                }
             });
         }
 
@@ -1993,8 +1999,8 @@ class WebXRApp {
         if (!overlay) return;
 
         const apply = () => {
-            const blur = blurEl ? Number(blurEl.value) : 4;
-            const dimPct = dimEl ? Number(dimEl.value) : 36;
+            const blur = blurEl ? Number(blurEl.value) : 0;
+            const dimPct = dimEl ? Number(dimEl.value) : 0;
             overlay.style.setProperty('--who-backdrop-blur', `${blur}px`);
             overlay.style.setProperty('--who-backdrop-dim', String(dimPct / 100));
             if (blurVal) blurVal.textContent = `${blur}px`;
@@ -4675,8 +4681,13 @@ class WebXRApp {
             this._updateDevSlideLabel();
             if (typeof this._syncDevAnatomyHitSliders === 'function') this._syncDevAnatomyHitSliders();
         }
-        // Re-apply gated overlays when leaving DEV (Who We Are vs VMV board)
+        // Remount so gated Level 3 follow-arrows unlock/relock with DEV panel
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+        if (scene && this.hotspots) {
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+            if (this.devPanelOpen) this.refreshDevHotspotList();
+        }
+        // Re-apply gated overlays when leaving DEV (Who We Are vs VMV board)
         if (scene && this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
             this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
         }
@@ -5759,11 +5770,19 @@ class WebXRApp {
                 level3_next_steps: 6
             };
             hotspotList = hotspotList.map((h) => {
+                // DEV panel: show gated follow-arrows so they can be placed/tuned on the live 360
+                const unlockForDev = !!this.devPanelOpen;
                 if (h.id === 'level3_follow_4') {
-                    return { ...h, hidden: step !== 3 || !this.level3LeadershipDone };
+                    return {
+                        ...h,
+                        hidden: step !== 3 || (!this.level3LeadershipDone && !unlockForDev)
+                    };
                 }
                 if (h.id === 'level3_follow_6') {
-                    return { ...h, hidden: step !== 5 || !this.level3HrDone };
+                    return {
+                        ...h,
+                        hidden: step !== 5 || (!this.level3HrDone && !unlockForDev)
+                    };
                 }
                 if (h.id === 'level3_hr_services') {
                     // Single 360-stuck hub — expand state + visited flags drive inner HTML stack

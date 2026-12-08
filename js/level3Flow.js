@@ -88,6 +88,11 @@
             bindClose('level3-peopletech-close', this.closeLevel3PeopleTechPopup);
             const nsDone = document.getElementById('level3-next-steps-done');
             if (nsDone) nsDone.addEventListener('click', () => this.finishLevel3NextStepsToStart());
+            const nsMaximize = document.getElementById('level3-next-steps-maximize');
+            if (nsMaximize && !nsMaximize._nsMaxBound) {
+                nsMaximize._nsMaxBound = true;
+                nsMaximize.addEventListener('click', () => this.toggleLevel3NextStepsMaximize());
+            }
             const nsPrev = document.getElementById('level3-next-steps-prev');
             const nsNext = document.getElementById('level3-next-steps-next');
             if (nsPrev) nsPrev.addEventListener('click', () => this.setLevel3NextStepsSlide((this.level3NsSlide || 0) - 1));
@@ -356,6 +361,12 @@
                     .split(/\n\n+/)
                     .map((p) => `<p class="level3-leader-detail-bio">${p}</p>`)
                     .join('');
+                const linkedinUrl = typeof leader.linkedin === 'string' && leader.linkedin.trim()
+                    ? leader.linkedin.trim()
+                    : '';
+                const linkedinHtml = linkedinUrl
+                    ? `<a class="level3-linkedin-btn" href="${linkedinUrl}" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a>`
+                    : `<button type="button" class="level3-linkedin-btn" disabled title="LinkedIn link coming soon">LinkedIn Profile</button>`;
                 detail.innerHTML = `
                     <button type="button" id="level3-leadership-back" class="level3-leadership-back">
                         <span aria-hidden="true">←</span> Back to team
@@ -365,12 +376,14 @@
                             <div class="level3-leader-detail-photo">
                                 <img src="${leader.img}" alt="${leader.name}" draggable="false">
                             </div>
-                            <button type="button" class="level3-linkedin-btn" disabled title="LinkedIn link coming soon">LinkedIn Profile</button>
+                            ${linkedinHtml}
                         </div>
                         <div class="level3-leader-detail-copy">
-                            <p class="level3-leader-detail-role">${leader.role}</p>
-                            <h2 class="level3-leader-detail-name">${leader.name}</h2>
-                            ${leader.badge ? `<p class="level3-leader-detail-badge"><span aria-hidden="true">★</span> ${leader.badge}</p>` : ''}
+                            <div class="level3-leader-detail-head">
+                                <p class="level3-leader-detail-role">${leader.role}</p>
+                                <h2 class="level3-leader-detail-name">${leader.name}</h2>
+                                ${leader.badge ? `<p class="level3-leader-detail-badge"><span aria-hidden="true">★</span> ${leader.badge}</p>` : ''}
+                            </div>
                             <div class="level3-leader-detail-bios">${paragraphs}</div>
                         </div>
                     </article>`;
@@ -515,8 +528,16 @@
             });
             const prev = document.getElementById('level3-next-steps-prev');
             const next = document.getElementById('level3-next-steps-next');
-            if (prev) prev.hidden = i === 0;
-            if (next) next.hidden = i >= slides.length - 1;
+            if (prev) {
+                prev.hidden = false;
+                prev.disabled = i === 0;
+                prev.setAttribute('aria-disabled', i === 0 ? 'true' : 'false');
+            }
+            if (next) {
+                next.hidden = false;
+                next.disabled = i >= slides.length - 1;
+                next.setAttribute('aria-disabled', i >= slides.length - 1 ? 'true' : 'false');
+            }
             const hint = document.getElementById('level3-ns-scroll-hint');
             if (hint) {
                 const onLast = i >= slides.length - 1;
@@ -557,17 +578,46 @@
             }
         };
 
+        proto._syncLevel3NextStepsMaximizeUi = function _syncLevel3NextStepsMaximizeUi(maximized) {
+            const overlay = document.getElementById('level3-next-steps-overlay');
+            const btn = document.getElementById('level3-next-steps-maximize');
+            if (overlay) overlay.classList.toggle('is-maximized', !!maximized);
+            document.body.classList.toggle('is-level3-next-steps-maximized', !!maximized);
+            if (!btn) return;
+            btn.setAttribute('aria-pressed', maximized ? 'true' : 'false');
+            btn.setAttribute('aria-label', maximized ? 'Restore popup view' : 'Maximize view');
+            btn.title = maximized ? 'Restore popup view' : 'Maximize view';
+            const expandIcon = btn.querySelector('.level3-ns-maximize-icon-expand');
+            const collapseIcon = btn.querySelector('.level3-ns-maximize-icon-collapse');
+            if (expandIcon) expandIcon.hidden = !!maximized;
+            if (collapseIcon) collapseIcon.hidden = !maximized;
+        };
+
+        proto.toggleLevel3NextStepsMaximize = function toggleLevel3NextStepsMaximize() {
+            const overlay = document.getElementById('level3-next-steps-overlay');
+            if (!overlay || overlay.hidden) return;
+            const next = !overlay.classList.contains('is-maximized');
+            this._syncLevel3NextStepsMaximizeUi(next);
+            const slider = document.getElementById('level3-ns-slider');
+            if (slider) {
+                requestAnimationFrame(() => {
+                    this.setLevel3NextStepsSlide(this.level3NsSlide || 0);
+                });
+            }
+        };
+
         proto.showLevel3NextStepsPopup = function showLevel3NextStepsPopup() {
             this.closeFlowNavigator();
             this.hideReceptionTip();
             if (this.hotspots) this.hotspots.setHotspots([]);
             openCinematic('level3-next-steps-overlay', 'level3-next-steps-cinematic');
             document.body.classList.add('is-level3-next-steps-open');
+            this._syncLevel3NextStepsMaximizeUi(false);
             const slider = document.getElementById('level3-ns-slider');
             if (slider) slider.scrollTop = 0;
             this.updateLevel3NextStepsChrome(0);
             this.syncLevel3HrHub();
-            /* Keep Navigate FAB visible on this fullscreen panel */
+            /* Keep Navigate FAB visible on this panel */
             const menuBtn = document.getElementById('menu-toggle-btn');
             if (menuBtn) {
                 menuBtn.classList.remove('is-open', 'is-auto-hidden');
@@ -577,7 +627,8 @@
         };
 
         proto.closeLevel3NextStepsPopup = function closeLevel3NextStepsPopup(opts = {}) {
-            document.body.classList.remove('is-level3-next-steps-open');
+            this._syncLevel3NextStepsMaximizeUi(false);
+            document.body.classList.remove('is-level3-next-steps-open', 'is-level3-next-steps-maximized');
             closeCinematic('level3-next-steps-overlay', this, opts.restoreScene !== false);
         };
 
@@ -592,7 +643,11 @@
             this.level3HrDone = false;
             this.level3HrHubExpanded = false;
             this.level3NsSlide = 0;
-            document.body.classList.remove('is-level3-popup-open', 'is-level3-next-steps-open');
+            document.body.classList.remove(
+                'is-level3-popup-open',
+                'is-level3-next-steps-open',
+                'is-level3-next-steps-maximized'
+            );
             if (typeof this.jumpToFlowStep === 'function') {
                 this.jumpToFlowStep('approach');
             } else if (typeof this.loadScene === 'function') {

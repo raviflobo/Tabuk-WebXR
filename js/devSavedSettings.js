@@ -7,17 +7,17 @@ window.TABUK_DEV_SAVED = {
   "sceneId": "level3",
   "whoBackdrop": {
     "blur": 0,
-    "dim": 40
+    "dim": 0
   },
-  "savedAt": "2026-12-08T13:38:05.113Z",
+  "savedAt": "2026-12-08T14:32:01.339Z",
   "lastSection": "hotspot",
   "scene": {
     "hotspots": [
       {
         "id": "level3_follow_2",
         "type": "portal",
-        "pitch": -8,
-        "yaw": 113,
+        "pitch": -7,
+        "yaw": 318,
         "promptOffsetY": 0,
         "arrowScale": 1,
         "arrowYaw": 0
@@ -43,13 +43,13 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "level3_follow_4",
         "type": "portal",
-        "pitch": -16,
-        "yaw": 231,
+        "pitch": -14,
+        "yaw": 230,
         "lookPitch": 0,
         "lookYaw": 278,
         "sphereYaw": 0,
-        "promptOffsetY": 6,
-        "arrowScale": 0.76,
+        "promptOffsetY": 0,
+        "arrowScale": 1,
         "arrowYaw": 0
       },
       {
@@ -57,11 +57,11 @@ window.TABUK_DEV_SAVED = {
         "type": "portal",
         "pitch": -21,
         "yaw": 225,
-        "lookPitch": -1,
-        "lookYaw": 273,
+        "lookPitch": 0,
+        "lookYaw": 303,
         "sphereYaw": 0,
-        "promptOffsetY": 6,
-        "arrowScale": 0.76,
+        "promptOffsetY": 0,
+        "arrowScale": 1,
         "arrowYaw": 0
       },
       {
@@ -73,13 +73,13 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "level3_follow_6",
         "type": "portal",
-        "pitch": -19,
-        "yaw": 127,
+        "pitch": -17,
+        "yaw": 113,
         "lookPitch": 0,
         "lookYaw": 278,
         "sphereYaw": 0,
-        "promptOffsetY": 6,
-        "arrowScale": 0.76,
+        "promptOffsetY": 0,
+        "arrowScale": 1,
         "arrowYaw": 0
       },
       {
@@ -305,8 +305,8 @@ window.TABUK_DEV_SAVED = {
         "arrowYaw": 0
       }
     ],
-    "initialPitch": 0,
-    "initialYaw": 126,
+    "initialPitch": -7,
+    "initialYaw": 318,
     "sphereYaw": 155
   },
   "productAnatomyOpacity": 5

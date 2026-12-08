@@ -31,6 +31,10 @@
     --font-heading: 'Sora', Arial, Helvetica, sans-serif;
     --font-body: 'Manrope', Arial, Helvetica, sans-serif;
     --transition-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Shared centered popup shell — landscape-friendly, same in every scene */
+    --app-popup-width: min(1000px, 92vw);
+    --app-popup-height: min(76vh, 700px);
+    --app-popup-radius: 18px;
 }
 
 * {
@@ -1459,7 +1463,7 @@ html, body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(10, 25, 47, 0.35);
+    background: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     z-index: 10;
@@ -1476,11 +1480,46 @@ html, body {
 }
 
 .modal-container {
-    max-width: 1000px;
-    width: 100%;
-    max-height: 90vh;
+    width: var(--app-popup-width);
+    max-width: var(--app-popup-width);
+    height: var(--app-popup-height);
+    max-height: var(--app-popup-height);
     position: relative;
     pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+#modal-content,
+#assessment-overlay-content,
+#completion-overlay-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+#modal-content > *,
+#assessment-overlay-content > *,
+#completion-overlay-content > * {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    box-sizing: border-box;
+}
+
+/* Video / full-bleed shells fill the shared popup footprint */
+#modal-content > .deck-modal-video-player,
+#modal-content > .deck-modal-leadership,
+#modal-content > .deck-modal-who-we-are,
+#modal-content > .deck-modal-values,
+#assessment-overlay-content > .assessment-container,
+#completion-overlay-content > .completion-card {
+    height: 100%;
 }
 
 /* Universal Card Close Button matching Storyboard */
@@ -1513,13 +1552,14 @@ html, body {
 /* ================= 1. EXACT STORYBOARD LEADERSHIP TEAM (SLIDE 18) ================= */
 .deck-modal-leadership {
     background: #ffffff;
-    border-radius: 14px;
+    border-radius: var(--app-popup-radius);
     box-shadow: var(--card-shadow);
     padding: 32px 36px 24px;
-    max-width: 960px;
+    max-width: none;
     width: 100%;
     margin: 0 auto;
     position: relative;
+    overflow: auto;
     animation: modalScaleIn 0.25s var(--transition-smooth);
 }
 
@@ -1638,13 +1678,14 @@ html, body {
 .deck-callout-scale-sites {
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(20px);
-    border-radius: 12px;
+    border-radius: var(--app-popup-radius);
     box-shadow: var(--card-shadow);
     padding: 34px 40px;
-    max-width: 620px;
+    max-width: none;
     width: 100%;
     margin: 0 auto;
     position: relative;
+    overflow: auto;
     animation: modalScaleIn 0.25s var(--transition-smooth);
 }
 
@@ -1714,13 +1755,14 @@ html, body {
 /* ================= 3. EXACT STORYBOARD WHO WE ARE (SLIDE 7 & 8) ================= */
 .deck-modal-who-we-are {
     background: #ffffff;
-    border-radius: 14px;
+    border-radius: var(--app-popup-radius);
     box-shadow: var(--card-shadow);
     padding: 38px 44px 34px;
-    max-width: 860px;
+    max-width: none;
     width: 100%;
     margin: 0 auto;
     position: relative;
+    overflow: auto;
     animation: modalScaleIn 0.25s var(--transition-smooth);
 }
 
@@ -1806,13 +1848,14 @@ html, body {
 /* ================= 4. EXACT STORYBOARD VALUES (SLIDE 10) ================= */
 .deck-modal-values {
     background: #ffffff;
-    border-radius: 14px;
+    border-radius: var(--app-popup-radius);
     box-shadow: var(--card-shadow);
     padding: 34px 40px;
-    max-width: 900px;
+    max-width: none;
     width: 100%;
     margin: 0 auto;
     position: relative;
+    overflow: auto;
     animation: modalScaleIn 0.25s var(--transition-smooth);
 }
 
@@ -1898,13 +1941,14 @@ html, body {
 /* ================= 4b. EXACT STORYBOARD FLOATING VIDEO PLAYER (SLIDE 5) ================= */
 .deck-modal-video-player {
     position: relative;
-    max-width: 820px;
-    width: 92vw;
+    max-width: none;
+    width: 100%;
+    height: 100%;
     margin: 0 auto;
-    border-radius: 18px;
+    border-radius: var(--app-popup-radius);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 40px rgba(0, 86, 150, 0.35);
     background: #000000;
-    overflow: visible;
+    overflow: hidden;
     border: 2px solid rgba(255, 255, 255, 0.22);
     animation: modalScaleIn 0.28s var(--transition-smooth);
     display: flex;
@@ -1915,7 +1959,8 @@ html, body {
 .deck-video-curved-viewport {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: hidden;
     background: #000000;
     border-radius: 16px;
@@ -2157,13 +2202,14 @@ html, body {
 .deck-speech-callout {
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(20px);
-    border-radius: 12px;
+    border-radius: var(--app-popup-radius);
     box-shadow: var(--card-shadow);
     padding: 28px 34px;
-    max-width: 540px;
+    max-width: none;
     width: 100%;
     margin: 0 auto;
     position: relative;
+    overflow: auto;
     animation: modalScaleIn 0.25s var(--transition-smooth);
 }
 
@@ -2755,8 +2801,13 @@ html, body {
 /* ================= ASSESSMENT STYLES ================= */
 .assessment-container {
     background: #ffffff;
-    border-radius: 16px;
+    border-radius: var(--app-popup-radius);
     padding: 24px 20px;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    overflow: auto;
+    box-sizing: border-box;
 }
 
 .assessment-header {
@@ -2951,9 +3002,17 @@ html, body {
 .completion-card {
     text-align: center;
     background: #ffffff;
-    border-radius: 18px;
+    border-radius: var(--app-popup-radius);
     padding: 32px 28px;
     box-shadow: var(--card-shadow);
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    overflow: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .completion-logo {
@@ -3147,9 +3206,13 @@ body.is-vmv-open .fullscreen-fab {
     right: max(68px, env(safe-area-inset-right, 0px) + 52px);
 }
 
-/* Next Steps has no × — keep fullscreen in its normal corner */
+/* Next Steps maximize sits in header top-right — keep global fullscreen clear of it */
 body.is-level3-popup-open.is-level3-next-steps-open .fullscreen-fab {
-    right: max(16px, env(safe-area-inset-right, 0px));
+    right: max(68px, env(safe-area-inset-right, 0px) + 52px);
+}
+body.is-level3-popup-open.is-level3-next-steps-open.is-level3-next-steps-maximized .fullscreen-fab {
+    top: max(16px, env(safe-area-inset-top, 0px));
+    right: max(68px, env(safe-area-inset-right, 0px) + 52px);
 }
 
 /* ================= QUICK MENU DRAWER — macOS-style glass menu bar ================= */
@@ -3996,19 +4059,12 @@ body.is-dragging-avatar * {
 /* ================= 1994 → TODAY CINEMATIC ================= */
 .timeline-cinematic {
     --who-backdrop-blur: 0px;
-    --who-backdrop-dim: 0.36;
+    --who-backdrop-dim: 0;
     position: fixed;
     inset: 0;
     z-index: 40;
-    /* Dim only — keep 360 sharp behind the popup (no env blur) */
-    background:
-        linear-gradient(
-            165deg,
-            rgba(255, 255, 255, 0.1) 0%,
-            rgba(255, 255, 255, 0.03) 18%,
-            rgba(8, 14, 24, var(--who-backdrop-dim)) 55%,
-            rgba(4, 10, 18, calc(var(--who-backdrop-dim) + 0.08)) 100%
-        );
+    /* No dim/blur — 360 stays sharp and visible around the popup */
+    background: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     display: none;
@@ -4038,7 +4094,7 @@ body.is-dragging-avatar * {
 .timeline-cinematic.is-scale,
 .timeline-cinematic.is-closing {
     padding: clamp(16px, 3vh, 36px) clamp(12px, 2.5vw, 28px);
-    background: rgba(0, 0, 0, var(--who-backdrop-dim));
+    background: transparent;
 }
 
 /* Shared chrome still used by VMV experience */
@@ -4074,27 +4130,26 @@ body.is-dragging-avatar * {
     letter-spacing: 0.1em;
 }
 
-/* Centered macOS glass popup card */
+/* Centered macOS glass popup card — shared size for all scenes */
 .timeline-cinematic-popup {
     position: relative;
     z-index: 1;
     display: flex;
     flex-direction: column;
-    width: min(1080px, 94vw);
-    max-height: min(88vh, 900px);
+    width: var(--app-popup-width);
+    height: var(--app-popup-height);
+    max-width: var(--app-popup-width);
+    max-height: var(--app-popup-height);
     overflow: hidden;
-    border-radius: 18px;
+    border-radius: var(--app-popup-radius);
     pointer-events: auto;
-    background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 16%, transparent 40%),
-        rgba(10, 18, 30, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: #ffffff;
+    border: 1px solid rgba(13, 44, 90, 0.12);
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.32),
-        0 28px 70px rgba(0, 0, 0, 0.42),
-        0 0 0 0.5px rgba(255, 255, 255, 0.08);
-    -webkit-backdrop-filter: saturate(180%) blur(28px);
-    backdrop-filter: saturate(180%) blur(28px);
+        0 28px 70px rgba(0, 30, 60, 0.28),
+        0 0 0 0.5px rgba(13, 44, 90, 0.06);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     transform: translateY(14px) scale(0.985);
     opacity: 0;
     transition: transform 0.45s var(--transition-smooth), opacity 0.45s ease;
@@ -4189,15 +4244,13 @@ body.is-dragging-avatar * {
 .timeline-cinematic-popup-body {
     position: relative;
     flex: 1 1 auto;
-    min-height: min(58vh, 560px);
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: clamp(18px, 2.4vw, 32px);
     overflow: hidden;
-    background:
-        radial-gradient(ellipse 70% 55% at 50% 38%, rgba(0, 120, 190, 0.18), transparent 70%),
-        rgba(6, 16, 32, 0.55);
+    background: #fff;
 }
 
 .timeline-cinematic.is-people .timeline-cinematic-popup-body {
@@ -4926,7 +4979,7 @@ body.is-dragging-avatar * {
 
 .values-experience {
     --vmv-backdrop-blur: 0px;
-    --vmv-backdrop-dim: 0.36;
+    --vmv-backdrop-dim: 0;
     --vmv-fit-scale: 1;
     position: fixed;
     inset: 0;
@@ -4936,15 +4989,8 @@ body.is-dragging-avatar * {
     justify-content: center;
     padding: clamp(16px, 3vh, 36px) clamp(12px, 2.5vw, 28px);
     overflow: hidden;
-    /* Dim only — keep 360 sharp behind the popup (no env blur) */
-    background:
-        linear-gradient(
-            165deg,
-            rgba(255, 255, 255, 0.1) 0%,
-            rgba(255, 255, 255, 0.03) 18%,
-            rgba(8, 14, 24, var(--vmv-backdrop-dim)) 55%,
-            rgba(4, 10, 18, calc(var(--vmv-backdrop-dim) + 0.08)) 100%
-        );
+    /* No dim/blur — 360 stays sharp around the popup */
+    background: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     color: #ffffff;
@@ -4974,13 +5020,12 @@ body.is-dragging-avatar * {
     display: flex;
     flex-direction: column;
     pointer-events: auto;
-    /* 15% narrower than prior min(1480px, 97vw) */
-    width: min(1258px, 82.45vw);
-    /* 30% shorter than prior min(90vh, 960px) */
-    height: min(63vh, 672px);
-    max-height: min(63vh, 672px);
+    width: var(--app-popup-width);
+    height: var(--app-popup-height);
+    max-width: var(--app-popup-width);
+    max-height: var(--app-popup-height);
     overflow: hidden;
-    border-radius: 18px;
+    border-radius: var(--app-popup-radius);
     border: 1px solid rgba(255, 255, 255, 0.22);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.28),
@@ -4992,23 +5037,17 @@ body.is-dragging-avatar * {
     transform-origin: center center;
 }
 
-/* 15" / short laptop browser chrome — keep design-size layout, scale whole popup */
+/* Short viewports — keep shared popup size readable */
 @media (max-height: 920px) {
     .values-experience {
-        --vmv-fit-scale: 0.84;
+        --vmv-fit-scale: 1;
         padding: 12px;
-    }
-
-    .values-experience .vmv-frame {
-        width: min(1258px, calc(82.45vw / var(--vmv-fit-scale)));
-        height: min(672px, calc((100vh - 24px) / var(--vmv-fit-scale)));
-        max-height: none;
     }
 }
 
 @media (max-height: 800px) {
     .values-experience {
-        --vmv-fit-scale: 0.76;
+        --vmv-fit-scale: 1;
         padding: 10px;
     }
 }
@@ -7462,12 +7501,12 @@ body.is-dragging-avatar * {
 .deck-modal-video-player,
 .deck-modal-video-player.is-tv-screen {
     position: relative;
-    /* 1.25× previous 920px TV popup */
-    max-width: 1150px;
-    width: min(96vw, 1150px);
-    padding: 18px 18px 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    padding: 14px 14px 0;
     box-sizing: border-box;
-    border-radius: 22px 22px 18px 18px;
+    border-radius: var(--app-popup-radius);
     background:
         linear-gradient(165deg, #2a3038 0%, #15181d 42%, #0c0e12 100%);
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -7487,7 +7526,10 @@ body.is-dragging-avatar * {
 
 .deck-modal-video-player .deck-video-curved-viewport {
     position: relative;
-    aspect-ratio: 16 / 9;
+    flex: 1 1 auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    height: auto;
     border-radius: 10px;
     background: #000;
     overflow: hidden;
@@ -8412,13 +8454,16 @@ body.is-dragging-avatar * {
    Same glass shell as Who We Are; image-focused body (not Level 1 WIP card).
    ========================================================================== */
 .level2-who-cinematic .level2-who-popup {
-    width: min(1120px, 96vw);
-    max-height: min(90vh, 920px);
+    width: var(--app-popup-width);
+    height: var(--app-popup-height);
+    max-width: var(--app-popup-width);
+    max-height: var(--app-popup-height);
 }
 
 .level2-who-popup-body {
     padding: 0 !important;
-    min-height: min(62vh, 640px);
+    flex: 1 1 auto;
+    min-height: 0 !important;
     background: #071225 !important;
     align-items: stretch !important;
     justify-content: stretch !important;
@@ -8428,32 +8473,39 @@ body.is-dragging-avatar * {
     display: block;
     width: 100%;
     height: 100%;
-    max-height: min(72vh, 760px);
+    max-height: none;
     object-fit: contain;
     object-position: center center;
     background: #071225;
 }
 
 .level2-product-cinematic .level2-product-popup {
-    width: fit-content;
-    max-width: min(1180px, 96vw);
-    max-height: min(92vh, 960px);
-    background: transparent;
-    border: none;
-    box-shadow: none;
+    width: var(--app-popup-width);
+    height: var(--app-popup-height);
+    max-width: var(--app-popup-width);
+    max-height: var(--app-popup-height);
+    background: #fff;
+    border: 1px solid rgba(13, 44, 90, 0.12);
+    box-shadow:
+        0 28px 70px rgba(0, 30, 60, 0.28),
+        0 0 0 0.5px rgba(13, 44, 90, 0.06);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
 
 .level2-product-cinematic .level2-product-popup .timeline-cinematic-popup-header {
-    border-radius: 18px 18px 0 0;
+    border-radius: var(--app-popup-radius) var(--app-popup-radius) 0 0;
 }
 
 .level2-product-popup-body {
+    flex: 1 1 auto;
     min-height: 0 !important;
     background: rgba(255, 255, 255, var(--level2-product-bg-opacity, 0.25)) !important;
-    display: block !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
     line-height: 0;
+    overflow: auto;
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     transition: background-color 0.15s ease;
@@ -10097,17 +10149,19 @@ body.is-dev-panel-open .level2-anatomy-pin {
 }
 
 .level3-cinematic .level3-popup {
-    /* Match Level 2 cinematic shell: standard body band + shared max */
-    --level3-body-min-h: min(58vh, 560px);
-    --level3-popup-max-h: min(88vh, 900px);
-    width: min(1040px, 94vw);
-    height: auto;
-    max-height: var(--level3-popup-max-h);
+    /* Shared popup footprint with Level 1 / Level 2 shells */
+    --level3-body-min-h: 0;
+    --level3-popup-max-h: var(--app-popup-height);
+    width: var(--app-popup-width);
+    height: var(--app-popup-height);
+    max-width: var(--app-popup-width);
+    max-height: var(--app-popup-height);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     background: #fff;
     border: 1px solid rgba(13, 44, 90, 0.12);
+    border-radius: var(--app-popup-radius);
     box-shadow:
         0 28px 70px rgba(0, 30, 60, 0.28),
         0 0 0 0.5px rgba(13, 44, 90, 0.06);
@@ -10137,31 +10191,53 @@ body.is-dev-panel-open .level2-anatomy-pin {
     min-height: var(--level3-body-min-h) !important;
 }
 .level3-cinematic.level3-hr-panel-cinematic .level3-popup {
-    width: min(760px, 92vw);
-    height: auto;
-    max-height: var(--level3-popup-max-h);
+    width: var(--app-popup-width);
+    height: var(--app-popup-height);
+    max-width: var(--app-popup-width);
+    max-height: var(--app-popup-height);
 }
 .level3-cinematic.level3-hr-panel-cinematic:not(.level3-peopletech-cinematic) .level3-popup {
-    /* Onboarding / Growing — tight to content */
     min-height: 0;
 }
 .level3-cinematic.level3-growing-cinematic .level3-popup,
 .level3-growing-popup {
-    width: min(1180px, 97vw);
+    width: var(--app-popup-width);
+    height: var(--app-popup-height);
+    max-width: var(--app-popup-width);
+    max-height: var(--app-popup-height);
 }
 .level3-growing-body {
     padding-bottom: 28px;
 }
 /* Leadership grid — professional org roster */
 .level3-cinematic.level3-leadership-cinematic .level3-popup {
-    width: min(1120px, 96vw);
-    height: auto;
-    max-height: var(--level3-popup-max-h);
+    width: var(--app-popup-width);
+    height: var(--app-popup-height);
+    max-width: var(--app-popup-width);
+    max-height: var(--app-popup-height);
 }
 .level3-leadership-body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background:
         radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0, 114, 206, 0.06), transparent 60%),
         #fff;
+}
+.level3-leadership-grid-view {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+.level3-leadership-detail-view {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.level3-leadership-detail-view[hidden] {
+    display: none !important;
 }
 .level3-leadership-hint {
     margin: 0 0 18px;
@@ -10270,6 +10346,7 @@ body.is-dev-panel-open .level2-anatomy-pin {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    flex: 0 0 auto;
     border: 0;
     background: rgba(0, 114, 206, 0.08);
     color: #0072ce;
@@ -10291,16 +10368,22 @@ body.is-dev-panel-open .level2-anatomy-pin {
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr);
     gap: 28px;
-    align-items: start;
-    max-width: 920px;
-    margin: 0 auto;
-    padding: 8px 4px 12px;
+    align-items: stretch;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 8px 4px 4px;
+    overflow: hidden;
 }
 .level3-leader-detail-aside {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 14px;
+    flex: 0 0 auto;
+    align-self: start;
 }
 .level3-leader-detail-photo {
     width: 160px;
@@ -10328,6 +10411,13 @@ body.is-dev-panel-open .level2-anatomy-pin {
 }
 .level3-leader-detail-copy {
     min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.level3-leader-detail-head {
+    flex: 0 0 auto;
 }
 .level3-leader-detail-role {
     margin: 0 0 6px;
@@ -10361,6 +10451,12 @@ body.is-dev-panel-open .level2-anatomy-pin {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-right: 8px;
+    -webkit-overflow-scrolling: touch;
 }
 .level3-leader-detail-bio {
     color: #334155;
@@ -10374,15 +10470,28 @@ body.is-dev-panel-open .level2-anatomy-pin {
     justify-content: center;
     border: 1px solid rgba(0, 114, 206, 0.3);
     background: rgba(0, 114, 206, 0.06);
-    color: #5a6b80;
+    color: #0072ce;
     border-radius: 999px;
     padding: 9px 16px;
     font: inherit;
     font-size: 13px;
     font-weight: 600;
-    cursor: not-allowed;
+    text-decoration: none;
+    cursor: pointer;
     width: 100%;
     max-width: 180px;
+    box-sizing: border-box;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+a.level3-linkedin-btn:hover,
+a.level3-linkedin-btn:focus-visible {
+    background: rgba(0, 114, 206, 0.14);
+    border-color: rgba(0, 114, 206, 0.5);
+    outline: none;
+}
+.level3-linkedin-btn[disabled] {
+    color: #5a6b80;
+    cursor: not-allowed;
 }
 @media (max-width: 980px) {
     .level3-leadership-grid {
@@ -10496,10 +10605,10 @@ body.is-dev-panel-open .level2-anatomy-pin {
 
 .level3-cinematic.level3-peopletech-cinematic .level3-popup,
 .level3-peopletech-popup {
-    /* Hug tour content — no empty band under Back/Next */
-    width: min(1100px, 96vw);
-    height: auto;
-    max-height: min(92vh, 920px);
+    width: var(--app-popup-width);
+    height: var(--app-popup-height);
+    max-width: var(--app-popup-width);
+    max-height: var(--app-popup-height);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -10523,17 +10632,90 @@ body.is-dev-panel-open .level2-anatomy-pin {
     vertical-align: top;
 }
 
-/* Next Steps — edge-to-edge fullscreen, no framed white card */
+/* Next Steps — same shared popup size as other scenes; maximize is optional */
 .level3-cinematic.level3-next-steps-cinematic {
-    padding: 0;
-    align-items: stretch;
-    justify-content: stretch;
-    background: #fff;
+    padding: clamp(16px, 3vh, 36px) clamp(12px, 2.5vw, 28px);
+    align-items: center;
+    justify-content: center;
+    background: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
 .level3-cinematic.level3-next-steps-cinematic .level3-popup,
 .level3-next-steps-popup {
+    width: var(--app-popup-width);
+    max-width: var(--app-popup-width);
+    height: var(--app-popup-height);
+    max-height: var(--app-popup-height);
+    border-radius: var(--app-popup-radius);
+    border: 1px solid rgba(13, 44, 90, 0.12);
+    box-shadow:
+        0 28px 70px rgba(0, 30, 60, 0.28),
+        0 0 0 0.5px rgba(13, 44, 90, 0.06);
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.level3-cinematic.level3-next-steps-cinematic .timeline-cinematic-popup-header {
+    border-radius: var(--app-popup-radius) var(--app-popup-radius) 0 0;
+    gap: 10px;
+}
+.level3-ns-maximize-btn {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 1px solid rgba(0, 49, 89, 0.12);
+    border-radius: 50%;
+    background: #F1F5F9;
+    color: #0072ce;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.level3-ns-maximize-btn svg {
+    display: block;
+    flex: 0 0 auto;
+}
+.level3-ns-maximize-btn .level3-ns-maximize-icon-collapse,
+.level3-ns-maximize-btn .level3-ns-maximize-icon-expand[hidden],
+.level3-ns-maximize-btn .level3-ns-maximize-icon-collapse[hidden] {
+    display: none;
+}
+.level3-ns-maximize-btn[aria-pressed="true"] .level3-ns-maximize-icon-expand {
+    display: none;
+}
+.level3-ns-maximize-btn[aria-pressed="true"] .level3-ns-maximize-icon-collapse {
+    display: block;
+}
+.level3-ns-maximize-btn[aria-pressed="true"] .level3-ns-maximize-icon-collapse[hidden] {
+    display: block;
+}
+.level3-ns-maximize-btn:hover,
+.level3-ns-maximize-btn:focus-visible {
+    background: rgba(0, 114, 206, 0.12);
+    border-color: rgba(0, 114, 206, 0.35);
+    color: #005fa8;
+    outline: none;
+}
+.level3-ns-maximize-btn[aria-pressed="true"] {
+    background: rgba(0, 114, 206, 0.14);
+    border-color: rgba(0, 114, 206, 0.4);
+    color: #0072ce;
+}
+.level3-cinematic.level3-next-steps-cinematic.is-maximized {
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
+    background: #fff;
+    pointer-events: auto;
+}
+.level3-cinematic.level3-next-steps-cinematic.is-maximized .level3-popup,
+.level3-cinematic.level3-next-steps-cinematic.is-maximized .level3-next-steps-popup {
     width: 100%;
     max-width: none;
     height: 100%;
@@ -10541,12 +10723,8 @@ body.is-dev-panel-open .level2-anatomy-pin {
     border-radius: 0;
     border: 0;
     box-shadow: none;
-    background: #fff;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
 }
-.level3-cinematic.level3-next-steps-cinematic .timeline-cinematic-popup-header {
+.level3-cinematic.level3-next-steps-cinematic.is-maximized .timeline-cinematic-popup-header {
     border-radius: 0;
 }
 .level3-next-steps-body {
@@ -10556,8 +10734,11 @@ body.is-dev-panel-open .level2-anatomy-pin {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    padding: 16px clamp(24px, 4vw, 56px) 18px;
+    padding: 12px clamp(16px, 2.4vw, 28px) 14px;
     background: #fff;
+}
+.level3-cinematic.level3-next-steps-cinematic.is-maximized .level3-next-steps-body {
+    padding: 16px clamp(24px, 4vw, 56px) 18px;
 }
 /* Connected vertical story — continuous scroll with soft snap */
 .level3-ns-slider {
@@ -10599,11 +10780,15 @@ body.is-dev-panel-open .level2-anatomy-pin {
     display: flex !important;
     flex-direction: column;
     justify-content: center;
-    min-height: calc(100vh - 140px);
+    min-height: calc(var(--app-popup-height) - 150px);
     height: auto;
     box-sizing: border-box;
-    padding: 24px 4px 32px;
+    padding: 18px 4px 24px;
     scroll-snap-align: start;
+}
+.level3-cinematic.level3-next-steps-cinematic.is-maximized .level3-ns-slide {
+    min-height: calc(100vh - 140px);
+    padding: 24px 4px 32px;
 }
 .level3-ns-node {
     position: absolute;
@@ -10636,49 +10821,56 @@ body.is-dev-panel-open .level2-anatomy-pin {
 }
 .level3-ns-slide h2 {
     color: #0d2c5a;
-    margin: 0 0 14px;
-    font-size: clamp(28px, 3.2vw, 36px);
+    margin: 0 0 12px;
+    font-size: clamp(22px, 2.6vw, 32px);
     line-height: 1.22;
 }
 .level3-ns-slide p {
     color: #334155;
-    font-size: clamp(17px, 1.7vw, 20px);
+    font-size: clamp(14px, 1.4vw, 18px);
     line-height: 1.55;
-    margin: 0 0 14px;
+    margin: 0 0 12px;
 }
 .level3-ns-chips {
     list-style: none;
-    margin: 22px 0 0;
+    margin: 18px 0 0;
     padding: 0;
     display: grid;
     gap: 12px;
 }
-/* Storyboard slide 27 — icons in a horizontal row, label under icon */
+/* Storyboard slide 27 — support topics as equal cards */
 .level3-ns-chips--row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 28px;
+    gap: 14px;
+    margin-top: 22px;
 }
 .level3-ns-chips li {
     display: flex;
     align-items: center;
     gap: 14px;
-    background: rgba(0, 114, 206, 0.07);
-    border: 1px solid rgba(0, 114, 206, 0.14);
+    background: #f3f7fb;
+    border: 1px solid rgba(0, 114, 206, 0.12);
     color: #0d2c5a;
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 14px 16px;
-    font-size: clamp(16px, 1.5vw, 18px);
+    font-size: clamp(13px, 1.25vw, 16px);
     font-weight: 600;
     line-height: 1.35;
+    box-shadow: 0 8px 20px rgba(13, 44, 90, 0.06);
 }
 .level3-ns-chips--row li {
     flex-direction: column;
     text-align: center;
     gap: 12px;
-    padding: 20px 14px 16px;
-    min-height: 148px;
+    padding: 22px 14px 18px;
+    min-height: 150px;
     justify-content: flex-start;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.level3-ns-chips--row li:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0, 114, 206, 0.28);
+    box-shadow: 0 12px 28px rgba(13, 44, 90, 0.1);
 }
 .level3-ns-chip-icon {
     flex-shrink: 0;
@@ -10693,8 +10885,22 @@ body.is-dev-panel-open .level2-anatomy-pin {
     box-shadow: 0 4px 12px rgba(0, 60, 120, 0.08);
 }
 .level3-ns-chips--row .level3-ns-chip-icon {
+    width: 58px;
+    height: 58px;
+}
+.level3-cinematic.level3-next-steps-cinematic.is-maximized .level3-ns-slide h2 {
+    font-size: clamp(28px, 3.2vw, 36px);
+}
+.level3-cinematic.level3-next-steps-cinematic.is-maximized .level3-ns-slide p {
+    font-size: clamp(17px, 1.7vw, 20px);
+}
+.level3-cinematic.level3-next-steps-cinematic.is-maximized .level3-ns-chips--row .level3-ns-chip-icon {
     width: 64px;
     height: 64px;
+}
+.level3-cinematic.level3-next-steps-cinematic.is-maximized .level3-ns-chips--row li {
+    min-height: 148px;
+    font-size: clamp(16px, 1.5vw, 18px);
 }
 .level3-ns-explored-label {
     margin-top: 0 !important;
@@ -10831,31 +11037,82 @@ body.is-dev-panel-open .level2-anatomy-pin {
 }
 .level3-ns-nav {
     flex: 0 0 auto;
-    display: flex;
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    justify-content: flex-end;
     gap: 12px;
-    padding: 12px clamp(20px, 3vw, 40px) 18px;
+    padding: 12px clamp(16px, 2.4vw, 28px) 16px;
     border-top: 1px solid rgba(13, 44, 90, 0.1);
     background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(248, 251, 255, 0.95) 40%, #fff 100%);
 }
 .level3-ns-nav-btn,
 .level3-ns-prev,
 .level3-ns-next {
-    display: none !important;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(0, 114, 206, 0.35);
+    background: #fff;
+    color: #0072ce;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.level3-ns-prev {
+    justify-self: start;
+}
+.level3-ns-next {
+    justify-self: end;
+    background: #0072ce;
+    border-color: #0072ce;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(0, 114, 206, 0.22);
+}
+.level3-ns-nav-btn:hover:not(:disabled),
+.level3-ns-prev:hover:not(:disabled),
+.level3-ns-next:hover:not(:disabled) {
+    filter: brightness(1.04);
+}
+.level3-ns-prev:hover:not(:disabled),
+.level3-ns-prev:focus-visible:not(:disabled) {
+    background: rgba(0, 114, 206, 0.08);
+    border-color: #0072ce;
+    outline: none;
+}
+.level3-ns-next:hover:not(:disabled),
+.level3-ns-next:focus-visible:not(:disabled) {
+    background: #005fa8;
+    border-color: #005fa8;
+    outline: none;
+}
+.level3-ns-nav-btn:disabled,
+.level3-ns-prev:disabled,
+.level3-ns-next:disabled {
+    opacity: 0.38;
+    cursor: default;
+    box-shadow: none;
+    filter: none;
 }
 .level3-ns-nav-trail {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: center;
     gap: 8px;
+    justify-self: center;
 }
 .level3-ns-dots {
     display: flex;
     gap: 8px;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: center;
 }
 .level3-ns-dots span,
 .level3-ns-dot {
@@ -10891,7 +11148,7 @@ body.is-dev-panel-open .level2-anatomy-pin {
     margin: 0;
     display: inline-flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 8px;
     color: #0072ce;
     font: inherit;
@@ -10903,7 +11160,7 @@ body.is-dev-panel-open .level2-anatomy-pin {
     transition: opacity 0.25s ease;
     cursor: pointer;
     user-select: none;
-    text-align: right;
+    text-align: center;
     appearance: none;
     border: 0;
     background: transparent;
@@ -10949,6 +11206,18 @@ body.is-dev-panel-open .level2-anatomy-pin {
         align-self: center;
         margin: 0;
         background: linear-gradient(180deg, #5ee7ff, #0072ce);
+    }
+    .level3-ns-nav {
+        grid-template-columns: auto 1fr auto;
+        gap: 8px;
+        padding-inline: 12px;
+    }
+    .level3-ns-nav-btn,
+    .level3-ns-prev,
+    .level3-ns-next {
+        min-height: 36px;
+        padding: 7px 12px;
+        font-size: 13px;
     }
     .level3-hr-hub {
         top: auto;

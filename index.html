@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=23.85">
+    <link rel="stylesheet" href="css/style.css?v=23.86">
 </head>
 <body>
 
@@ -358,7 +358,17 @@
                         <p class="timeline-cinematic-popup-meta">3 of 3 &middot; HR Services</p>
                     </div>
                 </div>
-                <button type="button" id="level3-peopletech-close" class="timeline-cinematic-close" aria-label="Close PeopleTech">&times;</button>
+                <div class="level3-peopletech-header-actions">
+                    <button type="button" id="level3-peopletech-maximize" class="level3-ns-maximize-btn" aria-label="Maximize view" aria-pressed="false" title="Maximize view">
+                        <svg class="level3-ns-maximize-icon-expand" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+                        </svg>
+                        <svg class="level3-ns-maximize-icon-collapse" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" hidden>
+                            <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>
+                        </svg>
+                    </button>
+                    <button type="button" id="level3-peopletech-close" class="timeline-cinematic-close" aria-label="Close PeopleTech">&times;</button>
+                </div>
             </header>
             <div class="timeline-cinematic-popup-body level3-peopletech-body">
                 <iframe id="level3-peopletech-frame" title="PeopleTech ESS Guided Tour" sandbox="allow-scripts allow-same-origin allow-forms" loading="lazy"></iframe>
@@ -1401,7 +1411,7 @@ tipAvatar: —</pre>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=44"></script>
     <script src="js/app.js?v=22.75"></script>
-    <script src="js/level3Flow.js?v=1.23"></script>
+    <script src="js/level3Flow.js?v=1.24"></script>
 
 </body>
 </html>

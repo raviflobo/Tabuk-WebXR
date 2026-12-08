@@ -56,7 +56,11 @@
         if (!overlay) return;
         overlay.className = 'timeline-cinematic level3-cinematic';
         overlay.hidden = true;
-        document.body.classList.remove('is-level3-popup-open', 'is-level3-next-steps-open');
+        document.body.classList.remove(
+            'is-level3-popup-open',
+            'is-level3-next-steps-open',
+            'is-level3-peopletech-maximized'
+        );
         if (restore !== false && app) {
             app._restoreHotspotsHudVisibility();
             const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.level3;
@@ -86,6 +90,11 @@
             bindClose('level3-onboarding-close', this.closeLevel3OnboardingPopup);
             bindClose('level3-growing-close', this.closeLevel3GrowingPopup);
             bindClose('level3-peopletech-close', this.closeLevel3PeopleTechPopup);
+            const ptMaximize = document.getElementById('level3-peopletech-maximize');
+            if (ptMaximize && !ptMaximize._ptMaxBound) {
+                ptMaximize._ptMaxBound = true;
+                ptMaximize.addEventListener('click', () => this.toggleLevel3PeopleTechMaximize());
+            }
             const nsDone = document.getElementById('level3-next-steps-done');
             if (nsDone) nsDone.addEventListener('click', () => this.finishLevel3NextStepsToStart());
             const nsMaximize = document.getElementById('level3-next-steps-maximize');
@@ -454,14 +463,42 @@
         };
 
         proto._fitLevel3PeopleTechFrame = function _fitLevel3PeopleTechFrame() {
+            const overlay = document.getElementById('level3-peopletech-overlay');
             const frame = document.getElementById('level3-peopletech-frame');
             if (!frame) return;
+            if (overlay && overlay.classList.contains('is-maximized')) {
+                frame.style.height = '100%';
+                return;
+            }
             let doc;
             try { doc = frame.contentDocument; } catch (e) { return; }
             if (!doc || !doc.body) return;
             const wrap = doc.querySelector('.wrap') || doc.body;
-            const next = Math.ceil(wrap.getBoundingClientRect().height + 4);
+            // Extra slack so Sign In / Next in the tour footer is not clipped
+            const next = Math.ceil(wrap.getBoundingClientRect().height + 20);
             if (next > 120) frame.style.height = `${next}px`;
+        };
+
+        proto._syncLevel3PeopleTechMaximizeUi = function _syncLevel3PeopleTechMaximizeUi(maximized) {
+            const overlay = document.getElementById('level3-peopletech-overlay');
+            const btn = document.getElementById('level3-peopletech-maximize');
+            if (overlay) overlay.classList.toggle('is-maximized', !!maximized);
+            document.body.classList.toggle('is-level3-peopletech-maximized', !!maximized);
+            if (!btn) return;
+            btn.setAttribute('aria-pressed', maximized ? 'true' : 'false');
+            btn.setAttribute('aria-label', maximized ? 'Restore popup view' : 'Maximize view');
+            btn.title = maximized ? 'Restore popup view' : 'Maximize view';
+            const expandIcon = btn.querySelector('.level3-ns-maximize-icon-expand');
+            const collapseIcon = btn.querySelector('.level3-ns-maximize-icon-collapse');
+            if (expandIcon) expandIcon.hidden = !!maximized;
+            if (collapseIcon) collapseIcon.hidden = !maximized;
+            requestAnimationFrame(() => this._fitLevel3PeopleTechFrame());
+        };
+
+        proto.toggleLevel3PeopleTechMaximize = function toggleLevel3PeopleTechMaximize() {
+            const overlay = document.getElementById('level3-peopletech-overlay');
+            if (!overlay || overlay.hidden) return;
+            this._syncLevel3PeopleTechMaximizeUi(!overlay.classList.contains('is-maximized'));
         };
 
         proto.openLevel3PeopleTechPopup = function openLevel3PeopleTechPopup() {
@@ -470,7 +507,7 @@
             if (this.hotspots) this.hotspots.setHotspots([]);
             const frame = document.getElementById('level3-peopletech-frame');
             const src = DATA().PEOPLETECH_SRC || 'PeopleTech ESS – Interactive User Manual.html';
-            const busted = `${src}${src.includes('?') ? '&' : '?'}v=5`;
+            const busted = `${src}${src.includes('?') ? '&' : '?'}v=6`;
             const fit = () => {
                 this._fitLevel3PeopleTechFrame();
                 requestAnimationFrame(() => this._fitLevel3PeopleTechFrame());
@@ -500,6 +537,7 @@
                 }
             }
             openCinematic('level3-peopletech-overlay', 'level3-hr-panel-cinematic level3-peopletech-cinematic');
+            this._syncLevel3PeopleTechMaximizeUi(false);
             this.syncLevel3HrHub();
             setTimeout(bindFitHooks, 400);
         };
@@ -509,6 +547,8 @@
             if (frame && opts.restoreScene !== false) {
                 // keep src cached for faster reopen
             }
+            this._syncLevel3PeopleTechMaximizeUi(false);
+            document.body.classList.remove('is-level3-peopletech-maximized');
             closeCinematic('level3-peopletech-overlay', this, opts.restoreScene !== false);
         };
 

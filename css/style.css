@@ -10649,23 +10649,64 @@ a.level3-linkedin-btn:focus-visible {
     flex-direction: column;
     overflow: hidden;
 }
+.level3-peopletech-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex: 0 0 auto;
+}
+.level3-peopletech-header-actions .level3-ns-maximize-btn {
+    margin-left: 0;
+}
+.level3-cinematic.level3-peopletech-cinematic.is-maximized {
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
+    background: #fff;
+    pointer-events: auto;
+}
+.level3-cinematic.level3-peopletech-cinematic.is-maximized .level3-popup,
+.level3-cinematic.level3-peopletech-cinematic.is-maximized .level3-peopletech-popup {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+}
+.level3-cinematic.level3-peopletech-cinematic.is-maximized .timeline-cinematic-popup-header {
+    border-radius: 0;
+}
 .level3-peopletech-body {
-    flex: 0 1 auto;
+    flex: 1 1 auto;
     max-height: none;
     min-height: 0 !important;
     height: auto;
-    padding: 0;
+    padding: 0 0 10px;
     overflow: hidden;
-    display: block;
+    display: flex;
+    flex-direction: column;
+}
+.level3-cinematic.level3-peopletech-cinematic.is-maximized .level3-peopletech-body {
+    padding-bottom: 14px;
 }
 .level3-peopletech-body iframe {
     display: block;
     width: 100%;
+    flex: 1 1 auto;
     height: 620px; /* replaced on load to match tour content */
     min-height: 0;
     border: 0;
     background: #fff;
     vertical-align: top;
+}
+.level3-cinematic.level3-peopletech-cinematic.is-maximized .level3-peopletech-body iframe {
+    height: 100% !important;
+}
+body.is-level3-popup-open.is-level3-peopletech-maximized .fullscreen-fab {
+    right: max(110px, env(safe-area-inset-right, 0px) + 94px);
 }
 
 /* Next Steps — same shared popup size as other scenes; maximize is optional */

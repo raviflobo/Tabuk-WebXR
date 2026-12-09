@@ -16,7 +16,7 @@
         { url: 'Videos/Lift_4k.mov', type: 'video', label: 'Lift_4k.mov' },
         { url: 'Videos/far_from_building_4k.mov', type: 'video', label: 'far_from_building_4k.mov' },
         { url: 'Videos/welcome_360_4k.mov', type: 'video', label: 'welcome_360_4k.mov' },
-        { url: 'assets/images/CAM_20261123095205_0057_D.JPG', type: 'image', label: 'CAM_20261123095205_0057_D.JPG' },
+        { url: 'assets/images/CAM_20261123095205_0057_D.jpg', type: 'image', label: 'CAM_20261123095205_0057_D.jpg' },
         { url: 'assets/images/CAM_20261123095245_0059_D.JPG', type: 'image', label: 'CAM_20261123095245_0059_D.JPG' },
         { url: 'assets/images/CAM_20261123095308_0060_D_v2.JPG', type: 'image', label: 'CAM_20261123095308_0060_D_v2.JPG' },
         { url: 'assets/images/CAM_20261123095413_0062_D.JPG', type: 'image', label: 'CAM_20261123095413_0062_D.JPG' },

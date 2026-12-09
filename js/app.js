@@ -3201,34 +3201,59 @@ class WebXRApp {
         this.stopTipAvatar();
     }
 
-    _devApplyGates(gates = {}, opts = {}) {
-        if (typeof gates.welcomePortal === 'boolean') {
-            this.welcomePortalUnlocked = gates.welcomePortal;
-        }
-        if (typeof gates.chro === 'boolean') this.receptionChroUnlocked = gates.chro;
-        if (typeof gates.right === 'boolean') this.receptionRightUnlocked = gates.right;
-        if (typeof gates.rightArrived === 'boolean') this.receptionRightArrived = gates.rightArrived;
-        // DEV / Navigate jumps — default off unless explicitly set
+    /** Clear Level 1 reception progress (Welcome / Approach / fresh enter). */
+    _resetReceptionFlowGates() {
+        this.receptionChroUnlocked = false;
+        this.receptionChroArrived = false;
+        this.receptionRightUnlocked = false;
+        this.receptionRightArrived = false;
+        this.receptionLeftArrived = false;
+        this.receptionVmvEntryUnlocked = false;
+        this.receptionGuidesCorridorArrived = false;
+        this.receptionLiftAreaArrived = false;
+        this.receptionLiftUnlocked = false;
+        this.receptionReturnFromVmv = false;
+        this.receptionEntranceRightArrived = false;
+        this.receptionLevel2Active = false;
+        this.receptionLevel2Step = 0;
+        this.receptionLevel2ProductDone = false;
+    }
+
+    /**
+     * Apply Navigate / DEV reception gates in one shot.
+     * Every flag defaults off when omitted — never leave sticky unlocks
+     * (Who We Are / lift arrow) from a later step on an earlier 360.
+     */
+    _applyReceptionFlowGates(gates = {}) {
+        this.receptionChroUnlocked = typeof gates.chro === 'boolean' ? gates.chro : false;
+        this.receptionRightUnlocked = typeof gates.right === 'boolean' ? gates.right : false;
+        this.receptionRightArrived = typeof gates.rightArrived === 'boolean' ? gates.rightArrived : false;
         this.receptionLeftArrived = typeof gates.leftArrived === 'boolean' ? gates.leftArrived : false;
         this.receptionChroArrived = typeof gates.chroArrived === 'boolean' ? gates.chroArrived : false;
-        if (typeof gates.vmv === 'boolean') this.receptionVmvEntryUnlocked = gates.vmv;
+        this.receptionVmvEntryUnlocked = typeof gates.vmv === 'boolean' ? gates.vmv : false;
         this.receptionGuidesCorridorArrived = typeof gates.guidesCorridor === 'boolean'
             ? gates.guidesCorridor
             : false;
-        if (typeof gates.liftArea === 'boolean') this.receptionLiftAreaArrived = gates.liftArea;
-        if (typeof gates.lift === 'boolean') this.receptionLiftUnlocked = gates.lift;
+        this.receptionLiftAreaArrived = typeof gates.liftArea === 'boolean' ? gates.liftArea : false;
+        this.receptionLiftUnlocked = typeof gates.lift === 'boolean' ? gates.lift : false;
         this.receptionReturnFromVmv = typeof gates.returnFromVmv === 'boolean'
             ? gates.returnFromVmv
             : false;
         this.receptionEntranceRightArrived = typeof gates.entranceRight === 'boolean'
             ? gates.entranceRight
             : false;
-        // Default off — only screen 17 (reception_level2) / Level 2 tour set these
         this.receptionLevel2Active = typeof gates.level2 === 'boolean' ? gates.level2 : false;
         this.receptionLevel2Step = typeof gates.level2Step === 'number' ? gates.level2Step : 0;
         this.receptionLevel2ProductDone = typeof gates.level2ProductDone === 'boolean'
             ? gates.level2ProductDone
             : false;
+    }
+
+    _devApplyGates(gates = {}, opts = {}) {
+        if (typeof gates.welcomePortal === 'boolean') {
+            this.welcomePortalUnlocked = gates.welcomePortal;
+        }
+        this._applyReceptionFlowGates(gates);
         if (typeof gates.level3Step === 'number') this.level3Step = gates.level3Step;
         if (typeof gates.level3LeadershipDone === 'boolean') {
             this.level3LeadershipDone = gates.level3LeadershipDone;
@@ -3299,8 +3324,15 @@ class WebXRApp {
             }
         };
 
+        // Leaving lift area — drop the vision board immediately so it never
+        // reprojects onto the previous corridor / earlier 360 while media loads.
+        if (!this._destinationNeedsVmvBoard(gates)) {
+            this._forceHideVmvBoard();
+        }
+
         // Keep prior frame until media is ready, then hard-cut + mount together.
-        // Hiding first made the Vision/Mission/Values board vanish, then fade back in.
+        // Hiding first made the Vision/Mission/Values board vanish, then fade back in
+        // when staying ON the lift step — only keep it when the destination still needs it.
         this._syncReceptionFlowMedia(gates, {
             ...opts,
             hardCut: true,
@@ -3390,7 +3422,7 @@ class WebXRApp {
             // Screen 27 — 57_D hold the authored 360 look (portal arrival).
             // Do NOT aim at level2_kiosk hotspot pitch/yaw.
             const mainEntrance = find('follow_to_level2_reception');
-            mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.JPG';
+            mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.jpg';
             if (mainEntrance && typeof mainEntrance.sphereYaw === 'number') {
                 sphereYaw = mainEntrance.sphereYaw;
             } else if (kiosk && typeof kiosk.sphereYaw === 'number') {
@@ -3691,38 +3723,17 @@ class WebXRApp {
         if (typeof gates.welcomePortal === 'boolean') {
             this.welcomePortalUnlocked = gates.welcomePortal;
         }
-        // Pre-set gates so goToScene / _finishSceneUI see the target step state
-        if (gates.chro !== undefined || gates.right !== undefined || gates.lift !== undefined
-            || gates.liftArea !== undefined || gates.level2 !== undefined
-            || gates.level2Step !== undefined
+        // Reception step gates only — never let welcomeModal/welcomePortal partially
+        // clear arrived flags while leaving Who We Are / lift unlocks sticky.
+        const hasReceptionGates = gates.chro !== undefined || gates.right !== undefined
+            || gates.lift !== undefined || gates.liftArea !== undefined
+            || gates.level2 !== undefined || gates.level2Step !== undefined
             || gates.leftArrived !== undefined || gates.chroArrived !== undefined
-            || gates.guidesCorridor !== undefined
-            || gates.returnFromVmv !== undefined || gates.entranceRight !== undefined
-            || gates.vmv !== undefined
-            || gates.welcomePortal !== undefined || gates.welcomeModal !== undefined) {
-            if (typeof gates.chro === 'boolean') this.receptionChroUnlocked = gates.chro;
-            if (typeof gates.right === 'boolean') this.receptionRightUnlocked = gates.right;
-            if (typeof gates.rightArrived === 'boolean') this.receptionRightArrived = gates.rightArrived;
-            this.receptionLeftArrived = typeof gates.leftArrived === 'boolean' ? gates.leftArrived : false;
-            this.receptionChroArrived = typeof gates.chroArrived === 'boolean' ? gates.chroArrived : false;
-            if (typeof gates.vmv === 'boolean') this.receptionVmvEntryUnlocked = gates.vmv;
-            this.receptionGuidesCorridorArrived = typeof gates.guidesCorridor === 'boolean'
-                ? gates.guidesCorridor
-                : false;
-            if (typeof gates.liftArea === 'boolean') this.receptionLiftAreaArrived = gates.liftArea;
-            if (typeof gates.lift === 'boolean') this.receptionLiftUnlocked = gates.lift;
-            this.receptionReturnFromVmv = typeof gates.returnFromVmv === 'boolean'
-                ? gates.returnFromVmv
-                : false;
-            this.receptionEntranceRightArrived = typeof gates.entranceRight === 'boolean'
-                ? gates.entranceRight
-                : false;
-            // Default off — prevents map / select CTA leaking onto other Level 1 screens
-            this.receptionLevel2Active = typeof gates.level2 === 'boolean' ? gates.level2 : false;
-            this.receptionLevel2Step = typeof gates.level2Step === 'number' ? gates.level2Step : 0;
-            this.receptionLevel2ProductDone = typeof gates.level2ProductDone === 'boolean'
-                ? gates.level2ProductDone
-                : false;
+            || gates.guidesCorridor !== undefined || gates.returnFromVmv !== undefined
+            || gates.entranceRight !== undefined || gates.vmv !== undefined
+            || gates.rightArrived !== undefined;
+        if (hasReceptionGates) {
+            this._applyReceptionFlowGates(gates);
         }
         if (typeof gates.level3Step === 'number' || typeof gates.level3LeadershipDone === 'boolean'
             || typeof gates.level3HrDone === 'boolean') {
@@ -3742,6 +3753,9 @@ class WebXRApp {
         }
         const alreadyThere = this.currentSceneId === sceneId;
         if (sceneId === 'approach' || sceneId === 'welcome') {
+            // Leaving reception via Navigate — drop all Level 1 progress so
+            // re-entry never keeps Who We Are / lift CTAs on the lobby 360.
+            this._resetReceptionFlowGates();
             const applyWelcome = () => {
                 this._applyWelcomeFlowGates(gates);
                 this._syncIntroSceneOrientation(sceneId);
@@ -5890,10 +5904,11 @@ class WebXRApp {
                     };
                 }
                 if (h.id === 'reception_right_video') {
-                    // Who We Are play — stay on 60_D with Guide Us for revisit
+                    // Who We Are play — only on 60_D after CHRO land (never lobby / corridor)
                     return {
                         ...h,
                         hidden: !this.receptionRightUnlocked
+                            || !this.receptionChroArrived
                             || this.receptionGuidesCorridorArrived
                             || this.receptionLiftAreaArrived
                             || this.receptionEntranceRightArrived
@@ -6006,11 +6021,31 @@ class WebXRApp {
         }
     }
 
+    _destinationNeedsVmvBoard(gates = null) {
+        const g = gates || {
+            liftArea: this.receptionLiftAreaArrived,
+            returnFromVmv: this.receptionReturnFromVmv,
+            entranceRight: this.receptionEntranceRightArrived,
+            level2: this.receptionLevel2Active
+        };
+        return !!(g.liftArea
+            && !g.returnFromVmv
+            && !g.entranceRight
+            && !g.level2);
+    }
+
+    _forceHideVmvBoard() {
+        if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
+            this.vmvPosterPanel.setVisible(false);
+        }
+    }
+
     _syncVmvHtmlPanel(overlayList) {
         if (!this.vmvPosterPanel) return;
         const list = overlayList || [];
         const board = list.find((o) => o && o.id === 'vmv_board_tv' && o.htmlPanel);
-        if (!board) {
+        // Never keep the board when we're not on the lift-area 0063 step
+        if (!board || !this._destinationNeedsVmvBoard()) {
             this.vmvPosterPanel.setVisible(false);
             return;
         }
@@ -6088,11 +6123,8 @@ class WebXRApp {
                     && !this.receptionLevel2Active;
             }
             if (overlay.id === 'vmv_board_tv') {
-                // Lift-area 0063 only — never on return corridor 0062 / entrance / Level 2
-                return this.receptionLiftAreaArrived
-                    && !this.receptionReturnFromVmv
-                    && !this.receptionEntranceRightArrived
-                    && !this.receptionLevel2Active;
+                // Lift-area 0063 only — never corridor / return / entrance / Level 2
+                return this._destinationNeedsVmvBoard();
             }
             if (overlay.id === 'level2_map_tv') {
                 // Only Level 1 screen 17 (57_D map) — never Level 2 tour / other reception steps
@@ -6325,8 +6357,13 @@ class WebXRApp {
                 this.viewer.setScreenOverlaysOpacity(1);
             }
         }
+        // Safety: corridor / earlier steps must never keep a lift-area board
+        if (!this._destinationNeedsVmvBoard()) {
+            this._forceHideVmvBoard();
+        }
         // Re-pin HTML standees after look/media are ready
         requestAnimationFrame(() => {
+            if (!this._destinationNeedsVmvBoard()) this._forceHideVmvBoard();
             if (this.whoWeAreStandee && this.whoWeAreStandee.visible) this.whoWeAreStandee.update();
             if (this.vmvPosterPanel && this.vmvPosterPanel.visible) this.vmvPosterPanel.update();
         });
@@ -7052,10 +7089,7 @@ class WebXRApp {
             && !destGates.returnFromVmv
             && !destGates.entranceRight
             && !destGates.level2);
-        const destNeedsVmv = !!(destGates.liftArea
-            && !destGates.returnFromVmv
-            && !destGates.entranceRight
-            && !destGates.level2);
+        const destNeedsVmv = this._destinationNeedsVmvBoard(destGates);
 
         const beginHtmlCrossfade = () => {
             // Fade with dissolve only when the next scene still needs that board;
@@ -7806,20 +7840,7 @@ class WebXRApp {
         } else {
             this.hideReceptionTip();
             // Reset reception progress when leaving so revisit starts with CEO again
-            this.receptionChroUnlocked = false;
-            this.receptionChroArrived = false;
-            this.receptionRightUnlocked = false;
-            this.receptionRightArrived = false;
-            this.receptionLeftArrived = false;
-            this.receptionVmvEntryUnlocked = false;
-            this.receptionGuidesCorridorArrived = false;
-            this.receptionLiftAreaArrived = false;
-            this.receptionLiftUnlocked = false;
-            this.receptionReturnFromVmv = false;
-            this.receptionEntranceRightArrived = false;
-            this.receptionLevel2Active = false;
-            this.receptionLevel2Step = 0;
-            this.receptionLevel2ProductDone = false;
+            this._resetReceptionFlowGates();
         }
 
         // Welcome / ENTER TABUK screen narration
@@ -8222,7 +8243,7 @@ class WebXRApp {
         const sphereYaw = (portal && typeof portal.sphereYaw === 'number')
             ? portal.sphereYaw
             : (kiosk && typeof kiosk.sphereYaw === 'number' ? kiosk.sphereYaw : sceneOrient.sphereYaw);
-        const mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.JPG';
+        const mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.jpg';
 
         if (this.viewer && typeof this.viewer.preloadTexture === 'function') {
             this.viewer.preloadTexture(mediaUrl);

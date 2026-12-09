@@ -69,7 +69,7 @@ window.COURSE_DATA = {
             envType: "intro",
             // Replaced Videos/51_D_4k.mov with still 360
             // bgVideo: "Videos/51_D_4k.mov",
-            bgImage: "assets/images/CAM_20261123095205_0057_D.JPG",
+            bgImage: "assets/images/CAM_20261123095205_0057_D.jpg",
             initialPitch: -1,
             initialYaw: 128,
             sphereYaw: 155,
@@ -479,7 +479,7 @@ window.COURSE_DATA = {
                     label: "DEV 57_D → 17 exterior play",
                     prompt: "Select to move to level 2",
                     pitch: -9,
-                    yaw: 259,
+                    yaw: 257,
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,

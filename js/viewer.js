@@ -2618,8 +2618,9 @@ class PanoramaViewer {
         this.container.style.touchAction = 'none';
         if (dom) dom.style.touchAction = 'none';
 
-        this.container.addEventListener('pointerdown', startLook);
-        dom.addEventListener('pointerdown', startLook);
+        // Bind once on the canvas only — dual container+canvas listeners reset drag mid-gesture
+        if (dom) dom.addEventListener('pointerdown', startLook);
+        else this.container.addEventListener('pointerdown', startLook);
         window.addEventListener('pointermove', (e) => this.onPointerMove(e), { passive: false });
         window.addEventListener('pointerup', () => this.onPointerUp());
         window.addEventListener('pointercancel', () => this.onPointerUp());
@@ -2710,12 +2711,11 @@ class PanoramaViewer {
         this.targetYaw = this.onPointerDownYaw + deltaX;
         this.targetPitch = this.clampPitch(this.onPointerDownPitch + deltaY);
         // Snap look during drag so HTML floor arrows stay glued to the 360
-        // (dampening alone makes portals feel screen-locked while panning)
+        // (hotspot project runs once per animate frame — avoid thrashing here)
         if (this._lookMoved) {
             this.yaw = this.targetYaw;
             this.pitch = this.targetPitch;
             this._applyCameraFromLook();
-            if (typeof this.onSceneRendered === 'function') this.onSceneRendered();
         }
         if (this._lookMoved && event.cancelable) event.preventDefault();
     }
@@ -2740,7 +2740,9 @@ class PanoramaViewer {
 
     onWheel(event) {
         if (this._transitioning) return;
-        this.targetFov = Math.max(this.minFov, Math.min(this.maxFov, this.camera.fov + event.deltaY * 0.05));
+        // Use logical fov (not mid-lerp camera.fov) so zoom+pan stays smooth
+        const base = typeof this.fov === 'number' ? this.fov : this.camera.fov;
+        this.targetFov = Math.max(this.minFov, Math.min(this.maxFov, base + event.deltaY * 0.05));
     }
 
     onWindowResize() {
@@ -2797,11 +2799,10 @@ class PanoramaViewer {
         this._applyCameraFromLook();
     }
 
-    /** Push pitch/yaw/fov into the Three camera immediately (no dampening lag). */
+    /** Push pitch/yaw into the Three camera immediately (no dampening lag). */
     _applyCameraFromLook() {
         if (!this.camera) return;
-        this.camera.fov = this.fov;
-        this.camera.updateProjectionMatrix();
+        // Keep FOV under the animate/wheel path — stamping it here fights zoom while panning
         const phi = THREE.MathUtils.degToRad(90 - this.pitch);
         const theta = THREE.MathUtils.degToRad(this.yaw);
         if (!this.camera.target) this.camera.target = new THREE.Vector3();
@@ -2812,13 +2813,19 @@ class PanoramaViewer {
         this.camera.updateMatrixWorld(true);
     }
 
+    _syncCameraFov() {
+        if (!this.camera) return;
+        if (Math.abs(this.camera.fov - this.fov) < 0.0001) return;
+        this.camera.fov = this.fov;
+        this.camera.updateProjectionMatrix();
+    }
+
     setFov(fov, immediate = true) {
         const next = Math.max(this.minFov, Math.min(this.maxFov, Number(fov)));
         this.targetFov = next;
         if (immediate) {
             this.fov = next;
-            this.camera.fov = next;
-            this.camera.updateProjectionMatrix();
+            this._syncCameraFov();
         }
     }
 
@@ -2893,28 +2900,23 @@ class PanoramaViewer {
                 this.pitch = this.targetPitch;
                 this.yaw = this.targetYaw;
                 this.fov = this.targetFov;
+                this._syncCameraFov();
                 this._applyCameraFromLook();
             } else if (this.isUserInteracting && this._lookMoved) {
                 // Look-drag already snapped in onPointerMove — keep camera in sync
                 this.yaw = this.targetYaw;
                 this.pitch = this.targetPitch;
-                this.camera.fov += (this.targetFov - this.camera.fov) * 0.15;
+                // Smooth zoom even while panning (same fov state, no stomp)
+                this.fov += (this.targetFov - this.fov) * 0.18;
+                this._syncCameraFov();
                 this._applyCameraFromLook();
             } else {
                 // Smooth dampening
                 this.yaw += (this.targetYaw - this.yaw) * 0.12;
                 this.pitch += (this.targetPitch - this.pitch) * 0.12;
-                this.camera.fov += (this.targetFov - this.camera.fov) * 0.15;
-                this.camera.updateProjectionMatrix();
-
-                const phi = THREE.MathUtils.degToRad(90 - this.pitch);
-                const theta = THREE.MathUtils.degToRad(this.yaw);
-
-                this.camera.target.x = 500 * Math.sin(phi) * Math.cos(theta);
-                this.camera.target.y = 500 * Math.cos(phi);
-                this.camera.target.z = 500 * Math.sin(phi) * Math.sin(theta);
-
-                this.camera.lookAt(this.camera.target);
+                this.fov += (this.targetFov - this.fov) * 0.15;
+                this._syncCameraFov();
+                this._applyCameraFromLook();
             }
         }
 

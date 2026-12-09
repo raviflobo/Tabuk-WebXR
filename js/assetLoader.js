@@ -3,7 +3,7 @@
  * Skips assets already cached; only retries failed URLs.
  */
 (function () {
-    const CACHE_NAME = 'tabuk-webxr-media-v19';
+    const CACHE_NAME = 'tabuk-webxr-media-v20';
 
     const MEDIA_ASSETS = [
         { url: 'Audios/CEO_Intro.mp3', type: 'audio', label: 'CEO_Intro.mp3' },

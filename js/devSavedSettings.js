@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-09T17:04:12.824Z",
-  "lastSection": "hotspot",
+  "savedAt": "2026-12-09T17:41:54.711Z",
+  "lastSection": "card360",
   "scene": {
     "hotspots": [
       {
@@ -435,5 +435,57 @@ window.TABUK_DEV_SAVED = {
       }
     ]
   },
-  "productAnatomyOpacity": 5
+  "productAnatomyOpacity": 5,
+  "anatomyHits": {
+    "cns": {
+      "left": 16,
+      "top": 10,
+      "height": 6,
+      "pinLeft": 58.5,
+      "pinTop": 8.5
+    },
+    "cardiovascular": {
+      "left": 13.5,
+      "top": 27,
+      "height": 6,
+      "pinLeft": 59,
+      "pinTop": 29.5
+    },
+    "musculoskeletal": {
+      "left": 13,
+      "top": 45.5,
+      "height": 6,
+      "pinLeft": 50,
+      "pinTop": 43.5
+    },
+    "infectious": {
+      "left": 16,
+      "top": 66,
+      "height": 6,
+      "pinLeft": 55.5,
+      "pinTop": 66
+    },
+    "respiratory": {
+      "left": 6.5,
+      "top": 26.5,
+      "height": 6,
+      "pinLeft": 61,
+      "pinTop": 27
+    },
+    "gi": {
+      "left": 5.5,
+      "top": 44,
+      "height": 6,
+      "pinLeft": 60.5,
+      "pinTop": 44
+    }
+  },
+  "therapeuticMediaMap": {
+    "cardiovascular": "img_0041",
+    "cns": "img_0049",
+    "musculoskeletal": "vid_23",
+    "infectious": "vid_32",
+    "respiratory": "vid_35",
+    "gi": "vid_43"
+  }
 };

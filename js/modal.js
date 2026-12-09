@@ -53,10 +53,9 @@ class ModalManager {
                 id: 'chro',
                 label: 'CHRO Welcome — Tap to play',
                 speakerTitle: 'Mohammad Al Fawazi · Chief Human Resources Officer',
-                image: 'assets/images/video_executive_welcome.png?v=8.0',
-                audio: 'Audios/CHRO_Notes.mp3',
-                duration: 45.95,
-                // Word-level timings from CHRO Notes_json.json (~45.8s)
+                // Video file carries picture + audio (no separate CHRO_Notes.mp3)
+                video: 'assets/video/chro-video.mp4',
+                duration: 73.32,
                 captions: [
                     { at: 0.00, text: 'Welcome to Tabuk Pharmaceuticals.' },
                     { at: 2.56, text: 'I\'m glad you\'ve chosen to be part of our journey.' },
@@ -327,9 +326,12 @@ class ModalManager {
             this.activeVideoProfile = profile;
             this.videoPlaybackEnded = false;
             const mediaPath = profile.video || profile.image;
-            const portraitSrc = (window.app && window.app.assets)
+            let portraitSrc = (window.app && window.app.assets)
                 ? window.app.assets.getUrl(mediaPath)
                 : mediaPath;
+            if (portraitSrc && !portraitSrc.startsWith('blob:')) {
+                try { portraitSrc = encodeURI(portraitSrc); } catch (e) { /* keep raw */ }
+            }
             const visualHtml = profile.video
                 ? `<video id="deck-video-element" src="${portraitSrc}" class="deck-video-visual" playsinline preload="auto" draggable="false"></video>`
                 : `<img src="${portraitSrc}" alt="${profile.label}" class="deck-video-visual" draggable="false" />`;
@@ -397,6 +399,8 @@ class ModalManager {
 
     ensureWelcomeAudio() {
         const profile = this.activeVideoProfile;
+        // Prefer embedded video soundtrack; only fall back to a separate audio clip
+        // when the profile has no video (legacy still+mp3).
         const src = profile && (profile.video || profile.audio);
         if (!src) return null;
         const domVideo = profile.video ? document.getElementById('deck-video-element') : null;
@@ -416,10 +420,51 @@ class ModalManager {
             this.welcomeAudioSrc = null;
         }
 
+        // Video profiles always drive play/seek/mute from the <video> element
+        // so we never layer a second audio clip under the player.
+        if (profile.video) {
+            domVideo.preload = 'auto';
+            domVideo.muted = false;
+            this.welcomeAudio = domVideo;
+            this.welcomeAudioSrc = src;
+            const onMeta = () => {
+                if (domVideo !== this.welcomeAudio) return;
+                if (domVideo.duration && isFinite(domVideo.duration)) {
+                    this.videoDuration = domVideo.duration;
+                    this.updateVideoUI();
+                }
+            };
+            domVideo.addEventListener('loadedmetadata', onMeta);
+            domVideo.addEventListener('durationchange', onMeta);
+            domVideo.addEventListener('timeupdate', () => {
+                if (domVideo !== this.welcomeAudio || this._seekDragging) return;
+                this.videoCurrentTime = domVideo.currentTime;
+                this.videoDuration = this.getActiveAudioDuration();
+                this.updateVideoUI();
+            });
+            domVideo.addEventListener('ended', () => {
+                if (domVideo !== this.welcomeAudio) return;
+                this.isVideoPlaying = false;
+                this.videoPlaybackEnded = true;
+                this.videoDuration = this.getActiveAudioDuration();
+                this.videoCurrentTime = this.videoDuration;
+                this.updateVideoPlayIcon();
+                this.updateVideoUI();
+                if (this.activeVideoProfile && this.activeVideoProfile.id === 'ceo') {
+                    setTimeout(() => {
+                        if (this.activeVideoProfile && this.activeVideoProfile.id === 'ceo') {
+                            this.closeVideoPlayer();
+                        }
+                    }, 600);
+                }
+            });
+            return domVideo;
+        }
+
         const resolved = (window.app && window.app.assets)
             ? window.app.assets.getUrl(src)
             : src;
-        const audio = domVideo || new Audio(resolved);
+        const audio = new Audio(resolved);
         audio.preload = 'auto';
         const onMeta = () => {
             if (audio !== this.welcomeAudio) return;

@@ -8,7 +8,8 @@
     const MEDIA_ASSETS = [
         { url: 'Audios/CEO_Intro.mp3', type: 'audio', label: 'CEO_Intro.mp3' },
         { url: 'Audios/CHRO_Intro.mp3', type: 'audio', label: 'CHRO_Intro.mp3' },
-        { url: 'Audios/CHRO_Notes.mp3', type: 'audio', label: 'CHRO_Notes.mp3' },
+        // CHRO player uses assets/video/chro-video.mp4 soundtrack (not a separate Notes mp3)
+
         { url: 'Audios/Welcome Notes.mp3', type: 'audio', label: 'Welcome Notes.mp3' },
         { url: 'Audios/Welcome_Enter.mp3', type: 'audio', label: 'Welcome_Enter.mp3' },
         { url: 'Videos/51_D_4k.mov', type: 'video', label: '51_D_4k.mov' },
@@ -149,6 +150,7 @@
         { url: 'assets/models/photo_frame.glb', type: 'model', label: 'photo_frame.glb' },
         { url: 'assets/models/welcome_guide.glb', type: 'model', label: 'welcome_guide.glb' },
         { url: 'assets/video/Video1.mp4', type: 'video', label: 'Video1.mp4' },
+        { url: 'assets/video/chro-video.mp4', type: 'video', label: 'chro-video.mp4' },
     ];
 
     function normalizeUrl(url) {

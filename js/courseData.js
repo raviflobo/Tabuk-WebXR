@@ -70,8 +70,8 @@ window.COURSE_DATA = {
             // Replaced Videos/51_D_4k.mov with still 360
             // bgVideo: "Videos/51_D_4k.mov",
             bgImage: "assets/images/CAM_20261123095205_0057_D.JPG",
-            initialPitch: 0,
-            initialYaw: 126,
+            initialPitch: -1,
+            initialYaw: 128,
             sphereYaw: 155,
             cardText: "Corporate Reception\nFind the marker to continue",
             // Glue panels onto screens in the 360 — pin 4 corners in DEV
@@ -478,8 +478,8 @@ window.COURSE_DATA = {
                     hideLabel: true,
                     label: "DEV 57_D → 17 exterior play",
                     prompt: "Select to move to level 2",
-                    pitch: -11,
-                    yaw: 263,
+                    pitch: -9,
+                    yaw: 259,
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,

@@ -507,7 +507,7 @@
             if (this.hotspots) this.hotspots.setHotspots([]);
             const frame = document.getElementById('level3-peopletech-frame');
             const src = DATA().PEOPLETECH_SRC || 'PeopleTech ESS – Interactive User Manual.html';
-            const busted = `${src}${src.includes('?') ? '&' : '?'}v=6`;
+            const busted = `${src}${src.includes('?') ? '&' : '?'}v=7`;
             const fit = () => {
                 this._fitLevel3PeopleTechFrame();
                 requestAnimationFrame(() => this._fitLevel3PeopleTechFrame());

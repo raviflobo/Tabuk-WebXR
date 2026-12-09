@@ -4,13 +4,13 @@
  */
 window.TABUK_DEV_SAVED = {
   "section": "who",
-  "sceneId": "level3",
+  "sceneId": "reception",
   "whoBackdrop": {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-08T14:32:01.339Z",
-  "lastSection": "hotspot",
+  "savedAt": "2026-12-09T06:19:25.077Z",
+  "lastSection": "orientation",
   "scene": {
     "hotspots": [
       {
@@ -94,8 +94,8 @@ window.TABUK_DEV_SAVED = {
         "revealYaw": 88,
         "sphereYaw": 101,
         "type": "modal",
-        "pitch": -11,
-        "yaw": 263
+        "pitch": -9,
+        "yaw": 259
       },
       {
         "id": "enter_reception",
@@ -305,9 +305,135 @@ window.TABUK_DEV_SAVED = {
         "arrowYaw": 0
       }
     ],
-    "initialPitch": -7,
-    "initialYaw": 318,
-    "sphereYaw": 155
+    "initialPitch": -1,
+    "initialYaw": 128,
+    "sphereYaw": 155,
+    "screenOverlays": [
+      {
+        "id": "ceo_welcome_tv",
+        "image": "assets/images/ceo_tv_plate_white.png",
+        "radius": 370,
+        "corners": {
+          "tl": {
+            "pitch": 4.9,
+            "yaw": 105.7
+          },
+          "tr": {
+            "pitch": 5.5,
+            "yaw": 144.8
+          },
+          "br": {
+            "pitch": -18.7,
+            "yaw": 144.6
+          },
+          "bl": {
+            "pitch": -15.1,
+            "yaw": 105.4
+          }
+        }
+      },
+      {
+        "id": "chro_welcome_tv",
+        "image": "assets/images/ceo_tv_plate_white.png",
+        "radius": 370,
+        "corners": {
+          "tl": {
+            "pitch": 8,
+            "yaw": 187.2
+          },
+          "tr": {
+            "pitch": 7.2,
+            "yaw": 231
+          },
+          "br": {
+            "pitch": -15.1,
+            "yaw": 231.1
+          },
+          "bl": {
+            "pitch": -18,
+            "yaw": 187.6
+          }
+        }
+      },
+      {
+        "id": "who_we_are_tv",
+        "htmlPanel": true,
+        "radius": 370,
+        "rot": 0,
+        "tiltTop": 0,
+        "tiltBottom": 0,
+        "corners": {
+          "tl": {
+            "pitch": 9.2,
+            "yaw": 157.1
+          },
+          "tr": {
+            "pitch": 11.6,
+            "yaw": 175.2
+          },
+          "br": {
+            "pitch": -41.7,
+            "yaw": 174.8
+          },
+          "bl": {
+            "pitch": -36.4,
+            "yaw": 156.7
+          }
+        }
+      },
+      {
+        "id": "vmv_board_tv",
+        "htmlPanel": true,
+        "radius": 288,
+        "rot": 0,
+        "tiltTop": 0,
+        "tiltBottom": -13.2,
+        "corners": {
+          "tl": {
+            "pitch": 3.1,
+            "yaw": 156.2
+          },
+          "tr": {
+            "pitch": 5,
+            "yaw": 178.9
+          },
+          "br": {
+            "pitch": -36.6,
+            "yaw": 178.3
+          },
+          "bl": {
+            "pitch": -35.7,
+            "yaw": 155.6
+          }
+        }
+      },
+      {
+        "id": "level2_map_tv",
+        "image": "assets/images/Scene 1/Gemini_Generated_Image_sf9jkxsf9jkxsf9j.png",
+        "radius": 370,
+        "corners": {
+          "tl": {
+            "pitch": -3.2,
+            "yaw": 252.7
+          },
+          "tr": {
+            "pitch": -3.3,
+            "yaw": 268
+          },
+          "br": {
+            "pitch": -10.1,
+            "yaw": 267.4
+          },
+          "bl": {
+            "pitch": -9.5,
+            "yaw": 249.9
+          }
+        },
+        "rot": 0,
+        "tiltTop": 0,
+        "tiltBottom": 0
+      }
+    ]
   },
   "productAnatomyOpacity": 5
 };

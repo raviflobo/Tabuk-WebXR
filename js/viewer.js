@@ -60,6 +60,11 @@ class PanoramaViewer {
         this._dissolveRaf = null;
         this._cameraAnimRaf = null;
         this._sceneAvatars = [];
+        this._parkedVideoAvatars = [];
+        // resolvedUrl → { promise, video, ready } — decode warm for guide plates
+        this._avatarVideoWarm = new Map();
+        // resolvedUrl → keyed first-frame canvas (stuck before play / before 360 ready)
+        this._avatarPosterCache = new Map();
         this._screenOverlays = [];
         this._raycaster = new THREE.Raycaster();
         this._pointerNdc = new THREE.Vector2();
@@ -68,6 +73,355 @@ class PanoramaViewer {
         this.onAvatarDrag = null;     // (id, pitch, yaw) while dragging
         this.onAvatarDragEnd = null;  // (id, pitch, yaw) on release
         this.init();
+    }
+
+    /**
+     * Paint a keyed first-frame poster from a ready <video> (no half-body cut —
+     * that is applied per avatar when sticking the plate).
+     */
+    _captureAvatarPosterCanvas(video) {
+        if (!video || video.readyState < 2) return null;
+        const vw = video.videoWidth || 360;
+        const vh = video.videoHeight || 640;
+        const maxSide = 720;
+        const scale = Math.min(1, maxSide / Math.max(vw, vh));
+        const w = Math.max(2, Math.round(vw * scale));
+        const h = Math.max(2, Math.round(vh * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return null;
+        try {
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(video, 0, 0, w, h);
+            this._keyBlackPixels(ctx, w, h);
+            return canvas;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    /**
+     * Decode-warm a guide video AND cache its first keyed frame so the plate can
+     * be stuck in place before the 360 finishes loading / before playback starts.
+     */
+    preloadSceneAvatarVideo(videoUrl) {
+        if (!videoUrl) return Promise.resolve(null);
+        const resolved = this._resolveMediaUrl(videoUrl);
+        if (!resolved) return Promise.resolve(null);
+        const cache = this._avatarVideoWarm || (this._avatarVideoWarm = new Map());
+        const hit = cache.get(resolved);
+        if (hit) {
+            if (hit.ready && hit.video && hit.video.readyState >= 2) return Promise.resolve(hit.video);
+            return hit.promise;
+        }
+
+        const entry = { video: null, ready: false, promise: null };
+        entry.promise = new Promise((resolve) => {
+            const video = document.createElement('video');
+            video.src = resolved;
+            video.muted = true;
+            video.loop = false;
+            video.playsInline = true;
+            video.setAttribute('playsinline', '');
+            video.preload = 'auto';
+            video.crossOrigin = 'anonymous';
+            video.volume = 1;
+            entry.video = video;
+
+            let settled = false;
+            const finish = (ok) => {
+                if (settled) return;
+                settled = true;
+                entry.ready = !!ok;
+                if (ok) {
+                    const poster = this._captureAvatarPosterCanvas(video);
+                    if (poster) this._storeAvatarPoster(videoUrl, poster);
+                }
+                resolve(ok ? video : null);
+            };
+
+            const captureAtStart = () => {
+                // Ensure we are on frame 0 before capturing the stuck poster
+                try { video.pause(); } catch (_) { /* ignore */ }
+                if (video.currentTime > 0.05) {
+                    const onSeeked = () => {
+                        video.removeEventListener('seeked', onSeeked);
+                        finish(true);
+                    };
+                    video.addEventListener('seeked', onSeeked);
+                    try {
+                        video.currentTime = 0;
+                    } catch (_) {
+                        video.removeEventListener('seeked', onSeeked);
+                        finish(true);
+                    }
+                    setTimeout(() => {
+                        video.removeEventListener('seeked', onSeeked);
+                        finish(true);
+                    }, 280);
+                } else {
+                    finish(true);
+                }
+            };
+
+            video.addEventListener('loadeddata', captureAtStart, { once: true });
+            video.addEventListener('error', () => finish(false), { once: true });
+            try {
+                video.load();
+            } catch (_) {
+                finish(false);
+            }
+        });
+        cache.set(resolved, entry);
+        return entry.promise;
+    }
+
+    /** Warm every visible video avatar in a hotspot list (run beside 360 preload). */
+    preloadSceneAvatarsFromHotspots(hotspotList = []) {
+        const urls = new Set();
+        (hotspotList || []).forEach((h) => {
+            if (!h || h.hidden) return;
+            if ((h.type === 'avatar' || h.glue) && h.video) urls.add(h.video);
+        });
+        if (!urls.size) return Promise.resolve([]);
+        return Promise.all([...urls].map((u) => this.preloadSceneAvatarVideo(u)));
+    }
+
+    /** Stable poster cache keys (path + resolved blob) so lookups never miss. */
+    _avatarPosterKeys(videoUrl) {
+        const raw = String(videoUrl || '').trim();
+        if (!raw) return [];
+        const keys = new Set([raw]);
+        const bare = raw.split('?')[0];
+        if (bare) keys.add(bare);
+        try {
+            const resolved = this._resolveMediaUrl(raw);
+            if (resolved) {
+                keys.add(resolved);
+                keys.add(String(resolved).split('?')[0]);
+            }
+        } catch (_) { /* ignore */ }
+        return [...keys].filter(Boolean);
+    }
+
+    _storeAvatarPoster(videoUrl, posterCanvas) {
+        if (!posterCanvas) return;
+        const posters = this._avatarPosterCache || (this._avatarPosterCache = new Map());
+        this._avatarPosterKeys(videoUrl).forEach((k) => posters.set(k, posterCanvas));
+    }
+
+    _getWarmedAvatarPoster(videoUrl) {
+        const posters = this._avatarPosterCache;
+        if (!posters) return null;
+        for (const k of this._avatarPosterKeys(videoUrl)) {
+            const hit = posters.get(k);
+            if (hit) return hit;
+        }
+        return null;
+    }
+
+    _guidePosterImageUrl() {
+        return 'assets/video/guide_character_poster.png?v=1';
+    }
+
+    /**
+     * Paint a source image/canvas onto the avatar plate (keyed + optional half-body).
+     * Shows the mesh immediately — defer only blocks playback, not the stuck still.
+     */
+    _paintAvatarPlateFromSource(entry, source) {
+        if (!entry || !entry.canvas || !entry.canvasCtx || !source) return false;
+        const sw = source.videoWidth || source.naturalWidth || source.width || 0;
+        const sh = source.videoHeight || source.naturalHeight || source.height || 0;
+        if (!sw || !sh) return false;
+        const maxSide = 720;
+        const scale = Math.min(1, maxSide / Math.max(sw, sh));
+        const w = Math.max(2, Math.round(sw * scale));
+        const h = Math.max(2, Math.round(sh * scale));
+        const canvas = entry.canvas;
+        const ctx = entry.canvasCtx;
+        if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+        }
+        try {
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(source, 0, 0, w, h);
+            this._keyBlackPixels(ctx, w, h);
+            if (entry.halfBody) {
+                this._applyHalfBodyCurveCut(
+                    ctx, w, h, entry.curveCut, entry.curveSoft, entry.curveRadius
+                );
+            }
+            if (entry.canvasTex) entry.canvasTex.needsUpdate = true;
+            entry._hasPoster = true;
+            if (entry.mesh && entry._wantVisible !== false) {
+                entry.mesh.visible = true;
+            }
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    /**
+     * Stick the first frame onto the plate immediately (before 360 ready / before play).
+     * Priority: warmed video poster → static PNG → live video frame 0.
+     */
+    _stickAvatarFirstFrame(entry, videoUrl) {
+        if (!entry || !entry.canvas || !entry.canvasCtx) return false;
+
+        const warmed = videoUrl ? this._getWarmedAvatarPoster(videoUrl) : null;
+        if (warmed && this._paintAvatarPlateFromSource(entry, warmed)) return true;
+
+        // Static green-screen poster PNG (always available after asset preload)
+        const posterUrl = this._guidePosterImageUrl();
+        const imgs = this._avatarPosterImages || (this._avatarPosterImages = new Map());
+        const resolvedPoster = this._resolveMediaUrl(posterUrl);
+        let img = imgs.get(resolvedPoster);
+        if (img && img.complete && img.naturalWidth > 0) {
+            if (this._paintAvatarPlateFromSource(entry, img)) return true;
+        } else if (!img) {
+            img = new Image();
+            img.crossOrigin = 'anonymous';
+            imgs.set(resolvedPoster, img);
+            imgs.set(posterUrl, img);
+            img.onload = () => {
+                if (!entry.mesh) return;
+                this._paintAvatarPlateFromSource(entry, img);
+            };
+            img.src = resolvedPoster;
+        }
+
+        if (entry.videoEl && entry.videoEl.readyState >= 2) {
+            try { entry.videoEl.pause(); } catch (_) { /* ignore */ }
+            try {
+                if (entry.videoEl.currentTime > 0.05) entry.videoEl.currentTime = 0;
+            } catch (_) { /* ignore */ }
+            if (this._paintAvatarPlateFromSource(entry, entry.videoEl)) return true;
+        }
+
+        return false;
+    }
+
+    /** Take a warmed <video> for an avatar plate (poster cache kept separately). */
+    _takeWarmedAvatarVideo(videoUrl) {
+        const resolved = this._resolveMediaUrl(videoUrl);
+        const cache = this._avatarVideoWarm;
+        const hit = cache && cache.get(resolved);
+        let video = null;
+        if (hit && hit.video && hit.video.readyState >= 2) {
+            video = hit.video;
+            cache.delete(resolved);
+        }
+        // Spare decode for the next switch (first-frame poster already in _avatarPosterCache)
+        this.preloadSceneAvatarVideo(videoUrl);
+        return video;
+    }
+
+    _parkVideoAvatar(entry) {
+        if (!entry || !entry.isVideo) return;
+        if (entry._videoLoopTimer) {
+            clearTimeout(entry._videoLoopTimer);
+            entry._videoLoopTimer = null;
+        }
+        entry._videoIdleLoop = false;
+        if (entry.videoEl) {
+            try {
+                entry.videoEl.pause();
+                entry.videoEl.muted = true;
+            } catch (_) { /* ignore */ }
+        }
+        if (entry.mesh) {
+            entry.mesh.visible = false;
+            if (entry.mesh.parent) entry.mesh.parent.remove(entry.mesh);
+        }
+        const parked = this._parkedVideoAvatars || (this._parkedVideoAvatars = []);
+        if (!parked.includes(entry)) parked.push(entry);
+    }
+
+    _takeParkedVideoAvatar(data) {
+        const parked = this._parkedVideoAvatars || [];
+        if (!parked.length || !data) return null;
+        const wantUrl = data.video ? this._resolveMediaUrl(data.video) : null;
+        let idx = parked.findIndex((e) => e && e.id === data.id);
+        if (idx < 0 && wantUrl) {
+            idx = parked.findIndex((e) => e && e.videoEl
+                && this._resolveMediaUrl(e._videoSrc || '') === wantUrl);
+        }
+        if (idx < 0) return null;
+        return parked.splice(idx, 1)[0];
+    }
+
+    _reviveParkedVideoAvatar(entry, data, sig) {
+        if (!entry || !data) return null;
+        const pitch = typeof data.pitch === 'number' ? data.pitch : 0;
+        const yaw = typeof data.yaw === 'number' ? data.yaw : 0;
+        const radius = typeof data.radius === 'number' ? data.radius : 320;
+        const height = typeof data.worldHeight === 'number' ? data.worldHeight : 150;
+        const width = typeof data.worldWidth === 'number' ? data.worldWidth : height * 0.38;
+
+        entry.id = data.id;
+        entry.pitch = pitch;
+        entry.yaw = yaw;
+        entry.radius = radius;
+        entry.height = height;
+        entry.width = width;
+        entry.halfBody = !!data.halfBody;
+        entry.curveCut = typeof data.curveCut === 'number' ? data.curveCut : 38;
+        entry.curveSoft = typeof data.curveSoft === 'number' ? data.curveSoft : 55;
+        entry.curveRadius = typeof data.curveRadius === 'number' ? data.curveRadius : 50;
+        entry.anchor = data.anchor || 'feet';
+        entry.faceCamera = data.faceCamera !== false;
+        entry.worldRot = typeof data.worldRot === 'number' ? data.worldRot : 0;
+        entry.offsetX = typeof data.offsetX === 'number' ? data.offsetX : 0;
+        entry.offsetY = typeof data.offsetY === 'number' ? data.offsetY : 0;
+        entry.flipX = !!data.flipX;
+        entry.flipY = !!data.flipY;
+        entry.sig = sig;
+        entry._videoIdleLoop = false;
+
+        if (entry.mesh && entry.mesh.geometry
+            && (Math.abs((entry.mesh.geometry.parameters && entry.mesh.geometry.parameters.width) - width) > 0.5
+                || Math.abs((entry.mesh.geometry.parameters && entry.mesh.geometry.parameters.height) - height) > 0.5)) {
+            entry.mesh.geometry.dispose();
+            entry.mesh.geometry = new THREE.PlaneGeometry(width, height);
+        }
+
+        if (entry.mesh && !entry.mesh.parent) this.scene.add(entry.mesh);
+        this._placeSceneAvatar(entry);
+
+        const video = entry.videoEl;
+        entry._wantVisible = !data.hidden;
+        // Stick first frame in place before play / before 360 reveal
+        this._stickAvatarFirstFrame(entry, data.video);
+
+        const startPlay = () => {
+            if (!entry.mesh || !entry._wantVisible || !video) return;
+            entry.mesh.visible = true;
+            if (this._deferVideoAvatarReveal) {
+                entry._videoPlaying = false;
+                entry._posterHold = true;
+                video.muted = true;
+                try { video.pause(); } catch (_) { /* ignore */ }
+                return;
+            }
+            this._startVideoAvatarPlayback(entry);
+        };
+
+        if (video && video.readyState >= 2) {
+            startPlay();
+        } else if (video) {
+            video.addEventListener('loadeddata', () => {
+                this._stickAvatarFirstFrame(entry, data.video);
+                startPlay();
+            }, { once: true });
+            try { video.load(); } catch (_) { /* ignore */ }
+        }
+
+        this._sceneAvatars.push(entry);
+        return entry;
     }
 
     init() {
@@ -488,7 +842,13 @@ class PanoramaViewer {
         resetScale = false,
         keepLookDuringFade = false,
         onDissolveStart = null,
-        onDissolveProgress = null
+        onDissolveProgress = null,
+        /** After destination 360/look are under the freeze — mount guides before fade. */
+        onDestinationReady = null,
+        /** Re-snapshot freeze with destination + stuck guide so zoom shows the first frame. */
+        recaptureFreezeAfterDestination = false,
+        /** Cap env veil so destination + guide stay readable during zoom (0–1). */
+        veilStrength = 1
     } = {}) {
         if (!media) {
             this._finishSphereOpaque();
@@ -592,12 +952,34 @@ class PanoramaViewer {
             this._applyCameraFromLook();
         }
 
+        // Mount destination guides under freeze, then optionally re-freeze so the
+        // zoom fade shows next 360 + stuck first frame (not the previous room).
+        if (typeof onDestinationReady === 'function') {
+            try { onDestinationReady(); } catch (err) {
+                console.warn('onDestinationReady failed:', err);
+            }
+        }
+        if (recaptureFreezeAfterDestination) {
+            try {
+                this.renderer.render(this.scene, this.camera);
+                freeze = this._captureFreezeOverlay();
+                if (freeze) {
+                    freeze.style.opacity = '1';
+                    freeze.style.filter = 'brightness(1)';
+                }
+            } catch (err) {
+                console.warn('Destination freeze recapture failed:', err);
+            }
+        }
+
         const startFov = this.fov;
         const endFov = typeof targetFov === 'number' ? targetFov : startFov;
         // Milder step-forward zoom — large FOV swings read as the next sphere “jumping”
         const peakFov = Math.max(this.minFov, Math.min(startFov, endFov) - 4);
         // First half: outgoing → env veil; second half: veil → next sphere
         const veilPeakAt = 0.48;
+        const veilCap = Math.max(0, Math.min(1,
+            Number.isFinite(Number(veilStrength)) ? Number(veilStrength) : 1));
 
         const start = performance.now();
         await new Promise((resolve) => {
@@ -610,24 +992,46 @@ class PanoramaViewer {
                 const progress = t * t * (3 - 2 * t);
 
                 let outgoingOp;
-                let veilOp;
+                let veilNorm;
                 if (progress <= veilPeakAt) {
                     const u = progress / veilPeakAt;
                     const e = u * u * (3 - 2 * u);
                     outgoingOp = 1 - e;
-                    veilOp = e;
+                    veilNorm = e;
                 } else {
                     const u = (progress - veilPeakAt) / (1 - veilPeakAt);
                     const e = u * u * (3 - 2 * u);
                     outgoingOp = 0;
-                    veilOp = 1 - e;
+                    veilNorm = 1 - e;
                 }
+                const veilOp = veilNorm * veilCap;
+
+                // Subtle stepping-forward zoom, then settle on destination FOV
+                let fovNow;
+                let zoomE = 0;
+                if (t < 0.55) {
+                    const z = t / 0.55;
+                    zoomE = z * z * (3 - 2 * z);
+                    fovNow = startFov + (peakFov - startFov) * zoomE;
+                } else {
+                    const z = (t - 0.55) / 0.45;
+                    const ze = z * z * (3 - 2 * z);
+                    zoomE = 1 - ze;
+                    fovNow = peakFov + (endFov - peakFov) * ze;
+                }
+                this.setFov(fovNow, true);
 
                 if (this._freezeOverlay) {
                     this._freezeOverlay.style.opacity = String(outgoingOp);
-                    // Soften toward environment dark as the first sphere fades
-                    const bright = 0.55 + outgoingOp * 0.45;
-                    this._freezeOverlay.style.filter = `brightness(${bright})`;
+                    if (recaptureFreezeAfterDestination) {
+                        // Freeze already shows next 360 + stuck guide — zoom it, don't crush to black
+                        this._freezeOverlay.style.filter = 'brightness(1)';
+                        this._freezeOverlay.style.transform = `scale(${1 + 0.14 * zoomE})`;
+                    } else {
+                        // Soften toward environment dark as the first sphere fades
+                        const bright = 0.55 + outgoingOp * 0.45;
+                        this._freezeOverlay.style.filter = `brightness(${bright})`;
+                    }
                 }
                 if (this._fadeEnvVeil) {
                     this._fadeEnvVeil.style.opacity = String(veilOp);
@@ -643,19 +1047,6 @@ class PanoramaViewer {
                     );
                     this._dissolveOutgoing.rotation.y = THREE.MathUtils.degToRad(holdSphereYaw);
                 }
-
-                // Subtle stepping-forward zoom, then settle on destination FOV
-                let fovNow;
-                if (t < 0.55) {
-                    const z = t / 0.55;
-                    const ze = z * z * (3 - 2 * z);
-                    fovNow = startFov + (peakFov - startFov) * ze;
-                } else {
-                    const z = (t - 0.55) / 0.45;
-                    const ze = z * z * (3 - 2 * z);
-                    fovNow = peakFov + (endFov - peakFov) * ze;
-                }
-                this.setFov(fovNow, true);
 
                 // Keep destination orientation locked under the fade
                 if (!keepLookDuringFade) {
@@ -678,7 +1069,8 @@ class PanoramaViewer {
 
                 // Outgoing elements only while first sphere is visible; next elements
                 // stay at 0 until blackout clears (driven by app via incomingOp).
-                const incomingOp = progress <= veilPeakAt ? 0 : (1 - veilOp);
+                // incomingOp uses uncapped veilNorm so soft veil still reveals CTAs 0→1.
+                const incomingOp = progress <= veilPeakAt ? 0 : (1 - veilNorm);
                 const phase = progress <= veilPeakAt ? 'out' : 'in';
                 if (phase === 'out') {
                     this.setScreenOverlaysOpacity(outgoingOp);
@@ -692,7 +1084,7 @@ class PanoramaViewer {
                             veilOp,
                             incomingOp,
                             phase,
-                            blackoutDone: veilOp <= 0.02 && phase === 'in'
+                            blackoutDone: veilNorm <= 0.02 && phase === 'in'
                         });
                     } catch (_) { /* ignore */ }
                 }
@@ -857,6 +1249,153 @@ class PanoramaViewer {
         this._fadeBlackVeil = null;
     }
 
+    /**
+     * Hold the previous frame while the next 360 + guide avatar prepare,
+     * then drop the hold so both appear in the same reveal.
+     */
+    beginPairedRevealHold() {
+        this._pairedRevealGen = (this._pairedRevealGen || 0) + 1;
+        // Defer PLAYBACK only — first-frame poster stays stuck & visible on the plate
+        this._deferVideoAvatarReveal = true;
+        try {
+            this._captureFreezeOverlay();
+        } catch (_) { /* ignore */ }
+        return this._pairedRevealGen;
+    }
+
+    /**
+     * Start guide playback without wiping the stuck first frame.
+     * Seeking/play can briefly yield an empty video frame — hold the poster until
+     * the first real frame is painted.
+     */
+    _startVideoAvatarPlayback(entry) {
+        if (!entry || !entry.isVideo || !entry.videoEl) return;
+        const video = entry.videoEl;
+        if (!entry._hasPoster) {
+            this._stickAvatarFirstFrame(entry, entry._videoSrc || entry._videoUrl);
+        }
+        entry.mesh && (entry.mesh.visible = entry._wantVisible !== false);
+        entry._posterHold = true;
+        entry._videoPlaying = false;
+        entry._videoIdleLoop = false;
+        try { video.playbackRate = 1; } catch (_) { /* ignore */ }
+        // Only seek when not already at the start — seek clears the decoded frame
+        const nearStart = !(video.currentTime > 0.08);
+        if (!nearStart) {
+            try { video.currentTime = 0; } catch (_) { /* ignore */ }
+        }
+
+        const releasePoster = () => {
+            if (!entry._posterHold) return;
+            this._updateVideoAvatarFrame(entry);
+            entry._posterHold = false;
+            entry._videoPlaying = true;
+            // Unmute only once the stuck frame is replaced — never during a transition
+            if (!this._deferVideoAvatarReveal && !this._transitioning) {
+                video.muted = false;
+                video.volume = 1;
+            }
+        };
+
+        const onPlaying = () => {
+            video.removeEventListener('playing', onPlaying);
+            // Next painted frame after decode — keep poster until then
+            requestAnimationFrame(() => {
+                requestAnimationFrame(releasePoster);
+            });
+        };
+        video.addEventListener('playing', onPlaying);
+        // Decode/play muted until poster releases (avoids VO before transition/visual settle)
+        video.muted = true;
+        video.volume = 1;
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+                const unlock = () => {
+                    video.muted = true;
+                    video.play().then(() => onPlaying()).catch(() => {
+                        entry._posterHold = false;
+                        entry._videoPlaying = true;
+                        if (!this._deferVideoAvatarReveal && !this._transitioning) {
+                            video.muted = false;
+                        }
+                    });
+                    window.removeEventListener('pointerdown', unlock, true);
+                };
+                window.addEventListener('pointerdown', unlock, true);
+            });
+        }
+        // Safety: never leave poster-hold stuck forever
+        setTimeout(() => {
+            if (entry._posterHold) releasePoster();
+        }, 700);
+    }
+
+    /** Unmute + play prepared video guides (poster already stuck & visible). */
+    revealSceneVideoAvatars() {
+        // Never start guide VO while a sphere dissolve / teleport is still running
+        if (this._transitioning) {
+            this._deferVideoAvatarReveal = true;
+            this._pendingGuideReveal = true;
+            return;
+        }
+        this._pendingGuideReveal = false;
+        this._deferVideoAvatarReveal = false;
+        (this._sceneAvatars || []).forEach((entry) => {
+            if (!entry || !entry.isVideo || !entry.mesh) return;
+            if (entry._wantVisible === false) {
+                entry.mesh.visible = false;
+                return;
+            }
+            if (!entry._hasPoster) {
+                this._stickAvatarFirstFrame(entry, entry._videoSrc || entry._videoUrl);
+            }
+            entry.mesh.visible = true;
+            if (entry.videoEl && entry.videoEl.readyState >= 2) {
+                this._startVideoAvatarPlayback(entry);
+            } else {
+                entry._videoPlaying = true;
+            }
+        });
+        this._syncVideoAvatarAudio();
+    }
+
+    /**
+     * Resolves when each visible guide has a stuck first frame (poster), not merely video readyState.
+     */
+    whenSceneVideoAvatarsReady(timeoutMs = 900) {
+        const start = performance.now();
+        return new Promise((resolve) => {
+            const tick = () => {
+                const list = (this._sceneAvatars || []).filter((e) => e && e.isVideo && e._wantVisible !== false);
+                list.forEach((e) => {
+                    if (!e._hasPoster) this._stickAvatarFirstFrame(e, e._videoSrc);
+                });
+                const pending = list.filter((e) => !e._hasPoster);
+                if (!pending.length || (performance.now() - start) >= timeoutMs) {
+                    resolve();
+                    return;
+                }
+                requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        });
+    }
+
+    endPairedRevealHold(gen = null) {
+        if (gen != null && this._pairedRevealGen !== gen) return;
+        // Ensure poster is stuck before freeze drops, then start play (poster held)
+        (this._sceneAvatars || []).forEach((e) => {
+            if (e && e.isVideo && e._wantVisible !== false) {
+                if (!e._hasPoster) this._stickAvatarFirstFrame(e, e._videoSrc);
+                if (e.mesh) e.mesh.visible = true;
+                e._posterHold = true;
+            }
+        });
+        this._removeFreezeOverlay();
+        this.revealSceneVideoAvatars();
+    }
+
     _ensureFadeEnvVeil() {
         if (this._fadeEnvVeil && this._fadeEnvVeil.parentNode) {
             this._fadeEnvVeil.style.opacity = '0';
@@ -931,7 +1470,10 @@ class PanoramaViewer {
         keepLookDuringFade = false,
         onSwapped = null,
         onDissolveStart = null,
-        onDissolveProgress = null
+        onDissolveProgress = null,
+        onDestinationReady = null,
+        recaptureFreezeAfterDestination = false,
+        veilStrength = 1
     } = {}) {
         if (this._transitioning) return;
         this._transitioning = true;
@@ -964,11 +1506,17 @@ class PanoramaViewer {
                     resetScale: true,
                     keepLookDuringFade,
                     onDissolveStart,
-                    onDissolveProgress
+                    onDissolveProgress,
+                    onDestinationReady,
+                    recaptureFreezeAfterDestination,
+                    veilStrength
                 });
             } else {
                 if (typeof onDissolveStart === 'function') {
                     try { onDissolveStart(); } catch (_) { /* ignore */ }
+                }
+                if (typeof onDestinationReady === 'function') {
+                    try { onDestinationReady(); } catch (_) { /* ignore */ }
                 }
                 if (typeof onDissolveProgress === 'function') {
                     try { onDissolveProgress(1, 0); } catch (_) { /* ignore */ }
@@ -992,6 +1540,11 @@ class PanoramaViewer {
                 mat.needsUpdate = true;
             }
             this._transitioning = false;
+            // Guide VO was deferred mid-dissolve — start it now that the cut is done
+            if (this._pendingGuideReveal) {
+                this._pendingGuideReveal = false;
+                try { this.revealSceneVideoAvatars(); } catch (_) { /* ignore */ }
+            }
         }
     }
 
@@ -1006,7 +1559,12 @@ class PanoramaViewer {
         targetFov = 75,
         sphereYaw = 0,
         duration = 900,
-        onSwapped = null
+        onSwapped = null,
+        onDissolveStart = null,
+        onDissolveProgress = null,
+        onDestinationReady = null,
+        recaptureFreezeAfterDestination = false,
+        veilStrength = 1
     } = {}) {
         return this.transitionSphere({
             mediaType,
@@ -1016,7 +1574,12 @@ class PanoramaViewer {
             targetFov,
             sphereYaw,
             dissolveDuration: Math.max(900, Number(duration) || 1800),
-            onSwapped
+            onSwapped,
+            onDissolveStart,
+            onDissolveProgress,
+            onDestinationReady,
+            recaptureFreezeAfterDestination,
+            veilStrength
         });
     }
 
@@ -1093,8 +1656,26 @@ class PanoramaViewer {
         if (entry.videoEl) {
             try {
                 entry.videoEl.pause();
-                entry.videoEl.removeAttribute('src');
-                entry.videoEl.load();
+                // Return decoded guide to the warm pool instead of killing the buffer
+                const src = entry._videoSrc || entry.videoEl.getAttribute('src');
+                if (src && entry.isVideo) {
+                    entry.videoEl.muted = true;
+                    const cache = this._avatarVideoWarm || (this._avatarVideoWarm = new Map());
+                    const resolved = this._resolveMediaUrl(src);
+                    if (!cache.has(resolved) || !cache.get(resolved).ready) {
+                        cache.set(resolved, {
+                            video: entry.videoEl,
+                            ready: entry.videoEl.readyState >= 2,
+                            promise: Promise.resolve(entry.videoEl)
+                        });
+                    } else {
+                        entry.videoEl.removeAttribute('src');
+                        entry.videoEl.load();
+                    }
+                } else {
+                    entry.videoEl.removeAttribute('src');
+                    entry.videoEl.load();
+                }
             } catch (e) { /* ignore */ }
             entry.videoEl = null;
         }
@@ -1118,7 +1699,10 @@ class PanoramaViewer {
     }
 
     clearSceneAvatars() {
-        (this._sceneAvatars || []).forEach((entry) => this._disposeSceneAvatar(entry));
+        (this._sceneAvatars || []).forEach((entry) => {
+            if (entry && entry.isVideo) this._parkVideoAvatar(entry);
+            else this._disposeSceneAvatar(entry);
+        });
         this._sceneAvatars = [];
     }
 
@@ -1155,15 +1739,28 @@ class PanoramaViewer {
             const match = existing.find((e) => !kept.has(e) && e.id === h.id && e.sig === sig);
             if (match) {
                 kept.add(match);
+                const wantVisible = match.isModel
+                    ? (!!match.modelRoot && !h.hidden)
+                    : !h.hidden;
+                if (match.isVideo) match._wantVisible = wantVisible;
                 if (match.mesh) {
-                    match.mesh.visible = match.isModel ? (!!match.modelRoot && !h.hidden) : !h.hidden;
+                    // Keep stuck first-frame visible; defer only blocks playback
+                    match.mesh.visible = wantVisible;
+                    if (match.isVideo && wantVisible && !match._hasPoster) {
+                        this._stickAvatarFirstFrame(match, match._videoSrc);
+                    }
                 }
-                // Pause + mute hidden video guides so only the visible one speaks
+                // Pause + mute when deferred or hidden; play only when revealed.
+                // If already speaking / idling, leave playback alone (e.g. CEO video
+                // close unlocks CHRO arrow without restarting the guide VO).
                 if (match.isVideo && match.videoEl) {
-                    if (match.mesh && match.mesh.visible) {
-                        match.videoEl.muted = false;
-                        match.videoEl.play().catch(() => {});
+                    if (match.mesh && match.mesh.visible && !this._deferVideoAvatarReveal) {
+                        const alreadyLive = !!(match._videoPlaying || match._videoIdleLoop)
+                            && !match.videoEl.paused;
+                        if (!alreadyLive) this._startVideoAvatarPlayback(match);
                     } else {
+                        match._videoPlaying = false;
+                        match._posterHold = true;
                         match._videoIdleLoop = false;
                         if (match._videoLoopTimer) {
                             clearTimeout(match._videoLoopTimer);
@@ -1178,10 +1775,20 @@ class PanoramaViewer {
             }
         });
 
-        existing.forEach((e) => { if (!kept.has(e)) this._disposeSceneAvatar(e); });
+        existing.forEach((e) => {
+            if (kept.has(e)) return;
+            // Keep guide decode warm across 360 switches — park instead of dispose
+            if (e && e.isVideo) this._parkVideoAvatar(e);
+            else this._disposeSceneAvatar(e);
+        });
         this._sceneAvatars = existing.filter((e) => kept.has(e));
 
         toAdd.forEach(({ h, sig }) => {
+            const parked = this._takeParkedVideoAvatar(h);
+            if (parked) {
+                this._reviveParkedVideoAvatar(parked, h, sig);
+                return;
+            }
             const entry = this.addSceneAvatar(h);
             if (entry) entry.sig = sig;
         });
@@ -1257,10 +1864,11 @@ class PanoramaViewer {
     /** Unmute + play the visible video guide; mute/pause all others. */
     _syncVideoAvatarAudio() {
         const list = this._sceneAvatars || [];
+        const allowAudio = !this._deferVideoAvatarReveal && !this._transitioning;
         list.forEach((entry) => {
             if (!entry || !entry.isVideo || !entry.videoEl) return;
             const on = !!(entry.mesh && entry.mesh.visible);
-            if (on) {
+            if (on && allowAudio && !entry._posterHold) {
                 entry.videoEl.muted = false;
                 entry.videoEl.volume = 1;
                 // Never bare play() after ended — that restarts from 0
@@ -1269,9 +1877,12 @@ class PanoramaViewer {
                 } else if (entry._videoIdleLoop) {
                     try { entry.videoEl.playbackRate = 0.5; } catch (_) { /* ignore */ }
                     if (entry.videoEl.paused) entry.videoEl.play().catch(() => {});
-                } else {
+                } else if (entry.videoEl.paused) {
                     entry.videoEl.play().catch(() => {});
                 }
+            } else if (on && (!allowAudio || entry._posterHold)) {
+                // Visible but not ready to speak — keep decode warm, stay muted
+                entry.videoEl.muted = true;
             } else {
                 entry._videoIdleLoop = false;
                 if (entry._videoLoopTimer) {
@@ -1421,7 +2032,8 @@ class PanoramaViewer {
         const mesh = new THREE.Mesh(geometry, material);
         mesh.renderOrder = 11;
         mesh.frustumCulled = false;
-        mesh.visible = !data.hidden;
+        // Stay hidden until first keyed frame so it appears with the 360, not after a blank plate
+        mesh.visible = false;
         mesh.name = `scene-avatar-video-${data.id || 'unknown'}`;
 
         const canvas = document.createElement('canvas');
@@ -1438,14 +2050,20 @@ class PanoramaViewer {
         }
         material.map = texture;
 
-        const video = document.createElement('video');
-        video.src = videoUrl;
+        // Prefer a decode-warmed element so first frame is ready with the environment
+        let video = this._takeWarmedAvatarVideo(data.video);
+        if (!video) {
+            video = document.createElement('video');
+            video.src = videoUrl;
+            video.preload = 'auto';
+            video.crossOrigin = 'anonymous';
+            video.playsInline = true;
+            video.setAttribute('playsinline', '');
+        }
         video.muted = false;
         video.loop = false;
         video.playsInline = true;
         video.setAttribute('playsinline', '');
-        video.preload = 'auto';
-        video.crossOrigin = 'anonymous';
         video.volume = 1;
 
         const entry = {
@@ -1470,6 +2088,7 @@ class PanoramaViewer {
             flipY: !!data.flipY,
             mesh,
             videoEl: video,
+            _videoSrc: videoUrl,
             canvas,
             canvasCtx: ctx,
             canvasTex: texture,
@@ -1481,25 +2100,22 @@ class PanoramaViewer {
         this._placeSceneAvatar(entry);
         this._sceneAvatars.push(entry);
 
+        entry._wantVisible = !data.hidden;
+        // Stick first keyed frame on the plate immediately (before 360 load / before play)
+        this._stickAvatarFirstFrame(entry, data.video);
+
         const tryPlay = () => {
-            if (!(entry.mesh && entry.mesh.visible)) return;
-            entry._videoIdleLoop = false;
-            try { video.playbackRate = 1; } catch (_) { /* ignore */ }
-            try { video.currentTime = 0; } catch (_) { /* ignore */ }
-            video.muted = false;
-            const p = video.play();
-            if (p && typeof p.catch === 'function') {
-                p.catch(() => {
-                    // Browser blocked unmuted autoplay — unlock on next gesture
-                    const unlock = () => {
-                        video.muted = false;
-                        video.play().catch(() => {});
-                        window.removeEventListener('pointerdown', unlock, true);
-                    };
-                    window.addEventListener('pointerdown', unlock, true);
-                });
+            if (!entry.mesh || !entry._wantVisible) return;
+            if (!entry._hasPoster) this._stickAvatarFirstFrame(entry, data.video);
+            entry.mesh.visible = true;
+            if (this._deferVideoAvatarReveal) {
+                entry._videoPlaying = false;
+                entry._posterHold = true;
+                video.muted = true;
+                try { video.pause(); } catch (_) { /* ignore */ }
+                return;
             }
-            this._updateVideoAvatarFrame(entry);
+            this._startVideoAvatarPlayback(entry);
         };
         // Full play once from start, then loop only the last 2 seconds at half speed
         video.addEventListener('ended', () => {
@@ -1514,7 +2130,6 @@ class PanoramaViewer {
                 this._restartVideoAvatarIdleLoop(entry, { fromTimeupdate: true });
             }
         });
-        video.addEventListener('loadeddata', tryPlay, { once: true });
         video.addEventListener('error', () => {
             console.warn('Scene video avatar failed:', videoUrl);
             // Fall back to static image plate if provided
@@ -1525,10 +2140,19 @@ class PanoramaViewer {
                     tex.generateMipmaps = false;
                     material.map = tex;
                     material.needsUpdate = true;
+                    mesh.visible = !data.hidden;
                 });
             }
         }, { once: true });
-        video.load();
+        if (video.readyState >= 2) {
+            tryPlay();
+        } else {
+            video.addEventListener('loadeddata', () => {
+                this._stickAvatarFirstFrame(entry, data.video);
+                tryPlay();
+            }, { once: true });
+            try { video.load(); } catch (_) { /* ignore */ }
+        }
 
         return entry;
     }
@@ -3433,7 +4057,11 @@ class PanoramaViewer {
         avatars.forEach((entry) => {
             if (entry.isModel && entry.mesh) entry.mesh.scale.x = 1;
             if (entry.mixer) entry.mixer.update(dt);
-            if (entry.isVideo) this._updateVideoAvatarFrame(entry);
+            // Keep stuck first frame until playback has a real frame (_posterHold)
+            if (entry.isVideo && !entry._posterHold && (entry._videoPlaying
+                || (entry.videoEl && !entry.videoEl.paused && !entry.videoEl.ended))) {
+                this._updateVideoAvatarFrame(entry);
+            }
         });
         // Narration lip-sync (after the idle mixer so morph weights win)
         if (this.lipsync) this.lipsync.update(dt);

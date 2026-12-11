@@ -299,12 +299,65 @@ class WebXRApp {
         if (typeof this.assets.applyToDom === 'function') {
             this.assets.applyToDom(document);
         }
+        // Decode-warm guide + stick first-frame poster so it is ready before any 360 switch
+        if (this.viewer) {
+            if (typeof this.viewer.preloadSceneAvatarVideo === 'function') {
+                this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=8');
+            }
+            // Prime static poster image into memory (keyed on first stick)
+            const posterUrl = (this.assets && typeof this.assets.getUrl === 'function')
+                ? this.assets.getUrl('assets/video/guide_character_poster.png?v=1')
+                : 'assets/video/guide_character_poster.png?v=1';
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                const map = this.viewer._avatarPosterImages || (this.viewer._avatarPosterImages = new Map());
+                map.set(posterUrl, img);
+                map.set('assets/video/guide_character_poster.png?v=1', img);
+                map.set('assets/video/guide_character_poster.png', img);
+            };
+            img.src = posterUrl;
+        }
         this.hideAssetLoadingScreen();
 
         // First screen only after everything is ready
         if (!this.currentSceneId) {
             this.goToScene('approach');
         }
+    }
+
+    /** Warm stuck-360 video guides in parallel with environment loads. */
+    _warmSceneGuideAvatars(scene) {
+        if (!this.viewer) return Promise.resolve();
+        const jobs = [];
+        if (typeof this.viewer.preloadSceneAvatarVideo === 'function') {
+            jobs.push(this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=8'));
+        }
+        if (typeof this.viewer.preloadSceneAvatarsFromHotspots === 'function') {
+            const list = scene
+                ? this._buildHotspotList(scene)
+                : ((this.hotspots && this.hotspots.hotspots) || []);
+            jobs.push(this.viewer.preloadSceneAvatarsFromHotspots(list));
+        }
+        return jobs.length ? Promise.all(jobs) : Promise.resolve();
+    }
+
+    /**
+     * After 360 apply + hotspot mount: wait for guide first frame, then drop freeze
+     * so avatar and environment appear together.
+     */
+    _finishPairedAvatarReveal(holdGen) {
+        if (!this.viewer) return Promise.resolve();
+        const ready = typeof this.viewer.whenSceneVideoAvatarsReady === 'function'
+            ? this.viewer.whenSceneVideoAvatarsReady(900)
+            : Promise.resolve();
+        return ready.then(() => {
+            if (typeof this.viewer.endPairedRevealHold === 'function') {
+                this.viewer.endPairedRevealHold(holdGen);
+            } else if (typeof this.viewer.revealSceneVideoAvatars === 'function') {
+                this.viewer.revealSceneVideoAvatars();
+            }
+        });
     }
 
     resolveMediaUrl(url) {
@@ -3534,6 +3587,11 @@ class WebXRApp {
             // Swap CTAs / VMV board in the same turn as the ready 360 (no empty gap)
             this._mountFlowInteractiveContent(scene);
             applyTips();
+            // Manufacturing on-screen guide — audible only after 360 hard-cut is done
+            if (this._shouldShowLevel2GuideHud()) {
+                this._level2GuideSilent = false;
+                this.startLevel2GuideHud({ force: true, silent: false });
+            }
             if (typeof opts.onInteractiveReady === 'function') {
                 opts.onInteractiveReady();
             }
@@ -3543,6 +3601,14 @@ class WebXRApp {
         // reprojects onto the previous corridor / earlier 360 while media loads.
         if (!this._destinationNeedsVmvBoard(gates)) {
             this._forceHideVmvBoard();
+        }
+
+        // Prime Manufacturing HUD during the Navigate click (poster + muted decode only).
+        // Audible play waits until the 360 hard-cut finishes in mountWhenReady.
+        if (this._shouldShowLevel2GuideHud()) {
+            this.startLevel2GuideHud({ force: true, silent: true });
+        } else {
+            this.stopLevel2GuideHud();
         }
 
         // Keep prior frame until media is ready, then hard-cut + mount together.
@@ -3844,6 +3910,15 @@ class WebXRApp {
             if (typeof opts.onMediaReady === 'function') {
                 opts.onMediaReady({ reloaded: !!reloaded });
             }
+            // Drop freeze only after mount callback had a chance to create guides
+            if (hardCut && this._flowPairedHoldGen != null) {
+                const holdGen = this._flowPairedHoldGen;
+                this._flowPairedHoldGen = null;
+                // Double-rAF: mount runs sync in onMediaReady; then paint + reveal together
+                requestAnimationFrame(() => {
+                    this._finishPairedAvatarReveal(holdGen);
+                });
+            }
         };
 
         if (this._flowMediaSig === sig && !opts.force) {
@@ -3865,10 +3940,26 @@ class WebXRApp {
         this._flowMediaSig = sig;
         this._flowPendingOrient = { sphereYaw, lookPitch, lookYaw };
 
+        // Decode guide + stick first frame before/while 360 loads
+        const receptionScene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
+        this._flowAvatarWarmPromise = this._warmSceneGuideAvatars(receptionScene);
+
+        // Hold previous frame until new 360 + avatar poster are both ready, then reveal together
+        if (hardCut && typeof this.viewer.beginPairedRevealHold === 'function') {
+            this._flowPairedHoldGen = this.viewer.beginPairedRevealHold();
+        }
+
         // Navigate hard-cut: hold the previous 360/look until preload finishes, then cut + mount
         if (!deferLook) {
             this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
         }
+
+        // Under freeze: mount guides with first frame stuck in place before the 360 swap
+        const preStickGuides = () => {
+            if (orientGen !== this._flowOrientGen) return;
+            if (!hardCut || !receptionScene || !this.hotspots) return;
+            this.hotspots.setHotspots(this._buildHotspotList(receptionScene));
+        };
 
         const mediaOpts = {
             sphereYaw,
@@ -3877,16 +3968,35 @@ class WebXRApp {
             targetFov: this.viewer.maxFov,
             hardCut
         };
-        const onReady = () => notifyReady(true);
+        const onReady = () => {
+            const warm = this._flowAvatarWarmPromise;
+            if (warm && typeof warm.then === 'function') {
+                warm.then(() => notifyReady(true), () => notifyReady(true));
+            } else {
+                notifyReady(true);
+            }
+        };
 
-        if (mediaType === 'video' && typeof this.viewer.loadVideo === 'function') {
-            this.viewer.loadVideo(resolved, onReady, mediaOpts);
-        } else if (typeof this.viewer.loadTexture === 'function') {
-            this.viewer.loadTexture(resolved, onReady, mediaOpts);
+        const startMediaLoad = () => {
+            if (mediaType === 'video' && typeof this.viewer.loadVideo === 'function') {
+                this.viewer.loadVideo(resolved, onReady, mediaOpts);
+            } else if (typeof this.viewer.loadTexture === 'function') {
+                this.viewer.loadTexture(resolved, onReady, mediaOpts);
+            } else {
+                this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
+                notifyReady(false);
+            }
+        };
+
+        // Warm → stick first frame in place → load 360 (all under freeze when hardCut)
+        const warm = this._flowAvatarWarmPromise;
+        if (warm && typeof warm.then === 'function') {
+            warm.then(() => {
+                preStickGuides();
+                startMediaLoad();
+            }, () => startMediaLoad());
         } else {
-            this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw);
-            notifyReady(false);
-            return false;
+            startMediaLoad();
         }
         return true;
     }
@@ -6391,13 +6501,13 @@ class WebXRApp {
                             || !!this.receptionLevel2Active
                     };
                 }
-                // 05 CEO Welcome — stuck 360 full-body guide (no tip / no HUD)
+                // 05 CEO Welcome — stuck 360 full-body guide (no tip / no HUD).
+                // Stay visible after CEO video close (chroUnlocked) until they leave for 60_D.
                 if (h.id === 'ceo_guide_360') {
                     return {
                         ...h,
                         halfBody: false,
                         hidden: !this.receptionLeftArrived
-                            || !!this.receptionChroUnlocked
                             || !!this.receptionChroArrived
                             || !!this.receptionRightArrived
                             || !!this.receptionGuidesCorridorArrived
@@ -6873,6 +6983,10 @@ class WebXRApp {
 
         if (useForwardTransition) {
             this._sceneTransitioning = true;
+            // Welcome → reception: start at left-arrow gates so reception guide is eligible
+            if (fromHotspot && (fromHotspot.id === 'enter_reception' || sceneId === 'reception')) {
+                this._resetReceptionFlowGates();
+            }
             // Hide markers + overlays while dollied forward
             this.hotspots.setHotspots([]);
             const welcomeOverlay = document.getElementById('welcome-modal-overlay');
@@ -6883,6 +6997,37 @@ class WebXRApp {
             if (completionOverlay) completionOverlay.classList.remove('active');
             this.hideReceptionTip();
             this.stopWelcomeEnterAudio();
+
+            const hotspotsLayer = document.getElementById('hotspots-layer');
+            if (hotspotsLayer) {
+                hotspotsLayer.style.opacity = '0';
+                hotspotsLayer.style.visibility = 'hidden';
+            }
+
+            // Defer PLAYBACK only — stick first-frame poster under freeze for the zoom
+            this.viewer._deferVideoAvatarReveal = true;
+            if (typeof this.viewer.preloadSceneAvatarVideo === 'function') {
+                this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=8');
+            }
+            this._warmSceneGuideAvatars(scene);
+
+            const armDestinationGuideUnderFreeze = () => {
+                if (this.hotspots) {
+                    this.hotspots.setHotspots(this._buildHotspotList(scene));
+                }
+                if (hotspotsLayer) {
+                    hotspotsLayer.style.opacity = '0';
+                    hotspotsLayer.style.visibility = 'hidden';
+                }
+                (this.viewer._sceneAvatars || []).forEach((e) => {
+                    if (!e || !e.isVideo) return;
+                    if (!e._hasPoster) {
+                        this.viewer._stickAvatarFirstFrame(e, e._videoSrc || e._videoUrl);
+                    }
+                    if (e.mesh && e._wantVisible !== false) e.mesh.visible = true;
+                    e._posterHold = true;
+                });
+            };
 
             this.viewer.setMinZoom();
             const targetFov = this.viewer.maxFov;
@@ -6897,13 +7042,34 @@ class WebXRApp {
                 targetFov,
                 sphereYaw,
                 duration: 1600,
+                onDestinationReady: armDestinationGuideUnderFreeze,
+                recaptureFreezeAfterDestination: true,
+                veilStrength: 0.28,
                 onSwapped: () => this.syncDevOrientationPanel()
             }).then(() => {
                 this._sceneTransitioning = false;
+                // Mount CTAs first (defer still on) — unmute guide only after settle
                 this._finishSceneUI(scene);
+                const reveal = () => {
+                    if (this.viewer && this.viewer._transitioning) {
+                        this.viewer._pendingGuideReveal = true;
+                        return;
+                    }
+                    if (typeof this.viewer.revealSceneVideoAvatars === 'function') {
+                        this.viewer.revealSceneVideoAvatars();
+                    }
+                };
+                requestAnimationFrame(() => {
+                    if (typeof this.viewer.whenSceneVideoAvatarsReady === 'function') {
+                        this.viewer.whenSceneVideoAvatarsReady(400).then(reveal, reveal);
+                    } else {
+                        reveal();
+                    }
+                });
             }).catch((err) => {
                 console.error('Scene transition failed:', err);
                 this._sceneTransitioning = false;
+                if (this.viewer) this.viewer._deferVideoAvatarReveal = false;
                 this._applySceneMediaReady(scene);
                 this._finishSceneUI(scene);
             });
@@ -6978,7 +7144,15 @@ class WebXRApp {
         const deferInteractive = !!options.deferInteractive || !!options.flowJump;
         if (deferInteractive) this._hideFlowInteractiveContent();
 
-        const onMediaReady = () => {
+        // Warm guide avatars with the 360 so they don't pop in late
+        const avatarWarm = this._warmSceneGuideAvatars(scene);
+        let pairedHoldGen = null;
+        if (deferInteractive && this.viewer
+            && typeof this.viewer.beginPairedRevealHold === 'function') {
+            pairedHoldGen = this.viewer.beginPairedRevealHold();
+        }
+
+        const finishInteractive = () => {
             if (!this.viewer) return;
             // Ignore stale load callbacks after a newer Navigate jump
             if (options.flowJump && flowOrientGen !== this._flowOrientGen) return;
@@ -6992,13 +7166,19 @@ class WebXRApp {
             this.viewer.setLookAt(p, y);
             if (mediaType === 'video') this.viewer.setMinZoom();
             this.syncDevOrientationPanel();
-            // Navigate / teleport: CTAs appear with the ready 360, not before
+            // Navigate / teleport: CTAs + guides appear with the ready 360
             if (typeof options.onInteractiveReady === 'function') {
                 options.onInteractiveReady();
             } else if (deferInteractive) {
                 this._finishSceneUI(scene);
             }
+            if (pairedHoldGen != null) {
+                const holdGen = pairedHoldGen;
+                pairedHoldGen = null;
+                requestAnimationFrame(() => this._finishPairedAvatarReveal(holdGen));
+            }
         };
+        const onMediaReady = () => finishInteractive();
         const resolvedUrl = (this.assets && typeof this.assets.getUrl === 'function')
             ? this.assets.getUrl(mediaUrl)
             : mediaUrl;
@@ -7008,25 +7188,51 @@ class WebXRApp {
             targetYaw: yaw,
             hardCut: deferInteractive
         };
-        this.viewer.setMinZoom();
-        if (mediaType === 'video') {
-            this.viewer.loadVideo(resolvedUrl, onMediaReady, {
-                ...orientOpts,
-                targetFov: this.viewer.maxFov
-            });
+
+        const startMediaLoad = () => {
+            this.viewer.setMinZoom();
+            if (mediaType === 'video') {
+                this.viewer.loadVideo(resolvedUrl, onMediaReady, {
+                    ...orientOpts,
+                    targetFov: this.viewer.maxFov
+                });
+            } else {
+                this.viewer.loadTexture(resolvedUrl, onMediaReady, {
+                    ...orientOpts,
+                    targetFov: this.viewer.maxFov
+                });
+            }
+        };
+
+        // Stick first guide frame in place under freeze, then load the 360
+        const afterWarm = () => {
+            if (deferInteractive && this.hotspots) {
+                this.hotspots.setHotspots(this._buildHotspotList(scene));
+            }
+            startMediaLoad();
+        };
+
+        if (avatarWarm && typeof avatarWarm.then === 'function') {
+            avatarWarm.then(afterWarm, afterWarm);
         } else {
-            this.viewer.loadTexture(resolvedUrl, onMediaReady, {
-                ...orientOpts,
-                targetFov: this.viewer.maxFov
-            });
+            afterWarm();
         }
 
-        if (!deferInteractive) this._finishSceneUI(scene);
+        if (!deferInteractive) {
+            if (avatarWarm && typeof avatarWarm.then === 'function') {
+                avatarWarm.then(() => this._finishSceneUI(scene), () => this._finishSceneUI(scene));
+            } else {
+                this._finishSceneUI(scene);
+            }
+        }
     }
 
     handleWelcomeVideoClosed(profile, ended) {
         if (this.currentSceneId !== 'reception') return;
         if (!profile) return;
+
+        // Guide was paused when the player opened — resume stuck 360 VO
+        this._resumeSceneGuideVideosAfterModal();
 
         if (profile.id === 'ceo') {
             if (this.receptionChroUnlocked) return;
@@ -7536,9 +7742,32 @@ class WebXRApp {
             }
             // Mesh TVs: dissolve fades opacity; clear before destination reveal below
         };
+        const armDestinationGuideUnderFreeze = () => {
+            // Mount next-sphere guide with stuck first frame BEFORE the zoom fade,
+            // so freeze recapture / live WebGL both show the poster through the dissolve.
+            armNextSphereElements({ withOverlays: false });
+            setIncomingElementsOpacity(0);
+            if (this.viewer && typeof this.viewer.whenSceneVideoAvatarsReady === 'function') {
+                // Best-effort sync stick (poster cache / PNG / warm video) before recapture
+                const list = (this.viewer._sceneAvatars || []).filter((e) => e && e.isVideo);
+                list.forEach((e) => {
+                    if (!e._hasPoster) {
+                        this.viewer._stickAvatarFirstFrame(e, e._videoSrc || e._videoUrl);
+                    }
+                    if (e.mesh && e._wantVisible !== false) e.mesh.visible = true;
+                    e._posterHold = true;
+                });
+            }
+        };
+
         const progressHtmlCrossfade = (_progress, outgoingOp, meta = {}) => {
             if (this.whoWeAreStandee) this.whoWeAreStandee.setCrossfadeOpacity(outgoingOp);
             if (this.vmvPosterPanel) this.vmvPosterPanel.setCrossfadeOpacity(outgoingOp);
+
+            // Fallback if onDestinationReady did not run (older dissolve path)
+            if (!nextElementsArmed) {
+                armDestinationGuideUnderFreeze();
+            }
 
             // Camera already aims at the destination during dissolve — drop previous boards
             // into the veil so they never sit on the next 360 (return / corridor / entrance).
@@ -7557,7 +7786,15 @@ class WebXRApp {
             if (this.vmvPosterPanel) this.vmvPosterPanel.endSceneCrossfade();
             clearOutgoingOverlays();
         };
-        // Remove clickable CTAs only — keep standee / overlay images for the dissolve fade
+        // Decode-warm next guide while the dissolve runs (same clip for 04/05)
+        if (this.viewer && typeof this.viewer.preloadSceneAvatarVideo === 'function') {
+            this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=8');
+        }
+        // Defer PLAYBACK only — first-frame poster must stay stuck through zoom in/out
+        if (this.viewer) this.viewer._deferVideoAvatarReveal = true;
+
+        // Clear CTAs/guides before freeze snapshot (so old guide is not baked into freeze).
+        // Destination guide poster is armed on first dissolve progress tick (after freeze).
         this.hotspots.setHotspots([]);
         if (hotspotsLayer) {
             hotspotsLayer.style.opacity = '0';
@@ -7583,17 +7820,8 @@ class WebXRApp {
             // Ensure next elements are armed + fully visible with the clear 360
             armNextSphereElements({ withOverlays: true });
             setIncomingElementsOpacity(1);
-            // Only re-pin standees that belong on the destination (never revive after return)
-            requestAnimationFrame(() => {
-                if (this.vmvPosterPanel && this.vmvPosterPanel.visible) {
-                    this.vmvPosterPanel.update();
-                }
-                if (this.whoWeAreStandee && this.whoWeAreStandee.visible) {
-                    this.whoWeAreStandee.update();
-                }
-            });
 
-            // Tips / audio / extra UI — gates + overlays already applied during blackout clear
+            // Tips / CTAs first (still deferred VO) — guide audio only after settle
             if (hotspot.id === 'enter_hq' || hotspot.arriveReceptionLeft) {
                 this.revealReceptionLeftArrival();
             } else if (hotspot.id === 'video_chro_welcome' || hotspot.arriveReceptionChro) {
@@ -7618,6 +7846,34 @@ class WebXRApp {
                 this.revealReceptionRightArrival();
             }
             setIncomingElementsOpacity(1);
+
+            // Only re-pin standees that belong on the destination (never revive after return)
+            requestAnimationFrame(() => {
+                if (this.vmvPosterPanel && this.vmvPosterPanel.visible) {
+                    this.vmvPosterPanel.update();
+                }
+                if (this.whoWeAreStandee && this.whoWeAreStandee.visible) {
+                    this.whoWeAreStandee.update();
+                }
+            });
+
+            // Guide VO after transition + one paint — never under the zoom dissolve
+            const revealGuides = () => {
+                if (this.viewer && this.viewer._transitioning) {
+                    this.viewer._pendingGuideReveal = true;
+                    return;
+                }
+                if (this.viewer && typeof this.viewer.revealSceneVideoAvatars === 'function') {
+                    this.viewer.revealSceneVideoAvatars();
+                }
+            };
+            requestAnimationFrame(() => {
+                if (this.viewer && typeof this.viewer.whenSceneVideoAvatarsReady === 'function') {
+                    this.viewer.whenSceneVideoAvatarsReady(400).then(revealGuides, revealGuides);
+                } else {
+                    revealGuides();
+                }
+            });
         };
 
         this.viewer.setMinZoom();
@@ -7631,6 +7887,11 @@ class WebXRApp {
             dissolveDuration: dissolveMs,
             keepLookDuringFade: false,
             onDissolveStart: beginHtmlCrossfade,
+            // Stick guide under freeze, then re-freeze destination+poster for the zoom
+            onDestinationReady: armDestinationGuideUnderFreeze,
+            recaptureFreezeAfterDestination: true,
+            // Keep next 360 + guide readable (old path blacked them out mid-zoom)
+            veilStrength: 0.28,
             onDissolveProgress: progressHtmlCrossfade,
             onSwapped: () => this.syncDevOrientationPanel()
         }).then(() => {
@@ -8221,6 +8482,46 @@ class WebXRApp {
         });
     }
 
+    /** Pause 360 guide VO while CEO/CHRO video modal is open — keep last frame stuck. */
+    _pauseSceneGuideVideosForModal() {
+        const list = (this.viewer && this.viewer._sceneAvatars) || [];
+        list.forEach((entry) => {
+            if (!entry || !entry.isVideo || !entry.videoEl) return;
+            entry._pausedForModal = true;
+            entry._videoIdleLoop = false;
+            if (entry._videoLoopTimer) {
+                clearTimeout(entry._videoLoopTimer);
+                entry._videoLoopTimer = null;
+            }
+            try { entry.videoEl.pause(); } catch (_) { /* ignore */ }
+            entry.videoEl.muted = true;
+            entry._videoPlaying = false;
+            entry._posterHold = true;
+        });
+    }
+
+    /** Resume 360 guide after CEO/CHRO modal closes (continue from pause). */
+    _resumeSceneGuideVideosAfterModal() {
+        const list = (this.viewer && this.viewer._sceneAvatars) || [];
+        list.forEach((entry) => {
+            if (!entry || !entry.isVideo || !entry.videoEl || !entry._pausedForModal) return;
+            entry._pausedForModal = false;
+            if (!entry.mesh || !entry.mesh.visible || entry._wantVisible === false) return;
+            entry._posterHold = false;
+            entry._videoPlaying = true;
+            entry.videoEl.muted = false;
+            entry.videoEl.volume = 1;
+            const video = entry.videoEl;
+            if (video.ended) {
+                if (this.viewer && typeof this.viewer._restartVideoAvatarIdleLoop === 'function') {
+                    this.viewer._restartVideoAvatarIdleLoop(entry);
+                }
+                return;
+            }
+            video.play().catch(() => {});
+        });
+    }
+
     /**
      * Snap L2 HUD video to last 2s @ 0.5×.
      * Never call play() while ended without a completed seek — browsers restart from 0.
@@ -8297,7 +8598,52 @@ class WebXRApp {
         }, 400);
     }
 
-    startLevel2GuideHud({ force = false } = {}) {
+    /** Stick first keyed frame on the L2 HUD canvas (poster / warm video) before play. */
+    _stickLevel2GuidePoster(canvas) {
+        if (!canvas) return false;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return false;
+
+        const paintSource = (source) => {
+            const sw = source.videoWidth || source.naturalWidth || source.width || 0;
+            const sh = source.videoHeight || source.naturalHeight || source.height || 0;
+            if (!sw || !sh) return false;
+            const maxSide = 720;
+            const scale = Math.min(1, maxSide / Math.max(sw, sh));
+            const w = Math.max(2, Math.round(sw * scale));
+            const h = Math.max(2, Math.round(sh * scale));
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(source, 0, 0, w, h);
+            this.keyBlackBackground(ctx, w, h);
+            return true;
+        };
+
+        // Warmed keyed poster from viewer cache
+        if (this.viewer && typeof this.viewer._getWarmedAvatarPoster === 'function') {
+            const warmed = this.viewer._getWarmedAvatarPoster('assets/video/guide_character.mp4?v=8');
+            if (warmed && paintSource(warmed)) return true;
+        }
+
+        // Static poster PNG primed at asset load
+        const posterUrl = (this.assets && typeof this.assets.getUrl === 'function')
+            ? this.assets.getUrl('assets/video/guide_character_poster.png?v=1')
+            : 'assets/video/guide_character_poster.png?v=1';
+        const map = (this.viewer && this.viewer._avatarPosterImages) || null;
+        const img = map && (map.get(posterUrl)
+            || map.get('assets/video/guide_character_poster.png?v=1')
+            || map.get('assets/video/guide_character_poster.png'));
+        if (img && img.complete && img.naturalWidth > 0 && paintSource(img)) return true;
+
+        const video = document.getElementById('level2-guide-hud-video');
+        if (video && video.readyState >= 2 && paintSource(video)) return true;
+        return false;
+    }
+
+    startLevel2GuideHud({ force = false, silent = false } = {}) {
         if (!force && !this._shouldShowLevel2GuideHud()) {
             this.stopLevel2GuideHud();
             return;
@@ -8312,17 +8658,46 @@ class WebXRApp {
         hud.setAttribute('aria-hidden', 'false');
         requestAnimationFrame(() => hud.classList.add('is-visible'));
 
+        // Stick first frame immediately (Navigate hard-cut often plays after gesture ends)
+        this._stickLevel2GuidePoster(canvas);
+
         // Same VO rules as 360 guide — don't let both speak
         this._muteSceneGuideVideos();
 
-        if (this._level2GuideKeying) return;
+        this._level2GuideSilent = !!silent;
+
+        const needsRestart = !this._level2GuideKeying
+            || (video && video.paused && !this._level2GuideIdleLoop && video.currentTime < 0.05);
+        if (this._level2GuideKeying && !needsRestart) {
+            // Already running — keep paint; unmute only when leaving silent prime
+            if (!silent && video) {
+                video.muted = false;
+                video.volume = 1;
+                if (video.paused) video.play().catch(() => {});
+            }
+            if (!this._level2GuideRaf) {
+                const keepPaint = () => {
+                    if (!this._level2GuideKeying) return;
+                    if (video) this._paintGuideVideoFrame(video, canvas);
+                    this._level2GuideRaf = requestAnimationFrame(keepPaint);
+                };
+                keepPaint();
+            }
+            return;
+        }
+
         this._level2GuideKeying = true;
         this._level2GuideIdleLoop = false;
         this._level2GuideSeeking = false;
 
         const paintLoop = () => {
             if (!this._level2GuideKeying) return;
-            if (video) this._paintGuideVideoFrame(video, canvas);
+            if (video) {
+                // Keep poster until a real video frame is available
+                if (!this._paintGuideVideoFrame(video, canvas)) {
+                    this._stickLevel2GuidePoster(canvas);
+                }
+            }
             this._level2GuideRaf = requestAnimationFrame(paintLoop);
         };
 
@@ -8349,17 +8724,27 @@ class WebXRApp {
                 }
                 this._level2GuideIdleLoop = false;
                 try { video.playbackRate = 1; } catch (_) { /* ignore */ }
-                try { video.currentTime = 0; } catch (_) { /* ignore */ }
-                video.muted = false;
+                // Only seek when not already near start — seek can wipe the decoded frame
+                if (video.currentTime > 0.08) {
+                    try { video.currentTime = 0; } catch (_) { /* ignore */ }
+                }
+                // Silent prime during Navigate transition — unmute after 360 lands
+                video.muted = !!this._level2GuideSilent;
                 const p = video.play();
                 if (p && typeof p.catch === 'function') {
                     p.catch(() => {
-                        const unlock = () => {
-                            video.muted = false;
-                            video.play().catch(() => {});
-                            window.removeEventListener('pointerdown', unlock, true);
-                        };
-                        window.addEventListener('pointerdown', unlock, true);
+                        // Autoplay blocked after Navigate async load — mute-play then unmute
+                        video.muted = true;
+                        video.play().then(() => {
+                            if (!this._level2GuideSilent) video.muted = false;
+                        }).catch(() => {
+                            const unlock = () => {
+                                if (!this._level2GuideSilent) video.muted = false;
+                                video.play().catch(() => {});
+                                window.removeEventListener('pointerdown', unlock, true);
+                            };
+                            window.addEventListener('pointerdown', unlock, true);
+                        });
                     });
                 }
                 paintLoop();
@@ -8402,6 +8787,8 @@ class WebXRApp {
 
             if (video.readyState >= 2) tryPlayFull();
             else video.addEventListener('loadeddata', tryPlayFull, { once: true });
+            // Poster + paint even while decode catches up
+            paintLoop();
         } else {
             paintLoop();
         }
@@ -9473,6 +9860,7 @@ class WebXRApp {
                     this.stopCeoIntroAudio();
                     this.stopChroIntroAudio();
                     this.stopTipAvatar();
+                    this._pauseSceneGuideVideosForModal();
                 }
                 window.modalManager.showComplexModal(hotspot.modalId);
                 return;
@@ -9522,6 +9910,7 @@ class WebXRApp {
                 this.stopCeoIntroAudio();
                 this.stopChroIntroAudio();
                 this.stopTipAvatar();
+                this._pauseSceneGuideVideosForModal();
             }
             if (hotspot.id === 'reception_right_video') {
                 // Play → Who We Are popup (timeline → people → footprint → scale)

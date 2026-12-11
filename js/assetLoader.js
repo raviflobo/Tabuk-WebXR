@@ -152,6 +152,7 @@
         { url: 'assets/video/Video1.mp4', type: 'video', label: 'Video1.mp4' },
         { url: 'assets/video/chro-video.mp4', type: 'video', label: 'chro-video.mp4' },
         { url: 'assets/video/guide_character.mp4?v=8', type: 'video', label: 'guide_character.mp4' },
+        { url: 'assets/video/guide_character_poster.png?v=1', type: 'image', label: 'guide_character_poster.png' },
     ];
 
     function normalizeUrl(url) {

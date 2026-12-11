@@ -7602,12 +7602,20 @@ class WebXRApp {
         const dissolveMs = 1800;
         const hotspotsLayer = document.getElementById('hotspots-layer');
         let nextElementsArmed = false;
+        let overlaysArmed = false;
+        let destinationOverlaysMounted = false;
+        let outgoingOverlaysCleared = false;
 
-        /** Incoming CTAs / overlays only — never zero outgoing standees mid-fade. */
+        /** Incoming HTML CTAs. Mesh TV plates stay at full opacity once mounted under freeze. */
         const setIncomingElementsOpacity = (op) => {
             const v = Math.max(0, Math.min(1, Number(op) || 0));
             if (this.viewer && typeof this.viewer.setScreenOverlaysOpacity === 'function') {
-                this.viewer.setScreenOverlaysOpacity(v);
+                // Destination white TV plate is baked into freeze — never fade it to 0 mid-zoom
+                if (destinationOverlaysMounted) {
+                    this.viewer.setScreenOverlaysOpacity(1);
+                } else {
+                    this.viewer.setScreenOverlaysOpacity(v);
+                }
             }
             if (hotspotsLayer) {
                 hotspotsLayer.style.opacity = String(v);
@@ -7617,9 +7625,6 @@ class WebXRApp {
                 hotspotsLayer.style.pointerEvents = '';
             }
         };
-
-        let overlaysArmed = false;
-        let outgoingOverlaysCleared = false;
         const isReturnFromVmv = !!(hotspot.id === 'follow_arrow_level2' || hotspot.arriveReturnFromVmv);
         const isEntranceFromVmv = !!(hotspot.id === 'follow_to_reception_right' || hotspot.arriveReceptionRightFromVmv);
 
@@ -7633,6 +7638,8 @@ class WebXRApp {
             if (this.whoWeAreStandee && typeof this.whoWeAreStandee.setVisible === 'function') {
                 this.whoWeAreStandee.setVisible(false);
             }
+            // Don't wipe destination CEO/CHRO white plates once mounted under freeze
+            if (destinationOverlaysMounted) return;
             // sync([]) clears meshes and runs HTML hide helpers (clearScreenOverlays alone skips HTML)
             if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
                 this.viewer.syncScreenOverlays([]);
@@ -7641,7 +7648,35 @@ class WebXRApp {
             }
         };
 
-        /** Apply arrival gates + mount next-sphere elements, but keep them invisible. */
+        /** Mount destination TV plates (CEO white overlay etc.) into WebGL for freeze bake. */
+        const mountDestinationScreenOverlays = () => {
+            if (destinationOverlaysMounted) return;
+            clearOutgoingOverlays();
+            const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+            if (scene && this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+            }
+            if (this.viewer && typeof this.viewer.setScreenOverlaysOpacity === 'function') {
+                this.viewer.setScreenOverlaysOpacity(1);
+            }
+            // Destination must not keep a fading board from the previous sphere
+            const destNeedsWho = !!(this.receptionChroArrived
+                && !this.receptionGuidesCorridorArrived
+                && !this.receptionLiftAreaArrived
+                && !this.receptionReturnFromVmv
+                && !this.receptionEntranceRightArrived
+                && !this.receptionLevel2Active);
+            const destNeedsVmv = !!(this.receptionLiftAreaArrived
+                && !this.receptionReturnFromVmv
+                && !this.receptionEntranceRightArrived
+                && !this.receptionLevel2Active);
+            if (!destNeedsVmv && this.vmvPosterPanel) this.vmvPosterPanel.setVisible(false);
+            if (!destNeedsWho && this.whoWeAreStandee) this.whoWeAreStandee.setVisible(false);
+            destinationOverlaysMounted = true;
+            overlaysArmed = true;
+        };
+
+        /** Apply arrival gates + mount next-sphere elements, but keep HTML CTAs invisible. */
         const armNextSphereElements = ({ withOverlays = false } = {}) => {
             if (!nextElementsArmed) {
                 nextElementsArmed = true;
@@ -7694,28 +7729,10 @@ class WebXRApp {
                     this.syncLevel3HrHub();
                 }
             }
-            // HTML frames (VMV / Who We Are) only after blackout — needs valid look + pin
-            if (withOverlays && !overlaysArmed) {
-                overlaysArmed = true;
-                clearOutgoingOverlays();
-                const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
-                if (scene && this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
-                    this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
-                }
-                // Destination must not keep a fading board from the previous sphere
-                const destNeedsWho = !!(this.receptionChroArrived
-                    && !this.receptionGuidesCorridorArrived
-                    && !this.receptionLiftAreaArrived
-                    && !this.receptionReturnFromVmv
-                    && !this.receptionEntranceRightArrived
-                    && !this.receptionLevel2Active);
-                const destNeedsVmv = !!(this.receptionLiftAreaArrived
-                    && !this.receptionReturnFromVmv
-                    && !this.receptionEntranceRightArrived
-                    && !this.receptionLevel2Active);
-                if (!destNeedsVmv && this.vmvPosterPanel) this.vmvPosterPanel.setVisible(false);
-                if (!destNeedsWho && this.whoWeAreStandee) this.whoWeAreStandee.setVisible(false);
+            if (withOverlays) {
+                mountDestinationScreenOverlays();
             }
+            // HTML CTAs stay hidden until in-phase; mesh TV plates keep opacity 1 once mounted
             setIncomingElementsOpacity(0);
         };
 
@@ -7743,10 +7760,14 @@ class WebXRApp {
             // Mesh TVs: dissolve fades opacity; clear before destination reveal below
         };
         const armDestinationGuideUnderFreeze = () => {
-            // Mount next-sphere guide with stuck first frame BEFORE the zoom fade,
-            // so freeze recapture / live WebGL both show the poster through the dissolve.
-            armNextSphereElements({ withOverlays: false });
-            setIncomingElementsOpacity(0);
+            // Mount next-sphere guide + white TV plate BEFORE the zoom fade,
+            // so freeze recapture / live WebGL both show them through the dissolve.
+            armNextSphereElements({ withOverlays: true });
+            // HTML CTAs stay hidden; mesh TV already at opacity 1 via mountDestinationScreenOverlays
+            if (hotspotsLayer) {
+                hotspotsLayer.style.opacity = '0';
+                hotspotsLayer.style.visibility = 'hidden';
+            }
             if (this.viewer && typeof this.viewer.whenSceneVideoAvatarsReady === 'function') {
                 // Best-effort sync stick (poster cache / PNG / warm video) before recapture
                 const list = (this.viewer._sceneAvatars || []).filter((e) => e && e.isVideo);
@@ -7777,8 +7798,14 @@ class WebXRApp {
             }
 
             if (meta.phase === 'in') {
-                armNextSphereElements({ withOverlays: !!meta.blackoutDone });
+                armNextSphereElements({ withOverlays: true });
                 setIncomingElementsOpacity(meta.incomingOp);
+            }
+
+            // Dissolve out-phase fades overlay opacity — keep destination white TV solid
+            if (destinationOverlaysMounted && this.viewer
+                && typeof this.viewer.setScreenOverlaysOpacity === 'function') {
+                this.viewer.setScreenOverlaysOpacity(1);
             }
         };
         const endHtmlCrossfade = () => {

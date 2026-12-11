@@ -145,40 +145,57 @@ window.COURSE_DATA = {
                 },
             ],
             hotspots: [
-                // Hidden for now — 3D welcome guide avatar
-                // {
-                //     id: "welcome_guide",
-                //     type: "avatar",
-                //     model: "assets/models/welcome_guide.glb?v=6",
-                //     // PNG fallback if GLB fails to load
-                //     image: "assets/images/welcome_tip_avatar.png?v=4",
-                //     label: "Welcome Guide",
-                //     // Level 1 — centered on welcome-guide spot
-                //     pitch: -27.5,
-                //     yaw: 118.5,
-                //     // Level 2 start — feet on floor by reception desk
-                //     level2Pitch: -27.5,
-                //     level2Yaw: 126.5,                    interactive: false,
-                //     radius: 291,
-                //     offsetY: 3,
-                //     worldHeight: 128,
-                //     worldWidth: 20,
-                //     modelScale: 0.89,
-                //     worldRotX: 0,
-                //     worldRot: 26,
-                //     worldRotZ: 0
-                // },
-                // {
-                //     id: "welcome_guide_name",
-                //     type: "nametag",
-                //     label: "Tariq",
-                //     // Floating HTML name pill — follows look L/R like hotspots
-                //     pitch: -18,
-                //     yaw: 124,
-                //     level2Pitch: -18,
-                //     level2Yaw: 130,                    rot: 0,
-                //     interactive: false
-                // },
+                {
+                    // 04 Reception — guide stuck in 360 (half-body + bottom curve cut)
+                    id: "reception_guide_360",
+                    type: "avatar",
+                    video: "assets/video/guide_character.mp4?v=8",
+                    image: "assets/images/welcome_tip_avatar.png?v=4",
+                    label: "Reception guide (360)",
+                    interactive: false,
+                    halfBody: true,
+                    curveCut: 54,
+                    curveSoft: 10,
+                    curveRadius: 29,
+                    // Near left follow-arrow / lobby floor
+                    pitch: -33,
+                    yaw: 127,
+                    radius: 244,
+                    offsetX: 1,
+                    offsetY: 0,
+                    worldHeight: 150,
+                    worldWidth: 85,
+                    worldRot: 0,
+                    anchor: "feet",
+                    faceCamera: true,
+                    worldRotX: 0,
+                    worldRotZ: 0,
+                    modelScale: 1,
+                },
+                {
+                    // 05 CEO Welcome — guide stuck in 360 (full body, no curve cut)
+                    id: "ceo_guide_360",
+                    type: "avatar",
+                    video: "assets/video/guide_character.mp4?v=8",
+                    image: "assets/images/welcome_tip_avatar.png?v=4",
+                    label: "CEO guide (360)",
+                    interactive: false,
+                    halfBody: false,
+                    // Beside CEO TV on left reception (65_D)
+                    pitch: -37,
+                    yaw: 104,
+                    radius: 260,
+                    offsetX: 0,
+                    offsetY: 0,
+                    worldHeight: 200,
+                    worldWidth: 101,
+                    worldRot: -12,
+                    anchor: "feet",
+                    faceCamera: true,
+                    worldRotX: -2,
+                    worldRotZ: 0,
+                    modelScale: 0.37,
+                },
                 {
                     // Live play + text over glued white CEO TV panel
                     id: "video_welcome",

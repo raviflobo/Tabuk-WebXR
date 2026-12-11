@@ -35,10 +35,10 @@ class PanoramaViewer {
         // Limit look up/down so tall HTML standees stay aligned and floor/ceiling stay out of view
         this.minPitch = -40;
         this.maxPitch = 32;
-        this.minFov = 28;  // max zoom
-        this.maxFov = 95;
-        this.fov = 75;
-        this.targetFov = 75;
+        this.minFov = 60;  // max zoom
+        this.maxFov = 95;  // min zoom (default / widest)
+        this.fov = 95;
+        this.targetFov = 95;
 
         // Interaction state
         this.isUserInteracting = false;
@@ -1086,6 +1086,19 @@ class PanoramaViewer {
             try { entry.mixer.stopAllAction(); } catch (e) { /* ignore */ }
             entry.mixer = null;
         }
+        if (entry._videoLoopTimer) {
+            clearTimeout(entry._videoLoopTimer);
+            entry._videoLoopTimer = null;
+        }
+        if (entry.videoEl) {
+            try {
+                entry.videoEl.pause();
+                entry.videoEl.removeAttribute('src');
+                entry.videoEl.load();
+            } catch (e) { /* ignore */ }
+            entry.videoEl = null;
+        }
+        if (entry.canvas) entry.canvas = null;
         if (entry.mesh && entry.mesh.parent) {
             entry.mesh.parent.remove(entry.mesh);
         }
@@ -1112,13 +1125,16 @@ class PanoramaViewer {
     /** Placement/appearance fingerprint — identical → the live avatar can be kept as is. */
     _avatarSignature(h) {
         return JSON.stringify([
-            h.type, h.model || null, h.image || null, h.glue || null, h.anchor || null,
+            h.type, h.model || null, h.image || null, h.video || null, h.glue || null, h.anchor || null,
             h.pitch, h.yaw, h.radius, h.worldHeight, h.worldWidth, h.modelScale,
             h.worldRot, h.worldRotX, h.worldRotZ, h.offsetX, h.offsetY, !!h.flipX, !!h.flipY, !!h.lit,
             !!h.metallicFrame, !!h.goldenFrame, !!h.emissiveDisplay,
             h.frameMetalness, h.frameRoughness, h.frameEmissive, h.frameLightWrap,
             h.posterBrightness, h.faceCamera !== false, !!h.compensateViewTilt,
-            !!h.wallMount, h.displayImage || null
+            !!h.wallMount, h.displayImage || null, !!h.halfBody,
+            typeof h.curveCut === 'number' ? h.curveCut : null,
+            typeof h.curveSoft === 'number' ? h.curveSoft : null,
+            typeof h.curveRadius === 'number' ? h.curveRadius : null
         ]);
     }
 
@@ -1139,7 +1155,24 @@ class PanoramaViewer {
             const match = existing.find((e) => !kept.has(e) && e.id === h.id && e.sig === sig);
             if (match) {
                 kept.add(match);
-                if (match.mesh) match.mesh.visible = match.isModel ? (!!match.modelRoot && !h.hidden) : !h.hidden;
+                if (match.mesh) {
+                    match.mesh.visible = match.isModel ? (!!match.modelRoot && !h.hidden) : !h.hidden;
+                }
+                // Pause + mute hidden video guides so only the visible one speaks
+                if (match.isVideo && match.videoEl) {
+                    if (match.mesh && match.mesh.visible) {
+                        match.videoEl.muted = false;
+                        match.videoEl.play().catch(() => {});
+                    } else {
+                        match._videoIdleLoop = false;
+                        if (match._videoLoopTimer) {
+                            clearTimeout(match._videoLoopTimer);
+                            match._videoLoopTimer = null;
+                        }
+                        match.videoEl.pause();
+                        match.videoEl.muted = true;
+                    }
+                }
             } else {
                 toAdd.push({ h, sig });
             }
@@ -1152,8 +1185,103 @@ class PanoramaViewer {
             const entry = this.addSceneAvatar(h);
             if (entry) entry.sig = sig;
         });
+        // Only one video guide should speak at a time
+        this._syncVideoAvatarAudio();
         // Rebuilt avatar → ease gestures in instead of popping to full pose
         if (toAdd.length && this.gestures && this.gestures.resetBlend) this.gestures.resetBlend();
+    }
+
+    /**
+     * After full VO ends: seek to last 2s (wait for seeked) then play at half speed.
+     * Calling play() while ended without a completed seek restarts from 0 in browsers.
+     */
+    _restartVideoAvatarIdleLoop(entry, { fromTimeupdate = false } = {}) {
+        const video = entry && entry.videoEl;
+        if (!video || !(entry.mesh && entry.mesh.visible)) return;
+        const LAST_LOOP_SEC = 2;
+        const IDLE_RATE = 0.5;
+        const dur = Number(video.duration);
+        if (!Number.isFinite(dur) || dur <= 0) return;
+        const start = Math.max(0, dur - LAST_LOOP_SEC);
+        entry._videoIdleLoop = true;
+
+        const playIdle = () => {
+            if (!entry.videoEl || !(entry.mesh && entry.mesh.visible)) return;
+            try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
+            video.muted = false;
+            video.volume = 1;
+            video.play().catch(() => {});
+        };
+
+        // Already inside last-2s window (timeupdate wrap) — just snap back
+        if (fromTimeupdate && video.currentTime >= start - 0.05) {
+            try { video.currentTime = start; } catch (_) { /* ignore */ }
+            try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
+            if (video.paused) playIdle();
+            return;
+        }
+
+        if (entry._videoLoopTimer) {
+            clearTimeout(entry._videoLoopTimer);
+            entry._videoLoopTimer = null;
+        }
+        try { video.pause(); } catch (_) { /* ignore */ }
+
+        const onSeeked = () => {
+            video.removeEventListener('seeked', onSeeked);
+            if (entry._videoLoopTimer) {
+                clearTimeout(entry._videoLoopTimer);
+                entry._videoLoopTimer = null;
+            }
+            playIdle();
+        };
+        video.addEventListener('seeked', onSeeked);
+        try {
+            video.currentTime = start;
+        } catch (_) {
+            video.removeEventListener('seeked', onSeeked);
+            playIdle();
+            return;
+        }
+        // Fallback if seeked never fires (some browsers after ended)
+        entry._videoLoopTimer = setTimeout(() => {
+            video.removeEventListener('seeked', onSeeked);
+            entry._videoLoopTimer = null;
+            if (Math.abs(video.currentTime - start) > 0.35) {
+                try { video.currentTime = start; } catch (_) { /* ignore */ }
+            }
+            playIdle();
+        }, 300);
+    }
+
+    /** Unmute + play the visible video guide; mute/pause all others. */
+    _syncVideoAvatarAudio() {
+        const list = this._sceneAvatars || [];
+        list.forEach((entry) => {
+            if (!entry || !entry.isVideo || !entry.videoEl) return;
+            const on = !!(entry.mesh && entry.mesh.visible);
+            if (on) {
+                entry.videoEl.muted = false;
+                entry.videoEl.volume = 1;
+                // Never bare play() after ended — that restarts from 0
+                if (entry.videoEl.ended) {
+                    this._restartVideoAvatarIdleLoop(entry);
+                } else if (entry._videoIdleLoop) {
+                    try { entry.videoEl.playbackRate = 0.5; } catch (_) { /* ignore */ }
+                    if (entry.videoEl.paused) entry.videoEl.play().catch(() => {});
+                } else {
+                    entry.videoEl.play().catch(() => {});
+                }
+            } else {
+                entry._videoIdleLoop = false;
+                if (entry._videoLoopTimer) {
+                    clearTimeout(entry._videoLoopTimer);
+                    entry._videoLoopTimer = null;
+                }
+                entry.videoEl.pause();
+                entry.videoEl.muted = true;
+            }
+        });
     }
 
     addSceneAvatar(data) {
@@ -1170,6 +1298,11 @@ class PanoramaViewer {
             : null;
         if (modelUrl) {
             return this._addSceneAvatarModel(data, modelUrl);
+        }
+
+        // Video plate (keyed + optional half-body curve) — sticks in 360 like image avatars
+        if (data.video) {
+            return this._addSceneAvatarVideo(data);
         }
 
         const imageUrl = this._resolveMediaUrl(data.image || 'assets/images/welcome_tip_avatar.png');
@@ -1261,6 +1394,374 @@ class PanoramaViewer {
         );
 
         return entry;
+    }
+
+    /**
+     * Flat video avatar stuck in the 360 (canvas-keyed black BG + optional half-body curve).
+     */
+    _addSceneAvatarVideo(data) {
+        const videoUrl = this._resolveMediaUrl(data.video);
+        const pitch = typeof data.pitch === 'number' ? data.pitch : 0;
+        const yaw = typeof data.yaw === 'number' ? data.yaw : 0;
+        const radius = typeof data.radius === 'number' ? data.radius : 320;
+        const height = typeof data.worldHeight === 'number' ? data.worldHeight : 150;
+        const width = typeof data.worldWidth === 'number' ? data.worldWidth : height * 0.38;
+
+        const geometry = new THREE.PlaneGeometry(width, height);
+        const material = new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            // No alphaTest — hard cut made a double black edge; soft alpha blends instead
+            alphaTest: 0,
+            depthWrite: false,
+            depthTest: false,
+            side: THREE.DoubleSide,
+            opacity: 1
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.renderOrder = 11;
+        mesh.frustumCulled = false;
+        mesh.visible = !data.hidden;
+        mesh.name = `scene-avatar-video-${data.id || 'unknown'}`;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 360;
+        canvas.height = 640;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.generateMipmaps = false;
+        if (THREE.LinearEncoding !== undefined) texture.encoding = THREE.LinearEncoding;
+        if ('colorSpace' in texture && THREE.NoColorSpace !== undefined) {
+            texture.colorSpace = THREE.NoColorSpace;
+        }
+        material.map = texture;
+
+        const video = document.createElement('video');
+        video.src = videoUrl;
+        video.muted = false;
+        video.loop = false;
+        video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        video.preload = 'auto';
+        video.crossOrigin = 'anonymous';
+        video.volume = 1;
+
+        const entry = {
+            id: data.id,
+            pitch,
+            yaw,
+            radius,
+            height,
+            width,
+            isModel: false,
+            isVideo: true,
+            halfBody: !!data.halfBody,
+            curveCut: typeof data.curveCut === 'number' ? data.curveCut : 38,
+            curveSoft: typeof data.curveSoft === 'number' ? data.curveSoft : 55,
+            curveRadius: typeof data.curveRadius === 'number' ? data.curveRadius : 50,
+            anchor: data.anchor || 'feet',
+            faceCamera: data.faceCamera !== false,
+            worldRot: typeof data.worldRot === 'number' ? data.worldRot : 0,
+            offsetX: typeof data.offsetX === 'number' ? data.offsetX : 0,
+            offsetY: typeof data.offsetY === 'number' ? data.offsetY : 0,
+            flipX: !!data.flipX,
+            flipY: !!data.flipY,
+            mesh,
+            videoEl: video,
+            canvas,
+            canvasCtx: ctx,
+            canvasTex: texture,
+            _videoLoopTimer: null,
+            _videoIdleLoop: false
+        };
+
+        this.scene.add(mesh);
+        this._placeSceneAvatar(entry);
+        this._sceneAvatars.push(entry);
+
+        const tryPlay = () => {
+            if (!(entry.mesh && entry.mesh.visible)) return;
+            entry._videoIdleLoop = false;
+            try { video.playbackRate = 1; } catch (_) { /* ignore */ }
+            try { video.currentTime = 0; } catch (_) { /* ignore */ }
+            video.muted = false;
+            const p = video.play();
+            if (p && typeof p.catch === 'function') {
+                p.catch(() => {
+                    // Browser blocked unmuted autoplay — unlock on next gesture
+                    const unlock = () => {
+                        video.muted = false;
+                        video.play().catch(() => {});
+                        window.removeEventListener('pointerdown', unlock, true);
+                    };
+                    window.addEventListener('pointerdown', unlock, true);
+                });
+            }
+            this._updateVideoAvatarFrame(entry);
+        };
+        // Full play once from start, then loop only the last 2 seconds at half speed
+        video.addEventListener('ended', () => {
+            this._restartVideoAvatarIdleLoop(entry);
+        });
+        video.addEventListener('timeupdate', () => {
+            if (!entry._videoIdleLoop || !entry.videoEl) return;
+            const dur = Number(video.duration);
+            if (!Number.isFinite(dur) || dur <= 0) return;
+            // Near end of idle segment → wrap to last 2s start (avoids ended gap)
+            if (video.currentTime >= dur - 0.08) {
+                this._restartVideoAvatarIdleLoop(entry, { fromTimeupdate: true });
+            }
+        });
+        video.addEventListener('loadeddata', tryPlay, { once: true });
+        video.addEventListener('error', () => {
+            console.warn('Scene video avatar failed:', videoUrl);
+            // Fall back to static image plate if provided
+            if (data.image) {
+                this.textureLoader.load(this._resolveMediaUrl(data.image), (tex) => {
+                    tex.minFilter = THREE.LinearFilter;
+                    tex.magFilter = THREE.LinearFilter;
+                    tex.generateMipmaps = false;
+                    material.map = tex;
+                    material.needsUpdate = true;
+                });
+            }
+        }, { once: true });
+        video.load();
+
+        return entry;
+    }
+
+    /**
+     * Soft matte for guide video: kill green hard, despill edges, fade black rim,
+     * light alpha feather (no green halo).
+     */
+    _keyBlackPixels(ctx, w, h) {
+        let frame;
+        try {
+            frame = ctx.getImageData(0, 0, w, h);
+        } catch (err) {
+            return;
+        }
+        const data = frame.data;
+        let greenHits = 0;
+        const probes = [0, (w - 1) * 4, ((h - 1) * w) * 4, (Math.floor(w / 2) * 4)];
+        probes.forEach((i) => {
+            if (i + 2 >= data.length) return;
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            if (g > 100 && g > r + 35 && g > b + 35) greenHits += 1;
+        });
+        const useGreen = greenHits >= 1;
+        const nPix = w * h;
+        const alpha = new Float32Array(nPix);
+
+        // Pass 1 — chromakey green aggressively, then soft keep on remainder
+        for (let p = 0; p < nPix; p++) {
+            const i = p * 4;
+            let r = data[i];
+            let g = data[i + 1];
+            let b = data[i + 2];
+            let a = 1;
+            if (useGreen) {
+                const dom = Math.min(g - r, g - b);
+                // Strong plate green → fully gone (no soft green edge)
+                if (g > 90 && dom > 40) {
+                    a = 0;
+                } else if (g > 60 && dom > 22) {
+                    // Narrow soft band only
+                    const t = Math.max(0, Math.min(1, (dom - 22) / 28));
+                    a = 1 - t;
+                }
+                // Always despill remaining pixels (kills green fringe on white cloth)
+                if (a > 0.02) {
+                    const spill = Math.min(g - r, g - b);
+                    if (spill > 4 && g > Math.max(r, b)) {
+                        g = Math.max(r, b);
+                        data[i + 1] = g;
+                    }
+                    // Extra: any leftover green cast toward plate
+                    if (g > r + 6 && g > b + 6) {
+                        data[i + 1] = Math.round((r + b) * 0.5);
+                    }
+                }
+            } else {
+                const mx = Math.max(r, g, b);
+                if (mx < 28) a = Math.max(0, mx / 28);
+            }
+            alpha[p] = a;
+            if (a <= 0) {
+                data[i] = 0;
+                data[i + 1] = 0;
+                data[i + 2] = 0;
+                data[i + 3] = 0;
+            }
+        }
+
+        // Pass 2 — soft-remove black cloth rim (keep solid shoes)
+        if (useGreen) {
+            const rim = new Float32Array(nPix);
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    const p = y * w + x;
+                    if (alpha[p] < 0.04) continue;
+                    const i = p * 4;
+                    const mx = Math.max(data[i], data[i + 1], data[i + 2]);
+                    const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+                    if (mx > 55 || lum > 48) continue;
+                    let clear = 0;
+                    let solidDark = 0;
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            if (!dx && !dy) continue;
+                            const np = (y + dy) * w + (x + dx);
+                            if (alpha[np] < 0.12) clear += 1;
+                            else if (Math.max(data[np * 4], data[np * 4 + 1], data[np * 4 + 2]) < 50) {
+                                solidDark += 1;
+                            }
+                        }
+                    }
+                    if (solidDark >= 4) continue;
+                    if (clear >= 2) rim[p] = Math.min(1, (clear - 1) / 5);
+                }
+            }
+            for (let p = 0; p < nPix; p++) {
+                if (rim[p] > 0) alpha[p] *= 1 - rim[p] * rim[p];
+            }
+        }
+
+        // Pass 3 — light alpha feather (1px) so edge is soft without pulling green back
+        const feathered = new Float32Array(nPix);
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                let sum = 0;
+                let count = 0;
+                for (let dy = -1; dy <= 1; dy++) {
+                    const yy = y + dy;
+                    if (yy < 0 || yy >= h) continue;
+                    for (let dx = -1; dx <= 1; dx++) {
+                        const xx = x + dx;
+                        if (xx < 0 || xx >= w) continue;
+                        sum += alpha[yy * w + xx];
+                        count += 1;
+                    }
+                }
+                feathered[y * w + x] = sum / count;
+            }
+        }
+
+        for (let p = 0; p < nPix; p++) {
+            const i = p * 4;
+            let a = feathered[p];
+            // Final kill: if pixel is still green-dominant, force clear
+            if (useGreen && a > 0) {
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+                if (g > 85 && g > r + 30 && g > b + 30) a = 0;
+                else if (g > Math.max(r, b) + 8) {
+                    data[i + 1] = Math.max(r, b);
+                }
+            }
+            if (a < 0.04) {
+                data[i] = 0;
+                data[i + 1] = 0;
+                data[i + 2] = 0;
+                data[i + 3] = 0;
+            } else {
+                data[i + 3] = Math.round(Math.min(1, a) * 255);
+                if (a < 0.45) {
+                    const k = a / 0.45;
+                    data[i] = Math.round(data[i] * k);
+                    data[i + 1] = Math.round(data[i + 1] * k);
+                    data[i + 2] = Math.round(data[i + 2] * k);
+                }
+            }
+        }
+        ctx.putImageData(frame, 0, 0);
+    }
+
+    /**
+     * Soft bottom curve cut (half-body).
+     * cutPct = 0..70 of height removed from bottom.
+     * softPct = how deep the bulge is (10..100) — only when radius > 0.
+     * radiusPct = 0..100 — 0 = hard flat edge (ignores soft), 100 = round U.
+     */
+    _applyHalfBodyCurveCut(ctx, w, h, cutPct, softPct = 55, radiusPct = 0) {
+        const cut = Math.max(0, Math.min(70, Number(cutPct) || 0)) / 100;
+        if (cut <= 0.001) return;
+        const radiusNum = Number(radiusPct);
+        const radius = Number.isFinite(radiusNum)
+            ? Math.max(0, Math.min(100, radiusNum)) / 100
+            : 0;
+        const keepH = h * (1 - cut);
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.fillStyle = '#000';
+        // Radius 0 ⇒ always flat, even if cut is high / soft is high
+        if (!(radius > 0)) {
+            ctx.beginPath();
+            ctx.rect(0, 0, w, keepH);
+            ctx.fill();
+            ctx.restore();
+            return;
+        }
+        const soft = Math.max(0.1, Math.min(1, (Number(softPct) || 55) / 100));
+        const curveDepth = h * cut * (0.55 + soft * 0.9) * radius;
+        const inset = 0.08 + radius * 0.39;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(w, 0);
+        ctx.lineTo(w, keepH);
+        ctx.bezierCurveTo(
+            w * (1 - inset), keepH + curveDepth * 0.45,
+            w * inset, keepH + curveDepth * 0.45,
+            0, keepH
+        );
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
+
+    _updateVideoAvatarFrame(entry) {
+        if (!entry || !entry.isVideo || !entry.videoEl || !entry.canvas || !entry.canvasCtx) return;
+        const video = entry.videoEl;
+        if (video.readyState < 2) return;
+        const vw = video.videoWidth || 360;
+        const vh = video.videoHeight || 640;
+        const maxSide = 720;
+        const scale = Math.min(1, maxSide / Math.max(vw, vh));
+        const w = Math.max(2, Math.round(vw * scale));
+        const h = Math.max(2, Math.round(vh * scale));
+        const canvas = entry.canvas;
+        const ctx = entry.canvasCtx;
+        if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+        }
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(video, 0, 0, w, h);
+        this._keyBlackPixels(ctx, w, h);
+        if (entry.halfBody) {
+            this._applyHalfBodyCurveCut(
+                ctx, w, h, entry.curveCut, entry.curveSoft, entry.curveRadius
+            );
+        }
+        if (entry.canvasTex) entry.canvasTex.needsUpdate = true;
+    }
+
+    /** Live-tune half-body curve on the stuck 04 reception guide. */
+    setSceneAvatarCurveCut(id, curveCut, curveSoft, curveRadius) {
+        const entry = (this._sceneAvatars || []).find((a) => a.id === id);
+        if (!entry || !entry.isVideo) return false;
+        if (typeof curveCut === 'number') entry.curveCut = curveCut;
+        if (typeof curveSoft === 'number') entry.curveSoft = curveSoft;
+        if (typeof curveRadius === 'number') entry.curveRadius = curveRadius;
+        entry.halfBody = true;
+        this._updateVideoAvatarFrame(entry);
+        return true;
     }
 
     _addSceneAvatarModel(data, modelUrl) {
@@ -2177,6 +2678,9 @@ class PanoramaViewer {
             frameEmissive: typeof entry.frameEmissive === 'number' ? entry.frameEmissive : 0.34,
             frameLightWrap: typeof entry.frameLightWrap === 'number' ? entry.frameLightWrap : 1.7,
             posterBrightness: typeof entry.posterBrightness === 'number' ? entry.posterBrightness : 1.25,
+            curveCut: typeof entry.curveCut === 'number' ? entry.curveCut : undefined,
+            curveSoft: typeof entry.curveSoft === 'number' ? entry.curveSoft : undefined,
+            curveRadius: typeof entry.curveRadius === 'number' ? entry.curveRadius : undefined,
             isModel: !!entry.isModel,
             wallMount: !!entry.wallMount,
             goldenFrame: !!entry.goldenFrame
@@ -2929,6 +3433,7 @@ class PanoramaViewer {
         avatars.forEach((entry) => {
             if (entry.isModel && entry.mesh) entry.mesh.scale.x = 1;
             if (entry.mixer) entry.mixer.update(dt);
+            if (entry.isVideo) this._updateVideoAvatarFrame(entry);
         });
         // Narration lip-sync (after the idle mixer so morph weights win)
         if (this.lipsync) this.lipsync.update(dt);

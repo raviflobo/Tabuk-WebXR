@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-09T17:41:54.711Z",
-  "lastSection": "card360",
+  "savedAt": "2026-12-11T13:21:07.278Z",
+  "lastSection": "orientation",
   "scene": {
     "hotspots": [
       {
@@ -167,7 +167,16 @@ window.TABUK_DEV_SAVED = {
         "id": "vmv_board_frame",
         "type": "avatar",
         "pitch": -15,
-        "yaw": 187
+        "yaw": 187,
+        "radius": 288,
+        "worldHeight": 356,
+        "worldWidth": 130,
+        "worldRot": -55,
+        "worldRotX": -17,
+        "worldRotZ": 25,
+        "modelScale": 4,
+        "offsetX": 120,
+        "offsetY": -120
       },
       {
         "id": "vision_mission_values",
@@ -212,7 +221,16 @@ window.TABUK_DEV_SAVED = {
         "id": "level2_standee",
         "type": "avatar",
         "pitch": -9.5,
-        "yaw": 280
+        "yaw": 280,
+        "radius": 288,
+        "worldHeight": 124,
+        "worldWidth": 220,
+        "worldRot": 8,
+        "worldRotX": 11,
+        "worldRotZ": -1,
+        "modelScale": 0.69,
+        "offsetX": 120,
+        "offsetY": -120
       },
       {
         "id": "level2_follow_19",
@@ -303,6 +321,39 @@ window.TABUK_DEV_SAVED = {
         "promptOffsetY": 0,
         "arrowScale": 1,
         "arrowYaw": 0
+      },
+      {
+        "id": "reception_guide_360",
+        "type": "avatar",
+        "pitch": -33,
+        "yaw": 127,
+        "radius": 244,
+        "worldHeight": 150,
+        "worldWidth": 85,
+        "worldRot": 0,
+        "worldRotX": 0,
+        "worldRotZ": 0,
+        "modelScale": 1,
+        "offsetX": 1,
+        "offsetY": 0,
+        "curveCut": 54,
+        "curveSoft": 10,
+        "curveRadius": 29
+      },
+      {
+        "id": "ceo_guide_360",
+        "type": "avatar",
+        "pitch": -37,
+        "yaw": 104,
+        "radius": 260,
+        "worldHeight": 200,
+        "worldWidth": 101,
+        "worldRot": -12,
+        "worldRotX": -2,
+        "worldRotZ": 0,
+        "modelScale": 0.37,
+        "offsetX": 0,
+        "offsetY": 0
       }
     ],
     "initialPitch": -1,
@@ -487,5 +538,25 @@ window.TABUK_DEV_SAVED = {
     "infectious": "vid_32",
     "respiratory": "vid_35",
     "gi": "vid_43"
+  },
+  "tipPlacement": {
+    "left": 20,
+    "bottom": 29,
+    "width": 348,
+    "height": 448,
+    "tipWidth": 392,
+    "gap": 29,
+    "curveCut": 54,
+    "curveSoft": 10,
+    "curveRadius": 29
+  },
+  "level2GuidePlacement": {
+    "left": -24,
+    "bottom": 0,
+    "width": 272,
+    "height": 592,
+    "scale": 135,
+    "bottomCut": 23,
+    "cutRadius": 0
   }
 };

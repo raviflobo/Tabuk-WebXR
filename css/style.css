@@ -1219,6 +1219,24 @@ html, body {
     max-height: min(440px, 70vh);
     background: transparent;
     filter: none;
+    /* Half-body: cut lower torso; radius 0 = flat, >0 = rounded bottom */
+    --guide-curve-cut: 0%;
+    --guide-curve-radius: 0%;
+    clip-path: inset(0 0 var(--guide-curve-cut) 0 round 0 0 var(--guide-curve-radius) var(--guide-curve-radius));
+}
+
+.reception-tip-avatar.is-half-body {
+    --guide-curve-cut: 38%;
+}
+
+.reception-tip-avatar-video,
+.level2-guide-hud-video {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
 }
 
 .reception-tip-avatar-canvas {
@@ -1240,6 +1258,54 @@ html, body {
     opacity: 0;
     pointer-events: none;
     visibility: hidden;
+}
+
+/* Level 2 Manufacturing — fixed HUD (placement + bottom cut + scale via DEV) */
+.level2-guide-hud {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 6;
+    width: 220px;
+    height: 320px;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+    background: transparent;
+    overflow: hidden;
+    opacity: 0;
+    /* Scale from bottom-left so bottom:0 / left:0 stay flush */
+    --l2-guide-scale: 1;
+    --guide-curve-cut: 0%;
+    --guide-curve-radius: 0%;
+    transform: translate3d(0, 16px, 0) scale(var(--l2-guide-scale));
+    transform-origin: bottom left;
+    transition:
+        opacity 0.45s var(--transition-smooth),
+        transform 0.55s var(--transition-smooth);
+}
+
+.level2-guide-hud.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(var(--l2-guide-scale));
+}
+
+.level2-guide-hud-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    /* Pin character to left — contain+center was leaving empty left padding */
+    object-fit: contain;
+    object-position: bottom left;
+    /* Cut bottom, then shift down so the cut edge sits on the HUD bottom */
+    --guide-curve-cut: inherit;
+    --guide-curve-radius: inherit;
+    clip-path: inset(0 0 var(--guide-curve-cut) 0 round 0 0 var(--guide-curve-radius) var(--guide-curve-radius));
+    transform: translateY(var(--guide-curve-cut));
+    transform-origin: top left;
 }
 
 .reception-welcome-tip {
@@ -3961,6 +4027,18 @@ body.is-dragging-avatar * {
     margin-top: 6px;
     accent-color: #FBBF24;
     cursor: pointer;
+}
+
+.dev-guide-curve-block {
+    margin: 4px 0 10px;
+    padding: 8px 10px 2px;
+    border-radius: 8px;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    background: rgba(251, 191, 36, 0.06);
+}
+
+.dev-guide-curve-block[hidden] {
+    display: none !important;
 }
 
 .dev-select {

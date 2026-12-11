@@ -3,7 +3,7 @@
  * Skips assets already cached; only retries failed URLs.
  */
 (function () {
-    const CACHE_NAME = 'tabuk-webxr-media-v20';
+    const CACHE_NAME = 'tabuk-webxr-media-v28';
 
     const MEDIA_ASSETS = [
         { url: 'Audios/CEO_Intro.mp3', type: 'audio', label: 'CEO_Intro.mp3' },
@@ -151,6 +151,7 @@
         { url: 'assets/models/welcome_guide.glb', type: 'model', label: 'welcome_guide.glb' },
         { url: 'assets/video/Video1.mp4', type: 'video', label: 'Video1.mp4' },
         { url: 'assets/video/chro-video.mp4', type: 'video', label: 'chro-video.mp4' },
+        { url: 'assets/video/guide_character.mp4?v=8', type: 'video', label: 'guide_character.mp4' },
     ];
 
     function normalizeUrl(url) {

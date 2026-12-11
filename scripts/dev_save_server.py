@@ -52,6 +52,9 @@ HOTSPOT_NUM_KEYS = (
     "sphereYaw",
     "revealPitch",
     "revealYaw",
+    "curveCut",
+    "curveSoft",
+    "curveRadius",
 )
 
 
@@ -263,6 +266,7 @@ def merge_saved(existing: dict, payload: dict) -> dict:
     # Top-level simple keys
     for key in (
         "tipPlacement",
+        "level2GuidePlacement",
         "whoBackdrop",
         "productAnatomyOpacity",
         "therapeuticCard",

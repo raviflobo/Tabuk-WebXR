@@ -92,6 +92,7 @@ class WebXRApp {
         this._welcomeEnterAudio = null;
         this._tipAvatarRaf = null;
         this._tipAvatarKeying = false;
+        this._tipAvatarIdleLoop = false;
         this._sceneTransitioning = false;
         this._flowMediaSig = null;
         this._flowMediaKey = null;
@@ -549,12 +550,40 @@ class WebXRApp {
             width: 348,
             height: 440,
             tipWidth: 392,
-            gap: -1
+            gap: -1,
+            // Half-body bottom curve cut % (04 Reception 360 guide)
+            curveCut: 38,
+            curveSoft: 55,
+            curveRadius: 50
         };
+        this.level2GuidePlacement = {
+            left: 0,
+            bottom: 0,
+            width: 220,
+            height: 320,
+            scale: 100,
+            bottomCut: 0,
+            cutRadius: 0
+        };
+        // Re-apply after defaults — applyDevSavedSettings() runs earlier in init()
+        const savedDev = window.TABUK_DEV_SAVED;
+        if (savedDev && savedDev.tipPlacement && typeof savedDev.tipPlacement === 'object') {
+            this.tipPlacement = { ...this.tipPlacement, ...savedDev.tipPlacement };
+        }
+        if (savedDev && savedDev.level2GuidePlacement && typeof savedDev.level2GuidePlacement === 'object') {
+            this.level2GuidePlacement = { ...this.level2GuidePlacement, ...savedDev.level2GuidePlacement };
+        }
+        this._tipAvatarMode = 'full';
+        this._level2GuideKeying = false;
+        this._level2GuideIdleLoop = false;
+        this._level2GuideSeeking = false;
+        this._level2GuideRaf = null;
+        this._level2GuideLoopTimer = null;
         const panel = document.getElementById('dev-orientation-panel');
         const sphereYaw = document.getElementById('dev-sphere-yaw');
         const camPitch = document.getElementById('dev-cam-pitch');
         const camYaw = document.getElementById('dev-cam-yaw');
+        const camZoom = document.getElementById('dev-cam-zoom');
         const hotSelect = document.getElementById('dev-hotspot-select');
         const hotPitch = document.getElementById('dev-hot-pitch');
         const hotYaw = document.getElementById('dev-hot-yaw');
@@ -566,8 +595,22 @@ class WebXRApp {
         const tipHeight = document.getElementById('dev-tip-height');
         const tipBoxWidth = document.getElementById('dev-tip-box-width');
         const tipGap = document.getElementById('dev-tip-gap');
+        const guideCurve = document.getElementById('dev-guide-curve');
+        const guideCurveSoft = document.getElementById('dev-guide-curve-soft');
+        const guideCurveRadius = document.getElementById('dev-guide-curve-radius');
         const tipShowBtn = document.getElementById('dev-tip-show');
+        const tipShowFullBtn = document.getElementById('dev-tip-show-full');
         const tipResetBtn = document.getElementById('dev-tip-reset');
+        const l2GuideLeft = document.getElementById('dev-l2guide-left');
+        const l2GuideBottom = document.getElementById('dev-l2guide-bottom');
+        const l2GuideWidth = document.getElementById('dev-l2guide-width');
+        const l2GuideHeight = document.getElementById('dev-l2guide-height');
+        const l2GuideCut = document.getElementById('dev-l2guide-cut');
+        const l2GuideRadius = document.getElementById('dev-l2guide-radius');
+        const l2GuideScale = document.getElementById('dev-l2guide-scale');
+        const l2GuideShowBtn = document.getElementById('dev-l2guide-show');
+        const l2GuideHideBtn = document.getElementById('dev-l2guide-hide');
+        const l2GuideResetBtn = document.getElementById('dev-l2guide-reset');
         const avatarHeight = document.getElementById('dev-avatar-height');
         const avatarWidth = document.getElementById('dev-avatar-width');
         const avatarRadius = document.getElementById('dev-avatar-radius');
@@ -622,6 +665,12 @@ class WebXRApp {
             if (typeof this._persistLiveOrientationToCourseData === 'function') {
                 this._persistLiveOrientationToCourseData();
             }
+            this.updateDevOrientationReadout();
+        };
+
+        const applyZoom = () => {
+            if (!camZoom || !this.viewer) return;
+            this.viewer.setFov(Number(camZoom.value), true);
             this.updateDevOrientationReadout();
         };
 
@@ -760,9 +809,63 @@ class WebXRApp {
                 width: Number(tipWidth.value),
                 height: Number(tipHeight.value),
                 tipWidth: Number(tipBoxWidth.value),
-                gap: Number(tipGap.value)
+                gap: Number(tipGap.value),
+                curveCut: typeof this.tipPlacement.curveCut === 'number' ? this.tipPlacement.curveCut : 38,
+                curveSoft: typeof this.tipPlacement.curveSoft === 'number' ? this.tipPlacement.curveSoft : 55,
+                curveRadius: typeof this.tipPlacement.curveRadius === 'number' ? this.tipPlacement.curveRadius : 50
             };
             this.applyTipPlacementStyles();
+            this.updateDevOrientationReadout();
+        };
+
+        const applyGuideCurveCut = () => {
+            const cut = guideCurve ? Number(guideCurve.value) : 38;
+            const soft = guideCurveSoft ? Number(guideCurveSoft.value) : 55;
+            const radius = guideCurveRadius ? Number(guideCurveRadius.value) : 50;
+            if (!this.tipPlacement) this.tipPlacement = {};
+            this.tipPlacement.curveCut = cut;
+            this.tipPlacement.curveSoft = soft;
+            this.tipPlacement.curveRadius = radius;
+            const cutVal = document.getElementById('dev-guide-curve-val');
+            const softVal = document.getElementById('dev-guide-curve-soft-val');
+            const radiusVal = document.getElementById('dev-guide-curve-radius-val');
+            if (cutVal) cutVal.textContent = `${Math.round(cut)}%`;
+            if (softVal) softVal.textContent = `${Math.round(soft)}%`;
+            if (radiusVal) radiusVal.textContent = `${Math.round(radius)}%`;
+            // Live update stuck 360 guide
+            if (this.viewer && typeof this.viewer.setSceneAvatarCurveCut === 'function') {
+                this.viewer.setSceneAvatarCurveCut('reception_guide_360', cut, soft, radius);
+            }
+            const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
+            const guide = scene && (scene.hotspots || []).find((h) => h.id === 'reception_guide_360');
+            if (guide) {
+                guide.curveCut = cut;
+                guide.curveSoft = soft;
+                guide.curveRadius = radius;
+                guide.halfBody = true;
+            }
+            this.persistAvatarImageSettings('reception_guide_360', {
+                curveCut: cut,
+                curveSoft: soft,
+                curveRadius: radius
+            });
+            this.updateDevOrientationReadout();
+            this.updateDevModelExport();
+        };
+
+        const applyLevel2GuidePlacement = () => {
+            if (!l2GuideLeft || !l2GuideBottom || !l2GuideWidth || !l2GuideHeight) return;
+            const prev = this.level2GuidePlacement || {};
+            this.level2GuidePlacement = {
+                left: Number(l2GuideLeft.value),
+                bottom: Number(l2GuideBottom.value),
+                width: Number(l2GuideWidth.value),
+                height: Number(l2GuideHeight.value),
+                scale: l2GuideScale ? Number(l2GuideScale.value) : (typeof prev.scale === 'number' ? prev.scale : 100),
+                bottomCut: l2GuideCut ? Number(l2GuideCut.value) : (typeof prev.bottomCut === 'number' ? prev.bottomCut : 0),
+                cutRadius: l2GuideRadius ? Number(l2GuideRadius.value) : (typeof prev.cutRadius === 'number' ? prev.cutRadius : 0)
+            };
+            this.applyLevel2GuidePlacementStyles();
             this.updateDevOrientationReadout();
         };
 
@@ -869,6 +972,7 @@ class WebXRApp {
         sphereYaw.addEventListener('input', applyOrientation);
         camPitch.addEventListener('input', applyOrientation);
         camYaw.addEventListener('input', applyOrientation);
+        if (camZoom) camZoom.addEventListener('input', applyZoom);
         if (hotPitch) hotPitch.addEventListener('input', applyHotspot);
         if (hotYaw) hotYaw.addEventListener('input', applyHotspot);
         if (modelPitch) modelPitch.addEventListener('input', applySceneAvatarImage);
@@ -885,6 +989,7 @@ class WebXRApp {
         if (modelSelect) {
             modelSelect.addEventListener('change', () => {
                 this.loadAvatarImageSettingsIntoDevSliders();
+                this._syncDevGuideCurveBlockVisibility();
                 this.updateDevModelExport();
             });
         }
@@ -972,6 +1077,16 @@ class WebXRApp {
         if (tipBottom) tipBottom.addEventListener('input', applyTipPlacement);
         if (tipWidth) tipWidth.addEventListener('input', applyTipPlacement);
         if (tipHeight) tipHeight.addEventListener('input', applyTipPlacement);
+        if (guideCurve) guideCurve.addEventListener('input', applyGuideCurveCut);
+        if (guideCurveSoft) guideCurveSoft.addEventListener('input', applyGuideCurveCut);
+        if (guideCurveRadius) guideCurveRadius.addEventListener('input', applyGuideCurveCut);
+        if (l2GuideLeft) l2GuideLeft.addEventListener('input', applyLevel2GuidePlacement);
+        if (l2GuideBottom) l2GuideBottom.addEventListener('input', applyLevel2GuidePlacement);
+        if (l2GuideWidth) l2GuideWidth.addEventListener('input', applyLevel2GuidePlacement);
+        if (l2GuideHeight) l2GuideHeight.addEventListener('input', applyLevel2GuidePlacement);
+        if (l2GuideCut) l2GuideCut.addEventListener('input', applyLevel2GuidePlacement);
+        if (l2GuideRadius) l2GuideRadius.addEventListener('input', applyLevel2GuidePlacement);
+        if (l2GuideScale) l2GuideScale.addEventListener('input', applyLevel2GuidePlacement);
         if (tipBoxWidth) tipBoxWidth.addEventListener('input', applyTipPlacement);
         if (tipGap) tipGap.addEventListener('input', applyTipPlacement);
         if (labelY) labelY.addEventListener('input', applyTabletLabelOffset);
@@ -1057,11 +1172,37 @@ class WebXRApp {
         if (tipShowBtn) {
             tipShowBtn.addEventListener('click', () => {
                 this.showReceptionTip(
-                    'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
+                    'And now, a personal welcome from our CHRO.',
                     { animate: false, showAvatar: false }
                 );
                 this.applyTipPlacementStyles();
             });
+        }
+        if (tipShowFullBtn) {
+            tipShowFullBtn.addEventListener('click', () => {
+                this.showReceptionTip(
+                    'And now, a personal welcome from our CHRO.',
+                    { animate: false, showAvatar: false }
+                );
+                this.applyTipPlacementStyles();
+            });
+        }
+
+        const guide04Select = document.getElementById('dev-guide-04-select');
+        const guide04Look = document.getElementById('dev-guide-04-look');
+        const guide05Select = document.getElementById('dev-guide-05-select');
+        const guide05Look = document.getElementById('dev-guide-05-look');
+        if (guide04Select) {
+            guide04Select.addEventListener('click', () => this._selectDevGuideAvatar('reception_guide_360'));
+        }
+        if (guide04Look) {
+            guide04Look.addEventListener('click', () => this._lookAtDevGuideAvatar('reception_guide_360'));
+        }
+        if (guide05Select) {
+            guide05Select.addEventListener('click', () => this._selectDevGuideAvatar('ceo_guide_360'));
+        }
+        if (guide05Look) {
+            guide05Look.addEventListener('click', () => this._lookAtDevGuideAvatar('ceo_guide_360'));
         }
 
         if (tipResetBtn) {
@@ -1072,10 +1213,39 @@ class WebXRApp {
                     width: 348,
                     height: 440,
                     tipWidth: 392,
-                    gap: -1
+                    gap: -1,
+                    curveCut: 38,
+                    curveSoft: 55,
+                    curveRadius: 50
                 };
                 this.syncDevTipPlacementSliders();
+                this.syncDevGuideCurveSliders();
                 this.applyTipPlacementStyles();
+                this.updateDevOrientationReadout();
+            });
+        }
+        if (l2GuideShowBtn) {
+            l2GuideShowBtn.addEventListener('click', () => {
+                this.startLevel2GuideHud({ force: true });
+                this.applyLevel2GuidePlacementStyles();
+            });
+        }
+        if (l2GuideHideBtn) {
+            l2GuideHideBtn.addEventListener('click', () => this.stopLevel2GuideHud());
+        }
+        if (l2GuideResetBtn) {
+            l2GuideResetBtn.addEventListener('click', () => {
+                this.level2GuidePlacement = {
+                    left: 0,
+                    bottom: 0,
+                    width: 220,
+                    height: 320,
+                    scale: 100,
+                    bottomCut: 0,
+                    cutRadius: 0
+                };
+                this.syncDevLevel2GuideSliders();
+                this.applyLevel2GuidePlacementStyles();
                 this.updateDevOrientationReadout();
             });
         }
@@ -1136,6 +1306,8 @@ class WebXRApp {
 
         this.syncDevTipPlacementSliders();
         this.applyTipPlacementStyles();
+        this.syncDevLevel2GuideSliders();
+        this.applyLevel2GuidePlacementStyles();
         this.bindDevSlideNav();
         this.bindDevFootprintPins();
         this.bindWhoWeAreBackdropDev();
@@ -1645,10 +1817,27 @@ class WebXRApp {
                     'offsetX', 'offsetY', 'labelOffsetY', 'labelOffsetX',
                     'playOffsetY', 'promptWidth', 'promptOffsetX', 'promptOffsetY',
                     'arrowScale', 'arrowYaw', 'arrowCount', 'arrowCurve', 'arrowSpacing',
-                    'rot', 'lookPitch', 'lookYaw', 'sphereYaw', 'revealPitch', 'revealYaw'
+                    'rot', 'lookPitch', 'lookYaw', 'sphereYaw', 'revealPitch', 'revealYaw',
+                    'curveCut', 'curveSoft', 'curveRadius'
                 ].forEach((key) => {
                     if (typeof src[key] === 'number') out[key] = this._roundDevNum(src[key], 3);
                 });
+                // Prefer live tipPlacement / viewer curve for 04 reception guide
+                if (h.id === 'reception_guide_360') {
+                    const tipP = this.tipPlacement || {};
+                    const liveCurve = this.viewer
+                        ? this.viewer.getSceneAvatarSettings('reception_guide_360')
+                        : null;
+                    const pickCurve = (key, fallback) => {
+                        if (typeof tipP[key] === 'number') return tipP[key];
+                        if (liveCurve && typeof liveCurve[key] === 'number') return liveCurve[key];
+                        if (typeof out[key] === 'number') return out[key];
+                        return fallback;
+                    };
+                    out.curveCut = this._roundDevNum(pickCurve('curveCut', 38), 1);
+                    out.curveSoft = this._roundDevNum(pickCurve('curveSoft', 55), 1);
+                    out.curveRadius = this._roundDevNum(pickCurve('curveRadius', 50), 1);
+                }
                 return out;
             })
             : [];
@@ -1726,6 +1915,7 @@ class WebXRApp {
                     : []
             },
             tipPlacement: { ...(this.tipPlacement || {}) },
+            level2GuidePlacement: { ...(this.level2GuidePlacement || {}) },
             whoBackdrop: {
                 blur: blurEl ? Number(blurEl.value) : 4,
                 dim: dimEl ? Number(dimEl.value) : 36
@@ -1844,11 +2034,19 @@ class WebXRApp {
             case 'model':
                 return {
                     ...base,
+                    tipPlacement: full.tipPlacement
+                        ? {
+                            curveCut: full.tipPlacement.curveCut,
+                            curveSoft: full.tipPlacement.curveSoft,
+                            curveRadius: full.tipPlacement.curveRadius
+                        }
+                        : undefined,
                     scene: {
                         hotspots: pickHotspotKeys([
                             'pitch', 'yaw', 'radius', 'worldHeight', 'worldWidth',
                             'worldRot', 'worldRotX', 'worldRotZ', 'modelScale',
-                            'offsetX', 'offsetY'
+                            'offsetX', 'offsetY',
+                            'curveCut', 'curveSoft', 'curveRadius'
                         ])
                     }
                 };
@@ -1873,7 +2071,11 @@ class WebXRApp {
                     scene: { screenOverlays: full.scene.screenOverlays || [] }
                 };
             case 'tip':
-                return { ...base, tipPlacement: full.tipPlacement };
+                return {
+                    ...base,
+                    tipPlacement: full.tipPlacement,
+                    level2GuidePlacement: full.level2GuidePlacement
+                };
             case 'who':
                 return { ...base, whoBackdrop: full.whoBackdrop };
             case 'product':
@@ -1966,7 +2168,24 @@ class WebXRApp {
                 target.screenOverlays = saved.scene.screenOverlays;
             }
         }
-        if (saved.tipPlacement) this.tipPlacement = { ...saved.tipPlacement };
+        if (saved.tipPlacement) {
+            this.tipPlacement = { ...(this.tipPlacement || {}), ...saved.tipPlacement };
+        }
+        if (saved.level2GuidePlacement && typeof saved.level2GuidePlacement === 'object') {
+            this.level2GuidePlacement = {
+                ...(this.level2GuidePlacement || {
+                    left: 0, bottom: 0, width: 220, height: 320, scale: 100, bottomCut: 0, cutRadius: 0
+                }),
+                ...saved.level2GuidePlacement
+            };
+        }
+        // Apply tip / L2 HUD placement after DEV prefs load
+        if (typeof this.applyTipPlacementStyles === 'function') {
+            this.applyTipPlacementStyles();
+        }
+        if (typeof this.applyLevel2GuidePlacementStyles === 'function') {
+            this.applyLevel2GuidePlacementStyles();
+        }
         if (saved.footprintPins) this.footprintPins = saved.footprintPins;
         if (saved.whoBackdrop) this._devSavedWhoBackdrop = saved.whoBackdrop;
         if (typeof saved.productAnatomyOpacity === 'number') {
@@ -3289,18 +3508,14 @@ class WebXRApp {
                 return;
             }
             if (gates.tip === 'left') {
-                this.showReceptionTip(
-                    'Follow the arrow to continue into reception.',
-                    { showAvatar: false }
-                );
+                // 04 — 3D guide only; no tip / no on-screen avatar
+                this.hideReceptionTip();
                 this.stopCeoIntroAudio();
                 this.stopChroIntroAudio();
             } else if (gates.tip === 'ceo') {
+                // 05 — 3D guide only; no tip / no on-screen avatar
                 this.stopCeoIntroAudio();
-                this.showReceptionTip(
-                    'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
-                    { showAvatar: false }
-                );
+                this.hideReceptionTip();
             } else if (gates.tip === 'chro') {
                 this.showReceptionTip(
                     'And now, a personal welcome from our CHRO.',
@@ -4138,7 +4353,7 @@ class WebXRApp {
 
     syncDevTipPlacementSliders() {
         const p = this.tipPlacement || {
-            left: 20, bottom: 29, width: 348, height: 440, tipWidth: 392, gap: -1
+            left: 20, bottom: 29, width: 348, height: 440, tipWidth: 392, gap: -1, curveCut: 38, curveSoft: 55, curveRadius: 50
         };
         const tipLeft = document.getElementById('dev-tip-left');
         const tipBottom = document.getElementById('dev-tip-bottom');
@@ -4164,6 +4379,69 @@ class WebXRApp {
         if (heightVal) heightVal.textContent = `${p.height}px`;
         if (boxVal) boxVal.textContent = `${p.tipWidth}px`;
         if (gapVal) gapVal.textContent = `${p.gap}px`;
+        this.syncDevGuideCurveSliders();
+        this.syncDevLevel2GuideSliders();
+    }
+
+    syncDevGuideCurveSliders() {
+        const p = this.tipPlacement || {};
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
+        const guide = scene && (scene.hotspots || []).find((h) => h.id === 'reception_guide_360');
+        const cut = typeof p.curveCut === 'number'
+            ? p.curveCut
+            : (guide && typeof guide.curveCut === 'number' ? guide.curveCut : 38);
+        const soft = typeof p.curveSoft === 'number'
+            ? p.curveSoft
+            : (guide && typeof guide.curveSoft === 'number' ? guide.curveSoft : 55);
+        const radius = typeof p.curveRadius === 'number'
+            ? p.curveRadius
+            : (guide && typeof guide.curveRadius === 'number' ? guide.curveRadius : 50);
+        const curveEl = document.getElementById('dev-guide-curve');
+        const softEl = document.getElementById('dev-guide-curve-soft');
+        const radiusEl = document.getElementById('dev-guide-curve-radius');
+        const cutVal = document.getElementById('dev-guide-curve-val');
+        const softVal = document.getElementById('dev-guide-curve-soft-val');
+        const radiusVal = document.getElementById('dev-guide-curve-radius-val');
+        if (curveEl) curveEl.value = String(cut);
+        if (softEl) softEl.value = String(soft);
+        if (radiusEl) radiusEl.value = String(radius);
+        if (cutVal) cutVal.textContent = `${Math.round(cut)}%`;
+        if (softVal) softVal.textContent = `${Math.round(soft)}%`;
+        if (radiusVal) radiusVal.textContent = `${Math.round(radius)}%`;
+    }
+
+    syncDevLevel2GuideSliders() {
+        const p = this.level2GuidePlacement || {
+            left: 0, bottom: 0, width: 220, height: 320, scale: 100, bottomCut: 0, cutRadius: 0
+        };
+        const left = document.getElementById('dev-l2guide-left');
+        const bottom = document.getElementById('dev-l2guide-bottom');
+        const width = document.getElementById('dev-l2guide-width');
+        const height = document.getElementById('dev-l2guide-height');
+        const scale = document.getElementById('dev-l2guide-scale');
+        const cut = document.getElementById('dev-l2guide-cut');
+        const radius = document.getElementById('dev-l2guide-radius');
+        if (left) left.value = String(p.left);
+        if (bottom) bottom.value = String(p.bottom);
+        if (width) width.value = String(p.width);
+        if (height) height.value = String(p.height);
+        if (scale) scale.value = String(typeof p.scale === 'number' ? p.scale : 100);
+        if (cut) cut.value = String(typeof p.bottomCut === 'number' ? p.bottomCut : 0);
+        if (radius) radius.value = String(typeof p.cutRadius === 'number' ? p.cutRadius : 0);
+        const leftVal = document.getElementById('dev-l2guide-left-val');
+        const bottomVal = document.getElementById('dev-l2guide-bottom-val');
+        const widthVal = document.getElementById('dev-l2guide-width-val');
+        const heightVal = document.getElementById('dev-l2guide-height-val');
+        const scaleVal = document.getElementById('dev-l2guide-scale-val');
+        const cutVal = document.getElementById('dev-l2guide-cut-val');
+        const radiusVal = document.getElementById('dev-l2guide-radius-val');
+        if (leftVal) leftVal.textContent = `${p.left}px`;
+        if (bottomVal) bottomVal.textContent = `${p.bottom}px`;
+        if (widthVal) widthVal.textContent = `${p.width}px`;
+        if (heightVal) heightVal.textContent = `${p.height}px`;
+        if (scaleVal) scaleVal.textContent = `${Math.round(typeof p.scale === 'number' ? p.scale : 100)}%`;
+        if (cutVal) cutVal.textContent = `${Math.round(typeof p.bottomCut === 'number' ? p.bottomCut : 0)}%`;
+        if (radiusVal) radiusVal.textContent = `${Math.round(typeof p.cutRadius === 'number' ? p.cutRadius : 0)}%`;
     }
 
     applyTipPlacementStyles() {
@@ -4183,6 +4461,13 @@ class WebXRApp {
         if (avatar) {
             avatar.style.width = `${p.width}px`;
             avatar.style.height = `${p.height}px`;
+            const half = this._tipAvatarMode === 'half';
+            avatar.classList.toggle('is-half-body', half);
+            const curveCut = typeof p.curveCut === 'number' ? p.curveCut : 38;
+            const curveRadius = typeof p.curveRadius === 'number' ? p.curveRadius : 50;
+            avatar.style.setProperty('--guide-curve-cut', half ? `${curveCut}%` : '0%');
+            // 0% = flat bottom; >0 rounds the cut corners
+            avatar.style.setProperty('--guide-curve-radius', half ? `${Math.max(0, curveRadius)}%` : '0%');
         }
         if (tip) {
             tip.style.width = `${p.tipWidth}px`;
@@ -4200,6 +4485,44 @@ class WebXRApp {
         if (heightVal) heightVal.textContent = `${p.height}px`;
         if (boxVal) boxVal.textContent = `${p.tipWidth}px`;
         if (gapVal) gapVal.textContent = `${gap}px`;
+    }
+
+    applyLevel2GuidePlacementStyles() {
+        const p = this.level2GuidePlacement || {
+            left: 0, bottom: 0, width: 220, height: 320, scale: 100, bottomCut: 0, cutRadius: 0
+        };
+        const cut = typeof p.bottomCut === 'number' ? p.bottomCut : 0;
+        const radius = typeof p.cutRadius === 'number' ? p.cutRadius : 0;
+        const scale = typeof p.scale === 'number' ? p.scale : 100;
+        const hud = document.getElementById('level2-guide-hud');
+        if (hud) {
+            hud.style.left = `${p.left}px`;
+            hud.style.bottom = `${p.bottom}px`;
+            hud.style.width = `${p.width}px`;
+            hud.style.height = `${p.height}px`;
+            hud.style.margin = '0';
+            hud.style.padding = '0';
+            hud.style.maxWidth = 'none';
+            hud.style.maxHeight = 'none';
+            // Cut % — canvas translates by same amount so visible edge sits on bottom
+            hud.style.setProperty('--guide-curve-cut', `${Math.max(0, cut)}%`);
+            hud.style.setProperty('--guide-curve-radius', `${Math.max(0, radius)}%`);
+            hud.style.setProperty('--l2-guide-scale', String(Math.max(0.2, scale / 100)));
+        }
+        const leftVal = document.getElementById('dev-l2guide-left-val');
+        const bottomVal = document.getElementById('dev-l2guide-bottom-val');
+        const widthVal = document.getElementById('dev-l2guide-width-val');
+        const heightVal = document.getElementById('dev-l2guide-height-val');
+        const scaleVal = document.getElementById('dev-l2guide-scale-val');
+        const cutVal = document.getElementById('dev-l2guide-cut-val');
+        const radiusVal = document.getElementById('dev-l2guide-radius-val');
+        if (leftVal) leftVal.textContent = `${p.left}px`;
+        if (bottomVal) bottomVal.textContent = `${p.bottom}px`;
+        if (widthVal) widthVal.textContent = `${p.width}px`;
+        if (heightVal) heightVal.textContent = `${p.height}px`;
+        if (scaleVal) scaleVal.textContent = `${Math.round(scale)}%`;
+        if (cutVal) cutVal.textContent = `${Math.round(cut)}%`;
+        if (radiusVal) radiusVal.textContent = `${Math.round(radius)}%`;
     }
 
     _footprintPinDefaults() {
@@ -4812,7 +5135,8 @@ class WebXRApp {
 
     persistAvatarImageSettings(id, {
         pitch, yaw, worldHeight, worldWidth, radius,
-        worldRot, worldRotX, worldRotZ, modelScale, offsetX, offsetY
+        worldRot, worldRotX, worldRotZ, modelScale, offsetX, offsetY,
+        curveCut, curveSoft, curveRadius
     } = {}) {
         const scene = window.COURSE_DATA.scenes[this.currentSceneId];
         if (!scene || !scene.hotspots) return;
@@ -4831,6 +5155,9 @@ class WebXRApp {
             if (typeof modelScale === 'number') h.modelScale = modelScale;
             if (typeof offsetX === 'number') h.offsetX = offsetX;
             if (typeof offsetY === 'number') h.offsetY = offsetY;
+            if (typeof curveCut === 'number') h.curveCut = curveCut;
+            if (typeof curveSoft === 'number') h.curveSoft = curveSoft;
+            if (typeof curveRadius === 'number') h.curveRadius = curveRadius;
         });
     }
 
@@ -4953,17 +5280,49 @@ class WebXRApp {
         list.forEach((h) => {
             const opt = document.createElement('option');
             opt.value = h.id;
-            opt.textContent = h.model
-                ? `${h.label || h.id} [GLB]`
-                : `${h.label || h.id} [${h.glue ? 'tablet' : 'image'}]`;
+            const kind = h.model
+                ? 'GLB'
+                : (h.video ? 'video' : (h.glue ? 'tablet' : 'image'));
+            opt.textContent = `${h.label || h.id} [${kind}]`;
             modelSelect.appendChild(opt);
         });
-        const prefer = list.find((h) => h.id === 'vmv_board_frame')
+        const prefer = list.find((h) => h.id === 'ceo_guide_360')
+            || list.find((h) => h.id === 'reception_guide_360')
+            || list.find((h) => h.id === 'vmv_board_frame')
             || list.find((h) => h.wallMount || h.goldenFrame)
             || list.find((h) => h.model)
             || list[0];
         if (prev && list.some((h) => h.id === prev)) modelSelect.value = prev;
         else if (prefer) modelSelect.value = prefer.id;
+        this._syncDevGuideCurveBlockVisibility();
+    }
+
+    _syncDevGuideCurveBlockVisibility() {
+        // Curve controls live in the dedicated 04 Reception Guide section
+        const block = document.getElementById('dev-guide-curve-block');
+        if (block) block.hidden = false;
+        this.syncDevGuideCurveSliders();
+    }
+
+    _selectDevGuideAvatar(id) {
+        const modelSelect = document.getElementById('dev-model-select');
+        if (!modelSelect) return;
+        this.refreshDevModelList();
+        if (![...modelSelect.options].some((o) => o.value === id)) return;
+        modelSelect.value = id;
+        modelSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        this.loadAvatarImageSettingsIntoDevSliders();
+        this.updateDevModelExport();
+        this._syncDevGuideCurveBlockVisibility();
+        this.syncDevOrientationPanel();
+    }
+
+    _lookAtDevGuideAvatar(id) {
+        this._selectDevGuideAvatar(id);
+        const s = this.viewer ? this.viewer.getSceneAvatarSettings(id) : null;
+        if (!s || !this.viewer) return;
+        this.viewer.setLookAt(s.pitch, s.yaw);
+        this.syncDevOrientationPanel();
     }
 
     toggleDevModelPlaceMode() {
@@ -5136,7 +5495,17 @@ class WebXRApp {
         const frameEmissive = (s && s.frameEmissive) ?? h.frameEmissive ?? 0.34;
         const frameLightWrap = (s && s.frameLightWrap) ?? h.frameLightWrap ?? 1.7;
         const posterBrightness = (s && s.posterBrightness) ?? h.posterBrightness ?? 1.25;
-        pre.textContent =
+        const tipP = this.tipPlacement || {};
+        const curveCut = typeof tipP.curveCut === 'number'
+            ? tipP.curveCut
+            : ((s && typeof s.curveCut === 'number') ? s.curveCut : (h && typeof h.curveCut === 'number' ? h.curveCut : null));
+        const curveSoft = typeof tipP.curveSoft === 'number'
+            ? tipP.curveSoft
+            : ((s && typeof s.curveSoft === 'number') ? s.curveSoft : (h && typeof h.curveSoft === 'number' ? h.curveSoft : null));
+        const curveRadius = typeof tipP.curveRadius === 'number'
+            ? tipP.curveRadius
+            : ((s && typeof s.curveRadius === 'number') ? s.curveRadius : (h && typeof h.curveRadius === 'number' ? h.curveRadius : null));
+        let text =
             `id: ${id}\n` +
             `model: "${h && h.model ? h.model : ''}"\n` +
             `pitch: ${Math.round(pitch * 10) / 10}\n` +
@@ -5155,6 +5524,13 @@ class WebXRApp {
             `frameEmissive: ${Math.round(frameEmissive * 100) / 100}\n` +
             `frameLightWrap: ${Math.round(frameLightWrap * 100) / 100}\n` +
             `posterBrightness: ${Math.round(posterBrightness * 100) / 100}`;
+        if (id === 'reception_guide_360' || curveCut != null || curveSoft != null || curveRadius != null) {
+            text +=
+                `\ncurveCut: ${Math.round(curveCut != null ? curveCut : 38)}\n` +
+                `curveSoft: ${Math.round(curveSoft != null ? curveSoft : 55)}\n` +
+                `curveRadius: ${Math.round(curveRadius != null ? curveRadius : 50)}`;
+        }
+        pre.textContent = text;
     }
 
     getNameTagHotspotId() {
@@ -5545,6 +5921,7 @@ class WebXRApp {
         setTxt('dev-avatar-rot-z-val', `${Math.round(worldRotZ)}°`);
         setTxt('dev-avatar-scale-val', `${Math.round(modelScale * 100)}%`);
         this.loadFrameLookIntoDevSliders();
+        this._syncDevGuideCurveBlockVisibility();
         this.updateDevModelExport();
     }
 
@@ -5575,6 +5952,7 @@ class WebXRApp {
         const sphereYaw = document.getElementById('dev-sphere-yaw');
         const camPitch = document.getElementById('dev-cam-pitch');
         const camYaw = document.getElementById('dev-cam-yaw');
+        const camZoom = document.getElementById('dev-cam-zoom');
         if (!sphereYaw || !this.viewer || !this.devPanelOpen) return;
 
         const yawNorm = ((this.viewer.targetYaw % 360) + 360) % 360;
@@ -5588,6 +5966,14 @@ class WebXRApp {
         if (document.activeElement !== camYaw) {
             camYaw.value = String(Math.round(yawNorm));
         }
+        if (camZoom && document.activeElement !== camZoom) {
+            const minFov = typeof this.viewer.minFov === 'number' ? this.viewer.minFov : 60;
+            const maxFov = typeof this.viewer.maxFov === 'number' ? this.viewer.maxFov : 95;
+            camZoom.min = String(minFov);
+            camZoom.max = String(maxFov);
+            const fov = typeof this.viewer.targetFov === 'number' ? this.viewer.targetFov : this.viewer.fov;
+            camZoom.value = String(Math.round(fov * 2) / 2);
+        }
         this.updateDevOrientationReadout();
     }
 
@@ -5597,14 +5983,18 @@ class WebXRApp {
         const sphereVal = document.getElementById('dev-sphere-yaw-val');
         const pitchVal = document.getElementById('dev-cam-pitch-val');
         const yawVal = document.getElementById('dev-cam-yaw-val');
+        const zoomVal = document.getElementById('dev-cam-zoom-val');
         const sceneLabel = document.getElementById('dev-scene-id');
         const pre = document.getElementById('dev-orientation-values');
         const hotspots = this.hotspots ? this.hotspots.exportHotspotCoords() : [];
+        const fovRaw = typeof this.viewer.targetFov === 'number' ? this.viewer.targetFov : this.viewer.fov;
+        const fov = Math.round((Number(fovRaw) || 95) * 10) / 10;
 
         if (sceneLabel) sceneLabel.textContent = `scene: ${sceneId}`;
         if (sphereVal) sphereVal.textContent = `${o.sphereYaw}°`;
         if (pitchVal) pitchVal.textContent = `${o.initialPitch}°`;
         if (yawVal) yawVal.textContent = `${o.initialYaw}°`;
+        if (zoomVal) zoomVal.textContent = `${fov}°`;
         if (pre) {
             const courseScene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
             const courseHs = (id) => ((courseScene && courseScene.hotspots) || []).find((x) => x.id === id) || null;
@@ -5725,6 +6115,7 @@ class WebXRApp {
                 `sphereYaw: ${o.sphereYaw}\n` +
                 `initialPitch: ${o.initialPitch}\n` +
                 `initialYaw: ${o.initialYaw}\n` +
+                `fov: ${fov}\n` +
                 `hotspots:\n${hotLines}\n` +
                 screenLines +
                 `tipAvatar:\n` +
@@ -5971,6 +6362,49 @@ class WebXRApp {
                     return {
                         ...h,
                         hidden: !this.receptionEntranceRightArrived || this.receptionLevel2Active
+                    };
+                }
+                // 04 Reception — stuck 360 half-body guide (no tip / no HUD)
+                if (h.id === 'reception_guide_360') {
+                    const cut = this.tipPlacement && typeof this.tipPlacement.curveCut === 'number'
+                        ? this.tipPlacement.curveCut
+                        : (typeof h.curveCut === 'number' ? h.curveCut : 38);
+                    const soft = this.tipPlacement && typeof this.tipPlacement.curveSoft === 'number'
+                        ? this.tipPlacement.curveSoft
+                        : (typeof h.curveSoft === 'number' ? h.curveSoft : 55);
+                    const radius = this.tipPlacement && typeof this.tipPlacement.curveRadius === 'number'
+                        ? this.tipPlacement.curveRadius
+                        : (typeof h.curveRadius === 'number' ? h.curveRadius : 50);
+                    return {
+                        ...h,
+                        halfBody: true,
+                        curveCut: cut,
+                        curveSoft: soft,
+                        curveRadius: radius,
+                        hidden: !!this.receptionLeftArrived
+                            || !!this.receptionChroArrived
+                            || !!this.receptionRightArrived
+                            || !!this.receptionGuidesCorridorArrived
+                            || !!this.receptionLiftAreaArrived
+                            || !!this.receptionEntranceRightArrived
+                            || !!this.receptionReturnFromVmv
+                            || !!this.receptionLevel2Active
+                    };
+                }
+                // 05 CEO Welcome — stuck 360 full-body guide (no tip / no HUD)
+                if (h.id === 'ceo_guide_360') {
+                    return {
+                        ...h,
+                        halfBody: false,
+                        hidden: !this.receptionLeftArrived
+                            || !!this.receptionChroUnlocked
+                            || !!this.receptionChroArrived
+                            || !!this.receptionRightArrived
+                            || !!this.receptionGuidesCorridorArrived
+                            || !!this.receptionLiftAreaArrived
+                            || !!this.receptionEntranceRightArrived
+                            || !!this.receptionReturnFromVmv
+                            || !!this.receptionLevel2Active
                     };
                 }
                 // Hide Tariq + name while on guides / lift / return steps
@@ -6292,13 +6726,11 @@ class WebXRApp {
         const { pitch, yaw, sphereYaw } = this._sceneOrientation(scene);
         this.viewer.setSphereRotationY(sphereYaw);
         this.viewer.setLookAt(pitch, yaw);
-        // 360 videos start at min zoom (widest view); stills use scene FOV or default
-        if (scene.bgVideo) {
-            this.viewer.setMinZoom();
-        } else if (typeof scene.initialFov === 'number') {
+        // All levels default to min zoom (95° widest); optional scene.initialFov override
+        if (typeof scene.initialFov === 'number') {
             this.viewer.setFov(scene.initialFov, true);
         } else {
-            this.viewer.setFov(75, true);
+            this.viewer.setMinZoom();
         }
         this.syncDevOrientationPanel();
     }
@@ -6340,6 +6772,8 @@ class WebXRApp {
         if (this.viewer && typeof this.viewer.setScreenOverlaysOpacity === 'function') {
             this.viewer.setScreenOverlaysOpacity(1);
         }
+        this.stopTipAvatar();
+        this.stopLevel2GuideHud();
     }
 
     /** Mount CTAs / TV overlays / Level 2 cards for the current gate state. */
@@ -6368,6 +6802,7 @@ class WebXRApp {
             if (this.vmvPosterPanel && this.vmvPosterPanel.visible) this.vmvPosterPanel.update();
         });
         this.showLevel2SceneCard();
+        this._syncGuideCharacterForFlow();
         if (this.devPanelOpen) {
             this.refreshDevHotspotList();
             this.refreshDevScreenOverlayList();
@@ -6650,12 +7085,9 @@ class WebXRApp {
             this.refreshDevScreenOverlayList();
         }
         this.syncDevOrientationPanel();
-        // CEO play — tip only (no VO); Welcome Notes audio removed from this beat
+        // 05 CEO — 3D guide only; no tip / no on-screen avatar
         this.stopCeoIntroAudio();
-        this.showReceptionTip(
-            'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
-            { showAvatar: false }
-        );
+        this.hideReceptionTip();
     }
 
     /** Land on 60_D — CHRO tip + play control (after Follow the arrow). */
@@ -7533,8 +7965,12 @@ class WebXRApp {
         stack.hidden = false;
         stack.classList.remove('visible');
 
-        if (showAvatar) {
-            this.startTipAvatar();
+        // showAvatar: false | true | 'half' | 'full'
+        // 04 Reception → half (curve cut); CEO Welcome → full body
+        if (showAvatar === 'half' || showAvatar === true) {
+            this.startTipAvatar(showAvatar === true ? 'full' : 'half');
+        } else if (showAvatar === 'full') {
+            this.startTipAvatar('full');
         } else {
             this.stopTipAvatar();
         }
@@ -7562,85 +7998,450 @@ class WebXRApp {
         this.stopTipAvatar();
     }
 
+    _guideCharacterUrl() {
+        const path = 'assets/video/guide_character.mp4?v=8';
+        return this.resolveMediaUrl ? this.resolveMediaUrl(path) : path;
+    }
+
+    _paintGuideVideoFrame(video, canvas) {
+        if (!video || !canvas || video.readyState < 2) return false;
+        const vw = video.videoWidth || 360;
+        const vh = video.videoHeight || 640;
+        const maxSide = 720;
+        const scale = Math.min(1, maxSide / Math.max(vw, vh));
+        const w = Math.max(2, Math.round(vw * scale));
+        const h = Math.max(2, Math.round(vh * scale));
+        if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+        }
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return false;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(video, 0, 0, w, h);
+        this.keyBlackBackground(ctx, w, h);
+        return true;
+    }
+
     stopTipAvatar() {
         this._tipAvatarKeying = false;
+        this._tipAvatarIdleLoop = false;
         if (this._tipAvatarRaf) {
             cancelAnimationFrame(this._tipAvatarRaf);
             this._tipAvatarRaf = null;
         }
         const avatar = document.getElementById('reception-tip-avatar');
-        if (avatar) avatar.hidden = true;
+        if (avatar) {
+            avatar.hidden = true;
+            avatar.classList.remove('is-half-body');
+            avatar.style.setProperty('--guide-curve-cut', '0%');
+        }
+        const video = document.getElementById('reception-tip-avatar-video');
+        if (video) {
+            video.pause();
+            video.muted = true;
+            try { video.playbackRate = 1; } catch (_) { /* ignore */ }
+            try { video.currentTime = 0; } catch (_) { /* ignore */ }
+        }
         this.stopCeoIntroAudio();
     }
 
-    startTipAvatar() {
+    startTipAvatar(mode = 'full') {
         const avatar = document.getElementById('reception-tip-avatar');
-        const img = document.getElementById('reception-tip-avatar-img');
+        const video = document.getElementById('reception-tip-avatar-video');
         const canvas = document.getElementById('reception-tip-avatar-canvas');
-        if (!avatar || !img || !canvas) return;
+        const img = document.getElementById('reception-tip-avatar-img');
+        if (!avatar || !canvas) return;
+
+        const nextMode = mode === 'half' ? 'half' : 'full';
+        this.stopLevel2GuideHud();
+        this._muteSceneGuideVideos();
+        // Already running in this mode — keep VO / idle loop continuous across HUD refreshes
+        if (this._tipAvatarKeying && this._tipAvatarMode === nextMode && !avatar.hidden) {
+            this.applyTipPlacementStyles();
+            return;
+        }
 
         this.stopTipAvatar();
+        this._tipAvatarMode = nextMode;
         avatar.hidden = false;
         this._tipAvatarKeying = true;
+        this._tipAvatarIdleLoop = false;
+        this.applyTipPlacementStyles();
 
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-
-        const paint = () => {
+        const paintLoop = () => {
             if (!this._tipAvatarKeying) return;
-            const iw = img.naturalWidth || 360;
-            const ih = img.naturalHeight || 640;
-            const maxSide = 720;
-            const scale = Math.min(1, maxSide / Math.max(iw, ih));
-            const w = Math.max(2, Math.round(iw * scale));
-            const h = Math.max(2, Math.round(ih * scale));
-            if (canvas.width !== w || canvas.height !== h) {
-                canvas.width = w;
-                canvas.height = h;
+            if (video && video.readyState >= 2) {
+                this._paintGuideVideoFrame(video, canvas);
+            } else if (img && img.complete && img.naturalWidth > 0) {
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                const iw = img.naturalWidth;
+                const ih = img.naturalHeight;
+                const maxSide = 720;
+                const scale = Math.min(1, maxSide / Math.max(iw, ih));
+                const w = Math.max(2, Math.round(iw * scale));
+                const h = Math.max(2, Math.round(ih * scale));
+                if (canvas.width !== w || canvas.height !== h) {
+                    canvas.width = w;
+                    canvas.height = h;
+                }
+                ctx.clearRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                this.keyBlackBackground(ctx, w, h);
             }
-            ctx.clearRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            this.keyBlackBackground(ctx, w, h);
+            this._tipAvatarRaf = requestAnimationFrame(paintLoop);
         };
 
-        const begin = () => {
-            paint();
-            // Static tip avatar only — no Welcome Notes VO on CEO play
-        };
+        if (video) {
+            const src = this._guideCharacterUrl();
+            if (!video.getAttribute('src') || !String(video.src || '').includes('guide_character')) {
+                video.src = src;
+            }
+            // Same as L2 HUD: full play once with VO, then last 2s @ 0.5×
+            video.loop = false;
+            video.playsInline = true;
+            video.volume = 1;
 
-        if (img.complete && img.naturalWidth > 0) {
-            begin();
-        } else {
-            img.addEventListener('load', begin, { once: true });
-            img.addEventListener('error', () => {
-                console.warn('Tip avatar image failed to load');
-                avatar.hidden = false;
+            const LAST_LOOP_SEC = 2;
+            const IDLE_RATE = 0.5;
+
+            const tryPlayFull = () => {
+                if (!this._tipAvatarKeying) return;
+                this._tipAvatarIdleLoop = false;
+                try { video.playbackRate = 1; } catch (_) { /* ignore */ }
+                video.muted = false;
+                const p = video.play();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => {
+                        const unlock = () => {
+                            video.muted = false;
+                            video.play().catch(() => {});
+                            window.removeEventListener('pointerdown', unlock, true);
+                        };
+                        window.addEventListener('pointerdown', unlock, true);
+                    });
+                }
+                paintLoop();
+            };
+
+            const restartLastLoop = () => {
+                if (!this._tipAvatarKeying || !video) return;
+                const dur = Number(video.duration);
+                if (!Number.isFinite(dur) || dur <= 0) return;
+                const start = Math.max(0, dur - LAST_LOOP_SEC);
+                this._tipAvatarIdleLoop = true;
+                try { video.currentTime = start; } catch (_) { /* ignore */ }
+                try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
+                video.muted = false;
+                video.play().catch(() => {});
+            };
+
+            if (!video._tipGuidePlaybackBound) {
+                video._tipGuidePlaybackBound = true;
+                video.addEventListener('ended', () => {
+                    if (!this._tipAvatarKeying) return;
+                    restartLastLoop();
+                });
+                video.addEventListener('timeupdate', () => {
+                    if (!this._tipAvatarIdleLoop || !this._tipAvatarKeying) return;
+                    const dur = Number(video.duration);
+                    if (!Number.isFinite(dur) || dur <= 0) return;
+                    if (video.currentTime >= dur - 0.08) {
+                        const start = Math.max(0, dur - LAST_LOOP_SEC);
+                        try { video.currentTime = start; } catch (_) { /* ignore */ }
+                        try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
+                        if (video.paused) video.play().catch(() => {});
+                    }
+                });
+            }
+
+            if (video.readyState >= 2) tryPlayFull();
+            else video.addEventListener('loadeddata', tryPlayFull, { once: true });
+            video.addEventListener('error', () => {
+                console.warn('Guide character video failed — falling back to tip PNG');
+                paintLoop();
             }, { once: true });
+        } else {
+            paintLoop();
         }
     }
 
+    /** Level 2 — on-screen tip/HUD guide (Manufacturing & distribution sites only). */
+    _shouldShowLevel2GuideHud() {
+        if (this.currentSceneId !== 'reception') return false;
+        if (!this.receptionLevel2Active) return false;
+        const step = typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0;
+        // 03 Manufacturing and Distribution (step 20) — not lobby
+        return step === 20;
+    }
+
+    stopLevel2GuideHud() {
+        this._level2GuideKeying = false;
+        this._level2GuideIdleLoop = false;
+        this._level2GuideSeeking = false;
+        if (this._level2GuideLoopTimer) {
+            clearTimeout(this._level2GuideLoopTimer);
+            this._level2GuideLoopTimer = null;
+        }
+        if (this._level2GuideRaf) {
+            cancelAnimationFrame(this._level2GuideRaf);
+            this._level2GuideRaf = null;
+        }
+        const hud = document.getElementById('level2-guide-hud');
+        if (hud) {
+            hud.classList.remove('is-visible');
+            hud.hidden = true;
+            hud.setAttribute('aria-hidden', 'true');
+        }
+        const video = document.getElementById('level2-guide-hud-video');
+        if (video) {
+            video.pause();
+            video.muted = true;
+            try { video.playbackRate = 1; } catch (_) { /* ignore */ }
+            try { video.currentTime = 0; } catch (_) { /* ignore */ }
+        }
+        // Restore 360 guide audio if one is visible again
+        if (this.viewer && typeof this.viewer._syncVideoAvatarAudio === 'function') {
+            this.viewer._syncVideoAvatarAudio();
+        }
+    }
+
+    /** Mute/pause all stuck-360 video guides (avoids double VO with L2 HUD). */
+    _muteSceneGuideVideos() {
+        const list = (this.viewer && this.viewer._sceneAvatars) || [];
+        list.forEach((entry) => {
+            if (!entry || !entry.isVideo || !entry.videoEl) return;
+            entry._videoIdleLoop = false;
+            if (entry._videoLoopTimer) {
+                clearTimeout(entry._videoLoopTimer);
+                entry._videoLoopTimer = null;
+            }
+            entry.videoEl.pause();
+            entry.videoEl.muted = true;
+        });
+    }
+
+    /**
+     * Snap L2 HUD video to last 2s @ 0.5×.
+     * Never call play() while ended without a completed seek — browsers restart from 0.
+     */
+    _seekLevel2GuideToIdle(video) {
+        if (!video || !this._level2GuideKeying) return;
+        const LAST_LOOP_SEC = 2;
+        const IDLE_RATE = 0.5;
+        const dur = Number(video.duration);
+        if (!Number.isFinite(dur) || dur <= 0) return;
+        const start = Math.max(0, dur - LAST_LOOP_SEC);
+        this._level2GuideIdleLoop = true;
+
+        // Already in the idle window and playing — just keep rate
+        if (!video.ended
+            && video.currentTime >= start - 0.02
+            && video.currentTime < dur - 0.12
+            && !video.paused) {
+            try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
+            return;
+        }
+
+        if (this._level2GuideSeeking) return;
+        this._level2GuideSeeking = true;
+
+        if (this._level2GuideLoopTimer) {
+            clearTimeout(this._level2GuideLoopTimer);
+            this._level2GuideLoopTimer = null;
+        }
+
+        const finish = () => {
+            this._level2GuideSeeking = false;
+            if (!this._level2GuideKeying) return;
+            // Hard-verify we landed in the last 2s (not 0)
+            if (video.currentTime < start - 0.25) {
+                try { video.currentTime = start; } catch (_) { /* ignore */ }
+            }
+            try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
+            video.muted = false;
+            video.volume = 1;
+            if (video.paused || video.ended) {
+                video.play().catch(() => {});
+            }
+        };
+
+        try { video.pause(); } catch (_) { /* ignore */ }
+
+        const onSeeked = () => {
+            video.removeEventListener('seeked', onSeeked);
+            if (this._level2GuideLoopTimer) {
+                clearTimeout(this._level2GuideLoopTimer);
+                this._level2GuideLoopTimer = null;
+            }
+            finish();
+        };
+        video.addEventListener('seeked', onSeeked);
+        try {
+            video.currentTime = start;
+        } catch (_) {
+            video.removeEventListener('seeked', onSeeked);
+            finish();
+            return;
+        }
+        this._level2GuideLoopTimer = setTimeout(() => {
+            video.removeEventListener('seeked', onSeeked);
+            this._level2GuideLoopTimer = null;
+            // Only finish if seek roughly succeeded; otherwise retry once
+            if (video.currentTime < start - 0.5) {
+                try { video.currentTime = start; } catch (_) { /* ignore */ }
+                this._level2GuideLoopTimer = setTimeout(finish, 120);
+            } else {
+                finish();
+            }
+        }, 400);
+    }
+
+    startLevel2GuideHud({ force = false } = {}) {
+        if (!force && !this._shouldShowLevel2GuideHud()) {
+            this.stopLevel2GuideHud();
+            return;
+        }
+        const hud = document.getElementById('level2-guide-hud');
+        const video = document.getElementById('level2-guide-hud-video');
+        const canvas = document.getElementById('level2-guide-hud-canvas');
+        if (!hud || !canvas) return;
+
+        this.applyLevel2GuidePlacementStyles();
+        hud.hidden = false;
+        hud.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => hud.classList.add('is-visible'));
+
+        // Same VO rules as 360 guide — don't let both speak
+        this._muteSceneGuideVideos();
+
+        if (this._level2GuideKeying) return;
+        this._level2GuideKeying = true;
+        this._level2GuideIdleLoop = false;
+        this._level2GuideSeeking = false;
+
+        const paintLoop = () => {
+            if (!this._level2GuideKeying) return;
+            if (video) this._paintGuideVideoFrame(video, canvas);
+            this._level2GuideRaf = requestAnimationFrame(paintLoop);
+        };
+
+        if (video) {
+            const src = this._guideCharacterUrl();
+            if (!video.getAttribute('src') || !String(video.src || '').includes('guide_character')) {
+                video.src = src;
+            }
+            video.loop = false;
+            video.removeAttribute('loop');
+            video.playsInline = true;
+            video.volume = 1;
+
+            const LAST_LOOP_SEC = 2;
+            const IDLE_RATE = 0.5;
+
+            const tryPlayFull = () => {
+                if (!this._level2GuideKeying) return;
+                // Don't restart VO if we already entered idle loop
+                if (this._level2GuideIdleLoop) {
+                    this._seekLevel2GuideToIdle(video);
+                    paintLoop();
+                    return;
+                }
+                this._level2GuideIdleLoop = false;
+                try { video.playbackRate = 1; } catch (_) { /* ignore */ }
+                try { video.currentTime = 0; } catch (_) { /* ignore */ }
+                video.muted = false;
+                const p = video.play();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => {
+                        const unlock = () => {
+                            video.muted = false;
+                            video.play().catch(() => {});
+                            window.removeEventListener('pointerdown', unlock, true);
+                        };
+                        window.addEventListener('pointerdown', unlock, true);
+                    });
+                }
+                paintLoop();
+            };
+
+            if (!video._l2GuidePlaybackBound) {
+                video._l2GuidePlaybackBound = true;
+
+                // Wrap BEFORE natural end so we never hit ended→play()→start-from-0
+                video.addEventListener('timeupdate', () => {
+                    if (!this._level2GuideKeying || this._level2GuideSeeking) return;
+                    const dur = Number(video.duration);
+                    if (!Number.isFinite(dur) || dur <= LAST_LOOP_SEC + 0.2) return;
+                    const idleStart = dur - LAST_LOOP_SEC;
+
+                    if (!this._level2GuideIdleLoop) {
+                        // Full VO almost done → enter last-2s idle
+                        if (video.currentTime >= dur - 0.2) {
+                            this._level2GuideIdleLoop = true;
+                            try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
+                            try { video.currentTime = idleStart; } catch (_) { /* ignore */ }
+                        }
+                        return;
+                    }
+
+                    // Idle wrap: stay inside last 2 seconds
+                    if (video.currentTime >= dur - 0.12 || video.currentTime < idleStart - 0.2) {
+                        try { video.currentTime = idleStart; } catch (_) { /* ignore */ }
+                        try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
+                        if (video.paused) video.play().catch(() => {});
+                    }
+                });
+
+                // Safety net if ended still fires
+                video.addEventListener('ended', () => {
+                    if (!this._level2GuideKeying) return;
+                    this._seekLevel2GuideToIdle(video);
+                });
+            }
+
+            if (video.readyState >= 2) tryPlayFull();
+            else video.addEventListener('loadeddata', tryPlayFull, { once: true });
+        } else {
+            paintLoop();
+        }
+    }
+
+    _syncGuideCharacterForFlow() {
+        // Level 2 on-screen HUD vs tip-stack avatar (mutually exclusive in normal flow)
+        if (this._shouldShowLevel2GuideHud()) {
+            this.hideReceptionTip();
+            this.startLevel2GuideHud();
+            return;
+        }
+        this.stopLevel2GuideHud();
+    }
+
     keyBlackBackground(ctx, w, h) {
+        // Same pipeline as viewer._keyBlackPixels (green key + cloth fringe, keep shoes)
+        if (this.viewer && typeof this.viewer._keyBlackPixels === 'function') {
+            this.viewer._keyBlackPixels(ctx, w, h);
+            return;
+        }
         let frame;
         try {
             frame = ctx.getImageData(0, 0, w, h);
         } catch (err) {
-            console.warn('Black-background key failed:', err);
+            console.warn('Guide-background key failed:', err);
             return;
         }
-
         const data = frame.data;
         for (let i = 0; i < data.length; i += 4) {
             const r = data[i];
             const g = data[i + 1];
             const b = data[i + 2];
-            const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-            // Solid black plate → transparent; keep dark shoe detail (higher lum / color)
-            if (lum < 10 && Math.max(r, g, b) < 14) {
-                data[i + 3] = 0;
-            } else if (lum < 22 && Math.max(r, g, b) < 28) {
-                data[i + 3] = Math.round(data[i + 3] * ((lum - 10) / 12));
+            const dom = Math.min(g - r, g - b);
+            if (g > 70 && dom > 28) {
+                data[i + 3] = dom > 48 && g > 110 ? 0 : Math.round(data[i + 3] * Math.max(0, 1 - (dom - 15) / 45));
+            } else if (g > r + 10 && g > b + 10 && Math.max(r, b) > 35) {
+                data[i + 1] = Math.max(r, b);
             }
         }
-
         ctx.putImageData(frame, 0, 0);
     }
 
@@ -7814,18 +8615,14 @@ class WebXRApp {
             if (this.receptionLevel2Active) {
                 this.hideReceptionTip();
             } else if (!this.receptionLeftArrived) {
-                // First: left arrow → 65_D, then CEO welcome
-                this.showReceptionTip(
-                    'Follow the arrow to continue into reception.',
-                    { showAvatar: false }
-                );
+                // 04 Reception — 3D guide only
+                this.stopLevel2GuideHud();
+                this.hideReceptionTip();
             } else if (!this.receptionChroUnlocked) {
-                // Tip only — no Welcome Notes VO on CEO play
+                // 05 CEO Welcome — 3D guide only
                 this.stopCeoIntroAudio();
-                this.showReceptionTip(
-                    'Welcome to Tabuk Pharmaceuticals!<br><em>Your journey starts here.</em>',
-                    { showAvatar: false }
-                );
+                this.stopLevel2GuideHud();
+                this.hideReceptionTip();
             } else if (!this.receptionChroArrived) {
                 // Follow the arrow to 60_D — CHRO tip waits until land
                 this.hideReceptionTip();
@@ -7837,8 +8634,10 @@ class WebXRApp {
             } else {
                 this.hideReceptionTip();
             }
+            this._syncGuideCharacterForFlow();
         } else {
             this.hideReceptionTip();
+            this.stopLevel2GuideHud();
             // Reset reception progress when leaving so revisit starts with CEO again
             this._resetReceptionFlowGates();
         }
@@ -8001,6 +8800,7 @@ class WebXRApp {
         if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
             this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
         }
+        this._syncGuideCharacterForFlow();
         if (this.devPanelOpen) {
             this.refreshDevHotspotList();
             this.refreshDevScreenOverlayList();
@@ -8298,7 +9098,10 @@ class WebXRApp {
         ['welcome_guide', 'welcome_guide_name', 'dammam_guide', 'dammam_guide_name'].forEach((id) => {
             this.hotspots.setHotspotHidden(id, !!hidden);
         });
-        this.stopTipAvatar();
+        if (hidden) {
+            this.stopTipAvatar();
+            this.stopLevel2GuideHud();
+        }
         this.stopCeoIntroAudio();
         this.stopChroIntroAudio();
     }

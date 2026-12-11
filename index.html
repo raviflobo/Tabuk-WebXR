@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=23.87">
+    <link rel="stylesheet" href="css/style.css?v=23.93">
 </head>
 <body>
 
@@ -59,6 +59,14 @@
     <!-- Reception: large left avatar + tip window below (ref layout) -->
     <div id="reception-welcome-stack" class="reception-welcome-stack" hidden>
         <div id="reception-tip-avatar" class="reception-tip-avatar" hidden>
+            <video
+                id="reception-tip-avatar-video"
+                class="reception-tip-avatar-video"
+                src="assets/video/guide_character.mp4?v=8"
+                playsinline
+                preload="auto"
+                aria-hidden="true"
+            ></video>
             <canvas id="reception-tip-avatar-canvas" class="reception-tip-avatar-canvas" width="360" height="640" aria-hidden="true"></canvas>
             <img
                 id="reception-tip-avatar-img"
@@ -75,6 +83,19 @@
                 <em>Your journey starts here.</em>
             </p>
         </aside>
+    </div>
+
+    <!-- Level 2 Manufacturing — on-screen guide (bottom-left HUD; size/position via DEV) -->
+    <div id="level2-guide-hud" class="level2-guide-hud" hidden aria-hidden="true">
+        <video
+            id="level2-guide-hud-video"
+            class="level2-guide-hud-video"
+            src="assets/video/guide_character.mp4?v=8"
+            playsinline
+            preload="auto"
+            aria-hidden="true"
+        ></video>
+        <canvas id="level2-guide-hud-canvas" class="level2-guide-hud-canvas" width="360" height="640" aria-hidden="true"></canvas>
     </div>
 
     <!-- Hidden stubs so existing app.js bindings do not error -->
@@ -950,6 +971,10 @@
             Camera Yaw <strong id="dev-cam-yaw-val">0°</strong>
             <input type="range" id="dev-cam-yaw" min="0" max="360" step="1" value="0">
         </label>
+        <label class="dev-orientation-label">
+            Zoom (FOV) <strong id="dev-cam-zoom-val">95°</strong>
+            <input type="range" id="dev-cam-zoom" min="60" max="95" step="0.5" value="95">
+        </label>
 
         <div class="dev-section-title"><span>Hotspot Placement</span><button type="button" class="dev-section-save" data-dev-save="hotspot">Save</button></div>
         <label class="dev-orientation-label">
@@ -1084,6 +1109,34 @@
         <pre id="dev-model-export" class="dev-orientation-values" style="max-height:110px;">model: —</pre>
         <button type="button" id="dev-model-copy" class="dev-copy-btn">Copy model values</button>
 
+        <div class="dev-section-title"><span>04 Reception Guide (3D)</span><button type="button" class="dev-section-save" data-dev-save="model">Save</button></div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Half-body stuck in 360 — use Model sliders above after Select</p>
+        <div class="dev-foot-dock">
+            <button type="button" id="dev-guide-04-select" class="dev-secondary-btn">Select 04 guide</button>
+            <button type="button" id="dev-guide-04-look" class="dev-secondary-btn">Look at 04</button>
+        </div>
+        <div id="dev-guide-curve-block" class="dev-guide-curve-block">
+            <label class="dev-orientation-label">
+                Curve cut <strong id="dev-guide-curve-val">38%</strong>
+                <input type="range" id="dev-guide-curve" min="0" max="70" step="1" value="38">
+            </label>
+            <label class="dev-orientation-label">
+                Curve softness <strong id="dev-guide-curve-soft-val">55%</strong>
+                <input type="range" id="dev-guide-curve-soft" min="10" max="100" step="1" value="55">
+            </label>
+            <label class="dev-orientation-label">
+                Curve radius <strong id="dev-guide-curve-radius-val">50%</strong>
+                <input type="range" id="dev-guide-curve-radius" min="0" max="100" step="1" value="50">
+            </label>
+        </div>
+
+        <div class="dev-section-title"><span>05 CEO Welcome Guide (3D)</span><button type="button" class="dev-section-save" data-dev-save="model">Save</button></div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Full-body stuck in 360 — use Model sliders above after Select</p>
+        <div class="dev-foot-dock">
+            <button type="button" id="dev-guide-05-select" class="dev-secondary-btn">Select CEO guide</button>
+            <button type="button" id="dev-guide-05-look" class="dev-secondary-btn">Look at CEO</button>
+        </div>
+
         <div class="dev-section-title"><span>Frame / Poster Look (VMV)</span><button type="button" class="dev-section-save" data-dev-save="frame">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Gold rim + poster backlight — auto-targets VMV photo frame</p>
         <label class="dev-orientation-label">
@@ -1164,7 +1217,44 @@
         </label>
         <button type="button" id="dev-place-screen-corner" class="dev-secondary-btn">Place selected corner at view center</button>
 
-        <div class="dev-section-title"><span>Tip Avatar Placement</span><button type="button" class="dev-section-save" data-dev-save="tip">Save</button></div>
+        <div class="dev-section-title"><span>L2 Manufacturing Guide (on-screen)</span><button type="button" class="dev-section-save" data-dev-save="tip">Save</button></div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Placement + bottom vertical cut — Manufacturing &amp; distribution HUD</p>
+        <label class="dev-orientation-label">
+            Left <strong id="dev-l2guide-left-val">0px</strong>
+            <input type="range" id="dev-l2guide-left" min="-160" max="240" step="1" value="0">
+        </label>
+        <label class="dev-orientation-label">
+            Bottom <strong id="dev-l2guide-bottom-val">0px</strong>
+            <input type="range" id="dev-l2guide-bottom" min="-80" max="240" step="1" value="0">
+        </label>
+        <label class="dev-orientation-label">
+            Width <strong id="dev-l2guide-width-val">220px</strong>
+            <input type="range" id="dev-l2guide-width" min="100" max="420" step="2" value="220">
+        </label>
+        <label class="dev-orientation-label">
+            Height <strong id="dev-l2guide-height-val">320px</strong>
+            <input type="range" id="dev-l2guide-height" min="140" max="640" step="4" value="320">
+        </label>
+        <label class="dev-orientation-label">
+            Scale <strong id="dev-l2guide-scale-val">100%</strong>
+            <input type="range" id="dev-l2guide-scale" min="40" max="200" step="1" value="100">
+        </label>
+        <label class="dev-orientation-label">
+            Bottom cut <strong id="dev-l2guide-cut-val">0%</strong>
+            <input type="range" id="dev-l2guide-cut" min="0" max="70" step="1" value="0">
+        </label>
+        <label class="dev-orientation-label">
+            Cut radius <strong id="dev-l2guide-radius-val">0%</strong>
+            <input type="range" id="dev-l2guide-radius" min="0" max="100" step="1" value="0">
+        </label>
+        <div class="dev-foot-dock">
+            <button type="button" id="dev-l2guide-show" class="dev-secondary-btn">Show L2 guide</button>
+            <button type="button" id="dev-l2guide-hide" class="dev-secondary-btn">Hide L2 guide</button>
+            <button type="button" id="dev-l2guide-reset" class="dev-secondary-btn">Reset</button>
+        </div>
+
+        <div class="dev-section-title"><span>Tip text placement</span><button type="button" class="dev-section-save" data-dev-save="tip">Save</button></div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">CHRO / text tips only — 04 &amp; CEO have no tip avatar</p>
         <label class="dev-orientation-label">
             Left <strong id="dev-tip-left-val">20px</strong>
             <input type="range" id="dev-tip-left" min="0" max="200" step="1" value="20">
@@ -1174,22 +1264,23 @@
             <input type="range" id="dev-tip-bottom" min="0" max="200" step="1" value="29">
         </label>
         <label class="dev-orientation-label">
-            Avatar Width <strong id="dev-tip-width-val">348px</strong>
-            <input type="range" id="dev-tip-width" min="120" max="480" step="2" value="348">
-        </label>
-        <label class="dev-orientation-label">
-            Avatar Height <strong id="dev-tip-height-val">440px</strong>
-            <input type="range" id="dev-tip-height" min="200" max="800" step="4" value="440">
-        </label>
-        <label class="dev-orientation-label">
             Tip Width <strong id="dev-tip-box-width-val">392px</strong>
             <input type="range" id="dev-tip-box-width" min="180" max="480" step="2" value="392">
         </label>
-        <label class="dev-orientation-label">
+        <label class="dev-orientation-label" hidden>
+            Avatar Width <strong id="dev-tip-width-val">348px</strong>
+            <input type="range" id="dev-tip-width" min="120" max="480" step="2" value="348">
+        </label>
+        <label class="dev-orientation-label" hidden>
+            Avatar Height <strong id="dev-tip-height-val">440px</strong>
+            <input type="range" id="dev-tip-height" min="200" max="800" step="4" value="440">
+        </label>
+        <label class="dev-orientation-label" hidden>
             Video ↔ Tip Gap <strong id="dev-tip-gap-val">-1px</strong>
             <input type="range" id="dev-tip-gap" min="-80" max="120" step="1" value="-1">
         </label>
-        <button type="button" id="dev-tip-show" class="dev-secondary-btn">Show tip + avatar</button>
+        <button type="button" id="dev-tip-show" class="dev-secondary-btn">Show tip (text)</button>
+        <button type="button" id="dev-tip-show-full" class="dev-secondary-btn" hidden>Show tip + full avatar</button>
         <button type="button" id="dev-tip-reset" class="dev-secondary-btn">Reset tip placement</button>
 
         <div class="dev-section-title"><span>Who We Are popup</span><button type="button" class="dev-section-save" data-dev-save="who">Save</button></div>
@@ -1366,6 +1457,7 @@
 sphereYaw: 0
 initialPitch: 0
 initialYaw: 0
+fov: 95
 hotspots: []
 tipAvatar: —</pre>
         <button type="button" id="dev-copy-orientation" class="dev-copy-btn">Copy values</button>
@@ -1396,13 +1488,13 @@ tipAvatar: —</pre>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=22.50"></script>
+    <script src="js/courseData.js?v=22.63"></script>
     <script src="js/devSavedSettings.js?v=1.10"></script>
     <script src="js/level3Data.js?v=1.2"></script>
-    <script src="js/assetLoader.js?v=20.71"></script>
+    <script src="js/assetLoader.js?v=20.79"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
-    <script src="js/viewer.js?v=21.44"></script>
+    <script src="js/viewer.js?v=21.63"></script>
     <script src="js/htmlCornerPin.js?v=1.3"></script>
     <script src="js/whoWeAreStandee.js?v=3.12"></script>
     <script src="js/vmvPosterPanel.js?v=1.12"></script>
@@ -1410,7 +1502,7 @@ tipAvatar: —</pre>
     <script src="js/modal.js?v=15.6"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=44"></script>
-    <script src="js/app.js?v=22.79"></script>
+    <script src="js/app.js?v=23.10"></script>
     <script src="js/level3Flow.js?v=1.25"></script>
 
 </body>

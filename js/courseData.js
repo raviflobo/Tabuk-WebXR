@@ -157,6 +157,7 @@ window.COURSE_DATA = {
                     curveCut: 54,
                     curveSoft: 10,
                     curveRadius: 29,
+                    flipX: true,
                     // Near left follow-arrow / lobby floor
                     pitch: -33,
                     yaw: 127,
@@ -173,7 +174,7 @@ window.COURSE_DATA = {
                     modelScale: 1,
                 },
                 {
-                    // 05 CEO Welcome — guide stuck in 360 (full body, no curve cut)
+                    // 05 CEO Welcome — stuck 360 full-body guide (mirrored)
                     id: "ceo_guide_360",
                     type: "avatar",
                     video: "assets/video/guide_character.mp4?v=9",
@@ -181,6 +182,7 @@ window.COURSE_DATA = {
                     label: "CEO guide (360)",
                     interactive: false,
                     halfBody: false,
+                    flipX: true,
                     // Beside CEO TV on left reception (65_D)
                     pitch: -37,
                     yaw: 104,

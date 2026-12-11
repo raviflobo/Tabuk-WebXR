@@ -338,7 +338,8 @@ window.TABUK_DEV_SAVED = {
         "offsetY": 0,
         "curveCut": 54,
         "curveSoft": 10,
-        "curveRadius": 29
+        "curveRadius": 29,
+        "flipX": true
       },
       {
         "id": "ceo_guide_360",
@@ -353,7 +354,8 @@ window.TABUK_DEV_SAVED = {
         "worldRotZ": 0,
         "modelScale": 0.37,
         "offsetX": 0,
-        "offsetY": 0
+        "offsetY": 0,
+        "flipX": true
       }
     ],
     "initialPitch": -1,

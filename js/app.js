@@ -8306,7 +8306,12 @@ class WebXRApp {
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         if (!ctx) return false;
         ctx.clearRect(0, 0, w, h);
+        // Mirror horizontally to match 360 guide plates
+        ctx.save();
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
         ctx.drawImage(video, 0, 0, w, h);
+        ctx.restore();
         this.keyBlackBackground(ctx, w, h);
         return true;
     }
@@ -8374,7 +8379,11 @@ class WebXRApp {
                     canvas.height = h;
                 }
                 ctx.clearRect(0, 0, w, h);
+                ctx.save();
+                ctx.translate(w, 0);
+                ctx.scale(-1, 1);
                 ctx.drawImage(img, 0, 0, w, h);
+                ctx.restore();
                 this.keyBlackBackground(ctx, w, h);
             }
             this._tipAvatarRaf = requestAnimationFrame(paintLoop);
@@ -8644,7 +8653,11 @@ class WebXRApp {
                 canvas.height = h;
             }
             ctx.clearRect(0, 0, w, h);
+            ctx.save();
+            ctx.translate(w, 0);
+            ctx.scale(-1, 1);
             ctx.drawImage(source, 0, 0, w, h);
+            ctx.restore();
             this.keyBlackBackground(ctx, w, h);
             return true;
         };

@@ -389,6 +389,30 @@ class PanoramaViewer {
             entry.mesh.geometry = new THREE.PlaneGeometry(width, height);
         }
 
+        // Keep canvas texture mirror in sync when reviving a parked guide
+        if (entry.canvasTex) {
+            const tex = entry.canvasTex;
+            if (entry.flipX) {
+                tex.wrapS = THREE.RepeatWrapping;
+                tex.repeat.x = -1;
+                tex.offset.x = 1;
+            } else {
+                tex.wrapS = THREE.ClampToEdgeWrapping;
+                tex.repeat.x = 1;
+                tex.offset.x = 0;
+            }
+            if (entry.flipY) {
+                tex.wrapT = THREE.RepeatWrapping;
+                tex.repeat.y = -1;
+                tex.offset.y = 1;
+            } else {
+                tex.wrapT = THREE.ClampToEdgeWrapping;
+                tex.repeat.y = 1;
+                tex.offset.y = 0;
+            }
+            tex.needsUpdate = true;
+        }
+
         if (entry.mesh && !entry.mesh.parent) this.scene.add(entry.mesh);
         this._placeSceneAvatar(entry);
 
@@ -2047,6 +2071,17 @@ class PanoramaViewer {
         if (THREE.LinearEncoding !== undefined) texture.encoding = THREE.LinearEncoding;
         if ('colorSpace' in texture && THREE.NoColorSpace !== undefined) {
             texture.colorSpace = THREE.NoColorSpace;
+        }
+        // Mirror guide video horizontally / vertically when authored
+        if (data.flipX) {
+            texture.wrapS = THREE.RepeatWrapping;
+            texture.repeat.x = -1;
+            texture.offset.x = 1;
+        }
+        if (data.flipY) {
+            texture.wrapT = THREE.RepeatWrapping;
+            texture.repeat.y = -1;
+            texture.offset.y = 1;
         }
         material.map = texture;
 

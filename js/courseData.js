@@ -149,7 +149,7 @@ window.COURSE_DATA = {
                     // 04 Reception — guide stuck in 360 (half-body + bottom curve cut)
                     id: "reception_guide_360",
                     type: "avatar",
-                    video: "assets/video/guide_character.mp4?v=8",
+                    video: "assets/video/guide_character.mp4?v=9",
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "Reception guide (360)",
                     interactive: false,
@@ -176,7 +176,7 @@ window.COURSE_DATA = {
                     // 05 CEO Welcome — guide stuck in 360 (full body, no curve cut)
                     id: "ceo_guide_360",
                     type: "avatar",
-                    video: "assets/video/guide_character.mp4?v=8",
+                    video: "assets/video/guide_character.mp4?v=9",
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "CEO guide (360)",
                     interactive: false,

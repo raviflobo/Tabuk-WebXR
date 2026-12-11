@@ -223,7 +223,7 @@ class PanoramaViewer {
     }
 
     _guidePosterImageUrl() {
-        return 'assets/video/guide_character_poster.png?v=1';
+        return 'assets/video/guide_character_poster.png?v=2';
     }
 
     /**

@@ -223,7 +223,7 @@ class PanoramaViewer {
     }
 
     _guidePosterImageUrl() {
-        return 'assets/video/guide_character_poster.png?v=2';
+        return 'assets/video/guide_character_poster.png?v=3';
     }
 
     /**
@@ -1829,7 +1829,7 @@ class PanoramaViewer {
     _restartVideoAvatarIdleLoop(entry, { fromTimeupdate = false } = {}) {
         const video = entry && entry.videoEl;
         if (!video || !(entry.mesh && entry.mesh.visible)) return;
-        const LAST_LOOP_SEC = 2;
+        const LAST_LOOP_SEC = 1;
         const IDLE_RATE = 0.5;
         const dur = Number(video.duration);
         if (!Number.isFinite(dur) || dur <= 0) return;
@@ -2152,7 +2152,7 @@ class PanoramaViewer {
             }
             this._startVideoAvatarPlayback(entry);
         };
-        // Full play once from start, then loop only the last 2 seconds at half speed
+        // Full play once from start, then loop only the last 1 second at half speed
         video.addEventListener('ended', () => {
             this._restartVideoAvatarIdleLoop(entry);
         });

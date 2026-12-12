@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-11T13:21:07.278Z",
-  "lastSection": "orientation",
+  "savedAt": "2026-12-12T09:15:13.917Z",
+  "lastSection": "model",
   "scene": {
     "hotspots": [
       {
@@ -325,17 +325,17 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "reception_guide_360",
         "type": "avatar",
-        "pitch": -33,
-        "yaw": 127,
-        "radius": 244,
-        "worldHeight": 150,
+        "pitch": -32.5,
+        "yaw": 126,
+        "radius": 225,
+        "worldHeight": 138,
         "worldWidth": 85,
         "worldRot": 0,
         "worldRotX": 0,
         "worldRotZ": 0,
-        "modelScale": 1,
-        "offsetX": 1,
-        "offsetY": 0,
+        "modelScale": 0.68,
+        "offsetX": 0,
+        "offsetY": -2,
         "curveCut": 54,
         "curveSoft": 10,
         "curveRadius": 29,
@@ -344,15 +344,15 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "ceo_guide_360",
         "type": "avatar",
-        "pitch": -37,
-        "yaw": 104,
+        "pitch": -39.1,
+        "yaw": 100.3,
         "radius": 260,
         "worldHeight": 200,
         "worldWidth": 101,
         "worldRot": -12,
         "worldRotX": -2,
         "worldRotZ": 0,
-        "modelScale": 0.37,
+        "modelScale": 0.83,
         "offsetX": 0,
         "offsetY": 0,
         "flipX": true
@@ -553,7 +553,7 @@ window.TABUK_DEV_SAVED = {
     "curveRadius": 29
   },
   "level2GuidePlacement": {
-    "left": -24,
+    "left": 20,
     "bottom": 0,
     "width": 272,
     "height": 592,

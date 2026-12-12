@@ -302,18 +302,18 @@ class WebXRApp {
         // Decode-warm guide + stick first-frame poster so it is ready before any 360 switch
         if (this.viewer) {
             if (typeof this.viewer.preloadSceneAvatarVideo === 'function') {
-                this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=9');
+                this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=10');
             }
             // Prime static poster image into memory (keyed on first stick)
             const posterUrl = (this.assets && typeof this.assets.getUrl === 'function')
-                ? this.assets.getUrl('assets/video/guide_character_poster.png?v=2')
-                : 'assets/video/guide_character_poster.png?v=2';
+                ? this.assets.getUrl('assets/video/guide_character_poster.png?v=3')
+                : 'assets/video/guide_character_poster.png?v=3';
             const img = new Image();
             img.crossOrigin = 'anonymous';
             img.onload = () => {
                 const map = this.viewer._avatarPosterImages || (this.viewer._avatarPosterImages = new Map());
                 map.set(posterUrl, img);
-                map.set('assets/video/guide_character_poster.png?v=2', img);
+                map.set('assets/video/guide_character_poster.png?v=3', img);
                 map.set('assets/video/guide_character_poster.png', img);
             };
             img.src = posterUrl;
@@ -331,7 +331,7 @@ class WebXRApp {
         if (!this.viewer) return Promise.resolve();
         const jobs = [];
         if (typeof this.viewer.preloadSceneAvatarVideo === 'function') {
-            jobs.push(this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=9'));
+            jobs.push(this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=10'));
         }
         if (typeof this.viewer.preloadSceneAvatarsFromHotspots === 'function') {
             const list = scene
@@ -7007,7 +7007,7 @@ class WebXRApp {
             // Defer PLAYBACK only — stick first-frame poster under freeze for the zoom
             this.viewer._deferVideoAvatarReveal = true;
             if (typeof this.viewer.preloadSceneAvatarVideo === 'function') {
-                this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=9');
+                this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=10');
             }
             this._warmSceneGuideAvatars(scene);
 
@@ -7815,7 +7815,7 @@ class WebXRApp {
         };
         // Decode-warm next guide while the dissolve runs (same clip for 04/05)
         if (this.viewer && typeof this.viewer.preloadSceneAvatarVideo === 'function') {
-            this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=9');
+            this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=10');
         }
         // Defer PLAYBACK only — first-frame poster must stay stuck through zoom in/out
         if (this.viewer) this.viewer._deferVideoAvatarReveal = true;
@@ -8287,7 +8287,7 @@ class WebXRApp {
     }
 
     _guideCharacterUrl() {
-        const path = 'assets/video/guide_character.mp4?v=9';
+        const path = 'assets/video/guide_character.mp4?v=10';
         return this.resolveMediaUrl ? this.resolveMediaUrl(path) : path;
     }
 
@@ -8399,7 +8399,7 @@ class WebXRApp {
             video.playsInline = true;
             video.volume = 1;
 
-            const LAST_LOOP_SEC = 2;
+            const LAST_LOOP_SEC = 1;
             const IDLE_RATE = 0.5;
 
             const tryPlayFull = () => {
@@ -8564,7 +8564,7 @@ class WebXRApp {
      */
     _seekLevel2GuideToIdle(video) {
         if (!video || !this._level2GuideKeying) return;
-        const LAST_LOOP_SEC = 2;
+        const LAST_LOOP_SEC = 1;
         const IDLE_RATE = 0.5;
         const dur = Number(video.duration);
         if (!Number.isFinite(dur) || dur <= 0) return;
@@ -8664,17 +8664,17 @@ class WebXRApp {
 
         // Warmed keyed poster from viewer cache
         if (this.viewer && typeof this.viewer._getWarmedAvatarPoster === 'function') {
-            const warmed = this.viewer._getWarmedAvatarPoster('assets/video/guide_character.mp4?v=9');
+            const warmed = this.viewer._getWarmedAvatarPoster('assets/video/guide_character.mp4?v=10');
             if (warmed && paintSource(warmed)) return true;
         }
 
         // Static poster PNG primed at asset load
         const posterUrl = (this.assets && typeof this.assets.getUrl === 'function')
-            ? this.assets.getUrl('assets/video/guide_character_poster.png?v=2')
-            : 'assets/video/guide_character_poster.png?v=2';
+            ? this.assets.getUrl('assets/video/guide_character_poster.png?v=3')
+            : 'assets/video/guide_character_poster.png?v=3';
         const map = (this.viewer && this.viewer._avatarPosterImages) || null;
         const img = map && (map.get(posterUrl)
-            || map.get('assets/video/guide_character_poster.png?v=2')
+            || map.get('assets/video/guide_character_poster.png?v=3')
             || map.get('assets/video/guide_character_poster.png'));
         if (img && img.complete && img.naturalWidth > 0 && paintSource(img)) return true;
 
@@ -8751,7 +8751,7 @@ class WebXRApp {
             video.playsInline = true;
             video.volume = 1;
 
-            const LAST_LOOP_SEC = 2;
+            const LAST_LOOP_SEC = 1;
             const IDLE_RATE = 0.5;
 
             const tryPlayFull = () => {

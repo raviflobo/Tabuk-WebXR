@@ -9,7 +9,7 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-12T09:15:13.917Z",
+  "savedAt": "2026-12-14T07:24:12.845Z",
   "lastSection": "model",
   "scene": {
     "hotspots": [
@@ -344,18 +344,21 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "ceo_guide_360",
         "type": "avatar",
-        "pitch": -39.1,
-        "yaw": 100.3,
-        "radius": 260,
+        "pitch": -40,
+        "yaw": 95.1,
+        "radius": 230,
         "worldHeight": 200,
         "worldWidth": 101,
         "worldRot": -12,
-        "worldRotX": -2,
+        "worldRotX": 0,
         "worldRotZ": 0,
-        "modelScale": 0.83,
+        "modelScale": 1,
         "offsetX": 0,
         "offsetY": 0,
-        "flipX": true
+        "flipX": true,
+        "curveCut": 54,
+        "curveSoft": 10,
+        "curveRadius": 29
       }
     ],
     "initialPitch": -1,

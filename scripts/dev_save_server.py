@@ -55,6 +55,11 @@ HOTSPOT_NUM_KEYS = (
     "curveCut",
     "curveSoft",
     "curveRadius",
+    "frameMetalness",
+    "frameRoughness",
+    "frameEmissive",
+    "frameLightWrap",
+    "posterBrightness",
 )
 
 

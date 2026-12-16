@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-16T13:20:31.763Z",
-  "lastSection": "screen",
+  "savedAt": "2026-12-16T14:21:50.423Z",
+  "lastSection": "orientation",
   "scene": {
     "hotspots": [
       {
@@ -155,9 +155,10 @@ window.TABUK_DEV_SAVED = {
         "promptOffsetY": 0,
         "arrowScale": 1,
         "arrowYaw": 0,
-        "lookPitch": 0,
-        "lookYaw": 359,
-        "sphereYaw": 101
+        "lookPitch": 1,
+        "lookYaw": 354,
+        "sphereYaw": 101,
+        "lookFov": 78
       },
       {
         "id": "near_lift_for_vmv",
@@ -166,7 +167,11 @@ window.TABUK_DEV_SAVED = {
         "yaw": 356,
         "promptOffsetY": 0,
         "arrowScale": 1,
-        "arrowYaw": 0
+        "arrowYaw": 0,
+        "lookPitch": 1,
+        "lookYaw": 126,
+        "sphereYaw": 0,
+        "lookFov": 78
       },
       {
         "id": "vmv_board_frame",
@@ -261,20 +266,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "level2_who_we_are",
         "type": "modal",
-        "pitch": 22,
-        "yaw": 286
-      },
-      {
-        "id": "level2_follow_21",
-        "type": "portal",
-        "pitch": -26,
-        "yaw": 123,
-        "promptOffsetY": 0,
-        "arrowScale": 1,
-        "arrowYaw": 0,
-        "lookPitch": 1,
-        "lookYaw": 290,
-        "sphereYaw": 0
+        "pitch": -25,
+        "yaw": 282
       },
       {
         "id": "level2_follow_22",
@@ -283,7 +276,10 @@ window.TABUK_DEV_SAVED = {
         "yaw": 183,
         "promptOffsetY": 6,
         "arrowScale": 1,
-        "arrowYaw": 0
+        "arrowYaw": 0,
+        "lookPitch": 0,
+        "lookYaw": 277,
+        "sphereYaw": 0
       },
       {
         "id": "level2_follow_23",
@@ -522,8 +518,9 @@ window.TABUK_DEV_SAVED = {
       },
       {
         "id": "level2_reception_tv",
-        "solidColor": 0,
+        "image": "assets/images/Scene 2/Black Map with Yellow Border.png",
         "radius": 370,
+        "rot": 3,
         "corners": {
           "tl": {
             "pitch": 25,
@@ -531,18 +528,17 @@ window.TABUK_DEV_SAVED = {
           },
           "tr": {
             "pitch": 27.6,
-            "yaw": 304.6
+            "yaw": 304.4
           },
           "br": {
-            "pitch": -34.4,
-            "yaw": 307.8
+            "pitch": -34.7,
+            "yaw": 308.6
           },
           "bl": {
             "pitch": -38.6,
             "yaw": 254.3
           }
         },
-        "rot": 3,
         "tiltTop": 0,
         "tiltBottom": 0
       }

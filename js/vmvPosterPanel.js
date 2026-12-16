@@ -3,9 +3,9 @@
  * Full DOM rebuild of the iceberg poster (no flat board JPG).
  */
 (function () {
-    /* Portrait board ~3:4 — matches photo-frame poster */
-    const PANEL_W = 450;
-    const PANEL_H = 600;
+    /* Tall niche ~1.87:1 — 2× screen pixels so projected type stays sharp */
+    const PANEL_W = 960;
+    const PANEL_H = 1800;
     const Pin = window.HtmlCornerPin;
 
     const VISION = 'To be a leading pharmaceutical company valued for its trusted and diversified products.';
@@ -56,7 +56,7 @@
                     <div class="vmv-standee-frame">
                         <div class="vmv-standee-inner">
                             <figure class="vmv-standee-iceberg" aria-hidden="true">
-                                <img src="assets/images/vmv_iceberg_frame_bg.png?v=1" alt="" draggable="false" />
+                                <img src="assets/images/vmv_iceberg_standee.png?v=2" alt="" draggable="false" />
                             </figure>
                             <div class="vmv-standee-scrim" aria-hidden="true"></div>
                             <div class="vmv-standee-waterline" aria-hidden="true"></div>

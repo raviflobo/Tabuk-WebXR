@@ -136,15 +136,16 @@ window.COURSE_DATA = {
                     }
                 },
                 {
-                    // Level 2 · 04 Reception (step 21) — black plate for DEV corner pinning
+                    // Level 2 · 03 Reception (step 21) — network map behind Manufacturing play
                     id: "level2_reception_tv",
-                    solidColor: 0x000000,
+                    image: "assets/images/Scene 2/Black Map with Yellow Border.png",
                     radius: 370.0,
+                    rot: 3.0,
                     corners: {
-                        tl: { pitch: 8.0, yaw: 170.0 },
-                        tr: { pitch: 8.0, yaw: 206.0 },
-                        br: { pitch: -12.0, yaw: 206.0 },
-                        bl: { pitch: -12.0, yaw: 170.0 }
+                        tl: { pitch: 25.0, yaw: 251.5 },
+                        tr: { pitch: 27.6, yaw: 304.6 },
+                        br: { pitch: -34.4, yaw: 307.8 },
+                        bl: { pitch: -38.6, yaw: 254.3 }
                     }
                 },
             ],
@@ -322,10 +323,11 @@ window.COURSE_DATA = {
                     stayInScene: true,
                     transitionImage: "assets/images/CAM_20261123095413_0062_D.JPG",
                     arriveGuidesCorridor: true,
-                    // Screen 14 — corridor 0062 arrival (sphereYaw, pitch, yaw)
+                    // Screen 14 — corridor 0062 arrival — face VMV board center
                     sphereYaw: 101,
-                    lookPitch: 0,
-                    lookYaw: 359,
+                    lookPitch: 1,
+                    lookYaw: 354,
+                    lookFov: 78,
                     // Camera when this arrow appears (after Who We Are) — screen 13
                     revealPitch: 0,
                     revealYaw: 117
@@ -345,10 +347,11 @@ window.COURSE_DATA = {
                     stayInScene: true,
                     transitionImage: "assets/images/CAM_20261123095509_0063_D.JPG",
                     arriveLiftVmv: true,
-                    // Screen 15 — 0, 0, 128
+                    // Screen 15 — face VMV gold-frame board (softer FOV for readable type)
                     sphereYaw: 0,
-                    lookPitch: 0,
-                    lookYaw: 128
+                    lookPitch: 1,
+                    lookYaw: 126,
+                    lookFov: 78
                 },
                 {
                     // Photo frame GLB — wall-mounted on near-lift wood panel (stays glued while looking)
@@ -545,11 +548,11 @@ window.COURSE_DATA = {
                     arriveLevel2Step: 19
                 },
                 {
-                    // Screen 19 (0007 lobby) → Follow the arrow → 20
+                    // Screen 19 (0007 lobby) → Follow the arrow → Reception (skip Manufacturing)
                     id: "level2_follow_20",
                     type: "portal",
                     icon: "arrow",
-                    label: "19 → 20 Follow the arrow",
+                    label: "19 → Reception Follow the arrow",
                     prompt: "Follow the arrow",
                     pitch: -12,
                     yaw: 162,
@@ -557,50 +560,30 @@ window.COURSE_DATA = {
                     promptOffsetY: 0,
                     arrowScale: 1,
                     stayInScene: true,
-                    transitionImage: "assets/images/Scene 2/CAM_20261110094031_0009_D.JPG",
-                    // 360 look where this hotspot shows (screen 19)
+                    transitionImage: "assets/images/Scene 2/CAM_20261110094114_0010_D.JPG",
+                    // 360 look where this hotspot shows (screen 19 lobby)
                     sphereYaw: 0,
                     lookPitch: 0,
                     lookYaw: 119,
-                    arriveLevel2Step: 20
+                    arriveLevel2Step: 21
                 },
                 {
-                    // Screen 20 — Manufacturing and Distribution play (no glued TV overlay)
+                    // Screen 21 Reception — Manufacturing and Distribution play
                     id: "level2_who_we_are",
                     type: "modal",
                     icon: "monitor",
                     hideLabel: true,
-                    label: "20 Manufacturing and Distribution play",
+                    label: "03 Reception · Manufacturing and Distribution",
                     prompt: "Manufacturing and Distribution",
-                    pitch: 22,
-                    yaw: 286,
+                    pitch: -25,
+                    yaw: 282,
                     playOffsetY: 0,
                     promptWidth: 260,
                     playOnWhite: true,
                     outlineHit: true
                 },
                 {
-                    // Screen 20 → Follow the arrow → 21
-                    id: "level2_follow_21",
-                    type: "portal",
-                    icon: "arrow",
-                    label: "20 → 21 Follow the arrow",
-                    prompt: "Follow the arrow",
-                    pitch: -26,
-                    yaw: 123,
-                    arrowYaw: 0,
-                    promptOffsetY: 0,
-                    arrowScale: 1,
-                    stayInScene: true,
-                    transitionImage: "assets/images/Scene 2/CAM_20261110094114_0010_D.JPG",
-                    // 360 look where this hotspot shows (screen 20)
-                    sphereYaw: 0,
-                    lookPitch: 1,
-                    lookYaw: 290,
-                    arriveLevel2Step: 21
-                },
-                {
-                    // Screen 21 → Follow the arrow → 22
+                    // Screen 21 Reception → Follow the arrow → 22
                     id: "level2_follow_22",
                     type: "portal",
                     icon: "arrow",
@@ -613,10 +596,10 @@ window.COURSE_DATA = {
                     arrowScale: 1,
                     stayInScene: true,
                     transitionImage: "assets/images/Scene 2/CAM_20261110094133_0011_D.JPG",
-                    // 360 look where this hotspot shows (screen 21)
+                    // 360 look where this hotspot shows (screen 21 reception)
                     sphereYaw: 0,
                     lookPitch: 0,
-                    lookYaw: 188,
+                    lookYaw: 277,
                     arriveLevel2Step: 22
                 },
                 {

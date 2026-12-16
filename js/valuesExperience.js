@@ -834,10 +834,7 @@
         }
 
         _setSceneChromeHidden(hidden) {
-            const hotspotsLayer = document.getElementById('hotspots-layer');
-            const hud = document.getElementById('hud-layer');
-            if (hotspotsLayer) hotspotsLayer.style.visibility = hidden ? 'hidden' : '';
-            if (hud) hud.style.visibility = hidden ? 'hidden' : '';
+            // Keep HUD logo + background hotspots/overlays visible while Values UI is open
             // 3D Tariq lives in the sphere — hide him while VMV is open
             if (this.app && typeof this.app.hideGuideCharacter === 'function') {
                 this.app.hideGuideCharacter(!!hidden);

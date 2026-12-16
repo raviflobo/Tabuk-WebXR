@@ -40,10 +40,6 @@
     function openCinematic(overlayId, bodyClass) {
         const overlay = document.getElementById(overlayId);
         if (!overlay) return null;
-        const hotspotsLayer = document.getElementById('hotspots-layer');
-        const hud = document.getElementById('hud-layer');
-        if (hotspotsLayer) hotspotsLayer.style.visibility = 'hidden';
-        if (hud) hud.style.visibility = 'hidden';
         document.body.classList.add('is-level3-popup-open');
         overlay.hidden = false;
         overlay.className = `timeline-cinematic level3-cinematic${bodyClass ? ` ${bodyClass}` : ''}`;
@@ -312,7 +308,6 @@
         proto.showLevel3LeadershipPopup = function showLevel3LeadershipPopup() {
             this.closeFlowNavigator();
             this.hideReceptionTip();
-            if (this.hotspots) this.hotspots.setHotspots([]);
             this.renderLevel3LeadershipGrid();
             this.showLevel3LeadershipGrid();
             /* Visiting the Leadership Team unlocks the Follow the arrow */
@@ -409,7 +404,6 @@
         proto.openLevel3OnboardingPopup = function openLevel3OnboardingPopup() {
             this.markLevel3HrVisited('onboarding');
             this.closeFlowNavigator();
-            if (this.hotspots) this.hotspots.setHotspots([]);
             const body = document.getElementById('level3-onboarding-body');
             if (body) {
                 const items = DATA().ONBOARDING_ITEMS || [];
@@ -436,7 +430,6 @@
         proto.openLevel3GrowingPopup = function openLevel3GrowingPopup() {
             this.markLevel3HrVisited('growing');
             this.closeFlowNavigator();
-            if (this.hotspots) this.hotspots.setHotspots([]);
             const body = document.getElementById('level3-growing-body');
             if (body) {
                 const segs = DATA().GROWING_SEGMENTS || [];
@@ -504,7 +497,6 @@
         proto.openLevel3PeopleTechPopup = function openLevel3PeopleTechPopup() {
             this.markLevel3HrVisited('peopletech');
             this.closeFlowNavigator();
-            if (this.hotspots) this.hotspots.setHotspots([]);
             const frame = document.getElementById('level3-peopletech-frame');
             const src = DATA().PEOPLETECH_SRC || 'PeopleTech ESS – Interactive User Manual.html';
             const busted = `${src}${src.includes('?') ? '&' : '?'}v=7`;
@@ -649,7 +641,6 @@
         proto.showLevel3NextStepsPopup = function showLevel3NextStepsPopup() {
             this.closeFlowNavigator();
             this.hideReceptionTip();
-            if (this.hotspots) this.hotspots.setHotspots([]);
             openCinematic('level3-next-steps-overlay', 'level3-next-steps-cinematic');
             document.body.classList.add('is-level3-next-steps-open');
             this._syncLevel3NextStepsMaximizeUi(false);

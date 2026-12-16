@@ -3322,6 +3322,31 @@ body.is-level3-popup-open .flow-nav-fab {
     visibility: hidden;
 }
 
+/* Popups: keep background hotspots / overlays visible, but not clickable */
+body.is-who-we-are-open #hotspots-layer .hotspot-item,
+body.is-vmv-open #hotspots-layer .hotspot-item,
+body.is-level3-popup-open #hotspots-layer .hotspot-item,
+body.is-who-we-are-open #vmv-poster-hotspot,
+body.is-vmv-open #vmv-poster-hotspot,
+body.is-level3-popup-open #vmv-poster-hotspot,
+body.is-who-we-are-open #values-entry-arrow,
+body.is-vmv-open #values-entry-arrow,
+body.is-level3-popup-open #values-entry-arrow,
+body.is-who-we-are-open #level3-hr-hub,
+body.is-vmv-open #level3-hr-hub,
+body.is-level3-popup-open #level3-hr-hub {
+    pointer-events: none !important;
+    cursor: default;
+}
+
+/* Keep top-left Tabuk logo above popups (with mute / fullscreen chrome) */
+body.is-who-we-are-open #hud-layer,
+body.is-vmv-open #hud-layer,
+body.is-level3-popup-open #hud-layer {
+    z-index: 10050;
+    visibility: visible !important;
+}
+
 /* Exception: Next Steps keeps Navigate visible in its normal bottom-center spot */
 body.is-level3-popup-open.is-level3-next-steps-open .flow-nav-fab {
     opacity: 1;
@@ -9633,14 +9658,15 @@ body.is-dev-panel-open .level2-anatomy-pin {
     position: absolute;
     left: 0;
     top: 0;
-    width: 450px;
-    height: 600px;
+    /* 960×1800 (~1.87 tall) — more source pixels = clearer type after matrix3d */
+    width: 960px;
+    height: 1800px;
     transform-origin: 0 0;
-    will-change: transform;
     opacity: 0;
     overflow: visible;
     backface-visibility: hidden;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     transition: opacity 0.2s ease;
 }
 
@@ -9695,18 +9721,19 @@ body.is-dev-panel-open .level2-anatomy-pin {
     inset: 0;
     z-index: 2;
     pointer-events: none;
+    /* Heavier side/top pockets so type stays readable over iceberg glow */
     background:
-        linear-gradient(90deg, rgba(2, 8, 20, 0.72) 0%, rgba(2, 8, 20, 0.28) 28%, transparent 42%, transparent 58%, rgba(2, 8, 20, 0.28) 72%, rgba(2, 8, 20, 0.72) 100%),
-        linear-gradient(180deg, rgba(2, 8, 20, 0.55) 0%, transparent 16%, transparent 84%, rgba(2, 8, 20, 0.5) 100%);
+        linear-gradient(90deg, rgba(1, 6, 16, 0.88) 0%, rgba(1, 6, 16, 0.55) 22%, rgba(1, 6, 16, 0.12) 38%, transparent 46%, transparent 54%, rgba(1, 6, 16, 0.12) 62%, rgba(1, 6, 16, 0.55) 78%, rgba(1, 6, 16, 0.88) 100%),
+        linear-gradient(180deg, rgba(1, 6, 16, 0.72) 0%, rgba(1, 6, 16, 0.2) 12%, transparent 22%, transparent 78%, rgba(1, 6, 16, 0.35) 90%, rgba(1, 6, 16, 0.7) 100%);
 }
 
 .vmv-standee-logo-wrap {
     position: absolute;
     left: 50%;
-    top: 2.2%;
+    top: 1.6%;
     transform: translateX(-50%);
     z-index: 6;
-    width: 46%;
+    width: 54%;
     display: flex;
     justify-content: center;
     padding: 0;
@@ -9718,16 +9745,16 @@ body.is-dev-panel-open .level2-anatomy-pin {
     display: block;
     width: 100%;
     height: auto;
-    max-height: 36px;
+    max-height: 88px;
     object-fit: contain;
-    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
 }
 
 .vmv-standee-section-icon,
 .vmv-standee-value-icon {
     display: block;
     object-fit: contain;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.95));
 }
 
 .vmv-standee-iceberg {
@@ -9746,15 +9773,16 @@ body.is-dev-panel-open .level2-anatomy-pin {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center center;
+    /* Tall standee art — keep tip high, submerged mass filling lower 2/3 */
+    object-position: center 42%;
 }
 
 .vmv-standee-waterline {
-    /* Waterline is painted into the 3:4 frame bg — keep a soft reinforce line */
+    /* Align with tip / submerged split on tall niche board */
     position: absolute;
     left: 0;
     right: 0;
-    top: 38%;
+    top: 34%;
     height: 2px;
     z-index: 4;
     background: linear-gradient(90deg,
@@ -9770,78 +9798,80 @@ body.is-dev-panel-open .level2-anatomy-pin {
 .vmv-standee-vision,
 .vmv-standee-mission {
     position: absolute;
-    top: 10%;
-    width: 32%;
+    top: 6.5%;
+    width: 38%;
     z-index: 6;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: 12px;
     padding: 0;
     background: none;
     border: none;
     box-shadow: none;
 }
 
-.vmv-standee-vision { left: 2.5%; }
-.vmv-standee-mission { right: 2.5%; }
+.vmv-standee-vision { left: 1%; }
+.vmv-standee-mission { right: 1%; }
 
 .vmv-standee-section-icon {
-    width: 44px;
-    height: 44px;
+    width: 104px;
+    height: 104px;
     flex: 0 0 auto;
 }
 
 .vmv-standee-section-icon.large {
-    width: 50px;
-    height: 50px;
+    width: 112px;
+    height: 112px;
 }
 
 .vmv-standee-section-title {
     margin: 0;
-    font-family: 'Georgia', 'Times New Roman', serif;
-    font-style: italic;
+    font-family: 'Sora', 'Manrope', sans-serif;
+    font-style: normal;
     font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.01em;
+    font-size: 40px;
+    letter-spacing: 0.02em;
     color: #ffffff;
     -webkit-text-fill-color: #ffffff;
     background: none;
     text-shadow:
-        0 0 8px rgba(0, 0, 0, 0.9),
-        0 2px 4px rgba(0, 0, 0, 0.85);
+        0 1px 2px rgba(0, 0, 0, 0.75),
+        0 3px 10px rgba(0, 0, 0, 0.55);
 }
 
 .vmv-standee-section-title.values {
     font-style: normal;
     font-family: 'Sora', 'Manrope', sans-serif;
-    font-size: 15px;
-    letter-spacing: 0.03em;
+    font-size: 42px;
+    letter-spacing: 0.04em;
 }
 
 .vmv-standee-body {
     margin: 0;
-    font-size: 9.5px;
-    line-height: 1.4;
-    font-weight: 500;
-    color: #f3f7fc;
+    font-family: 'Manrope', 'Sora', sans-serif;
+    font-size: 32px;
+    line-height: 1.38;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.96);
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.96);
     text-shadow:
-        0 0 6px rgba(0, 0, 0, 0.95),
-        0 1px 2px rgba(0, 0, 0, 0.9);
+        0 1px 2px rgba(0, 0, 0, 0.7),
+        0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .vmv-standee-values-head {
-    /* Sit in empty dark pocket left of submerged iceberg */
+    /* Left pocket beside submerged iceberg — mid-lower tall board */
     position: absolute;
-    left: 3%;
-    top: 54%;
-    width: 26%;
+    left: 1.5%;
+    top: 50%;
+    width: 32%;
     z-index: 6;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 12px;
     text-align: center;
     padding: 0;
     background: none;
@@ -9850,19 +9880,19 @@ body.is-dev-panel-open .level2-anatomy-pin {
 }
 
 .vmv-standee-values-list {
-    /* Sit in empty dark strip right of iceberg (away from mesh glow) */
+    /* Right strip beside submerged mesh */
     position: absolute;
-    right: 0%;
+    right: 1%;
     left: auto;
-    top: 48%;
-    width: 28%;
+    top: 44%;
+    width: 36%;
     margin: 0;
     padding: 0;
     list-style: none;
     z-index: 6;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 32px;
     background: none;
     border: none;
     box-shadow: none;
@@ -9870,50 +9900,54 @@ body.is-dev-panel-open .level2-anatomy-pin {
 
 .vmv-standee-value {
     display: grid;
-    grid-template-columns: 26px 1fr;
+    grid-template-columns: 64px 1fr;
     align-items: center;
-    gap: 7px;
+    gap: 14px;
     position: relative;
 }
 
 .vmv-standee-value-icon {
-    width: 26px;
-    height: 26px;
+    width: 64px;
+    height: 64px;
 }
 
 .vmv-standee-value-label {
-    font-size: 10.5px;
+    font-size: 32px;
     font-weight: 700;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.015em;
     color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
     text-shadow:
-        0 0 6px rgba(0, 0, 0, 0.95),
-        0 1px 2px rgba(0, 0, 0, 0.85);
+        0 1px 2px rgba(0, 0, 0, 0.7),
+        0 2px 8px rgba(0, 0, 0, 0.5);
     line-height: 1.2;
 }
 
 .vmv-standee-value-line {
     position: absolute;
-    right: calc(100% + 6px);
+    right: calc(100% + 8px);
     top: 50%;
-    width: 22px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(180, 220, 255, 0.7));
+    width: 28px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(180, 220, 255, 0.85));
     pointer-events: none;
 }
 
 .vmv-standee-team {
     position: absolute;
     left: 3%;
-    bottom: 3%;
+    bottom: 2.2%;
     margin: 0;
     z-index: 6;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: #d5e2f0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.92);
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.92);
     text-transform: uppercase;
-    text-shadow: 0 0 8px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.8);
+    text-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.7),
+        0 2px 8px rgba(0, 0, 0, 0.45);
     padding: 0;
     background: none;
 }

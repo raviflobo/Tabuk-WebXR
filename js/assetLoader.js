@@ -3,7 +3,7 @@
  * Skips assets already cached; only retries failed URLs.
  */
 (function () {
-    const CACHE_NAME = 'tabuk-webxr-media-v30';
+    const CACHE_NAME = 'tabuk-webxr-media-v34';
 
     const MEDIA_ASSETS = [
         { url: 'Audios/CEO_Intro.mp3', type: 'audio', label: 'CEO_Intro.mp3' },
@@ -14,13 +14,12 @@
         { url: 'Audios/Welcome_Enter.mp3', type: 'audio', label: 'Welcome_Enter.mp3' },
         { url: 'Videos/51_D_4k.mov', type: 'video', label: '51_D_4k.mov' },
         { url: 'Videos/Lift_4k.mov', type: 'video', label: 'Lift_4k.mov' },
-        { url: 'Videos/far_from_building_4k.mov', type: 'video', label: 'far_from_building_4k.mov' },
         { url: 'Videos/welcome_360_4k.mov', type: 'video', label: 'welcome_360_4k.mov' },
         { url: 'assets/images/CAM_20261123095205_0057_D.jpg', type: 'image', label: 'CAM_20261123095205_0057_D.jpg' },
         { url: 'assets/images/CAM_20261123095245_0059_D.JPG', type: 'image', label: 'CAM_20261123095245_0059_D.JPG' },
-        { url: 'assets/images/CAM_20261123095308_0060_D_v2.JPG', type: 'image', label: 'CAM_20261123095308_0060_D_v2.JPG' },
+        { url: 'assets/images/CAM_20261123095308_0060_D.JPG', type: 'image', label: 'CAM_20261123095308_0060_D.JPG' },
         { url: 'assets/images/CAM_20261123095413_0062_D.JPG', type: 'image', label: 'CAM_20261123095413_0062_D.JPG' },
-        { url: 'assets/images/CAM_20261123095509_0063_D_vmv.jpg', type: 'image', label: 'CAM_20261123095509_0063_D_vmv.jpg' },
+        { url: 'assets/images/CAM_20261123095509_0063_D.JPG', type: 'image', label: 'CAM_20261123095509_0063_D.JPG' },
         { url: 'assets/images/CAM_20261123095600_0065_D.JPG', type: 'image', label: 'CAM_20261123095600_0065_D.JPG' },
         { url: 'assets/images/Scene 2/CAM_20261110093847_0007_D.JPG', type: 'image', label: 'CAM_20261110093847_0007_D.JPG' },
         { url: 'assets/images/Scene 2/CAM_20261110094031_0009_D.JPG', type: 'image', label: 'CAM_20261110094031_0009_D.JPG' },
@@ -49,6 +48,7 @@
         { url: 'assets/images/Scene 3/CAM_20261123100916_0081_D.JPG', type: 'image', label: 'CAM_20261123100916_0081_D.JPG' },
         { url: 'assets/images/Scene 3/CAM_20261123101904_0091_D.JPG', type: 'image', label: 'CAM_20261123101904_0091_D.JPG' },
         { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'ceo_tv_plate_white.png' },
+        { url: 'assets/images/level2_reception_black_plate.png', type: 'image', label: 'level2_reception_black_plate.png' },
         { url: 'assets/images/image15.png', type: 'image', label: 'image15.png' },
         { url: 'assets/images/image4.jpeg', type: 'image', label: 'image4.jpeg' },
         { url: 'assets/images/leadership/mohammed-al-hagbani.png', type: 'image', label: 'mohammed-al-hagbani.png' },
@@ -63,7 +63,6 @@
         { url: 'assets/images/leadership/faisal-alrebeishy.jpg', type: 'image', label: 'faisal-alrebeishy.jpg' },
         { url: 'assets/images/level2_standee_portrait.jpg', type: 'image', label: 'level2_standee_portrait.jpg' },
         { url: 'assets/images/modal_who_we_are.jpg', type: 'image', label: 'modal_who_we_are.jpg' },
-        { url: 'assets/images/nav-thumbs/approach.jpg', type: 'image', label: 'approach.jpg' },
         { url: 'assets/images/nav-thumbs/footprint.jpg', type: 'image', label: 'footprint.jpg' },
         { url: 'assets/images/nav-thumbs/level2_screen18.jpg', type: 'image', label: 'level2_screen18.jpg' },
         { url: 'assets/images/nav-thumbs/level2_screen19.jpg', type: 'image', label: 'level2_screen19.jpg' },

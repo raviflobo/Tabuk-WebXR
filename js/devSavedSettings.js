@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-14T07:24:12.845Z",
-  "lastSection": "model",
+  "savedAt": "2026-12-16T13:20:31.763Z",
+  "lastSection": "screen",
   "scene": {
     "hotspots": [
       {
@@ -110,7 +110,9 @@ window.TABUK_DEV_SAVED = {
         "id": "video_welcome",
         "type": "modal",
         "pitch": 1,
-        "yaw": 123
+        "yaw": 123,
+        "lookPitch": 1,
+        "lookYaw": 203
       },
       {
         "id": "video_chro_welcome",
@@ -142,8 +144,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "reception_right_video",
         "type": "modal",
-        "pitch": 18,
-        "yaw": 182
+        "pitch": 6,
+        "yaw": 177
       },
       {
         "id": "discover_what_guides",
@@ -152,7 +154,10 @@ window.TABUK_DEV_SAVED = {
         "yaw": 116,
         "promptOffsetY": 0,
         "arrowScale": 1,
-        "arrowYaw": 0
+        "arrowYaw": 0,
+        "lookPitch": 0,
+        "lookYaw": 359,
+        "sphereYaw": 101
       },
       {
         "id": "near_lift_for_vmv",
@@ -181,8 +186,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "vision_mission_values",
         "type": "portal",
-        "pitch": -27,
-        "yaw": 163,
+        "pitch": -14,
+        "yaw": 125,
         "promptOffsetY": 6,
         "arrowScale": 0.7,
         "arrowYaw": 0
@@ -325,18 +330,18 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "reception_guide_360",
         "type": "avatar",
-        "pitch": -32.5,
-        "yaw": 126,
-        "radius": 225,
-        "worldHeight": 138,
-        "worldWidth": 85,
-        "worldRot": 0,
+        "pitch": -25.7,
+        "yaw": 71.9,
+        "radius": 358,
+        "worldHeight": 200,
+        "worldWidth": 101,
+        "worldRot": -12,
         "worldRotX": 0,
         "worldRotZ": 0,
-        "modelScale": 0.68,
+        "modelScale": 1,
         "offsetX": 0,
-        "offsetY": -2,
-        "curveCut": 54,
+        "offsetY": 0,
+        "curveCut": 0,
         "curveSoft": 10,
         "curveRadius": 29,
         "flipX": true
@@ -345,7 +350,7 @@ window.TABUK_DEV_SAVED = {
         "id": "ceo_guide_360",
         "type": "avatar",
         "pitch": -40,
-        "yaw": 95.1,
+        "yaw": 162.6,
         "radius": 230,
         "worldHeight": 200,
         "worldWidth": 101,
@@ -361,8 +366,8 @@ window.TABUK_DEV_SAVED = {
         "curveRadius": 29
       }
     ],
-    "initialPitch": -1,
-    "initialYaw": 128,
+    "initialPitch": -3,
+    "initialYaw": 113,
     "sphereYaw": 155,
     "screenOverlays": [
       {
@@ -420,46 +425,72 @@ window.TABUK_DEV_SAVED = {
         "tiltBottom": 0,
         "corners": {
           "tl": {
-            "pitch": 9.2,
-            "yaw": 157.1
+            "pitch": 6.2,
+            "yaw": 154.5
           },
           "tr": {
-            "pitch": 11.6,
-            "yaw": 175.2
+            "pitch": 8.2,
+            "yaw": 172.4
           },
           "br": {
-            "pitch": -41.7,
-            "yaw": 174.8
+            "pitch": -36.5,
+            "yaw": 173.5
           },
           "bl": {
-            "pitch": -36.4,
-            "yaw": 156.7
+            "pitch": -30.8,
+            "yaw": 155.6
           }
         }
       },
       {
         "id": "vmv_board_tv",
         "htmlPanel": true,
-        "radius": 288,
+        "radius": 291.5,
         "rot": 0,
         "tiltTop": 0,
         "tiltBottom": -13.2,
         "corners": {
           "tl": {
-            "pitch": 3.1,
-            "yaw": 156.2
+            "pitch": 26.2,
+            "yaw": 111.6
           },
           "tr": {
-            "pitch": 5,
-            "yaw": 178.9
+            "pitch": 25.5,
+            "yaw": 141.1
           },
           "br": {
-            "pitch": -36.6,
-            "yaw": 178.3
+            "pitch": -18.3,
+            "yaw": 140.8
           },
           "bl": {
-            "pitch": -35.7,
-            "yaw": 155.6
+            "pitch": -31.1,
+            "yaw": 110.7
+          }
+        }
+      },
+      {
+        "id": "vmv_board_tv_corridor",
+        "htmlPanel": true,
+        "radius": 295,
+        "rot": 0,
+        "tiltTop": 0,
+        "tiltBottom": -13.2,
+        "corners": {
+          "tl": {
+            "pitch": 14.8,
+            "yaw": 346.9
+          },
+          "tr": {
+            "pitch": 14.6,
+            "yaw": 1.9
+          },
+          "br": {
+            "pitch": -6.6,
+            "yaw": 1.8
+          },
+          "bl": {
+            "pitch": -19.5,
+            "yaw": 346.6
           }
         }
       },
@@ -486,6 +517,32 @@ window.TABUK_DEV_SAVED = {
           }
         },
         "rot": 0,
+        "tiltTop": 0,
+        "tiltBottom": 0
+      },
+      {
+        "id": "level2_reception_tv",
+        "solidColor": 0,
+        "radius": 370,
+        "corners": {
+          "tl": {
+            "pitch": 25,
+            "yaw": 251.5
+          },
+          "tr": {
+            "pitch": 27.6,
+            "yaw": 304.6
+          },
+          "br": {
+            "pitch": -34.4,
+            "yaw": 307.8
+          },
+          "bl": {
+            "pitch": -38.6,
+            "yaw": 254.3
+          }
+        },
+        "rot": 3,
         "tiltTop": 0,
         "tiltBottom": 0
       }
@@ -551,7 +608,7 @@ window.TABUK_DEV_SAVED = {
     "height": 448,
     "tipWidth": 392,
     "gap": 29,
-    "curveCut": 54,
+    "curveCut": 0,
     "curveSoft": 10,
     "curveRadius": 29
   },

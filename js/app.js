@@ -43,47 +43,46 @@ class WebXRApp {
         this._devUnlockBuffer = '';
         // Full induction scrubber — start → end (Level 1 + Level 2 scenes)
         this._devSlides = [
-            { id: 'approach', label: '01 Approach', kind: 'scene', scene: 'approach' },
-            { id: 'welcome', label: '02 Welcome ENTER', kind: 'scene', scene: 'welcome', gates: { welcomeModal: true, welcomePortal: false } },
-            { id: 'welcome_portal', label: '03 Welcome → Reception', kind: 'scene', scene: 'welcome', gates: { welcomeModal: false, welcomePortal: true } },
-            { id: 'reception_left_arrow', label: '04 Reception left arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: false, chro: false, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'left' } },
-            { id: 'reception_ceo', label: '05 Reception CEO', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: false, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'ceo' } },
-            { id: 'reception_chro_arrow', label: '06 CHRO Follow arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false } },
-            { id: 'reception_chro', label: '07 Reception CHRO TV', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'chro' } },
-            { id: 'reception_who_play', label: '08 Who We Are play', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: false, liftArea: false, lift: false } },
-            { id: 'timeline', label: '09 Timeline', kind: 'cinematic', mode: 'wip' },
-            { id: 'people', label: '10 People', kind: 'cinematic', mode: 'wip' },
-            { id: 'footprint', label: '11 Footprint', kind: 'cinematic', mode: 'wip' },
-            { id: 'scale', label: '12 Scale', kind: 'cinematic', mode: 'wip' },
-            { id: 'reception_guides', label: '13 Discover guides arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: false, lift: false } },
-            { id: 'reception_guides_corridor', label: '14 Guides corridor 0062', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: false, lift: false } },
-            { id: 'reception_lift_vmv', label: '15 Near lift 0063 · VMV', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: true, lift: false } },
-            { id: 'vision', label: '16 Vision', kind: 'values', mode: 'vision' },
-            { id: 'mission', label: '17 Mission', kind: 'values', mode: 'mission' },
-            { id: 'values', label: '18 Values intro', kind: 'values', mode: 'values' },
-            { id: 'vault', label: '19 Vault intro', kind: 'values', mode: 'vault' },
-            { id: 'scenario1', label: '20 Vault scenario 1', kind: 'values', mode: 'scenario:0' },
-            { id: 'scenario2', label: '21 Vault scenario 2', kind: 'values', mode: 'scenario:1' },
-            { id: 'scenario3', label: '22 Vault scenario 3', kind: 'values', mode: 'scenario:2' },
-            { id: 'scenario4', label: '23 Vault scenario 4', kind: 'values', mode: 'scenario:3' },
-            { id: 'summary', label: '24 Summary → Level 2', kind: 'values', mode: 'summary' },
-            { id: 'reception_return_back', label: '25 Return to reception back · 0062', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: false, lift: true, returnFromVmv: true, entranceRight: false, level2: false, level2Step: 0 } },
-            { id: 'reception_entrance_right', label: '26 Main entrance · 0059_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: false, lift: true, returnFromVmv: false, entranceRight: true, level2: false, level2Step: 0 } },
-            { id: 'reception_level2', label: '27 Move to Level 2 · 57_D kiosk', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 0 } },
-            { id: 'level2_screen18', label: '28 Level 2 start · 17 exterior', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 18 } },
-            { id: 'level2_screen19', label: '29 Level 2 · 18 lobby', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 19 } },
-            { id: 'level2_screen20', label: '30 Level 2 · 19 Manufacturing and Distribution', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 20 } },
-            { id: 'level2_screen21', label: '31 Level 2 · 20 reception', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 21 } },
-            { id: 'level2_screen22', label: '32 Level 2 · 21 hallway', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 22 } },
-            { id: 'level2_screen23', label: '33 Level 2 · 22 corridor · 0018_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 23 } },
-            { id: 'level2_screen24', label: '34 Level 2 · 23 passage · 0039_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 24 } },
-            { id: 'level2_screen25', label: '35 Level 2 · 24 Product areas · 0051_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 25 } },
-            { id: 'level3_lobby', label: '36 Level 3 · Office Lobby', kind: 'scene', scene: 'level3', gates: { level3Step: 1 } },
-            { id: 'level3_step2', label: '37 Level 3 · Corridor 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 2 } },
-            { id: 'level3_step3', label: '38 Level 3 · Leadership 81_D', kind: 'scene', scene: 'level3', gates: { level3Step: 3, level3LeadershipDone: true } },
-            { id: 'level3_step4', label: '39 Level 3 · Toward HR 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 4, level3LeadershipDone: true } },
-            { id: 'level3_step5', label: '40 Level 3 · HR Services 91_D', kind: 'scene', scene: 'level3', gates: { level3Step: 5, level3LeadershipDone: true, level3HrDone: false } },
-            { id: 'level3_step6', label: '41 Level 3 · Next Steps 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 6, level3LeadershipDone: true, level3HrDone: true } }
+            { id: 'welcome', label: '01 Welcome ENTER', kind: 'scene', scene: 'welcome', gates: { welcomeModal: true, welcomePortal: false } },
+            { id: 'welcome_portal', label: '02 Welcome → Reception', kind: 'scene', scene: 'welcome', gates: { welcomeModal: false, welcomePortal: true } },
+            { id: 'reception_left_arrow', label: '03 Reception left arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: false, chro: false, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'left' } },
+            { id: 'reception_ceo', label: '04 Reception CEO', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: false, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'ceo' } },
+            { id: 'reception_chro_arrow', label: '05 CHRO Follow arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false } },
+            { id: 'reception_chro', label: '06 Reception CHRO TV', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'chro' } },
+            { id: 'reception_who_play', label: '07 Who We Are play', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: false, liftArea: false, lift: false } },
+            { id: 'timeline', label: '08 Timeline', kind: 'cinematic', mode: 'wip' },
+            { id: 'people', label: '09 People', kind: 'cinematic', mode: 'wip' },
+            { id: 'footprint', label: '10 Footprint', kind: 'cinematic', mode: 'wip' },
+            { id: 'scale', label: '11 Scale', kind: 'cinematic', mode: 'wip' },
+            { id: 'reception_guides', label: '12 Discover guides arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: false, lift: false } },
+            { id: 'reception_guides_corridor', label: '13 Guides corridor 0062', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: false, lift: false } },
+            { id: 'reception_lift_vmv', label: '14 Near lift 0063 · VMV', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: true, lift: false } },
+            { id: 'vision', label: '15 Vision', kind: 'values', mode: 'vision' },
+            { id: 'mission', label: '16 Mission', kind: 'values', mode: 'mission' },
+            { id: 'values', label: '17 Values intro', kind: 'values', mode: 'values' },
+            { id: 'vault', label: '18 Vault intro', kind: 'values', mode: 'vault' },
+            { id: 'scenario1', label: '19 Vault scenario 1', kind: 'values', mode: 'scenario:0' },
+            { id: 'scenario2', label: '20 Vault scenario 2', kind: 'values', mode: 'scenario:1' },
+            { id: 'scenario3', label: '21 Vault scenario 3', kind: 'values', mode: 'scenario:2' },
+            { id: 'scenario4', label: '22 Vault scenario 4', kind: 'values', mode: 'scenario:3' },
+            { id: 'summary', label: '23 Summary → Level 2', kind: 'values', mode: 'summary' },
+            { id: 'reception_return_back', label: '24 Return to reception back · 0062', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: false, lift: true, returnFromVmv: true, entranceRight: false, level2: false, level2Step: 0 } },
+            { id: 'reception_entrance_right', label: '25 Main entrance · 0059_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: false, lift: true, returnFromVmv: false, entranceRight: true, level2: false, level2Step: 0 } },
+            { id: 'reception_level2', label: '26 Move to Level 2 · 57_D kiosk', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 0 } },
+            { id: 'level2_screen18', label: '27 Level 2 start · 17 exterior', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 18 } },
+            { id: 'level2_screen19', label: '28 Level 2 · 18 lobby', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 19 } },
+            { id: 'level2_screen20', label: '29 Level 2 · 19 Manufacturing and Distribution', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 20 } },
+            { id: 'level2_screen21', label: '30 Level 2 · 20 reception', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 21 } },
+            { id: 'level2_screen22', label: '31 Level 2 · 21 hallway', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 22 } },
+            { id: 'level2_screen23', label: '32 Level 2 · 22 corridor · 0018_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 23 } },
+            { id: 'level2_screen24', label: '33 Level 2 · 23 passage · 0039_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 24 } },
+            { id: 'level2_screen25', label: '34 Level 2 · 24 Product areas · 0051_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 25 } },
+            { id: 'level3_lobby', label: '35 Level 3 · Office Lobby', kind: 'scene', scene: 'level3', gates: { level3Step: 1 } },
+            { id: 'level3_step2', label: '36 Level 3 · Corridor 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 2 } },
+            { id: 'level3_step3', label: '37 Level 3 · Leadership 81_D', kind: 'scene', scene: 'level3', gates: { level3Step: 3, level3LeadershipDone: true } },
+            { id: 'level3_step4', label: '38 Level 3 · Toward HR 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 4, level3LeadershipDone: true } },
+            { id: 'level3_step5', label: '39 Level 3 · HR Services 91_D', kind: 'scene', scene: 'level3', gates: { level3Step: 5, level3LeadershipDone: true, level3HrDone: false } },
+            { id: 'level3_step6', label: '40 Level 3 · Next Steps 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 6, level3LeadershipDone: true, level3HrDone: true } }
         ];
         this.welcomePortalUnlocked = false;
         this._receptionTipTimer = null;
@@ -322,7 +321,7 @@ class WebXRApp {
 
         // First screen only after everything is ready
         if (!this.currentSceneId) {
-            this.goToScene('approach');
+            this.goToScene('welcome');
         }
     }
 
@@ -386,6 +385,72 @@ class WebXRApp {
             osc.stop(this.audioCtx.currentTime + duration);
         } catch (e) {
             // Audio context restricted until first user interaction
+        }
+    }
+
+    /** True when the experience should emit no audible output. */
+    wantsAudio() {
+        return !this.isAudioMuted;
+    }
+
+    toggleAudioMuted() {
+        this.setAudioMuted(!this.isAudioMuted);
+    }
+
+    setAudioMuted(muted) {
+        this.isAudioMuted = !!muted;
+        this._syncAudioMuteUi();
+        this._applyGlobalAudioMute(this.isAudioMuted);
+    }
+
+    _syncAudioMuteUi() {
+        const muted = !!this.isAudioMuted;
+        const fab = document.getElementById('btn-mute-audio');
+        if (fab) {
+            fab.classList.toggle('is-muted', muted);
+            fab.setAttribute('aria-pressed', muted ? 'true' : 'false');
+            fab.title = muted ? 'Unmute audio' : 'Mute audio';
+            fab.setAttribute('aria-label', muted ? 'Unmute audio' : 'Mute audio');
+            const onIcon = fab.querySelector('.audio-mute-fab-on');
+            const offIcon = fab.querySelector('.audio-mute-fab-off');
+            if (onIcon) onIcon.hidden = muted;
+            if (offIcon) offIcon.hidden = !muted;
+        }
+        const drawerBtn = document.getElementById('btn-toggle-audio');
+        if (drawerBtn) {
+            drawerBtn.classList.toggle('muted', muted);
+            drawerBtn.innerHTML = muted ? '🔇 Audio Off' : '🔊 Audio On';
+        }
+    }
+
+    /** Silence or restore every active experience audio source. */
+    _applyGlobalAudioMute(muted) {
+        if (muted && typeof this._stopCinematicSpeech === 'function') {
+            this._stopCinematicSpeech();
+        }
+
+        [this._welcomeEnterAudio, this._ceoIntroAudio, this._chroIntroAudio].forEach((audio) => {
+            if (!audio) return;
+            try { audio.muted = !!muted; } catch (_) { /* ignore */ }
+        });
+
+        const tipVideo = document.getElementById('reception-tip-avatar-video');
+        if (tipVideo) {
+            tipVideo.muted = !!muted || !this._tipAvatarKeying;
+            if (!muted && this._tipAvatarKeying) tipVideo.muted = false;
+        }
+
+        const l2Video = document.getElementById('level2-guide-hud-video');
+        if (l2Video) {
+            l2Video.muted = !!muted || !!this._level2GuideSilent || !this._level2GuideKeying;
+        }
+
+        if (this.viewer && typeof this.viewer._syncVideoAvatarAudio === 'function') {
+            this.viewer._syncVideoAvatarAudio();
+        }
+
+        if (window.modalManager && typeof window.modalManager.applyGlobalMute === 'function') {
+            window.modalManager.applyGlobalMute(!!muted);
         }
     }
 
@@ -548,16 +613,16 @@ class WebXRApp {
             syncFullscreenUi();
         }
 
-        // Audio toggle
+        // Audio mute — corner FAB + navigator drawer share one state
+        const muteFab = document.getElementById('btn-mute-audio');
+        if (muteFab) {
+            muteFab.addEventListener('click', () => this.toggleAudioMuted());
+        }
         const audioBtn = document.getElementById('btn-toggle-audio');
         if (audioBtn) {
-            audioBtn.addEventListener('click', () => {
-                this.isAudioMuted = !this.isAudioMuted;
-                audioBtn.classList.toggle('muted', this.isAudioMuted);
-                audioBtn.innerHTML = this.isAudioMuted ? '🔇 Audio Off' : '🔊 Audio On';
-                if (this.isAudioMuted) this._stopCinematicSpeech();
-            });
+            audioBtn.addEventListener('click', () => this.toggleAudioMuted());
         }
+        this._syncAudioMuteUi();
 
         // SCORM Diagnostic drawer toggle (hidden while SCORM is disabled)
         const scormLogBtn = document.getElementById('btn-toggle-scorm-logs');
@@ -838,7 +903,9 @@ class WebXRApp {
             this.viewer.setScreenOverlayTilt(id, { tiltTop, tiltBottom });
             this.persistScreenOverlaySettings(id);
             if (id === 'who_we_are_tv') this._refreshWhoWeAreHtmlConfig();
-            if (id === 'vmv_board_tv') this._refreshVmvHtmlConfig();
+            if (id === 'vmv_board_tv' || id === 'vmv_board_tv_corridor') {
+                this._refreshVmvHtmlConfig(id);
+            }
             const pVal = document.getElementById('dev-screen-pitch-val');
             const yVal = document.getElementById('dev-screen-yaw-val');
             const rVal = document.getElementById('dev-screen-radius-val');
@@ -1216,7 +1283,9 @@ class WebXRApp {
                 this.viewer.setScreenOverlayCorner(screenSelect.value, screenCorner.value, pitch, yaw);
                 this.persistScreenOverlaySettings(screenSelect.value);
                 if (screenSelect.value === 'who_we_are_tv') this._refreshWhoWeAreHtmlConfig();
-                if (screenSelect.value === 'vmv_board_tv') this._refreshVmvHtmlConfig();
+                if (screenSelect.value === 'vmv_board_tv' || screenSelect.value === 'vmv_board_tv_corridor') {
+                    this._refreshVmvHtmlConfig(screenSelect.value);
+                }
                 this.loadScreenOverlayIntoDevSliders();
                 this.updateDevOrientationReadout();
             });
@@ -1482,7 +1551,7 @@ class WebXRApp {
             }
         }
 
-        if (sceneId === 'approach' || sceneId === 'welcome') {
+        if (sceneId === 'welcome') {
             this._syncIntroSceneOrientation(sceneId);
             return this._readLiveOrientation();
         }
@@ -1544,7 +1613,6 @@ class WebXRApp {
     async captureNavThumbsForSteps(stepIds) {
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         const named = {
-            approach: 'approach.jpg',
             welcome: 'welcome.jpg',
             welcome_portal: 'welcome.jpg',
             reception_left_arrow: 'reception_left_arrow.jpg',
@@ -1582,7 +1650,6 @@ class WebXRApp {
 
     async captureLevel1NavThumbs() {
         const steps = [
-            'approach',
             'welcome',
             'welcome_portal',
             'reception_left_arrow',
@@ -2218,7 +2285,17 @@ class WebXRApp {
                 });
             }
             if (Array.isArray(saved.scene.screenOverlays) && saved.scene.screenOverlays.length) {
-                target.screenOverlays = saved.scene.screenOverlays;
+                // Merge by id — never drop overlays that only exist in courseData
+                const byId = new Map();
+                (target.screenOverlays || []).forEach((o) => {
+                    if (o && o.id) byId.set(o.id, o);
+                });
+                saved.scene.screenOverlays.forEach((o) => {
+                    if (!o || !o.id) return;
+                    const cur = byId.get(o.id);
+                    byId.set(o.id, cur ? { ...cur, ...o, corners: o.corners || cur.corners } : o);
+                });
+                target.screenOverlays = Array.from(byId.values());
             }
         }
         if (saved.tipPlacement) {
@@ -3473,7 +3550,7 @@ class WebXRApp {
         this.stopTipAvatar();
     }
 
-    /** Clear Level 1 reception progress (Welcome / Approach / fresh enter). */
+    /** Clear Level 1 reception progress (Welcome / fresh enter). */
     _resetReceptionFlowGates() {
         this.receptionChroUnlocked = false;
         this.receptionChroArrived = false;
@@ -3597,9 +3674,10 @@ class WebXRApp {
             }
         };
 
-        // Leaving lift area — drop the vision board immediately so it never
-        // reprojects onto the previous corridor / earlier 360 while media loads.
-        if (!this._destinationNeedsVmvBoard(gates)) {
+        // Leaving a Vision-board step — drop it immediately so it never
+        // reprojects onto an earlier 360 while media loads.
+        if (!this._destinationNeedsVmvBoard(gates)
+            && !this._destinationNeedsVmvCorridorBoard(gates)) {
             this._forceHideVmvBoard();
         }
 
@@ -3746,7 +3824,7 @@ class WebXRApp {
         } else if (liftArea) {
             // Near-lift 360 (0063) — navigation point rotation only
             const liftHs = nearLift || guides;
-            mediaUrl = (liftHs && liftHs.transitionImage) || 'assets/images/CAM_20261123095509_0063_D_vmv.jpg';
+            mediaUrl = (liftHs && liftHs.transitionImage) || 'assets/images/CAM_20261123095509_0063_D.JPG';
             sphereYaw = typeof (liftHs && liftHs.sphereYaw) === 'number' ? liftHs.sphereYaw : 0;
             if (liftHs && typeof liftHs.lookPitch === 'number') lookPitch = liftHs.lookPitch;
             if (liftHs && typeof liftHs.lookYaw === 'number') lookYaw = liftHs.lookYaw;
@@ -4001,10 +4079,10 @@ class WebXRApp {
         return true;
     }
 
-    /** Snap Approach / Welcome to authored scene orientation (Navigate flow jumps). */
+    /** Snap Welcome to authored scene orientation (Navigate flow jumps). */
     _syncIntroSceneOrientation(sceneId) {
         if (!this.viewer || this.currentSceneId !== sceneId) return;
-        if (sceneId !== 'approach' && sceneId !== 'welcome') return;
+        if (sceneId !== 'welcome') return;
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[sceneId];
         if (!scene) return;
         const { pitch, yaw, sphereYaw } = this._sceneOrientation(scene);
@@ -4021,7 +4099,7 @@ class WebXRApp {
         this.syncDevOrientationPanel();
     }
 
-    /** Welcome / Approach Navigate gates (modal + portal hotspot). */
+    /** Welcome Navigate gates (modal + portal hotspot). */
     _applyWelcomeFlowGates(gates = {}) {
         if (typeof gates.welcomePortal === 'boolean') {
             this.welcomePortalUnlocked = gates.welcomePortal;
@@ -4041,7 +4119,7 @@ class WebXRApp {
         this._devCloseExperiences();
         this._flowMediaSig = null;
         this._flowMediaKey = null;
-        // Drop stale reception look so Approach / Welcome don't inherit it
+        // Drop stale reception look so Welcome doesn't inherit it
         this._flowPendingOrient = null;
         this._flowOrientGen = (this._flowOrientGen || 0) + 1;
         // Welcome portal/modal — always apply when present (not only with reception gates)
@@ -4077,7 +4155,7 @@ class WebXRApp {
             }
         }
         const alreadyThere = this.currentSceneId === sceneId;
-        if (sceneId === 'approach' || sceneId === 'welcome') {
+        if (sceneId === 'welcome') {
             // Leaving reception via Navigate — drop all Level 1 progress so
             // re-entry never keeps Who We Are / lift CTAs on the lobby 360.
             this._resetReceptionFlowGates();
@@ -4310,7 +4388,7 @@ class WebXRApp {
     _flowNavLevelStartStep(level) {
         if (level === 3) return 'level3_lobby';
         if (level === 2) return 'level2_screen18';
-        return 'approach';
+        return 'welcome';
     }
 
     setFlowNavLevel(level, opts = {}) {
@@ -6565,6 +6643,11 @@ class WebXRApp {
         }
     }
 
+    _isVmvBoardOverlayId(id) {
+        return id === 'vmv_board_tv' || id === 'vmv_board_tv_corridor';
+    }
+
+    /** Lift-area 0063 — primary Vision board. */
     _destinationNeedsVmvBoard(gates = null) {
         const g = gates || {
             liftArea: this.receptionLiftAreaArrived,
@@ -6578,30 +6661,55 @@ class WebXRApp {
             && !g.level2);
     }
 
+    /** Guides corridor 0062 — duplicate board while Follow-to-lift arrow is visible. */
+    _destinationNeedsVmvCorridorBoard(gates = null) {
+        const g = gates || {
+            guidesCorridor: this.receptionGuidesCorridorArrived,
+            liftArea: this.receptionLiftAreaArrived,
+            returnFromVmv: this.receptionReturnFromVmv,
+            entranceRight: this.receptionEntranceRightArrived,
+            level2: this.receptionLevel2Active
+        };
+        return !!(g.guidesCorridor
+            && !g.liftArea
+            && !g.returnFromVmv
+            && !g.entranceRight
+            && !g.level2);
+    }
+
     _forceHideVmvBoard() {
         if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
             this.vmvPosterPanel.setVisible(false);
         }
     }
 
+    _activeVmvBoardId() {
+        if (this._destinationNeedsVmvBoard()) return 'vmv_board_tv';
+        if (this._destinationNeedsVmvCorridorBoard()) return 'vmv_board_tv_corridor';
+        return null;
+    }
+
     _syncVmvHtmlPanel(overlayList) {
         if (!this.vmvPosterPanel) return;
         const list = overlayList || [];
-        const board = list.find((o) => o && o.id === 'vmv_board_tv' && o.htmlPanel);
-        // Never keep the board when we're not on the lift-area 0063 step
-        if (!board || !this._destinationNeedsVmvBoard()) {
+        const boardId = this._activeVmvBoardId();
+        const board = boardId
+            ? list.find((o) => o && o.id === boardId && o.htmlPanel)
+            : null;
+        if (!board || !boardId) {
             this.vmvPosterPanel.setVisible(false);
             return;
         }
-        const live = this.viewer.getScreenOverlaySettings('vmv_board_tv');
+        const live = this.viewer.getScreenOverlaySettings(boardId);
         this.vmvPosterPanel.setConfig(live || board);
         this.vmvPosterPanel.setVisible(true);
         this.vmvPosterPanel.update();
     }
 
-    _refreshVmvHtmlConfig() {
+    _refreshVmvHtmlConfig(overlayId = null) {
         if (!this.vmvPosterPanel || !this.viewer) return;
-        const live = this.viewer.getScreenOverlaySettings('vmv_board_tv');
+        const id = overlayId || this._activeVmvBoardId() || 'vmv_board_tv';
+        const live = this.viewer.getScreenOverlaySettings(id);
         if (live) {
             this.vmvPosterPanel.setConfig(live);
             this.vmvPosterPanel.update();
@@ -6631,6 +6739,12 @@ class WebXRApp {
                     || overlay.id === 'who_we_are_tv') {
                     return false;
                 }
+            }
+            if (this.receptionReturnFromVmv
+                || this.receptionEntranceRightArrived
+                || this.receptionLevel2Active
+                || this.receptionLiftAreaArrived) {
+                if (overlay.id === 'vmv_board_tv_corridor') return false;
             }
             if (this.receptionReturnFromVmv
                 || this.receptionEntranceRightArrived
@@ -6670,9 +6784,19 @@ class WebXRApp {
                 // Lift-area 0063 only — never corridor / return / entrance / Level 2
                 return this._destinationNeedsVmvBoard();
             }
+            if (overlay.id === 'vmv_board_tv_corridor') {
+                // Guides corridor 0062 — while Follow-to-lift arrow is on screen
+                return this._destinationNeedsVmvCorridorBoard();
+            }
             if (overlay.id === 'level2_map_tv') {
                 // Only Level 1 screen 17 (57_D map) — never Level 2 tour / other reception steps
                 return this._isLevel1MapSelectScreen();
+            }
+            if (overlay.id === 'level2_reception_tv') {
+                // Level 2 · 04 Reception (step 21) only — black plate for DEV corner setup
+                return this.receptionLevel2Active
+                    && (typeof this.receptionLevel2Step === 'number'
+                        ? this.receptionLevel2Step : 0) === 21;
             }
             return true;
         });
@@ -6901,15 +7025,18 @@ class WebXRApp {
                 this.viewer.setScreenOverlaysOpacity(1);
             }
         }
-        // Safety: corridor / earlier steps must never keep a lift-area board
-        if (!this._destinationNeedsVmvBoard()) {
+        // Safety: hide Vision board only when neither lift nor corridor needs it
+        if (!this._activeVmvBoardId()) {
             this._forceHideVmvBoard();
         }
         // Re-pin HTML standees after look/media are ready
         requestAnimationFrame(() => {
-            if (!this._destinationNeedsVmvBoard()) this._forceHideVmvBoard();
+            if (!this._activeVmvBoardId()) {
+                this._forceHideVmvBoard();
+            } else if (this.vmvPosterPanel) {
+                this.vmvPosterPanel.update();
+            }
             if (this.whoWeAreStandee && this.whoWeAreStandee.visible) this.whoWeAreStandee.update();
-            if (this.vmvPosterPanel && this.vmvPosterPanel.visible) this.vmvPosterPanel.update();
         });
         this.showLevel2SceneCard();
         this._syncGuideCharacterForFlow();
@@ -7666,10 +7793,7 @@ class WebXRApp {
                 && !this.receptionReturnFromVmv
                 && !this.receptionEntranceRightArrived
                 && !this.receptionLevel2Active);
-            const destNeedsVmv = !!(this.receptionLiftAreaArrived
-                && !this.receptionReturnFromVmv
-                && !this.receptionEntranceRightArrived
-                && !this.receptionLevel2Active);
+            const destNeedsVmv = !!(this._activeVmvBoardId());
             if (!destNeedsVmv && this.vmvPosterPanel) this.vmvPosterPanel.setVisible(false);
             if (!destNeedsWho && this.whoWeAreStandee) this.whoWeAreStandee.setVisible(false);
             destinationOverlaysMounted = true;
@@ -7744,7 +7868,8 @@ class WebXRApp {
             && !destGates.returnFromVmv
             && !destGates.entranceRight
             && !destGates.level2);
-        const destNeedsVmv = this._destinationNeedsVmvBoard(destGates);
+        const destNeedsVmv = this._destinationNeedsVmvBoard(destGates)
+            || this._destinationNeedsVmvCorridorBoard(destGates);
 
         const beginHtmlCrossfade = () => {
             // Fade with dissolve only when the next scene still needs that board;
@@ -8076,12 +8201,9 @@ class WebXRApp {
         if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function' && scene) {
             this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
         }
-        // 0062 corridor — no CHRO / Who We Are / CEO / VMV boards
+        // 0062 corridor — no CHRO / Who We Are; keep corridor Vision board if gated on
         if (this.whoWeAreStandee && typeof this.whoWeAreStandee.setVisible === 'function') {
             this.whoWeAreStandee.setVisible(false);
-        }
-        if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
-            this.vmvPosterPanel.setVisible(false);
         }
         this.hideGuideCharacter(true);
         if (this.devPanelOpen) {
@@ -8406,12 +8528,12 @@ class WebXRApp {
                 if (!this._tipAvatarKeying) return;
                 this._tipAvatarIdleLoop = false;
                 try { video.playbackRate = 1; } catch (_) { /* ignore */ }
-                video.muted = false;
+                video.muted = !!this.isAudioMuted;
                 const p = video.play();
                 if (p && typeof p.catch === 'function') {
                     p.catch(() => {
                         const unlock = () => {
-                            video.muted = false;
+                            video.muted = !!this.isAudioMuted;
                             video.play().catch(() => {});
                             window.removeEventListener('pointerdown', unlock, true);
                         };
@@ -8429,7 +8551,7 @@ class WebXRApp {
                 this._tipAvatarIdleLoop = true;
                 try { video.currentTime = start; } catch (_) { /* ignore */ }
                 try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
-                video.muted = false;
+                video.muted = !!this.isAudioMuted;
                 video.play().catch(() => {});
             };
 
@@ -8545,7 +8667,7 @@ class WebXRApp {
             if (!entry.mesh || !entry.mesh.visible || entry._wantVisible === false) return;
             entry._posterHold = false;
             entry._videoPlaying = true;
-            entry.videoEl.muted = false;
+            entry.videoEl.muted = !!this.isAudioMuted;
             entry.videoEl.volume = 1;
             const video = entry.videoEl;
             if (video.ended) {
@@ -8596,7 +8718,7 @@ class WebXRApp {
                 try { video.currentTime = start; } catch (_) { /* ignore */ }
             }
             try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
-            video.muted = false;
+            video.muted = !!this.isAudioMuted;
             video.volume = 1;
             if (video.paused || video.ended) {
                 video.play().catch(() => {});
@@ -8711,7 +8833,7 @@ class WebXRApp {
         if (this._level2GuideKeying && !needsRestart) {
             // Already running — keep paint; unmute only when leaving silent prime
             if (!silent && video) {
-                video.muted = false;
+                video.muted = !!this.isAudioMuted;
                 video.volume = 1;
                 if (video.paused) video.play().catch(() => {});
             }
@@ -8769,17 +8891,17 @@ class WebXRApp {
                     try { video.currentTime = 0; } catch (_) { /* ignore */ }
                 }
                 // Silent prime during Navigate transition — unmute after 360 lands
-                video.muted = !!this._level2GuideSilent;
+                video.muted = !!this._level2GuideSilent || !!this.isAudioMuted;
                 const p = video.play();
                 if (p && typeof p.catch === 'function') {
                     p.catch(() => {
                         // Autoplay blocked after Navigate async load — mute-play then unmute
                         video.muted = true;
                         video.play().then(() => {
-                            if (!this._level2GuideSilent) video.muted = false;
+                            if (!this._level2GuideSilent && !this.isAudioMuted) video.muted = false;
                         }).catch(() => {
                             const unlock = () => {
-                                if (!this._level2GuideSilent) video.muted = false;
+                                if (!this._level2GuideSilent && !this.isAudioMuted) video.muted = false;
                                 video.play().catch(() => {});
                                 window.removeEventListener('pointerdown', unlock, true);
                             };
@@ -8900,6 +9022,7 @@ class WebXRApp {
         const audio = new Audio(this.resolveMediaUrl('Audios/Welcome_Enter.mp3'));
         this._welcomeEnterAudio = audio;
         audio.preload = 'auto';
+        audio.muted = !!this.isAudioMuted;
         audio.play().catch(() => {
             // Autoplay may be blocked until a further gesture
         });
@@ -8932,6 +9055,7 @@ class WebXRApp {
         const audio = new Audio(url);
         this._ceoIntroAudio = audio;
         audio.preload = 'auto';
+        audio.muted = !!this.isAudioMuted;
         this._lipsyncClip(audio, url);
         audio.play().catch(() => {
             // Autoplay may be blocked until a further gesture
@@ -8950,6 +9074,7 @@ class WebXRApp {
         const audio = new Audio(chroUrl);
         this._chroIntroAudio = audio;
         audio.preload = 'auto';
+        audio.muted = !!this.isAudioMuted;
         this._lipsyncClip(audio, chroUrl);
 
         const finish = () => {
@@ -9007,7 +9132,7 @@ class WebXRApp {
 
         // Scene Card (frosted card in bottom right) — hide on intro / Level 3 lobby
         // Level 2 Lobby / Product-exit cards sync via showLevel2SceneCard
-        const isIntroScene = scene.id === 'welcome' || scene.id === 'approach' || scene.id === 'reception' || scene.id === 'level3';
+        const isIntroScene = scene.id === 'welcome' || scene.id === 'reception' || scene.id === 'level3';
         if (scene.id === 'reception') {
             this.showLevel2SceneCard();
         } else if (scene.cardText && !isIntroScene) {
@@ -9901,6 +10026,11 @@ class WebXRApp {
                     this.stopChroIntroAudio();
                     this.stopTipAvatar();
                     this._pauseSceneGuideVideosForModal();
+                    if (this.viewer && typeof this.viewer.setLookAt === 'function') {
+                        const pitch = typeof hotspot.lookPitch === 'number' ? hotspot.lookPitch : this.viewer.targetPitch;
+                        const yaw = typeof hotspot.lookYaw === 'number' ? hotspot.lookYaw : this.viewer.targetYaw;
+                        this.viewer.setLookAt(pitch, yaw);
+                    }
                 }
                 window.modalManager.showComplexModal(hotspot.modalId);
                 return;
@@ -9951,6 +10081,12 @@ class WebXRApp {
                 this.stopChroIntroAudio();
                 this.stopTipAvatar();
                 this._pauseSceneGuideVideosForModal();
+                // Snap camera to authored TV front view (CEO lookYaw 203)
+                if (this.viewer && typeof this.viewer.setLookAt === 'function') {
+                    const pitch = typeof hotspot.lookPitch === 'number' ? hotspot.lookPitch : this.viewer.targetPitch;
+                    const yaw = typeof hotspot.lookYaw === 'number' ? hotspot.lookYaw : this.viewer.targetYaw;
+                    this.viewer.setLookAt(pitch, yaw);
+                }
             }
             if (hotspot.id === 'reception_right_video') {
                 // Play → Who We Are popup (timeline → people → footprint → scale)

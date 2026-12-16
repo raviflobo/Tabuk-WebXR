@@ -1435,7 +1435,35 @@ html, body {
     min-height: 42px;
 }
 
-/* Always-on fullscreen control (survives HUD hide on popups / Level 2 cards) */
+/* Always-on audio mute + fullscreen (survive HUD hide on popups / Level 2 cards) */
+.audio-mute-fab {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top, 0px));
+    right: calc(max(16px, env(safe-area-inset-right, 0px)) + 52px);
+    z-index: 10060;
+    pointer-events: auto;
+}
+
+.audio-mute-fab.is-muted {
+    color: #b42318;
+}
+
+.audio-mute-fab.is-muted .audio-mute-fab-on {
+    display: none;
+}
+
+.audio-mute-fab.is-muted .audio-mute-fab-off {
+    display: block;
+}
+
+.audio-mute-fab .audio-mute-fab-off[hidden] {
+    display: none;
+}
+
+.audio-mute-fab.is-muted .audio-mute-fab-off[hidden] {
+    display: block;
+}
+
 .fullscreen-fab {
     position: fixed;
     top: max(16px, env(safe-area-inset-top, 0px));

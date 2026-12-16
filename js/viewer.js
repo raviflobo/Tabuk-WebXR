@@ -1315,9 +1315,11 @@ class PanoramaViewer {
             entry._posterHold = false;
             entry._videoPlaying = true;
             // Unmute only once the stuck frame is replaced — never during a transition
-            if (!this._deferVideoAvatarReveal && !this._transitioning) {
+            if (!this._deferVideoAvatarReveal && !this._transitioning && !this._isAppAudioMuted()) {
                 video.muted = false;
                 video.volume = 1;
+            } else {
+                video.muted = true;
             }
         };
 
@@ -1340,7 +1342,7 @@ class PanoramaViewer {
                     video.play().then(() => onPlaying()).catch(() => {
                         entry._posterHold = false;
                         entry._videoPlaying = true;
-                        if (!this._deferVideoAvatarReveal && !this._transitioning) {
+                        if (!this._deferVideoAvatarReveal && !this._transitioning && !this._isAppAudioMuted()) {
                             video.muted = false;
                         }
                     });
@@ -1839,7 +1841,7 @@ class PanoramaViewer {
         const playIdle = () => {
             if (!entry.videoEl || !(entry.mesh && entry.mesh.visible)) return;
             try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
-            video.muted = false;
+            video.muted = !!this._isAppAudioMuted();
             video.volume = 1;
             video.play().catch(() => {});
         };
@@ -1885,10 +1887,14 @@ class PanoramaViewer {
         }, 300);
     }
 
+    _isAppAudioMuted() {
+        return !!(window.app && window.app.isAudioMuted);
+    }
+
     /** Unmute + play the visible video guide; mute/pause all others. */
     _syncVideoAvatarAudio() {
         const list = this._sceneAvatars || [];
-        const allowAudio = !this._deferVideoAvatarReveal && !this._transitioning;
+        const allowAudio = !this._deferVideoAvatarReveal && !this._transitioning && !this._isAppAudioMuted();
         list.forEach((entry) => {
             if (!entry || !entry.isVideo || !entry.videoEl) return;
             const on = !!(entry.mesh && entry.mesh.visible);
@@ -2095,7 +2101,7 @@ class PanoramaViewer {
             video.playsInline = true;
             video.setAttribute('playsinline', '');
         }
-        video.muted = false;
+        video.muted = !!this._isAppAudioMuted();
         video.loop = false;
         video.playsInline = true;
         video.setAttribute('playsinline', '');
@@ -3495,7 +3501,9 @@ class PanoramaViewer {
     syncScreenOverlays(overlayList = []) {
         this.clearScreenOverlays();
         (overlayList || []).forEach((data) => {
-            if (data && (data.image || data.htmlPanel)) this.addScreenOverlay(data);
+            if (data && (data.image || data.htmlPanel || typeof data.solidColor === 'number')) {
+                this.addScreenOverlay(data);
+            }
         });
     }
 
@@ -3544,11 +3552,12 @@ class PanoramaViewer {
         geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
         geometry.setIndex([0, 1, 2, 0, 2, 3]);
 
+        const solidColor = typeof data.solidColor === 'number' ? data.solidColor : null;
         const material = new THREE.MeshBasicMaterial({
-            color: 0xffffff,
+            color: solidColor != null ? solidColor : 0xffffff,
             map: null,
-            transparent: true,
-            alphaTest: 0.05,
+            transparent: solidColor == null,
+            alphaTest: solidColor != null ? 0 : 0.05,
             depthWrite: false,
             depthTest: false,
             side: THREE.DoubleSide,
@@ -3560,12 +3569,13 @@ class PanoramaViewer {
         mesh.visible = !data.hidden;
         mesh.name = `screen-overlay-${data.id || 'unknown'}`;
         entry.mesh = mesh;
+        entry.solidColor = solidColor;
 
         this.scene.add(mesh);
         this._updateScreenOverlayGeometry(entry);
         this._screenOverlays.push(entry);
 
-        if (data.image) {
+        if (data.image && solidColor == null) {
             this.textureLoader.load(
                 this._resolveMediaUrl(data.image),
                 (texture) => {
@@ -3692,9 +3702,10 @@ class PanoramaViewer {
     getScreenOverlaySettings(id) {
         const entry = (this._screenOverlays || []).find((o) => o.id === id);
         if (!entry) return null;
-        return {
+        const out = {
             id: entry.id,
             image: entry.image,
+            htmlPanel: !!entry.htmlPanel,
             radius: entry.radius,
             rot: typeof entry.rot === 'number' ? entry.rot : 0,
             tiltTop: typeof entry.tiltTop === 'number' ? entry.tiltTop : 0,
@@ -3706,6 +3717,8 @@ class PanoramaViewer {
                 bl: { ...entry.corners.bl }
             }
         };
+        if (typeof entry.solidColor === 'number') out.solidColor = entry.solidColor;
+        return out;
     }
 
     listScreenOverlays() {

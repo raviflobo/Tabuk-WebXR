@@ -12,30 +12,6 @@ window.COURSE_DATA = {
         version: "1.0.0"
     },
     scenes: {
-        "approach": {
-            id: "approach",
-            title: "Approaching Campus",
-            subtitle: "Far from Building",
-            envType: "intro",
-            bgVideo: "Videos/far_from_building_4k.mov",
-            bgImage: "assets/images/scene0_exterior.jpg",
-            initialPitch: 1,
-            initialYaw: 188,
-            sphereYaw: 0,
-            cardText: "Approach Campus\nFind the marker to enter",
-            hotspots: [
-                {
-                    id: "enter_welcome",
-                    type: "portal",
-                    icon: "arrow",
-                    label: "Enter Tabuk",
-                    pitch: -10,
-                    yaw: 184,
-                    arrowYaw: 0,
-                    targetScene: "welcome"
-                }
-            ]
-        },
         "welcome": {
             id: "welcome",
             title: "Induction Welcome",
@@ -70,8 +46,8 @@ window.COURSE_DATA = {
             // Replaced Videos/51_D_4k.mov with still 360
             // bgVideo: "Videos/51_D_4k.mov",
             bgImage: "assets/images/CAM_20261123095205_0057_D.jpg",
-            initialPitch: -1,
-            initialYaw: 128,
+            initialPitch: -3,
+            initialYaw: 113,
             sphereYaw: 155,
             cardText: "Corporate Reception\nFind the marker to continue",
             // Glue panels onto screens in the 360 — pin 4 corners in DEV
@@ -132,6 +108,22 @@ window.COURSE_DATA = {
                     }
                 },
                 {
+                    // Duplicate VMV board for guides corridor 0062 (before lift-area arrival).
+                    // Same starter corners as vmv_board_tv — retune in DEV per preference.
+                    id: "vmv_board_tv_corridor",
+                    htmlPanel: true,
+                    radius: 288.0,
+                    rot: 0.0,
+                    tiltTop: 0.0,
+                    tiltBottom: -13.2,
+                    corners: {
+                        tl: { pitch: 3.1, yaw: 156.2 },
+                        tr: { pitch: 5.0, yaw: 178.9 },
+                        br: { pitch: -36.6, yaw: 178.3 },
+                        bl: { pitch: -35.7, yaw: 155.6 }
+                    }
+                },
+                {
                     // Level 1 last (57_D) — Tabuk / Dammam map on TV overlay
                     id: "level2_map_tv",
                     image: "assets/images/Scene 1/Gemini_Generated_Image_sf9jkxsf9jkxsf9j.png",
@@ -141,6 +133,18 @@ window.COURSE_DATA = {
                         tr: { pitch: -4.1, yaw: 271.0 },
                         br: { pitch: -15.5, yaw: 271.4 },
                         bl: { pitch: -14.1, yaw: 242.4 }
+                    }
+                },
+                {
+                    // Level 2 · 04 Reception (step 21) — black plate for DEV corner pinning
+                    id: "level2_reception_tv",
+                    solidColor: 0x000000,
+                    radius: 370.0,
+                    corners: {
+                        tl: { pitch: 8.0, yaw: 170.0 },
+                        tr: { pitch: 8.0, yaw: 206.0 },
+                        br: { pitch: -12.0, yaw: 206.0 },
+                        bl: { pitch: -12.0, yaw: 170.0 }
                     }
                 },
             ],
@@ -154,24 +158,24 @@ window.COURSE_DATA = {
                     label: "Reception guide (360)",
                     interactive: false,
                     halfBody: true,
-                    curveCut: 54,
+                    curveCut: 0,
                     curveSoft: 10,
                     curveRadius: 29,
                     flipX: true,
                     // Near left follow-arrow / lobby floor
-                    pitch: -32.5,
-                    yaw: 126,
-                    radius: 225,
+                    pitch: -25.7,
+                    yaw: 71.9,
+                    radius: 358,
                     offsetX: 0,
-                    offsetY: -2,
-                    worldHeight: 138,
-                    worldWidth: 85,
-                    worldRot: 0,
+                    offsetY: 0,
+                    worldHeight: 200,
+                    worldWidth: 101,
+                    worldRot: -12,
                     anchor: "feet",
                     faceCamera: true,
                     worldRotX: 0,
                     worldRotZ: 0,
-                    modelScale: 0.68,
+                    modelScale: 1,
                 },
                 {
                     // 05 CEO Welcome — stuck 360 full-body guide (mirrored)
@@ -185,7 +189,7 @@ window.COURSE_DATA = {
                     flipX: true,
                     // Beside CEO TV on left reception (65_D)
                     pitch: -40,
-                    yaw: 95.1,
+                    yaw: 162.6,
                     radius: 230,
                     offsetX: 0,
                     offsetY: 0,
@@ -222,7 +226,7 @@ window.COURSE_DATA = {
                     modalId: "modal_video_welcome",
                     // Front view of CEO TV on left reception (65_D) — screen 05
                     lookPitch: 1,
-                    lookYaw: 123
+                    lookYaw: 203
                 },
                 {
                     // After CEO — Follow the arrow → 60_D right reception
@@ -237,7 +241,7 @@ window.COURSE_DATA = {
                     promptOffsetY: 0,
                     arrowScale: 1,
                     stayInScene: true,
-                    transitionImage: "assets/images/CAM_20261123095308_0060_D_v2.JPG",
+                    transitionImage: "assets/images/CAM_20261123095308_0060_D.JPG",
                     sphereYaw: 155,
                     // Land facing the CHRO TV on 60_D (same as Navigate screen 07 / video_chro)
                     lookPitch: 2,
@@ -293,8 +297,8 @@ window.COURSE_DATA = {
                     hideLabel: true,
                     label: "Who We Are play",
                     prompt: "Click on play to<br>discover who we are",
-                    pitch: 18,
-                    yaw: 182,
+                    pitch: 6,
+                    yaw: 177,
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,
@@ -321,7 +325,7 @@ window.COURSE_DATA = {
                     // Screen 14 — corridor 0062 arrival (sphereYaw, pitch, yaw)
                     sphereYaw: 101,
                     lookPitch: 0,
-                    lookYaw: 263,
+                    lookYaw: 359,
                     // Camera when this arrow appears (after Who We Are) — screen 13
                     revealPitch: 0,
                     revealYaw: 117
@@ -339,7 +343,7 @@ window.COURSE_DATA = {
                     promptOffsetY: 0,
                     arrowScale: 1,
                     stayInScene: true,
-                    transitionImage: "assets/images/CAM_20261123095509_0063_D_vmv.jpg",
+                    transitionImage: "assets/images/CAM_20261123095509_0063_D.JPG",
                     arriveLiftVmv: true,
                     // Screen 15 — 0, 0, 128
                     sphereYaw: 0,
@@ -390,8 +394,8 @@ window.COURSE_DATA = {
                     icon: "arrow",
                     label: "Vision, Mission & Values",
                     prompt: "Vision, Mission & Values",
-                    pitch: -27,
-                    yaw: 163,
+                    pitch: -14,
+                    yaw: 125,
                     arrowYaw: 0,
                     promptOffsetY: 6,
                     arrowScale: 0.7,

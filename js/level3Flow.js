@@ -689,9 +689,9 @@
                 'is-level3-next-steps-maximized'
             );
             if (typeof this.jumpToFlowStep === 'function') {
-                this.jumpToFlowStep('approach');
+                this.jumpToFlowStep('welcome');
             } else if (typeof this.loadScene === 'function') {
-                this.loadScene('approach');
+                this.loadScene('welcome');
             }
         };
     }

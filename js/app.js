@@ -12,7 +12,7 @@ class WebXRApp {
         this.assessment = null;
         this.visitedScenes = new Set();
         this.visitedHotspots = new Set();
-        this.isAudioMuted = false;
+        this.isAudioMuted = this._loadAudioMutedPreference();
         this.devPanelOpen = false;
         this.receptionChroUnlocked = false;
         this.receptionChroArrived = false;
@@ -396,8 +396,23 @@ class WebXRApp {
         this.setAudioMuted(!this.isAudioMuted);
     }
 
+    _loadAudioMutedPreference() {
+        try {
+            return window.localStorage.getItem('tabuk-audio-muted') === '1';
+        } catch (_) {
+            return false;
+        }
+    }
+
+    _saveAudioMutedPreference(muted) {
+        try {
+            window.localStorage.setItem('tabuk-audio-muted', muted ? '1' : '0');
+        } catch (_) { /* ignore quota / private mode */ }
+    }
+
     setAudioMuted(muted) {
         this.isAudioMuted = !!muted;
+        this._saveAudioMutedPreference(this.isAudioMuted);
         this._syncAudioMuteUi();
         this._applyGlobalAudioMute(this.isAudioMuted);
     }

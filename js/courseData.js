@@ -84,12 +84,12 @@ window.COURSE_DATA = {
                     rot: 0,
                     tiltTop: 0,
                     tiltBottom: 0,
+                    /* 16:9 framed poster — wider yaw, shorter pitch than old 2:5 standee */
                     corners: {
-                        tl: { pitch: 9.2, yaw: 157.1 },
-                        tr: { pitch: 11.6, yaw: 175.2 },
-                        br: { pitch: -41.7, yaw: 174.8 },
-                        /* Corrected inverted DEV pin (was +36.4 / 336.7) */
-                        bl: { pitch: -36.4, yaw: 156.7 }
+                        tl: { pitch: 4.8, yaw: 147.2 },
+                        tr: { pitch: 6.4, yaw: 183.8 },
+                        br: { pitch: -16.8, yaw: 183.2 },
+                        bl: { pitch: -15.6, yaw: 147.8 }
                     }
                 },
                 {

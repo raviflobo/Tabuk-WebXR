@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-16T14:21:50.423Z",
-  "lastSection": "orientation",
+  "savedAt": "2026-12-17T09:34:51.571Z",
+  "lastSection": "screen",
   "scene": {
     "hotspots": [
       {
@@ -421,20 +421,20 @@ window.TABUK_DEV_SAVED = {
         "tiltBottom": 0,
         "corners": {
           "tl": {
-            "pitch": 6.2,
-            "yaw": 154.5
+            "pitch": 7.9,
+            "yaw": 142.5
           },
           "tr": {
-            "pitch": 8.2,
-            "yaw": 172.4
+            "pitch": 13.1,
+            "yaw": 169.6
           },
           "br": {
-            "pitch": -36.5,
-            "yaw": 173.5
+            "pitch": -12.7,
+            "yaw": 170.2
           },
           "bl": {
-            "pitch": -30.8,
-            "yaw": 155.6
+            "pitch": -8.9,
+            "yaw": 142.8
           }
         }
       },

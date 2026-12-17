@@ -3,7 +3,7 @@
  * Skips assets already cached; only retries failed URLs.
  */
 (function () {
-    const CACHE_NAME = 'tabuk-webxr-media-v34';
+    const CACHE_NAME = 'tabuk-webxr-media-v38';
 
     const MEDIA_ASSETS = [
         { url: 'Audios/CEO_Intro.mp3', type: 'audio', label: 'CEO_Intro.mp3' },
@@ -64,6 +64,7 @@
         { url: 'assets/images/leadership/faisal-alrebeishy.jpg', type: 'image', label: 'faisal-alrebeishy.jpg' },
         { url: 'assets/images/level2_standee_portrait.jpg', type: 'image', label: 'level2_standee_portrait.jpg' },
         { url: 'assets/images/modal_who_we_are.jpg', type: 'image', label: 'modal_who_we_are.jpg' },
+        { url: 'assets/images/who_we_are_framed_16x9.png?v=8', type: 'image', label: 'who_we_are_framed_16x9.png' },
         { url: 'assets/images/nav-thumbs/footprint.jpg', type: 'image', label: 'footprint.jpg' },
         { url: 'assets/images/nav-thumbs/level2_screen18.jpg', type: 'image', label: 'level2_screen18.jpg' },
         { url: 'assets/images/nav-thumbs/level2_screen19.jpg', type: 'image', label: 'level2_screen19.jpg' },

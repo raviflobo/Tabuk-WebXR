@@ -9327,7 +9327,7 @@ body.is-dev-panel-open .level2-anatomy-pin {
     }
 }
 
-/* ================= Who We Are live HTML standee panel ================= */
+/* ================= Who We Are 16:9 framed poster ================= */
 #who-we-are-standee-root {
     position: fixed;
     inset: 0;
@@ -9338,23 +9338,20 @@ body.is-dev-panel-open .level2-anatomy-pin {
 }
 
 .who-standee-panel {
-    --who-navy: #123456;
-    --who-blue: #2a5f86;
-    --who-teal: #3a9aa8;
-    --who-green: #8ec85a;
-    --who-ink: #244863;
     position: absolute;
     left: 0;
     top: 0;
-    width: 320px;
-    height: 800px;
+    /* Native art 1653×919 ≈ 16:9 */
+    width: 1653px;
+    height: 919px;
     transform-origin: 0 0;
     will-change: transform;
     opacity: 0;
     overflow: hidden;
-    backface-visibility: visible;
-    -webkit-font-smoothing: antialiased;
+    backface-visibility: hidden;
     transition: opacity 0.2s ease;
+    box-sizing: border-box;
+    background: transparent;
 }
 
 .who-standee-panel.is-hiding {
@@ -9363,7 +9360,6 @@ body.is-dev-panel-open .level2-anatomy-pin {
 }
 
 .who-standee-panel.is-fading-out {
-    /* Opacity driven inline to match scene dissolve timing */
     pointer-events: none !important;
 }
 
@@ -9371,278 +9367,15 @@ body.is-dev-panel-open .level2-anatomy-pin {
     opacity: 1;
 }
 
-.who-standee-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background:
-        radial-gradient(ellipse 85% 48% at 0% 6%, rgba(58, 154, 168, 0.14), transparent 68%),
-        radial-gradient(ellipse 60% 40% at 100% 14%, rgba(142, 200, 90, 0.1), transparent 64%),
-        linear-gradient(180deg, #f4fafb 0%, #fcfeff 28%, #ffffff 52%, #f7fbfd 100%);
-    font-family: 'Manrope', 'Sora', 'Gill Sans', sans-serif;
-    color: var(--who-ink);
-}
-
-.who-standee-accent {
-    position: absolute;
-    left: 0;
-    right: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 2;
-}
-
-.who-standee-accent.top {
-    top: 0;
-    height: 118px;
-    pointer-events: none;
-    z-index: 4;
-}
-
-.who-standee-accent svg {
+.who-standee-poster {
     display: block;
     width: 100%;
     height: 100%;
-}
-
-.who-standee-logo-wrap {
-    position: absolute;
-    left: 50%;
-    top: 16px;
-    transform: translateX(-50%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 6px 14px;
-    width: fit-content;
-    max-width: 88%;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 2px 10px rgba(10, 30, 50, 0.16);
-    z-index: 5;
-}
-
-.who-standee-logo {
-    display: block;
-    width: 158px;
-    height: auto;
-    max-height: 38px;
-    object-fit: contain;
-}
-
-.who-standee-header {
-    position: relative;
-    z-index: 3;
-    text-align: center;
-    padding: 96px 14px 0;
-}
-
-.who-standee-title {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    font-size: 34px;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-    line-height: 0.95;
-    text-transform: uppercase;
-}
-
-.who-standee-title .who { color: var(--who-navy); }
-.who-standee-title .we { color: var(--who-green); }
-
-.who-standee-rule {
-    width: 72px;
-    height: 3px;
-    margin: 14px auto 10px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, var(--who-teal), var(--who-green));
-}
-
-.who-standee-tagline {
-    margin: 0;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: #3d5f78;
-}
-
-.who-standee-grid {
-    position: relative;
-    z-index: 3;
-    flex: 1 1 auto;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 12px 8px;
-    padding: 16px 12px 8px;
-    align-content: center;
-}
-
-.who-standee-metric {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 8px;
-}
-
-.who-badge-wrap {
-    position: relative;
-    width: 78px;
-    height: 78px;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-}
-
-.who-ring {
-    position: absolute;
-    border-radius: 50%;
-    box-sizing: border-box;
-    pointer-events: none;
-}
-
-.who-ring.outer {
-    inset: 0;
-    border: 2.5px solid var(--who-green);
-}
-
-.who-ring.mid {
-    inset: 6px;
-    border: 2px solid var(--who-teal);
-    opacity: 0.85;
-}
-
-.who-badge {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background:
-        radial-gradient(circle at 34% 30%, #4a8fb8 0%, var(--who-blue) 52%, var(--who-navy) 100%);
-    display: grid;
-    place-items: center;
-    z-index: 1;
-    box-shadow:
-        0 0 0 2px rgba(255, 255, 255, 0.95),
-        0 4px 10px rgba(18, 52, 86, 0.16);
-}
-
-.who-badge svg {
-    width: 28px;
-    height: 28px;
-    fill: none;
-    stroke: #fff;
-    stroke-width: 2.15;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.who-badge svg .fill {
-    fill: #fff;
-    stroke: none;
-}
-
-.who-metric-label {
-    margin: 0;
-    min-width: 0;
-    max-width: 140px;
-    padding: 5px 9px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #1d4a6e, #3a7a9a);
-    color: #fff;
-    font-size: 8px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    line-height: 1.2;
-}
-
-.who-metric-value {
-    margin: 0;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: var(--who-navy);
-    line-height: 1.15;
-    max-width: 160px;
-}
-
-.who-standee-footer {
-    position: relative;
-    z-index: 3;
-    height: 236px;
-    overflow: hidden;
-    flex-shrink: 0;
-    margin-top: auto;
-    background: #0d2a4a;
-}
-
-.who-footer-media {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    z-index: 1;
-}
-
-.who-footer-sci,
-.who-footer-net {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    object-fit: fill;
     object-position: center center;
     pointer-events: none;
     user-select: none;
     -webkit-user-drag: none;
-}
-
-.who-footer-sci {
-    object-position: 35% 28%;
-}
-
-.who-footer-net {
-    object-position: 62% 42%;
-}
-
-/* Soft top blend into metrics + lime diagonal like the physical roll-up */
-.who-footer-wave {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.42) 0%,
-        rgba(255, 255, 255, 0.08) 10%,
-        transparent 22%
-    );
-}
-
-.who-footer-wave::after {
-    content: '';
-    position: absolute;
-    left: 42%;
-    top: -6%;
-    width: 28%;
-    height: 58%;
-    background: linear-gradient(
-        112deg,
-        transparent 40%,
-        rgba(154, 208, 106, 0.95) 49%,
-        rgba(255, 255, 255, 0.88) 52%,
-        transparent 62%
-    );
-    opacity: 0.85;
-    transform: skewY(-18deg);
 }
 
 /* ─── VMV live HTML wall board (corner-pinned) ─── */

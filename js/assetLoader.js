@@ -265,6 +265,10 @@
         }
 
         getUrl(url) {
+            const raw = String(url || '');
+            // Already-resolved object URLs must stay untouched — appending ?_r=
+            // (via _fetchKey) makes TextureLoader / <img> fail to load them.
+            if (/^(blob:|data:)/i.test(raw)) return raw;
             const key = normalizeUrl(url);
             if (this.blobUrls.has(key)) return this.blobUrls.get(key);
             // Also try encoded form used in modal profiles

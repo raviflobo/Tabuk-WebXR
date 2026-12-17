@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=24.26">
+    <link rel="stylesheet" href="css/style.css?v=24.27">
 </head>
 <body>
 
@@ -957,7 +957,7 @@
         </label>
 
         <div class="dev-section-title"><span>Hotspot Placement</span><button type="button" class="dev-section-save" data-dev-save="hotspot">Save</button></div>
-        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">57_D last screen plays: map_ceo_play · map_chro_play · map_who_play · map_vmv_play — set pitch/yaw per icon (or Place at view center)</p>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">57_D last screen plays: map_ceo_play · map_chro_play · map_who_play · map_vmv_play — set pitch/yaw per icon (or Place at view center). Scale resizes all four together.</p>
         <label class="dev-orientation-label">
             Hotspot
             <select id="dev-hotspot-select" class="dev-select"></select>
@@ -969,6 +969,10 @@
         <label class="dev-orientation-label">
             Hotspot Yaw <strong id="dev-hot-yaw-val">0°</strong>
             <input type="range" id="dev-hot-yaw" min="0" max="360" step="1" value="0">
+        </label>
+        <label class="dev-orientation-label">
+            57_D play Scale <strong id="dev-map-play-scale-val">80%</strong>
+            <input type="range" id="dev-map-play-scale" min="25" max="150" step="1" value="80">
         </label>
         <button type="button" id="dev-place-at-view" class="dev-secondary-btn">Place hotspot at view center</button>
 
@@ -1507,21 +1511,21 @@ tipAvatar: —</pre>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=23.07"></script>
-    <script src="js/devSavedSettings.js?v=1.37"></script>
+    <script src="js/courseData.js?v=23.10"></script>
+    <script src="js/devSavedSettings.js?v=1.39"></script>
     <script src="js/level3Data.js?v=1.2"></script>
-    <script src="js/assetLoader.js?v=21.05"></script>
+    <script src="js/assetLoader.js?v=21.06"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
-    <script src="js/viewer.js?v=21.81"></script>
+    <script src="js/viewer.js?v=21.82"></script>
     <script src="js/htmlCornerPin.js?v=1.6"></script>
     <script src="js/whoWeAreStandee.js?v=3.24"></script>
     <script src="js/vmvPosterPanel.js?v=1.15"></script>
-    <script src="js/hotspots.js?v=20.60"></script>
+    <script src="js/hotspots.js?v=20.61"></script>
     <script src="js/modal.js?v=15.7"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=46"></script>
-    <script src="js/app.js?v=23.92"></script>
+    <script src="js/app.js?v=23.93"></script>
     <script src="js/level3Flow.js?v=1.35"></script>
 
 </body>

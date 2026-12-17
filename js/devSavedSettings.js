@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-17T13:55:11.146Z",
-  "lastSection": "screen",
+  "savedAt": "2026-12-17T14:25:46.557Z",
+  "lastSection": "hotspot",
   "scene": {
     "hotspots": [
       {
@@ -82,40 +82,64 @@ window.TABUK_DEV_SAVED = {
         "revealYaw": 88,
         "sphereYaw": 101,
         "type": "modal",
-        "pitch": -9,
-        "yaw": 257
+        "pitch": -10,
+        "yaw": 257,
+        "playOffsetY": 0,
+        "promptWidth": 180,
+        "labelOffsetY": -36,
+        "labelOffsetX": 0
       },
       {
         "id": "map_ceo_play",
         "type": "modal",
-        "pitch": -1.9,
-        "yaw": 148.8,
+        "pitch": -4,
+        "yaw": 149,
+        "scale": 0.8,
         "lookPitch": -1.9,
-        "lookYaw": 148.8
+        "lookYaw": 148.8,
+        "playOffsetY": 0,
+        "promptWidth": 110,
+        "labelOffsetY": -36,
+        "labelOffsetX": 0
       },
       {
         "id": "map_chro_play",
         "type": "modal",
-        "pitch": -1.4,
-        "yaw": 211.9,
+        "pitch": -3,
+        "yaw": 212,
+        "scale": 0.8,
         "lookPitch": -1.4,
-        "lookYaw": 211.9
+        "lookYaw": 211.9,
+        "playOffsetY": 0,
+        "promptWidth": 122,
+        "labelOffsetY": -36,
+        "labelOffsetX": 0
       },
       {
         "id": "map_who_play",
         "type": "modal",
-        "pitch": 0.1,
-        "yaw": 198.9,
+        "pitch": -3,
+        "yaw": 199,
+        "scale": 0.8,
         "lookPitch": 0.1,
-        "lookYaw": 198.9
+        "lookYaw": 198.9,
+        "playOffsetY": 0,
+        "promptWidth": 118,
+        "labelOffsetY": -36,
+        "labelOffsetX": 0
       },
       {
         "id": "map_vmv_play",
         "type": "modal",
-        "pitch": -0.6,
-        "yaw": 179.7,
+        "pitch": -3,
+        "yaw": 180,
+        "scale": 0.8,
         "lookPitch": -0.6,
-        "lookYaw": 179.7
+        "lookYaw": 179.7,
+        "playOffsetY": 0,
+        "promptWidth": 166,
+        "labelOffsetY": -38,
+        "labelOffsetX": 0
       },
       {
         "id": "enter_reception",
@@ -133,7 +157,9 @@ window.TABUK_DEV_SAVED = {
         "yaw": 123,
         "lookPitch": -3,
         "lookYaw": 141,
-        "sphereYaw": 101
+        "sphereYaw": 101,
+        "playOffsetY": 0,
+        "promptWidth": 160
       },
       {
         "id": "video_chro_welcome",
@@ -154,7 +180,9 @@ window.TABUK_DEV_SAVED = {
         "yaw": 211,
         "lookPitch": 0,
         "lookYaw": 196,
-        "sphereYaw": 155
+        "sphereYaw": 155,
+        "playOffsetY": 0,
+        "promptWidth": 170
       },
       {
         "id": "enter_hq",
@@ -170,7 +198,9 @@ window.TABUK_DEV_SAVED = {
         "id": "reception_right_video",
         "type": "modal",
         "pitch": -1,
-        "yaw": 154
+        "yaw": 154,
+        "playOffsetY": 0,
+        "promptWidth": 170
       },
       {
         "id": "discover_what_guides",
@@ -292,7 +322,9 @@ window.TABUK_DEV_SAVED = {
         "id": "level2_who_we_are",
         "type": "modal",
         "pitch": -25,
-        "yaw": 282
+        "yaw": 282,
+        "playOffsetY": 0,
+        "promptWidth": 260
       },
       {
         "id": "level2_follow_22",
@@ -337,7 +369,9 @@ window.TABUK_DEV_SAVED = {
         "id": "level2_product_areas",
         "type": "modal",
         "pitch": -17,
-        "yaw": 95
+        "yaw": 95,
+        "playOffsetY": 0,
+        "promptWidth": 220
       },
       {
         "id": "level2_follow_hq",

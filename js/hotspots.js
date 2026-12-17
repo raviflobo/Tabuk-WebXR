@@ -330,10 +330,14 @@ class HotspotManager {
             const labelX = typeof data.labelOffsetX === 'number' ? data.labelOffsetX : 0;
             const playY = typeof data.playOffsetY === 'number' ? data.playOffsetY : -48;
             const promptWidth = typeof data.promptWidth === 'number' ? data.promptWidth : 160;
+            const monitorScale = typeof data.scale === 'number' && Number.isFinite(data.scale)
+                ? Math.max(0.25, Math.min(2.5, data.scale))
+                : 1;
             wrapper.style.setProperty('--label-offset-y', `${labelY}px`);
             wrapper.style.setProperty('--label-offset-x', `${labelX}px`);
             wrapper.style.setProperty('--play-offset-y', `${playY}px`);
             wrapper.style.setProperty('--prompt-width', `${promptWidth}px`);
+            wrapper.style.setProperty('--monitor-scale', String(monitorScale));
             if (data.playOnWhite) wrapper.classList.add('hotspot-monitor-play-white');
             if (data.hitOnly) wrapper.classList.add('hotspot-monitor-hit-only');
             if (data.outlineHit) wrapper.classList.add('hotspot-monitor-outline-hit');
@@ -1005,6 +1009,31 @@ class HotspotManager {
             }
         }
         return true;
+    }
+
+    /** Monitor / play-white hotspot — overall size (1 = 100%). */
+    setMonitorScale(id, scale) {
+        const hotspot = this.getHotspotById(id);
+        const entry = this.elements.find((e) => e.data.id === id);
+        if (!hotspot || (hotspot.icon !== 'monitor' && hotspot.icon !== 'ipad')) return false;
+        if (typeof scale !== 'number' || !Number.isFinite(scale)) return false;
+        const next = Math.max(0.25, Math.min(2.5, scale));
+        hotspot.scale = next;
+        if (entry) {
+            entry.data.scale = next;
+            entry.el.style.setProperty('--monitor-scale', String(next));
+        }
+        return true;
+    }
+
+    /** 57_D last-screen CEO / CHRO / Who / VMV plays — shared overall size. */
+    setMapPlayScale(scale) {
+        const ids = ['map_ceo_play', 'map_chro_play', 'map_who_play', 'map_vmv_play'];
+        let ok = false;
+        ids.forEach((id) => {
+            if (this.setMonitorScale(id, scale)) ok = true;
+        });
+        return ok;
     }
 
     setHotspotHidden(id, hidden) {

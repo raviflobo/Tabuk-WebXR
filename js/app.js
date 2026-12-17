@@ -778,6 +778,7 @@ class WebXRApp {
         const promptWidthEl = document.getElementById('dev-prompt-width');
         const promptGap = document.getElementById('dev-prompt-gap');
         const arrowScaleEl = document.getElementById('dev-arrow-scale');
+        const mapPlayScaleEl = document.getElementById('dev-map-play-scale');
         const hrScaleEl = document.getElementById('dev-hr-scale');
         const hrRadiusEl = document.getElementById('dev-hr-radius');
         const hrSpacingEl = document.getElementById('dev-hr-spacing');
@@ -1240,6 +1241,15 @@ class WebXRApp {
         if (kioskPromptX) kioskPromptX.addEventListener('input', applyKioskPromptBox);
         if (kioskPromptY) kioskPromptY.addEventListener('input', applyKioskPromptBox);
         if (arrowScaleEl) arrowScaleEl.addEventListener('input', applyArrowScale);
+        const applyMapPlayScale = () => {
+            if (!mapPlayScaleEl || !this.hotspots) return;
+            const scale = Number(mapPlayScaleEl.value) / 100;
+            this.hotspots.setMapPlayScale(scale);
+            this.persistMapPlayScale(scale);
+            const sVal = document.getElementById('dev-map-play-scale-val');
+            if (sVal) sVal.textContent = `${Math.round(scale * 100)}%`;
+        };
+        if (mapPlayScaleEl) mapPlayScaleEl.addEventListener('input', applyMapPlayScale);
         if (arrowYawEl) arrowYawEl.addEventListener('input', applyArrowYaw);
         if (arrowCountEl) arrowCountEl.addEventListener('input', applyArrowCurveLayout);
         if (arrowCurveEl) arrowCurveEl.addEventListener('input', applyArrowCurveLayout);
@@ -6107,10 +6117,43 @@ class WebXRApp {
         hotYaw.value = String(yaw);
         document.getElementById('dev-hot-pitch-val').textContent = `${Math.round(h.pitch)}°`;
         document.getElementById('dev-hot-yaw-val').textContent = `${yaw}°`;
+        this.loadMapPlayScaleIntoDevSlider();
         this.loadTabletLabelOffsetIntoDevSliders();
         this.loadArrowPromptGapIntoDevSliders();
         this.loadKioskPromptBoxIntoDevSliders();
         this.loadHrPivotIntoDevSliders();
+    }
+
+    /** 57_D last-screen play icons — shared overall size slider. */
+    loadMapPlayScaleIntoDevSlider() {
+        const scaleEl = document.getElementById('dev-map-play-scale');
+        const sVal = document.getElementById('dev-map-play-scale-val');
+        if (!scaleEl) return;
+        const ids = ['map_ceo_play', 'map_chro_play', 'map_who_play', 'map_vmv_play'];
+        let scale = 1;
+        for (let i = 0; i < ids.length; i++) {
+            const live = this.hotspots ? this.hotspots.getHotspotById(ids[i]) : null;
+            if (live && typeof live.scale === 'number' && Number.isFinite(live.scale)) {
+                scale = live.scale;
+                break;
+            }
+        }
+        scaleEl.value = String(Math.round(scale * 100));
+        if (sVal) sVal.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    persistMapPlayScale(scale) {
+        if (typeof scale !== 'number' || !Number.isFinite(scale)) return;
+        const next = Math.max(0.25, Math.min(2.5, scale));
+        const ids = ['map_ceo_play', 'map_chro_play', 'map_who_play', 'map_vmv_play'];
+        const scenes = window.COURSE_DATA && window.COURSE_DATA.scenes;
+        Object.keys(scenes || {}).forEach((sceneId) => {
+            const list = scenes[sceneId] && scenes[sceneId].hotspots;
+            if (!Array.isArray(list)) return;
+            list.forEach((h) => {
+                if (h && ids.includes(h.id)) h.scale = next;
+            });
+        });
     }
 
     loadHrPivotIntoDevSliders() {
@@ -6493,8 +6536,10 @@ class WebXRApp {
                         return `  - ${h.id}: pitch ${h.pitch}, yaw ${h.yaw}, rot ${Math.round(live.rot || 0)}`;
                     }
                     if (live && (live.icon === 'monitor' || live.icon === 'ipad')) {
+                        const monScale = typeof live.scale === 'number' ? live.scale : 1;
                         return (
                             `  - ${h.id}: pitch ${h.pitch}, yaw ${h.yaw}` +
+                            `, scale ${Math.round(monScale * 100) / 100}` +
                             `, playOffsetY ${Math.round(typeof live.playOffsetY === 'number' ? live.playOffsetY : 0)}` +
                             `, promptWidth ${Math.round(typeof live.promptWidth === 'number' ? live.promptWidth : 160)}`
                         );

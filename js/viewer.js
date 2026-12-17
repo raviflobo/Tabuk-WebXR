@@ -658,6 +658,9 @@ class PanoramaViewer {
     _resolveMediaUrl(url) {
         // GLB: keep path for GLTFLoader (no blob:). Preserve ?v= cache-bust query.
         const raw = String(url || '');
+        // Pass through already-resolved object URLs (app often getUrl()s then
+        // loadTexture()s — a second getUrl must not append ?_r= onto blob:).
+        if (/^(blob:|data:)/i.test(raw)) return raw;
         const bare = raw.split('?')[0];
         if (/\.glb$/i.test(bare) || /\.gltf$/i.test(bare)) return raw;
         let resolved = (window.app && window.app.assets) ? window.app.assets.getUrl(url) : url;

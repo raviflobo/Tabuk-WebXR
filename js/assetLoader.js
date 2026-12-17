@@ -5,7 +5,7 @@
 (function () {
     /* Bump MEDIA_REV whenever panorama / poster files are replaced on disk.
        Cache Storage keys include this rev — bare ?v= on URLs is stripped for matching. */
-    const MEDIA_REV = '40';
+    const MEDIA_REV = '41';
     const CACHE_NAME = `tabuk-webxr-media-v${MEDIA_REV}`;
 
     const MEDIA_ASSETS = [
@@ -47,7 +47,7 @@
         { url: 'assets/images/Scene 2/Human/Full Body.png', type: 'image', label: 'Full Body.png' },
         { url: 'assets/images/Scene 2/Neon Blue Regional Network Map.png', type: 'image', label: 'Neon Blue Regional Network Map.png' },
         { url: 'assets/images/Scene 3/CAM_20261123095922_0068_D.JPG', type: 'image', label: 'CAM_20261123095922_0068_D.JPG' },
-        { url: 'assets/images/Scene 3/CAM_20261123100131_0073_D.JPG', type: 'image', label: 'CAM_20261123100131_0073_D.JPG' },
+        { url: 'assets/images/Scene 3/CAM_20261123101447_0085_D.JPG', type: 'image', label: 'CAM_20261123101447_0085_D.JPG' },
         { url: 'assets/images/Scene 3/CAM_20261123100916_0081_D.JPG', type: 'image', label: 'CAM_20261123100916_0081_D.JPG' },
         { url: 'assets/images/Scene 3/CAM_20261123101904_0091_D.JPG', type: 'image', label: 'CAM_20261123101904_0091_D.JPG' },
         { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'ceo_tv_plate_white.png' },

@@ -175,11 +175,19 @@
             this.closeLevel3LeadershipPopup({ restoreScene: false });
             this.closeLevel3NextStepsPopup({ restoreScene: false });
 
+            // Never carry Level 1 Who We Are / white TVs / VMV board onto Leadership etc.
+            if (typeof this._clearReceptionSceneOverlays === 'function') {
+                this._clearReceptionSceneOverlays();
+            }
+
             const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.level3;
             if (!scene || this.currentSceneId !== 'level3' || !this.hotspots) return;
 
             this._restoreHotspotsHudVisibility();
             this.hotspots.setHotspots(this._buildHotspotList(scene));
+            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays([]);
+            }
             this.syncLevel3HrHub();
 
             const slideId = `level3_step${step}`;

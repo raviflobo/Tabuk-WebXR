@@ -77,11 +77,11 @@ class WebXRApp {
             { id: 'level2_screen24', label: '32 Level 2 · 06 Passage · 0039_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 24 } },
             { id: 'level2_screen25', label: '33 Level 2 · 07 Product areas · 0051_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 25 } },
             { id: 'level3_lobby', label: '35 Level 3 · Office Lobby', kind: 'scene', scene: 'level3', gates: { level3Step: 1 } },
-            { id: 'level3_step2', label: '36 Level 3 · Corridor 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 2 } },
+            { id: 'level3_step2', label: '36 Level 3 · Corridor 85_D', kind: 'scene', scene: 'level3', gates: { level3Step: 2 } },
             { id: 'level3_step3', label: '37 Level 3 · Leadership 81_D', kind: 'scene', scene: 'level3', gates: { level3Step: 3, level3LeadershipDone: true } },
-            { id: 'level3_step4', label: '38 Level 3 · Toward HR 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 4, level3LeadershipDone: true } },
+            { id: 'level3_step4', label: '38 Level 3 · Toward HR 85_D', kind: 'scene', scene: 'level3', gates: { level3Step: 4, level3LeadershipDone: true } },
             { id: 'level3_step5', label: '39 Level 3 · HR Services 91_D', kind: 'scene', scene: 'level3', gates: { level3Step: 5, level3LeadershipDone: true, level3HrDone: false } },
-            { id: 'level3_step6', label: '40 Level 3 · Next Steps 73_D', kind: 'scene', scene: 'level3', gates: { level3Step: 6, level3LeadershipDone: true, level3HrDone: true } }
+            { id: 'level3_step6', label: '40 Level 3 · Next Steps 85_D', kind: 'scene', scene: 'level3', gates: { level3Step: 6, level3LeadershipDone: true, level3HrDone: true } }
         ];
         this.welcomePortalUnlocked = false;
         this._receptionTipTimer = null;
@@ -3698,6 +3698,13 @@ class WebXRApp {
             this.stopLevel2GuideHud();
         }
 
+        // Level 3 / non-reception — never run reception media sync (would keep sticky overlays)
+        if (this.currentSceneId !== 'reception') {
+            if (this.currentSceneId === 'level3') this._clearReceptionSceneOverlays();
+            mountWhenReady();
+            return;
+        }
+
         // Keep prior frame until media is ready, then hard-cut + mount together.
         // Hiding first made the Vision/Mission/Values board vanish, then fade back in
         // when staying ON the lift step — only keep it when the destination still needs it.
@@ -3923,6 +3930,21 @@ class WebXRApp {
             if (typeof guides.revealYaw === 'number') lookYaw = guides.revealYaw;
         }
 
+        // Screen 03 — reception lobby (57_D) left arrow — default zoom FOV 76.9°
+        if (
+            !leftArrived
+            && !chroArrived
+            && !guidesCorridor
+            && !liftArea
+            && !entranceRight
+            && !returnFromVmv
+            && !level2
+        ) {
+            if (left && typeof left.lookFov === 'number') lookFov = left.lookFov;
+            else if (typeof scene.initialFov === 'number') lookFov = scene.initialFov;
+            else lookFov = 76.9;
+        }
+
         return { mediaType, mediaUrl, sphereYaw, lookPitch, lookYaw, lookFov };
     }
 
@@ -3948,15 +3970,20 @@ class WebXRApp {
     /** Apply reception flow sphere + look immediately (cancels in-flight camera anims). */
     _applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw, lookFov = null) {
         if (!this.viewer) return;
-        this._flowPendingOrient = { sphereYaw, lookPitch, lookYaw, lookFov };
+        // Always resolve FOV — never leave a prior step's zoom (e.g. lobby 76.9°) sticky,
+        // or Who We Are / VMV HTML corner pins project misaligned.
+        const fov = typeof lookFov === 'number'
+            ? lookFov
+            : (typeof this.viewer.maxFov === 'number' ? this.viewer.maxFov : 95);
+        this._flowPendingOrient = { sphereYaw, lookPitch, lookYaw, lookFov: fov };
         if (typeof this.viewer.setSphereRotationY === 'function') {
             this.viewer.setSphereRotationY(sphereYaw);
         }
         if (typeof this.viewer.setLookAt === 'function') {
             this.viewer.setLookAt(lookPitch, lookYaw);
         }
-        if (typeof lookFov === 'number' && typeof this.viewer.setFov === 'function') {
-            this.viewer.setFov(lookFov, true);
+        if (typeof this.viewer.setFov === 'function') {
+            this.viewer.setFov(fov, true);
         }
         this.syncDevOrientationPanel();
     }
@@ -4185,6 +4212,7 @@ class WebXRApp {
             // Leaving reception via Navigate — drop all Level 1 progress so
             // re-entry never keeps Who We Are / lift CTAs on the lobby 360.
             this._resetReceptionFlowGates();
+            this._clearReceptionSceneOverlays();
             const applyWelcome = () => {
                 this._applyWelcomeFlowGates(gates);
                 this._syncIntroSceneOrientation(sceneId);
@@ -4200,6 +4228,12 @@ class WebXRApp {
                 applyWelcome();
             }
             return;
+        }
+
+        // Level 3 (and any non-reception jump) must not keep lobby overlays from Who We Are / VMV
+        if (sceneId === 'level3' || (sceneId !== 'reception' && this.currentSceneId === 'reception')) {
+            this._resetReceptionFlowGates();
+            this._clearReceptionSceneOverlays();
         }
 
         if (!alreadyThere) {
@@ -6638,6 +6672,11 @@ class WebXRApp {
 
     _syncWhoWeAreHtmlPanel(overlayList) {
         if (!this.whoWeAreStandee) return;
+        // Never project Who We Are onto Level 2 / Level 3 / other scenes
+        if (this.currentSceneId !== 'reception' || this.receptionLevel2Active) {
+            this.whoWeAreStandee.setVisible(false);
+            return;
+        }
         const list = overlayList || [];
         const who = list.find((o) => o && o.id === 'who_we_are_tv' && o.htmlPanel);
         if (!who) {
@@ -6663,8 +6702,9 @@ class WebXRApp {
         return id === 'vmv_board_tv' || id === 'vmv_board_tv_corridor';
     }
 
-    /** Lift-area 0063 — primary Vision board. */
+    /** Lift-area 0063 — primary Vision board. Never on Level 2 / Level 3. */
     _destinationNeedsVmvBoard(gates = null) {
+        if (this.currentSceneId && this.currentSceneId !== 'reception') return false;
         const g = gates || {
             liftArea: this.receptionLiftAreaArrived,
             returnFromVmv: this.receptionReturnFromVmv,
@@ -6679,6 +6719,7 @@ class WebXRApp {
 
     /** Guides corridor 0062 — duplicate board while Follow-to-lift arrow is visible. */
     _destinationNeedsVmvCorridorBoard(gates = null) {
+        if (this.currentSceneId && this.currentSceneId !== 'reception') return false;
         const g = gates || {
             guidesCorridor: this.receptionGuidesCorridorArrived,
             liftArea: this.receptionLiftAreaArrived,
@@ -6707,6 +6748,11 @@ class WebXRApp {
 
     _syncVmvHtmlPanel(overlayList) {
         if (!this.vmvPosterPanel) return;
+        // Never project VMV board onto Level 2 / Level 3 / other scenes
+        if (this.currentSceneId !== 'reception' || this.receptionLevel2Active) {
+            this.vmvPosterPanel.setVisible(false);
+            return;
+        }
         const list = overlayList || [];
         const boardId = this._activeVmvBoardId();
         const board = boardId
@@ -6741,7 +6787,18 @@ class WebXRApp {
 
     _visibleScreenOverlays(scene) {
         if (!scene || !scene.screenOverlays) return [];
-        if (scene.id !== 'reception') return scene.screenOverlays;
+        // Level 3 / other scenes never inherit reception TV plates or HTML boards
+        if (scene.id !== 'reception') return [];
+
+        // Level 2 tour — only the map/reception TV for the active step (never Level 1 plates / VMV)
+        if (this.receptionLevel2Active) {
+            const step = typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0;
+            return scene.screenOverlays.filter((overlay) => {
+                if (overlay.id === 'level2_map_tv') return this._isLevel1MapSelectScreen();
+                if (overlay.id === 'level2_reception_tv') return step === 21;
+                return false;
+            });
+        }
 
         // CEO / CHRO / Who We Are TV plates until later steps; VMV board only on lift-area step
         return scene.screenOverlays.filter((overlay) => {
@@ -6976,11 +7033,22 @@ class WebXRApp {
         const { pitch, yaw, sphereYaw } = this._sceneOrientation(scene);
         this.viewer.setSphereRotationY(sphereYaw);
         this.viewer.setLookAt(pitch, yaw);
-        // All levels default to min zoom (95° widest); optional scene.initialFov override
-        if (typeof scene.initialFov === 'number') {
-            this.viewer.setFov(scene.initialFov, true);
-        } else {
-            this.viewer.setMinZoom();
+        // Reception flow may author lookFov per step (e.g. screen 03 lobby = 76.9°)
+        let appliedFov = false;
+        if (scene && scene.id === 'reception') {
+            const flow = this._resolveReceptionFlowMedia(this._receptionGatesSnapshot());
+            if (flow && typeof flow.lookFov === 'number' && typeof this.viewer.setFov === 'function') {
+                this.viewer.setFov(flow.lookFov, true);
+                appliedFov = true;
+            }
+        }
+        // Other scenes: optional scene.initialFov, else min zoom (95° widest)
+        if (!appliedFov) {
+            if (typeof scene.initialFov === 'number') {
+                this.viewer.setFov(scene.initialFov, true);
+            } else {
+                this.viewer.setMinZoom();
+            }
         }
         this.syncDevOrientationPanel();
     }
@@ -7000,19 +7068,17 @@ class WebXRApp {
         }
     }
 
-    /** Hide CTAs / overlays while Navigate teleports so they appear with the new 360. */
-    _hideFlowInteractiveContent() {
-        const hotspotsLayer = document.getElementById('hotspots-layer');
-        if (hotspotsLayer) {
-            hotspotsLayer.style.visibility = 'hidden';
-            hotspotsLayer.style.opacity = '0';
-        }
-        if (this.hotspots) this.hotspots.setHotspots([]);
-        if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
+    /**
+     * Drop Level 1 reception TV plates + HTML standees (Who We Are / VMV).
+     * Must run when leaving reception — clearScreenOverlays alone skips HTML panels.
+     */
+    _clearReceptionSceneOverlays() {
+        if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+            // sync([]) clears meshes and runs Who We Are / VMV HTML hide helpers
+            this.viewer.syncScreenOverlays([]);
+        } else if (this.viewer && typeof this.viewer.clearScreenOverlays === 'function') {
             this.viewer.clearScreenOverlays();
         }
-        // clearScreenOverlays skips HTML panels — drop VMV / Who We Are so they
-        // never flash during Values → Level 2 (or any hard-cut) transitions
         if (this.vmvPosterPanel && typeof this.vmvPosterPanel.setVisible === 'function') {
             this.vmvPosterPanel.setVisible(false);
         }
@@ -7022,6 +7088,17 @@ class WebXRApp {
         if (this.viewer && typeof this.viewer.setScreenOverlaysOpacity === 'function') {
             this.viewer.setScreenOverlaysOpacity(1);
         }
+    }
+
+    /** Hide CTAs / overlays while Navigate teleports so they appear with the new 360. */
+    _hideFlowInteractiveContent() {
+        const hotspotsLayer = document.getElementById('hotspots-layer');
+        if (hotspotsLayer) {
+            hotspotsLayer.style.visibility = 'hidden';
+            hotspotsLayer.style.opacity = '0';
+        }
+        if (this.hotspots) this.hotspots.setHotspots([]);
+        this._clearReceptionSceneOverlays();
         this.stopTipAvatar();
         this.stopLevel2GuideHud();
     }
@@ -7041,12 +7118,22 @@ class WebXRApp {
                 this.viewer.setScreenOverlaysOpacity(1);
             }
         }
-        // Safety: hide Vision board only when neither lift nor corridor needs it
-        if (!this._activeVmvBoardId()) {
+        // Level 3 / Level 2 / non-reception — never keep lobby Who We Are, white TVs, or VMV board
+        if (!scene || scene.id !== 'reception' || this.receptionLevel2Active) {
+            if (this.whoWeAreStandee) this.whoWeAreStandee.setVisible(false);
+            this._forceHideVmvBoard();
+            if (!scene || scene.id !== 'reception') this._clearReceptionSceneOverlays();
+        } else if (!this._activeVmvBoardId()) {
             this._forceHideVmvBoard();
         }
         // Re-pin HTML standees after look/media are ready
         requestAnimationFrame(() => {
+            if (!scene || scene.id !== 'reception' || this.receptionLevel2Active) {
+                if (this.whoWeAreStandee) this.whoWeAreStandee.setVisible(false);
+                this._forceHideVmvBoard();
+                if (!scene || scene.id !== 'reception') this._clearReceptionSceneOverlays();
+                return;
+            }
             if (!this._activeVmvBoardId()) {
                 this._forceHideVmvBoard();
             } else if (this.vmvPosterPanel) {
@@ -7091,6 +7178,7 @@ class WebXRApp {
         }
 
         this.playTone(380, 'sine', 0.2);
+        const prevSceneId = this.currentSceneId;
         this.currentSceneId = sceneId;
         this.visitedScenes.add(sceneId);
 
@@ -7107,6 +7195,10 @@ class WebXRApp {
             this.level3HrVisited = new Set();
             this.level3HrDone = false;
             this.level3HrHubExpanded = false;
+        }
+        // Leaving reception (or entering Level 3) — drop Who We Are / white TVs / VMV immediately
+        if (sceneId === 'level3' || (prevSceneId === 'reception' && sceneId !== 'reception')) {
+            this._clearReceptionSceneOverlays();
         }
 
         // Update SCORM suspend data
@@ -7173,7 +7265,12 @@ class WebXRApp {
             };
 
             this.viewer.setMinZoom();
-            const targetFov = this.viewer.maxFov;
+            // Reception screen 03 lobby uses authored lookFov (76.9°); else widest
+            let targetFov = this.viewer.maxFov;
+            if (sceneId === 'reception') {
+                const flow = this._resolveReceptionFlowMedia(this._receptionGatesSnapshot());
+                if (flow && typeof flow.lookFov === 'number') targetFov = flow.lookFov;
+            }
 
             // Portal → next scene: crossfade into next-scene rotation (sphereYaw + look)
             const { pitch, yaw, sphereYaw } = this._sceneOrientation(scene);
@@ -7193,6 +7290,12 @@ class WebXRApp {
                 this._sceneTransitioning = false;
                 // Mount CTAs first (defer still on) — unmute guide only after settle
                 this._finishSceneUI(scene);
+                if (sceneId === 'reception' && typeof this.viewer.setFov === 'function') {
+                    const flow = this._resolveReceptionFlowMedia(this._receptionGatesSnapshot());
+                    if (flow && typeof flow.lookFov === 'number') {
+                        this.viewer.setFov(flow.lookFov, true);
+                    }
+                }
                 const reveal = () => {
                     if (this.viewer && this.viewer._transitioning) {
                         this.viewer._pendingGuideReveal = true;
@@ -7248,6 +7351,7 @@ class WebXRApp {
             return;
         }
 
+        let lookFov = null;
         if (sceneId === 'reception' && options.flowJump) {
             const flow = this._resolveReceptionFlowMedia(
                 this._receptionGatesSnapshot(),
@@ -7259,13 +7363,17 @@ class WebXRApp {
                 pitch = flow.lookPitch;
                 yaw = flow.lookYaw;
                 sphereYaw = flow.sphereYaw;
+                lookFov = typeof flow.lookFov === 'number' ? flow.lookFov : null;
                 const resolved = (this.assets && typeof this.assets.getUrl === 'function')
                     ? this.assets.getUrl(mediaUrl)
                     : mediaUrl;
                 this._flowMediaKey = `${mediaType}|${resolved}`;
-                this._flowMediaSig = `${this._flowMediaKey}|${sphereYaw}|${pitch}|${yaw}`;
-                this._applyReceptionFlowOrientation(sphereYaw, pitch, yaw);
+                this._flowMediaSig = `${this._flowMediaKey}|${sphereYaw}|${pitch}|${yaw}|${lookFov ?? ''}`;
+                this._applyReceptionFlowOrientation(sphereYaw, pitch, yaw, lookFov);
             }
+        } else if (sceneId === 'reception' && !options.flowJump) {
+            const flow = this._resolveReceptionFlowMedia(this._receptionGatesSnapshot());
+            if (flow && typeof flow.lookFov === 'number') lookFov = flow.lookFov;
         }
         if (typeof pitch !== 'number') {
             const orient = this._sceneOrientation(scene);
@@ -7276,11 +7384,23 @@ class WebXRApp {
 
         // Snap look immediately (before async dissolve) so Navigate never lands on the old angle.
         // Always stash pending for flow jumps — Approach/Welcome must not keep a stale reception look.
+        // Resolve FOV every time so lobby zoom (76.9°) never sticks into Who We Are / VMV.
         if (this.viewer) {
+            const resolvedFov = typeof lookFov === 'number'
+                ? lookFov
+                : (typeof this.viewer.maxFov === 'number' ? this.viewer.maxFov : 95);
             this.viewer.setSphereRotationY(sphereYaw);
             this.viewer.setLookAt(pitch, yaw);
+            if (typeof this.viewer.setFov === 'function') {
+                this.viewer.setFov(resolvedFov, true);
+            }
             if (options.flowJump) {
-                this._flowPendingOrient = { sphereYaw, lookPitch: pitch, lookYaw: yaw };
+                this._flowPendingOrient = {
+                    sphereYaw,
+                    lookPitch: pitch,
+                    lookYaw: yaw,
+                    lookFov: resolvedFov
+                };
             }
         }
 
@@ -7307,7 +7427,16 @@ class WebXRApp {
             const s = pending ? pending.sphereYaw : sphereYaw;
             this.viewer.setSphereRotationY(s);
             this.viewer.setLookAt(p, y);
-            if (mediaType === 'video') this.viewer.setMinZoom();
+            const pendingFov = pending && typeof pending.lookFov === 'number'
+                ? pending.lookFov
+                : lookFov;
+            if (typeof pendingFov === 'number' && typeof this.viewer.setFov === 'function') {
+                this.viewer.setFov(pendingFov, true);
+            } else if (mediaType === 'video') {
+                this.viewer.setMinZoom();
+            } else if (sceneId === 'reception' && typeof lookFov !== 'number') {
+                this.viewer.setMinZoom();
+            }
             this.syncDevOrientationPanel();
             // Navigate / teleport: CTAs + guides appear with the ready 360
             if (typeof options.onInteractiveReady === 'function') {
@@ -7325,6 +7454,7 @@ class WebXRApp {
         const resolvedUrl = (this.assets && typeof this.assets.getUrl === 'function')
             ? this.assets.getUrl(mediaUrl)
             : mediaUrl;
+        const landFov = typeof lookFov === 'number' ? lookFov : this.viewer.maxFov;
         const orientOpts = {
             sphereYaw,
             targetPitch: pitch,
@@ -7333,16 +7463,20 @@ class WebXRApp {
         };
 
         const startMediaLoad = () => {
-            this.viewer.setMinZoom();
+            if (typeof this.viewer.setFov === 'function') {
+                this.viewer.setFov(landFov, true);
+            } else {
+                this.viewer.setMinZoom();
+            }
             if (mediaType === 'video') {
                 this.viewer.loadVideo(resolvedUrl, onMediaReady, {
                     ...orientOpts,
-                    targetFov: this.viewer.maxFov
+                    targetFov: landFov
                 });
             } else {
                 this.viewer.loadTexture(resolvedUrl, onMediaReady, {
                     ...orientOpts,
-                    targetFov: this.viewer.maxFov
+                    targetFov: landFov
                 });
             }
         };
@@ -7880,13 +8014,15 @@ class WebXRApp {
                 this.viewer.setScreenOverlaysOpacity(1);
             }
             // Destination must not keep a fading board from the previous sphere
-            const destNeedsWho = !!(this.receptionChroArrived
+            const onReception = this.currentSceneId === 'reception';
+            const destNeedsWho = !!(onReception
+                && this.receptionChroArrived
                 && !this.receptionGuidesCorridorArrived
                 && !this.receptionLiftAreaArrived
                 && !this.receptionReturnFromVmv
                 && !this.receptionEntranceRightArrived
                 && !this.receptionLevel2Active);
-            const destNeedsVmv = !!(this._activeVmvBoardId());
+            const destNeedsVmv = !!(onReception && this._activeVmvBoardId());
             if (!destNeedsVmv && this.vmvPosterPanel) this.vmvPosterPanel.setVisible(false);
             if (!destNeedsWho && this.whoWeAreStandee) this.whoWeAreStandee.setVisible(false);
             destinationOverlaysMounted = true;
@@ -9434,6 +9570,9 @@ class WebXRApp {
         }
 
         this._restoreHotspotsHudVisibility();
+        // Drop Level 1 Who We Are / VMV / white TVs — Level 2 only mounts step overlays
+        if (this.whoWeAreStandee) this.whoWeAreStandee.setVisible(false);
+        this._forceHideVmvBoard();
         this.hotspots.setHotspots(this._buildHotspotList(scene));
         if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
             this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));

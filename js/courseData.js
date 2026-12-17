@@ -47,7 +47,7 @@ window.COURSE_DATA = {
             // bgVideo: "Videos/51_D_4k.mov",
             bgImage: "assets/images/CAM_20261123095205_0057_D.jpg",
             initialPitch: -1,
-            initialYaw: 112,
+            initialYaw: 126,
             sphereYaw: 155,
             cardText: "Corporate Reception\nFind the marker to continue",
             // Glue panels onto screens in the 360 — pin 4 corners in DEV
@@ -84,43 +84,42 @@ window.COURSE_DATA = {
                     rot: 0,
                     tiltTop: 0,
                     tiltBottom: 0,
-                    /* 16:9 framed poster — wider yaw, shorter pitch than old 2:5 standee */
+                    /* 16:9 framed poster — DEV-tuned four corners */
                     corners: {
-                        tl: { pitch: 4.8, yaw: 147.2 },
-                        tr: { pitch: 6.4, yaw: 183.8 },
-                        br: { pitch: -16.8, yaw: 183.2 },
-                        bl: { pitch: -15.6, yaw: 147.8 }
+                        tl: { pitch: 7.9, yaw: 142.5 },
+                        tr: { pitch: 13.1, yaw: 169.6 },
+                        br: { pitch: -12.7, yaw: 170.2 },
+                        bl: { pitch: -8.9, yaw: 142.8 }
                     }
                 },
                 {
-                    // VMV wall board — live HTML/JS panel (replaces photo_frame GLB)
+                    // VMV wall board — live HTML/JS panel (lift area 0063 / near_lift)
                     id: "vmv_board_tv",
                     htmlPanel: true,
-                    radius: 288.0,
+                    radius: 291.5,
                     rot: 0.0,
                     tiltTop: 0.0,
                     tiltBottom: -13.2,
                     corners: {
-                        tl: { pitch: 3.1, yaw: 156.2 },
-                        tr: { pitch: 5.0, yaw: 178.9 },
-                        br: { pitch: -36.6, yaw: 178.3 },
-                        bl: { pitch: -35.7, yaw: 155.6 }
+                        tl: { pitch: 26.2, yaw: 111.6 },
+                        tr: { pitch: 25.5, yaw: 141.1 },
+                        br: { pitch: -18.3, yaw: 140.8 },
+                        bl: { pitch: -31.1, yaw: 110.7 }
                     }
                 },
                 {
-                    // Duplicate VMV board for guides corridor 0062 (before lift-area arrival).
-                    // Same starter corners as vmv_board_tv — retune in DEV per preference.
+                    // VMV board for guides corridor 0062 (before lift-area arrival).
                     id: "vmv_board_tv_corridor",
                     htmlPanel: true,
-                    radius: 288.0,
+                    radius: 295.0,
                     rot: 0.0,
                     tiltTop: 0.0,
                     tiltBottom: -13.2,
                     corners: {
-                        tl: { pitch: 3.1, yaw: 156.2 },
-                        tr: { pitch: 5.0, yaw: 178.9 },
-                        br: { pitch: -36.6, yaw: 178.3 },
-                        bl: { pitch: -35.7, yaw: 155.6 }
+                        tl: { pitch: 14.8, yaw: 346.9 },
+                        tr: { pitch: 14.6, yaw: 1.9 },
+                        br: { pitch: -6.6, yaw: 1.8 },
+                        bl: { pitch: -19.5, yaw: 346.6 }
                     }
                 },
                 {
@@ -164,8 +163,8 @@ window.COURSE_DATA = {
                     curveRadius: 29,
                     flipX: true,
                     // Near left follow-arrow / lobby floor
-                    pitch: -25.7,
-                    yaw: 71.9,
+                    pitch: -26.1,
+                    yaw: 76.5,
                     radius: 358,
                     offsetX: 0,
                     offsetY: 0,
@@ -190,13 +189,13 @@ window.COURSE_DATA = {
                     flipX: true,
                     // Beside CEO TV on left reception (65_D)
                     pitch: -40,
-                    yaw: 162.6,
-                    radius: 230,
+                    yaw: 165.5,
+                    radius: 235,
                     offsetX: 0,
                     offsetY: 0,
                     worldHeight: 200,
                     worldWidth: 101,
-                    worldRot: -12,
+                    worldRot: 10,
                     anchor: "feet",
                     faceCamera: true,
                     worldRotX: 0,
@@ -284,6 +283,8 @@ window.COURSE_DATA = {
                     arrowYaw: 0,
                     promptOffsetY: -15,
                     arrowScale: 1,
+                    // Screen 03 lobby (57_D) — default zoom FOV while arrow is on screen
+                    lookFov: 76.9,
                     // Left path — swap to 65_D still 360 (arrival look)
                     stayInScene: true,
                     transitionImage: "assets/images/CAM_20261123095600_0065_D.JPG",
@@ -556,8 +557,8 @@ window.COURSE_DATA = {
                     icon: "arrow",
                     label: "19 → Reception Follow the arrow",
                     prompt: "Follow the arrow",
-                    pitch: -12,
-                    yaw: 162,
+                    pitch: -13,
+                    yaw: 134,
                     arrowYaw: 0,
                     promptOffsetY: 0,
                     arrowScale: 1,
@@ -715,7 +716,7 @@ window.COURSE_DATA = {
             sphereYaw: 155,
             hotspots: [
                 {
-                    // Step 1 (68_D) → Follow the arrow → step 2 (73_D)
+                    // Step 1 (68_D) → Follow the arrow → step 2 (85_D)
                     id: "level3_follow_2",
                     type: "portal",
                     icon: "arrow",
@@ -727,21 +728,21 @@ window.COURSE_DATA = {
                     promptOffsetY: 0,
                     arrowScale: 1,
                     stayInScene: true,
-                    transitionImage: "assets/images/Scene 3/CAM_20261123100131_0073_D.JPG",
+                    transitionImage: "assets/images/Scene 3/CAM_20261123101447_0085_D.JPG",
                     sphereYaw: 0,
-                    lookPitch: 0,
-                    lookYaw: 0,
+                    lookPitch: -10,
+                    lookYaw: 4,
                     arriveLevel3Step: 2
                 },
                 {
-                    // Step 2 (73_D) → Follow the arrow → step 3 (81_D Leadership)
+                    // Step 2 (85_D) → Follow the arrow → step 3 (81_D Leadership)
                     id: "level3_follow_3",
                     type: "portal",
                     icon: "arrow",
                     label: "2 → 3 Follow the arrow",
                     prompt: "Follow the arrow",
-                    pitch: -17,
-                    yaw: 331,
+                    pitch: -16,
+                    yaw: 56,
                     arrowYaw: 0,
                     promptOffsetY: 0,
                     arrowScale: 1,
@@ -772,7 +773,7 @@ window.COURSE_DATA = {
                     lookYaw: 0
                 },
                 {
-                    // Step 3 → Follow the arrow → step 4 (73_D) — after ≥3 leaders
+                    // Step 3 → Follow the arrow → step 4 (85_D) — after ≥3 leaders
                     id: "level3_follow_4",
                     type: "portal",
                     icon: "arrow",
@@ -784,14 +785,14 @@ window.COURSE_DATA = {
                     promptOffsetY: 0,
                     arrowScale: 1,
                     stayInScene: true,
-                    transitionImage: "assets/images/Scene 3/CAM_20261123100131_0073_D.JPG",
+                    transitionImage: "assets/images/Scene 3/CAM_20261123101447_0085_D.JPG",
                     sphereYaw: 0,
                     lookPitch: 0,
                     lookYaw: 278,
                     arriveLevel3Step: 4
                 },
                 {
-                    // Step 4 (73_D) → Follow the arrow → step 5 (91_D HR)
+                    // Step 4 (85_D) → Follow the arrow → step 5 (91_D HR)
                     id: "level3_follow_5",
                     type: "portal",
                     icon: "arrow",
@@ -828,7 +829,7 @@ window.COURSE_DATA = {
                     lookYaw: 0
                 },
                 {
-                    // Step 5 → Follow the arrow → step 6 (73_D) — after all 3 HR buttons
+                    // Step 5 → Follow the arrow → step 6 (85_D) — after all 3 HR buttons
                     id: "level3_follow_6",
                     type: "portal",
                     icon: "arrow",
@@ -840,14 +841,14 @@ window.COURSE_DATA = {
                     promptOffsetY: 0,
                     arrowScale: 1,
                     stayInScene: true,
-                    transitionImage: "assets/images/Scene 3/CAM_20261123100131_0073_D.JPG",
+                    transitionImage: "assets/images/Scene 3/CAM_20261123101447_0085_D.JPG",
                     sphereYaw: 0,
                     lookPitch: 0,
                     lookYaw: 278,
                     arriveLevel3Step: 6
                 },
                 {
-                    // Step 6 (73_D) — Your Next Steps
+                    // Step 6 (85_D) — Your Next Steps
                     id: "level3_next_steps",
                     type: "modal",
                     icon: "monitor",

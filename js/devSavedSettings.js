@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-17T10:45:08.713Z",
-  "lastSection": "orientation",
+  "savedAt": "2026-12-17T11:57:05.678Z",
+  "lastSection": "model",
   "scene": {
     "hotspots": [
       {
@@ -20,13 +20,16 @@ window.TABUK_DEV_SAVED = {
         "yaw": 318,
         "promptOffsetY": 0,
         "arrowScale": 1,
-        "arrowYaw": 0
+        "arrowYaw": 0,
+        "lookPitch": -10,
+        "lookYaw": 4,
+        "sphereYaw": 0
       },
       {
         "id": "level3_follow_3",
         "type": "portal",
-        "pitch": -17,
-        "yaw": 331,
+        "pitch": -16,
+        "yaw": 56,
         "lookPitch": -2,
         "lookYaw": 294,
         "sphereYaw": 0,
@@ -143,7 +146,8 @@ window.TABUK_DEV_SAVED = {
         "yaw": 91,
         "promptOffsetY": -15,
         "arrowScale": 1,
-        "arrowYaw": 0
+        "arrowYaw": 0,
+        "lookFov": 76.9
       },
       {
         "id": "reception_right_video",
@@ -258,8 +262,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "level2_follow_20",
         "type": "portal",
-        "pitch": -12,
-        "yaw": 162,
+        "pitch": -13,
+        "yaw": 134,
         "promptOffsetY": 0,
         "arrowScale": 1,
         "arrowYaw": 0,
@@ -330,8 +334,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "reception_guide_360",
         "type": "avatar",
-        "pitch": -25.7,
-        "yaw": 71.9,
+        "pitch": -26.1,
+        "yaw": 76.5,
         "radius": 358,
         "worldHeight": 200,
         "worldWidth": 101,
@@ -350,11 +354,11 @@ window.TABUK_DEV_SAVED = {
         "id": "ceo_guide_360",
         "type": "avatar",
         "pitch": -40,
-        "yaw": 162.6,
-        "radius": 230,
+        "yaw": 165.5,
+        "radius": 235,
         "worldHeight": 200,
         "worldWidth": 101,
-        "worldRot": -12,
+        "worldRot": 10,
         "worldRotX": 0,
         "worldRotZ": 0,
         "modelScale": 1,
@@ -367,7 +371,7 @@ window.TABUK_DEV_SAVED = {
       }
     ],
     "initialPitch": -1,
-    "initialYaw": 112,
+    "initialYaw": 126,
     "sphereYaw": 155,
     "screenOverlays": [
       {

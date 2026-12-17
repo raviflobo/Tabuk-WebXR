@@ -155,9 +155,7 @@
         return out;
     }
 
-    /** Apply in-plane rot around center in pitch/yaw space via 3D vectors (viewer helper). */
-    function applyRot(viewer, corners, rotDeg, radius) {
-        if (!viewer || !window.THREE || !Math.abs(rotDeg)) return corners;
+    function _cornersToVecs(viewer, corners, radius) {
         const THREE = window.THREE;
         const scale = (radius || 370) / 500;
         const order = ['tl', 'tr', 'br', 'bl'];
@@ -168,11 +166,10 @@
         const center = new THREE.Vector3()
             .add(vecs[0]).add(vecs[1]).add(vecs[2]).add(vecs[3])
             .multiplyScalar(0.25);
-        const edgeA = new THREE.Vector3().subVectors(vecs[1], vecs[0]);
-        const edgeB = new THREE.Vector3().subVectors(vecs[3], vecs[0]);
-        const normal = new THREE.Vector3().crossVectors(edgeA, edgeB).normalize();
-        if (normal.lengthSq() < 1e-8) return corners;
-        const q = new THREE.Quaternion().setFromAxisAngle(normal, THREE.MathUtils.degToRad(rotDeg));
+        return { THREE, order, vecs, center };
+    }
+
+    function _vecsToCorners(THREE, order, vecs, center, q) {
         const out = {};
         order.forEach((key, i) => {
             const v = vecs[i].clone().sub(center).applyQuaternion(q).add(center).normalize();
@@ -187,12 +184,76 @@
         return out;
     }
 
+    /** Apply in-plane rot around plane normal through center. */
+    function applyRot(viewer, corners, rotDeg, radius) {
+        if (!viewer || !window.THREE || !Math.abs(rotDeg)) return corners;
+        const { THREE, order, vecs, center } = _cornersToVecs(viewer, corners, radius);
+        const edgeA = new THREE.Vector3().subVectors(vecs[1], vecs[0]);
+        const edgeB = new THREE.Vector3().subVectors(vecs[3], vecs[0]);
+        const normal = new THREE.Vector3().crossVectors(edgeA, edgeB).normalize();
+        if (normal.lengthSq() < 1e-8) return corners;
+        const q = new THREE.Quaternion().setFromAxisAngle(normal, THREE.MathUtils.degToRad(rotDeg));
+        return _vecsToCorners(THREE, order, vecs, center, q);
+    }
+
+    function _resolvePivot(viewer, corners, radius, centerPitchYaw) {
+        const packed = _cornersToVecs(viewer, corners, radius);
+        let pivot = packed.center;
+        if (centerPitchYaw
+            && Number.isFinite(centerPitchYaw.pitch)
+            && Number.isFinite(centerPitchYaw.yaw)) {
+            const scale = (radius || 370) / 500;
+            pivot = viewer.coordsToVector3(centerPitchYaw.pitch, centerPitchYaw.yaw)
+                .multiplyScalar(scale);
+        }
+        return { ...packed, pivot };
+    }
+
+    /**
+     * Spin around world axis through pivot.
+     * axis: 'x' | 'y' | 'z'  — rotation gizmo axes.
+     * Optional centerPitchYaw locks pivot (e.g. main HR button).
+     */
+    function applyRotAxis(viewer, corners, rotDeg, radius, axis, centerPitchYaw) {
+        if (!viewer || !window.THREE || !Math.abs(rotDeg)) return corners;
+        const ax = String(axis || 'y').toLowerCase();
+        const { THREE, order, vecs, pivot } = _resolvePivot(
+            viewer, corners, radius, centerPitchYaw
+        );
+        const dir = ax === 'x'
+            ? new THREE.Vector3(1, 0, 0)
+            : ax === 'z'
+                ? new THREE.Vector3(0, 0, 1)
+                : new THREE.Vector3(0, 1, 0);
+        const q = new THREE.Quaternion().setFromAxisAngle(
+            dir,
+            THREE.MathUtils.degToRad(rotDeg)
+        );
+        return _vecsToCorners(THREE, order, vecs, pivot, q);
+    }
+
+    function applyRotX(viewer, corners, rotDeg, radius, centerPitchYaw) {
+        return applyRotAxis(viewer, corners, rotDeg, radius, 'x', centerPitchYaw);
+    }
+
+    function applyRotY(viewer, corners, rotDeg, radius, centerPitchYaw) {
+        return applyRotAxis(viewer, corners, rotDeg, radius, 'y', centerPitchYaw);
+    }
+
+    function applyRotZ(viewer, corners, rotDeg, radius, centerPitchYaw) {
+        return applyRotAxis(viewer, corners, rotDeg, radius, 'z', centerPitchYaw);
+    }
+
     window.HtmlCornerPin = {
         solve,
         matrix3dFromCorners,
         isConvexQuad,
         planarScreenCorners,
         effectiveCorners,
-        applyRot
+        applyRot,
+        applyRotAxis,
+        applyRotX,
+        applyRotY,
+        applyRotZ
     };
 })();

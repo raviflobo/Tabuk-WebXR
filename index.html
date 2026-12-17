@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=24.13">
+    <link rel="stylesheet" href="css/style.css?v=24.25">
 </head>
 <body>
 
@@ -824,7 +824,7 @@
                 style="--thumb: url('/assets/images/nav-thumbs/reception_level2.jpg?v=11'); --look-x: 50%; --look-y: 50%;">
                 <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
                 <span class="scene-nav-meta">
-                    <span class="scene-nav-name">24. Move to Level 2</span>
+                    <span class="scene-nav-name">24. Move to Dammam Plant</span>
                 </span>
             </button>
             <button type="button" class="scene-nav-item" data-nav-level="2" data-flow-step="level2_screen18"
@@ -904,20 +904,6 @@
                     <span class="scene-nav-name">04. Toward HR</span>
                 </span>
             </button>
-            <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step5"
-                style="--thumb: url('/assets/images/nav-thumbs/level3_step5.jpg?v=5'); --look-x: 50%; --look-y: 50%;">
-                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
-                <span class="scene-nav-meta">
-                    <span class="scene-nav-name">05. HR Services</span>
-                </span>
-            </button>
-            <button type="button" class="scene-nav-item" data-nav-level="3" data-flow-step="level3_step6"
-                style="--thumb: url('/assets/images/nav-thumbs/level3_step6.jpg?v=5'); --look-x: 50%; --look-y: 50%;">
-                <span class="scene-nav-thumb" aria-hidden="true"><span class="scene-nav-thumb-media"></span></span>
-                <span class="scene-nav-meta">
-                    <span class="scene-nav-name">06. Next Steps</span>
-                </span>
-            </button>
         </div>
 
         <div class="drawer-actions-row">
@@ -984,6 +970,44 @@
             <input type="range" id="dev-hot-yaw" min="0" max="360" step="1" value="0">
         </label>
         <button type="button" id="dev-place-at-view" class="dev-secondary-btn">Place hotspot at view center</button>
+
+        <div class="dev-section-title"><span>HR Services · Card</span><button type="button" class="dev-section-save" data-dev-save="hr">Save</button></div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Toward HR — main pill stays put on open/close · Rot X / Y / Z around main-button center</p>
+        <label class="dev-orientation-label">
+            HR Scale <strong id="dev-hr-scale-val">100%</strong>
+            <input type="range" id="dev-hr-scale" min="25" max="250" step="1" value="100">
+        </label>
+        <label class="dev-orientation-label">
+            HR Distance <strong id="dev-hr-radius-val">370</strong>
+            <input type="range" id="dev-hr-radius" min="160" max="520" step="1" value="370">
+        </label>
+        <label class="dev-orientation-label">
+            Spacing <strong id="dev-hr-spacing-val">10px</strong>
+            <input type="range" id="dev-hr-spacing" min="0" max="40" step="1" value="10">
+        </label>
+        <label class="dev-orientation-label">
+            Link Spacing <strong id="dev-hr-link-spacing-val">6px</strong>
+            <input type="range" id="dev-hr-link-spacing" min="0" max="24" step="1" value="6">
+        </label>
+        <label class="dev-orientation-label">
+            Pivot
+            <select id="dev-hr-pivot" class="dev-select">
+                <option value="center">Center of main button</option>
+                <option value="top">Top of main button</option>
+            </select>
+        </label>
+        <label class="dev-orientation-label">
+            Rot X (tilt) <strong id="dev-hr-rotx-val">0°</strong>
+            <input type="range" id="dev-hr-rotx" min="-90" max="90" step="0.5" value="0">
+        </label>
+        <label class="dev-orientation-label">
+            Rot Y (spin) <strong id="dev-hr-roty-val">0°</strong>
+            <input type="range" id="dev-hr-roty" min="-90" max="90" step="0.5" value="0">
+        </label>
+        <label class="dev-orientation-label">
+            Rot Z (lean) <strong id="dev-hr-rotz-val">0°</strong>
+            <input type="range" id="dev-hr-rotz" min="-90" max="90" step="0.5" value="0">
+        </label>
 
         <div class="dev-section-title"><span>Arrow Size &amp; Prompt</span><button type="button" class="dev-section-save" data-dev-save="arrow">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Select a portal arrow — curve v2: count + bend + spacing</p>
@@ -1482,22 +1506,22 @@ tipAvatar: —</pre>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=22.89"></script>
-    <script src="js/devSavedSettings.js?v=1.26"></script>
+    <script src="js/courseData.js?v=23.03"></script>
+    <script src="js/devSavedSettings.js?v=1.35"></script>
     <script src="js/level3Data.js?v=1.2"></script>
-    <script src="js/assetLoader.js?v=21.00"></script>
+    <script src="js/assetLoader.js?v=21.02"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
-    <script src="js/viewer.js?v=21.78"></script>
-    <script src="js/htmlCornerPin.js?v=1.3"></script>
+    <script src="js/viewer.js?v=21.80"></script>
+    <script src="js/htmlCornerPin.js?v=1.6"></script>
     <script src="js/whoWeAreStandee.js?v=3.24"></script>
     <script src="js/vmvPosterPanel.js?v=1.15"></script>
-    <script src="js/hotspots.js?v=20.43"></script>
+    <script src="js/hotspots.js?v=20.59"></script>
     <script src="js/modal.js?v=15.7"></script>
     <script src="js/assessment.js?v=12.6"></script>
     <script src="js/valuesExperience.js?v=46"></script>
-    <script src="js/app.js?v=23.61"></script>
-    <script src="js/level3Flow.js?v=1.29"></script>
+    <script src="js/app.js?v=23.88"></script>
+    <script src="js/level3Flow.js?v=1.34"></script>
 
 </body>
 </html>

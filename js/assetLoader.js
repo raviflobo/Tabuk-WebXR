@@ -5,7 +5,7 @@
 (function () {
     /* Bump MEDIA_REV whenever panorama / poster files are replaced on disk.
        Cache Storage keys include this rev — bare ?v= on URLs is stripped for matching. */
-    const MEDIA_REV = '41';
+    const MEDIA_REV = '42';
     const CACHE_NAME = `tabuk-webxr-media-v${MEDIA_REV}`;
 
     const MEDIA_ASSETS = [
@@ -49,7 +49,6 @@
         { url: 'assets/images/Scene 3/CAM_20261123095922_0068_D.JPG', type: 'image', label: 'CAM_20261123095922_0068_D.JPG' },
         { url: 'assets/images/Scene 3/CAM_20261123101447_0085_D.JPG', type: 'image', label: 'CAM_20261123101447_0085_D.JPG' },
         { url: 'assets/images/Scene 3/CAM_20261123100916_0081_D.JPG', type: 'image', label: 'CAM_20261123100916_0081_D.JPG' },
-        { url: 'assets/images/Scene 3/CAM_20261123101904_0091_D.JPG', type: 'image', label: 'CAM_20261123101904_0091_D.JPG' },
         { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'ceo_tv_plate_white.png' },
         { url: 'assets/images/level2_reception_black_plate.png', type: 'image', label: 'level2_reception_black_plate.png' },
         { url: 'assets/images/Scene 2/Black Map with Yellow Border.png', type: 'image', label: 'Black Map with Yellow Border.png' },
@@ -82,8 +81,6 @@
         { url: 'assets/images/nav-thumbs/level3_step2.jpg', type: 'image', label: 'level3_step2.jpg' },
         { url: 'assets/images/nav-thumbs/level3_step3.jpg', type: 'image', label: 'level3_step3.jpg' },
         { url: 'assets/images/nav-thumbs/level3_step4.jpg', type: 'image', label: 'level3_step4.jpg' },
-        { url: 'assets/images/nav-thumbs/level3_step5.jpg', type: 'image', label: 'level3_step5.jpg' },
-        { url: 'assets/images/nav-thumbs/level3_step6.jpg', type: 'image', label: 'level3_step6.jpg' },
         { url: 'assets/images/nav-thumbs/people.jpg', type: 'image', label: 'people.jpg' },
         { url: 'assets/images/nav-thumbs/reception_ceo.jpg', type: 'image', label: 'reception_ceo.jpg' },
         { url: 'assets/images/nav-thumbs/reception_chro.jpg', type: 'image', label: 'reception_chro.jpg' },

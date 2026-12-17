@@ -55,6 +55,7 @@ class PanoramaViewer {
 
         this.onSceneRendered = null;
         this._transitioning = false;
+        this._lookInputLocked = false;
         this._mediaLoadSeq = 0;
         this._dissolveGen = 0;
         this._dissolveRaf = null;
@@ -549,7 +550,35 @@ class PanoramaViewer {
         if (this._cameraAnimRaf) {
             cancelAnimationFrame(this._cameraAnimRaf);
             this._cameraAnimRaf = null;
+            // Keep lock if a sphere teleport is still running
+            if (!this._transitioning) this._setLookInputLocked(false);
         }
+    }
+
+    /**
+     * Block look-drag / zoom / hotspot clicks during camera pans and teleports.
+     * Used by animateCamera, smooth post-popup pans, and transitionSphere.
+     */
+    _setLookInputLocked(locked) {
+        this._lookInputLocked = !!locked;
+        this._syncLookInputUi();
+        if (locked) {
+            this.isUserInteracting = false;
+            this._lookMoved = false;
+            if (this._avatarDragId) {
+                this._avatarDragId = null;
+                document.body.classList.remove('is-dragging-avatar');
+            }
+        }
+    }
+
+    _syncLookInputUi() {
+        const locked = !!(this._lookInputLocked || this._transitioning);
+        document.body.classList.toggle('is-camera-panning', locked);
+    }
+
+    isLookInputLocked() {
+        return !!(this._lookInputLocked || this._transitioning);
     }
 
     _setSphereScale(scale) {
@@ -559,6 +588,7 @@ class PanoramaViewer {
 
     /**
      * Smoothly animate look direction + FOV (+ optional sphere scale for forward rush).
+     * Mouse look / zoom / hotspot clicks are locked until the animation finishes.
      */
     animateCamera({ pitch, yaw, fov, sphereScale, duration = 700, easing = 'inOut' } = {}) {
         this._cancelCameraAnim();
@@ -594,6 +624,7 @@ class PanoramaViewer {
                 return;
             }
 
+            this._setLookInputLocked(true);
             const startTime = performance.now();
             const step = (now) => {
                 const t = Math.min(1, (now - startTime) / duration);
@@ -616,6 +647,7 @@ class PanoramaViewer {
                     this.setLookAt(endPitch, endYaw);
                     this.setFov(endFov, true);
                     this._setSphereScale(endScale);
+                    this._setLookInputLocked(false);
                     resolve();
                 }
             };
@@ -1503,11 +1535,14 @@ class PanoramaViewer {
     } = {}) {
         if (this._transitioning) return;
         this._transitioning = true;
+        this._syncLookInputUi();
+        this._setLookInputLocked(true);
 
         const endFov = typeof targetFov === 'number' ? targetFov : this.maxFov;
 
         try {
             this._cancelCameraAnim();
+            this._setLookInputLocked(true);
             this._setSphereScale(1);
 
             // Preload + decode before blend — zero drop frames when dissolve starts
@@ -1566,6 +1601,7 @@ class PanoramaViewer {
                 mat.needsUpdate = true;
             }
             this._transitioning = false;
+            this._setLookInputLocked(false);
             // Guide VO was deferred mid-dissolve — start it now that the cut is done
             if (this._pendingGuideReveal) {
                 this._pendingGuideReveal = false;
@@ -3838,7 +3874,7 @@ class PanoramaViewer {
     }
 
     onPointerDown(event) {
-        if (event.isPrimary === false || this._transitioning) return;
+        if (event.isPrimary === false || this._transitioning || this._lookInputLocked) return;
         if (event.button != null && event.button > 0) return;
 
         // DEV: click 3D model to drag-place it (blocks look-drag)
@@ -3915,7 +3951,7 @@ class PanoramaViewer {
     }
 
     onWheel(event) {
-        if (this._transitioning) return;
+        if (this._transitioning || this._lookInputLocked) return;
         // Use logical fov (not mid-lerp camera.fov) so zoom+pan stays smooth
         const base = typeof this.fov === 'number' ? this.fov : this.camera.fov;
         this.targetFov = Math.max(this.minFov, Math.min(this.maxFov, base + event.deltaY * 0.05));
@@ -3953,7 +3989,7 @@ class PanoramaViewer {
     }
 
     onDeviceOrientation(event) {
-        if (!this.gyroEnabled || !event.alpha) return;
+        if (!this.gyroEnabled || this._lookInputLocked || this._transitioning || !event.alpha) return;
         this.deviceOrientation.alpha = event.alpha;
         this.deviceOrientation.beta = event.beta;
         this.deviceOrientation.gamma = event.gamma;

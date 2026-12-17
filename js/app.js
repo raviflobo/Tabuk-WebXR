@@ -68,7 +68,7 @@ class WebXRApp {
             { id: 'summary', label: '23 Summary → Level 2', kind: 'values', mode: 'summary' },
             { id: 'reception_return_back', label: '24 Return to reception back · 0062', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: true, liftArea: false, lift: true, returnFromVmv: true, entranceRight: false, level2: false, level2Step: 0 } },
             { id: 'reception_entrance_right', label: '25 Main entrance · 0059_D', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: false, lift: true, returnFromVmv: false, entranceRight: true, level2: false, level2Step: 0 } },
-            { id: 'reception_level2', label: '26 Move to Level 2 · 57_D kiosk', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 0 } },
+            { id: 'reception_level2', label: '26 Move to Dammam Plant · 57_D kiosk', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 0 } },
             { id: 'level2_screen18', label: '27 Level 2 · 01 Exterior', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 18 } },
             { id: 'level2_screen19', label: '28 Level 2 · 02 Lobby', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 19 } },
             { id: 'level2_screen21', label: '29 Level 2 · 03 Reception', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: true, rightArrived: true, vmv: true, guidesCorridor: false, liftArea: true, lift: true, returnFromVmv: false, entranceRight: false, level2: true, level2Step: 21 } },
@@ -79,9 +79,7 @@ class WebXRApp {
             { id: 'level3_lobby', label: '35 Level 3 · Office Lobby', kind: 'scene', scene: 'level3', gates: { level3Step: 1 } },
             { id: 'level3_step2', label: '36 Level 3 · Corridor 85_D', kind: 'scene', scene: 'level3', gates: { level3Step: 2 } },
             { id: 'level3_step3', label: '37 Level 3 · Leadership 81_D', kind: 'scene', scene: 'level3', gates: { level3Step: 3, level3LeadershipDone: true } },
-            { id: 'level3_step4', label: '38 Level 3 · Toward HR 85_D', kind: 'scene', scene: 'level3', gates: { level3Step: 4, level3LeadershipDone: true } },
-            { id: 'level3_step5', label: '39 Level 3 · HR Services 91_D', kind: 'scene', scene: 'level3', gates: { level3Step: 5, level3LeadershipDone: true, level3HrDone: false } },
-            { id: 'level3_step6', label: '40 Level 3 · Next Steps 85_D', kind: 'scene', scene: 'level3', gates: { level3Step: 6, level3LeadershipDone: true, level3HrDone: true } }
+            { id: 'level3_step4', label: '38 Level 3 · Toward HR · HR + Next Steps', kind: 'scene', scene: 'level3', gates: { level3Step: 4, level3LeadershipDone: true, level3HrDone: true } }
         ];
         this.welcomePortalUnlocked = false;
         this._receptionTipTimer = null;
@@ -779,6 +777,14 @@ class WebXRApp {
         const promptWidthEl = document.getElementById('dev-prompt-width');
         const promptGap = document.getElementById('dev-prompt-gap');
         const arrowScaleEl = document.getElementById('dev-arrow-scale');
+        const hrScaleEl = document.getElementById('dev-hr-scale');
+        const hrRadiusEl = document.getElementById('dev-hr-radius');
+        const hrSpacingEl = document.getElementById('dev-hr-spacing');
+        const hrLinkSpacingEl = document.getElementById('dev-hr-link-spacing');
+        const hrPivotEl = document.getElementById('dev-hr-pivot');
+        const hrRotXEl = document.getElementById('dev-hr-rotx');
+        const hrRotYEl = document.getElementById('dev-hr-roty');
+        const hrRotZEl = document.getElementById('dev-hr-rotz');
         const kioskPromptX = document.getElementById('dev-kiosk-prompt-x');
         const kioskPromptY = document.getElementById('dev-kiosk-prompt-y');
         if (!panel || !sphereYaw || !camPitch || !camYaw) return;
@@ -916,8 +922,10 @@ class WebXRApp {
             this.viewer.setScreenOverlayRot(id, rot);
             this.viewer.setScreenOverlayTilt(id, { tiltTop, tiltBottom });
             this.persistScreenOverlaySettings(id);
-            if (id === 'who_we_are_tv') this._refreshWhoWeAreHtmlConfig();
-            if (id === 'vmv_board_tv' || id === 'vmv_board_tv_corridor') {
+            if (id === 'who_we_are_tv' || id === 'who_we_are_tv_57d') {
+                this._refreshWhoWeAreHtmlConfig(id);
+            }
+            if (id === 'vmv_board_tv' || id === 'vmv_board_tv_corridor' || id === 'vmv_board_tv_57d') {
                 this._refreshVmvHtmlConfig(id);
             }
             const pVal = document.getElementById('dev-screen-pitch-val');
@@ -1236,6 +1244,59 @@ class WebXRApp {
         if (arrowCurveEl) arrowCurveEl.addEventListener('input', applyArrowCurveLayout);
         if (arrowSpacingEl) arrowSpacingEl.addEventListener('input', applyArrowCurveLayout);
 
+        const applyHrCard = () => {
+            const id = 'level3_hr_services';
+            if (!this.hotspots) return;
+            const h = this.hotspots.getHotspotById(id);
+            if (!h || h.icon !== 'hrPill') return;
+            if (hrScaleEl) {
+                const scale = Number(hrScaleEl.value) / 100;
+                this.hotspots.setHrScale(id, scale);
+                const sVal = document.getElementById('dev-hr-scale-val');
+                if (sVal) sVal.textContent = `${Math.round(scale * 100)}%`;
+            }
+            if (hrRadiusEl) {
+                const radius = Number(hrRadiusEl.value);
+                this.hotspots.setHrRadius(id, radius);
+                const rVal = document.getElementById('dev-hr-radius-val');
+                if (rVal) rVal.textContent = String(Math.round(radius));
+            }
+            const pivot = hrPivotEl && hrPivotEl.value === 'top' ? 'top' : 'center';
+            const rotX = hrRotXEl ? Number(hrRotXEl.value) : 0;
+            const rotY = hrRotYEl ? Number(hrRotYEl.value) : 0;
+            const rotZ = hrRotZEl ? Number(hrRotZEl.value) : 0;
+            const hrSpacing = hrSpacingEl ? Number(hrSpacingEl.value) : 10;
+            const hrLinkSpacing = hrLinkSpacingEl ? Number(hrLinkSpacingEl.value) : 6;
+            this.hotspots.setHrPivot(id, {
+                hrPivot: pivot, rotX, rotY, rotZ, hrSpacing, hrLinkSpacing
+            });
+            const scale = hrScaleEl ? Number(hrScaleEl.value) / 100 : undefined;
+            const radius = hrRadiusEl ? Number(hrRadiusEl.value) : undefined;
+            this.persistHrPivot(id, {
+                hrPivot: pivot, rotX, rotY, rotZ, scale, radius, hrSpacing, hrLinkSpacing
+            });
+            const setRotLabel = (elId, n) => {
+                const el = document.getElementById(elId);
+                if (el) el.textContent = `${Math.round(n * 10) / 10}°`;
+            };
+            setRotLabel('dev-hr-rotx-val', rotX);
+            setRotLabel('dev-hr-roty-val', rotY);
+            setRotLabel('dev-hr-rotz-val', rotZ);
+            const spVal = document.getElementById('dev-hr-spacing-val');
+            const lspVal = document.getElementById('dev-hr-link-spacing-val');
+            if (spVal) spVal.textContent = `${Math.round(hrSpacing)}px`;
+            if (lspVal) lspVal.textContent = `${Math.round(hrLinkSpacing)}px`;
+            this.updateDevOrientationReadout();
+        };
+        if (hrScaleEl) hrScaleEl.addEventListener('input', applyHrCard);
+        if (hrRadiusEl) hrRadiusEl.addEventListener('input', applyHrCard);
+        if (hrSpacingEl) hrSpacingEl.addEventListener('input', applyHrCard);
+        if (hrLinkSpacingEl) hrLinkSpacingEl.addEventListener('input', applyHrCard);
+        if (hrPivotEl) hrPivotEl.addEventListener('change', applyHrCard);
+        if (hrRotXEl) hrRotXEl.addEventListener('input', applyHrCard);
+        if (hrRotYEl) hrRotYEl.addEventListener('input', applyHrCard);
+        if (hrRotZEl) hrRotZEl.addEventListener('input', applyHrCard);
+
         if (hotSelect) {
             hotSelect.addEventListener('change', () => {
                 this.loadSelectedHotspotIntoDevSliders();
@@ -1244,6 +1305,7 @@ class WebXRApp {
                 this.loadTabletLabelOffsetIntoDevSliders();
                 this.loadArrowPromptGapIntoDevSliders();
                 this.loadKioskPromptBoxIntoDevSliders();
+                this.loadHrPivotIntoDevSliders();
                 // Force the selected hotspot into view while editing (even if normally gated)
                 if (this.devPanelOpen && hotSelect.value && this.hotspots
                     && typeof this.hotspots.setHotspotHidden === 'function') {
@@ -1296,8 +1358,12 @@ class WebXRApp {
                 screenYaw.value = String(yaw);
                 this.viewer.setScreenOverlayCorner(screenSelect.value, screenCorner.value, pitch, yaw);
                 this.persistScreenOverlaySettings(screenSelect.value);
-                if (screenSelect.value === 'who_we_are_tv') this._refreshWhoWeAreHtmlConfig();
-                if (screenSelect.value === 'vmv_board_tv' || screenSelect.value === 'vmv_board_tv_corridor') {
+                if (screenSelect.value === 'who_we_are_tv' || screenSelect.value === 'who_we_are_tv_57d') {
+                    this._refreshWhoWeAreHtmlConfig(screenSelect.value);
+                }
+                if (screenSelect.value === 'vmv_board_tv'
+                    || screenSelect.value === 'vmv_board_tv_corridor'
+                    || screenSelect.value === 'vmv_board_tv_57d') {
                     this._refreshVmvHtmlConfig(screenSelect.value);
                 }
                 this.loadScreenOverlayIntoDevSliders();
@@ -1693,9 +1759,7 @@ class WebXRApp {
             { step: 1, file: 'level3_step1.jpg', also: 'level3_lobby.jpg' },
             { step: 2, file: 'level3_step2.jpg' },
             { step: 3, file: 'level3_step3.jpg' },
-            { step: 4, file: 'level3_step4.jpg' },
-            { step: 5, file: 'level3_step5.jpg' },
-            { step: 6, file: 'level3_step6.jpg' }
+            { step: 4, file: 'level3_step4.jpg' }
         ];
         this._setDevSaveStatus('Capturing Level 3 thumbs from saved scene orientation…');
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1945,16 +2009,21 @@ class WebXRApp {
                 const src = live || h;
                 const out = { id: h.id, type: h.type };
                 [
-                    'pitch', 'yaw', 'radius', 'worldHeight', 'worldWidth',
+                    'pitch', 'yaw', 'radius', 'scale', 'worldHeight', 'worldWidth',
                     'worldRot', 'worldRotX', 'worldRotZ', 'modelScale',
                     'offsetX', 'offsetY', 'labelOffsetY', 'labelOffsetX',
                     'playOffsetY', 'promptWidth', 'promptOffsetX', 'promptOffsetY',
                     'arrowScale', 'arrowYaw', 'arrowCount', 'arrowCurve', 'arrowSpacing',
-                    'rot', 'lookPitch', 'lookYaw', 'sphereYaw', 'revealPitch', 'revealYaw',
+                    'rot', 'rotX', 'rotY', 'rotZ',
+                    'hrSpacing', 'hrLinkSpacing',
+                    'lookPitch', 'lookYaw', 'sphereYaw', 'revealPitch', 'revealYaw',
                     'curveCut', 'curveSoft', 'curveRadius'
                 ].forEach((key) => {
                     if (typeof src[key] === 'number') out[key] = this._roundDevNum(src[key], 3);
                 });
+                if (src.hrPivot === 'top' || src.hrPivot === 'center') {
+                    out.hrPivot = src.hrPivot;
+                }
                 // Prefer live tipPlacement / viewer curve for 04 reception guide
                 if (h.id === 'reception_guide_360') {
                     const tipP = this.tipPlacement || {};
@@ -2084,6 +2153,10 @@ class WebXRApp {
             if (h.type) out.type = h.type;
             keys.forEach((k) => {
                 if (typeof h[k] === 'number') out[k] = h[k];
+                else if (typeof h[k] === 'string' && k === 'hrPivot'
+                    && (h[k] === 'top' || h[k] === 'center')) {
+                    out[k] = h[k];
+                }
             });
             return out;
         });
@@ -2139,6 +2212,17 @@ class WebXRApp {
                 return {
                     ...base,
                     scene: { hotspots: pickHotspotKeys(['pitch', 'yaw']) }
+                };
+            case 'hr':
+                return {
+                    ...base,
+                    scene: {
+                        hotspots: pickHotspotKeys([
+                            'pitch', 'yaw', 'hrPivot',
+                            'rotX', 'rotY', 'rotZ', 'rot',
+                            'scale', 'radius', 'hrSpacing', 'hrLinkSpacing'
+                        ])
+                    }
                 };
             case 'arrow':
                 return {
@@ -2294,6 +2378,10 @@ class WebXRApp {
                     Object.keys(patch).forEach((key) => {
                         if (key === 'id' || key === 'type') return;
                         if (typeof patch[key] === 'number') hs[key] = patch[key];
+                        else if (key === 'hrPivot'
+                            && (patch[key] === 'top' || patch[key] === 'center')) {
+                            hs[key] = patch[key];
+                        }
                     });
                 });
             }
@@ -3543,6 +3631,34 @@ class WebXRApp {
         this.hideTimelineCinematic({ restoreScene: false });
         this.closeLevel2WhoWeArePopup({ restoreScene: false });
         this.closeLevel2ProductAreasPopup({ restoreScene: false });
+        // Level 3 popups (Your Support Team stays open if Navigate is used — close them)
+        if (typeof this.closeLevel3NextStepsPopup === 'function') {
+            this.closeLevel3NextStepsPopup({ restoreScene: false });
+        }
+        if (typeof this.closeLevel3LeadershipPopup === 'function') {
+            this.closeLevel3LeadershipPopup({ restoreScene: false });
+        }
+        if (typeof this.closeLevel3HrContentPopups === 'function') {
+            this.closeLevel3HrContentPopups({ restore: false });
+        }
+        document.body.classList.remove(
+            'is-level3-popup-open',
+            'is-level3-next-steps-open',
+            'is-level3-next-steps-maximized',
+            'is-level3-peopletech-maximized'
+        );
+        [
+            'level3-leadership-overlay',
+            'level3-onboarding-overlay',
+            'level3-growing-overlay',
+            'level3-peopletech-overlay',
+            'level3-next-steps-overlay'
+        ].forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.hidden = true;
+            el.className = 'timeline-cinematic level3-cinematic';
+        });
         if (window.modalManager && typeof window.modalManager.close === 'function') {
             window.modalManager.close();
         }
@@ -4539,6 +4655,10 @@ class WebXRApp {
     jumpToFlowStep(stepId) {
         if (!stepId) return;
         this.closeFlowNavigator();
+        // Always dismiss open popups (e.g. Your Support Team) before changing scene
+        if (typeof this._devCloseExperiences === 'function') {
+            this._devCloseExperiences();
+        }
         this.playTone(560, 'sine', 0.1);
 
         const idx = (this._devSlides || []).findIndex((s) => s.id === stepId);
@@ -5989,6 +6109,94 @@ class WebXRApp {
         this.loadTabletLabelOffsetIntoDevSliders();
         this.loadArrowPromptGapIntoDevSliders();
         this.loadKioskPromptBoxIntoDevSliders();
+        this.loadHrPivotIntoDevSliders();
+    }
+
+    loadHrPivotIntoDevSliders() {
+        const hrScaleEl = document.getElementById('dev-hr-scale');
+        const hrRadiusEl = document.getElementById('dev-hr-radius');
+        const hrSpacingEl = document.getElementById('dev-hr-spacing');
+        const hrLinkSpacingEl = document.getElementById('dev-hr-link-spacing');
+        const hrPivotEl = document.getElementById('dev-hr-pivot');
+        const hrRotXEl = document.getElementById('dev-hr-rotx');
+        const hrRotYEl = document.getElementById('dev-hr-roty');
+        const hrRotZEl = document.getElementById('dev-hr-rotz');
+        const sVal = document.getElementById('dev-hr-scale-val');
+        const rVal = document.getElementById('dev-hr-radius-val');
+        const spVal = document.getElementById('dev-hr-spacing-val');
+        const lspVal = document.getElementById('dev-hr-link-spacing-val');
+        if (!hrPivotEl && !hrRotYEl && !hrScaleEl) return;
+        const live = this.hotspots ? this.hotspots.getHotspotById('level3_hr_services') : null;
+        const src = window.COURSE_DATA && window.COURSE_DATA.scenes.level3
+            && (window.COURSE_DATA.scenes.level3.hotspots || [])
+                .find((h) => h.id === 'level3_hr_services');
+        const h = live || src;
+        const onL3 = this.currentSceneId === 'level3';
+        const canEdit = onL3 && !!h;
+        [
+            hrScaleEl, hrRadiusEl, hrSpacingEl, hrLinkSpacingEl,
+            hrPivotEl, hrRotXEl, hrRotYEl, hrRotZEl
+        ].forEach((el) => {
+            if (el) el.disabled = !canEdit;
+        });
+        const scale = h && typeof h.scale === 'number' ? h.scale : 1;
+        const radius = h && typeof h.radius === 'number' ? h.radius : 370;
+        const spacing = h && typeof h.hrSpacing === 'number' ? h.hrSpacing : 10;
+        const linkSpacing = h && typeof h.hrLinkSpacing === 'number' ? h.hrLinkSpacing : 6;
+        const pivot = h && h.hrPivot === 'top' ? 'top' : 'center';
+        const rotX = h && typeof h.rotX === 'number' ? h.rotX : 0;
+        const rotY = h && typeof h.rotY === 'number'
+            ? h.rotY
+            : (h && typeof h.rot === 'number' ? h.rot : 0);
+        const rotZ = h && typeof h.rotZ === 'number' ? h.rotZ : 0;
+        if (hrScaleEl) hrScaleEl.value = String(Math.round(scale * 100));
+        if (hrRadiusEl) hrRadiusEl.value = String(Math.round(radius));
+        if (hrSpacingEl) hrSpacingEl.value = String(Math.round(spacing));
+        if (hrLinkSpacingEl) hrLinkSpacingEl.value = String(Math.round(linkSpacing));
+        if (sVal) sVal.textContent = `${Math.round(scale * 100)}%`;
+        if (rVal) rVal.textContent = String(Math.round(radius));
+        if (spVal) spVal.textContent = `${Math.round(spacing)}px`;
+        if (lspVal) lspVal.textContent = `${Math.round(linkSpacing)}px`;
+        if (hrPivotEl) hrPivotEl.value = pivot;
+        if (hrRotXEl) hrRotXEl.value = String(rotX);
+        if (hrRotYEl) hrRotYEl.value = String(rotY);
+        if (hrRotZEl) hrRotZEl.value = String(rotZ);
+        const setRotLabel = (id, n) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = `${Math.round(n * 10) / 10}°`;
+        };
+        setRotLabel('dev-hr-rotx-val', rotX);
+        setRotLabel('dev-hr-roty-val', rotY);
+        setRotLabel('dev-hr-rotz-val', rotZ);
+    }
+
+    persistHrPivot(id, {
+        hrPivot, rotX, rotY, rotZ, rot, scale, radius, hrSpacing, hrLinkSpacing
+    } = {}) {
+        const scene = window.COURSE_DATA.scenes[this.currentSceneId]
+            || (window.COURSE_DATA.scenes && window.COURSE_DATA.scenes.level3);
+        if (!scene || !scene.hotspots) return;
+        const source = scene.hotspots.find((h) => h.id === id);
+        const live = this.hotspots ? this.hotspots.getHotspotById(id) : null;
+        const spinY = typeof rotY === 'number' ? rotY : rot;
+        [source, live].forEach((h) => {
+            if (!h || h.icon !== 'hrPill') return;
+            if (hrPivot === 'top' || hrPivot === 'center') h.hrPivot = hrPivot;
+            if (typeof rotX === 'number' && Number.isFinite(rotX)) h.rotX = rotX;
+            if (typeof spinY === 'number' && Number.isFinite(spinY)) {
+                h.rotY = spinY;
+                h.rot = spinY;
+            }
+            if (typeof rotZ === 'number' && Number.isFinite(rotZ)) h.rotZ = rotZ;
+            if (typeof scale === 'number' && Number.isFinite(scale)) h.scale = scale;
+            if (typeof radius === 'number' && Number.isFinite(radius)) h.radius = radius;
+            if (typeof hrSpacing === 'number' && Number.isFinite(hrSpacing)) {
+                h.hrSpacing = hrSpacing;
+            }
+            if (typeof hrLinkSpacing === 'number' && Number.isFinite(hrLinkSpacing)) {
+                h.hrLinkSpacing = hrLinkSpacing;
+            }
+        });
     }
 
     loadArrowPromptGapIntoDevSliders() {
@@ -6410,10 +6618,7 @@ class WebXRApp {
                 level3_follow_3: 2,
                 level3_leadership: 3,
                 level3_follow_4: 3,
-                level3_follow_5: 4,
-                level3_hr_services: 5,
-                level3_follow_6: 5,
-                level3_next_steps: 6
+                level3_hr_services: 4
             };
             hotspotList = hotspotList.map((h) => {
                 // DEV panel: show gated follow-arrows so they can be placed/tuned on the live 360
@@ -6424,23 +6629,24 @@ class WebXRApp {
                         hidden: step !== 3 || (!this.level3LeadershipDone && !unlockForDev)
                     };
                 }
-                if (h.id === 'level3_follow_6') {
-                    return {
-                        ...h,
-                        hidden: step !== 5 || (!this.level3HrDone && !unlockForDev)
-                    };
-                }
                 if (h.id === 'level3_hr_services') {
-                    // Single 360-stuck hub — expand state + visited flags drive inner HTML stack
+                    // Same HR hub — on Toward HR (step 4); no separate 91_D screen
                     return {
                         ...h,
-                        hidden: step !== 5,
+                        hidden: step !== 4,
                         hrExpanded: !!this.level3HrHubExpanded,
                         hrVisited: {
                             onboarding: this.level3HrVisited.has('onboarding'),
                             growing: this.level3HrVisited.has('growing'),
                             peopletech: this.level3HrVisited.has('peopletech')
                         }
+                    };
+                }
+                if (h.id === 'level3_next_steps') {
+                    // Same 85_D as HR — unlocks after HR; replaces follow-the-arrow
+                    return {
+                        ...h,
+                        hidden: step !== 4 || (!this.level3HrDone && !unlockForDev)
                     };
                 }
                 if (Object.prototype.hasOwnProperty.call(level3TourIds, h.id)) {
@@ -6670,28 +6876,36 @@ class WebXRApp {
         return hotspotList;
     }
 
+    _activeWhoWeAreOverlayId() {
+        if (this._isLevel1MapSelectScreen()) return 'who_we_are_tv_57d';
+        return 'who_we_are_tv';
+    }
+
     _syncWhoWeAreHtmlPanel(overlayList) {
         if (!this.whoWeAreStandee) return;
-        // Never project Who We Are onto Level 2 / Level 3 / other scenes
-        if (this.currentSceneId !== 'reception' || this.receptionLevel2Active) {
+        // Level 2 tour / Level 3 — hide. Level 1 last (57_D map) uses who_we_are_tv_57d.
+        if (this.currentSceneId !== 'reception'
+            || (this.receptionLevel2Active && !this._isLevel1MapSelectScreen())) {
             this.whoWeAreStandee.setVisible(false);
             return;
         }
         const list = overlayList || [];
-        const who = list.find((o) => o && o.id === 'who_we_are_tv' && o.htmlPanel);
+        const whoId = this._activeWhoWeAreOverlayId();
+        const who = list.find((o) => o && o.id === whoId && o.htmlPanel);
         if (!who) {
             this.whoWeAreStandee.setVisible(false);
             return;
         }
-        const live = this.viewer.getScreenOverlaySettings('who_we_are_tv');
+        const live = this.viewer.getScreenOverlaySettings(whoId);
         this.whoWeAreStandee.setConfig(live || who);
         this.whoWeAreStandee.setVisible(true);
         this.whoWeAreStandee.update();
     }
 
-    _refreshWhoWeAreHtmlConfig() {
+    _refreshWhoWeAreHtmlConfig(overlayId = null) {
         if (!this.whoWeAreStandee || !this.viewer) return;
-        const live = this.viewer.getScreenOverlaySettings('who_we_are_tv');
+        const id = overlayId || this._activeWhoWeAreOverlayId();
+        const live = this.viewer.getScreenOverlaySettings(id);
         if (live) {
             this.whoWeAreStandee.setConfig(live);
             this.whoWeAreStandee.update();
@@ -6699,12 +6913,15 @@ class WebXRApp {
     }
 
     _isVmvBoardOverlayId(id) {
-        return id === 'vmv_board_tv' || id === 'vmv_board_tv_corridor';
+        return id === 'vmv_board_tv'
+            || id === 'vmv_board_tv_corridor'
+            || id === 'vmv_board_tv_57d';
     }
 
-    /** Lift-area 0063 — primary Vision board. Never on Level 2 / Level 3. */
+    /** Lift-area 0063 — primary Vision board. Level 1 last uses vmv_board_tv_57d. */
     _destinationNeedsVmvBoard(gates = null) {
         if (this.currentSceneId && this.currentSceneId !== 'reception') return false;
+        if (this._isLevel1MapSelectScreen()) return true;
         const g = gates || {
             liftArea: this.receptionLiftAreaArrived,
             returnFromVmv: this.receptionReturnFromVmv,
@@ -6741,6 +6958,7 @@ class WebXRApp {
     }
 
     _activeVmvBoardId() {
+        if (this._isLevel1MapSelectScreen()) return 'vmv_board_tv_57d';
         if (this._destinationNeedsVmvBoard()) return 'vmv_board_tv';
         if (this._destinationNeedsVmvCorridorBoard()) return 'vmv_board_tv_corridor';
         return null;
@@ -6748,8 +6966,9 @@ class WebXRApp {
 
     _syncVmvHtmlPanel(overlayList) {
         if (!this.vmvPosterPanel) return;
-        // Never project VMV board onto Level 2 / Level 3 / other scenes
-        if (this.currentSceneId !== 'reception' || this.receptionLevel2Active) {
+        // Level 2 tour / Level 3 — hide. Level 1 last (57_D map) keeps VMV board.
+        if (this.currentSceneId !== 'reception'
+            || (this.receptionLevel2Active && !this._isLevel1MapSelectScreen())) {
             this.vmvPosterPanel.setVisible(false);
             return;
         }
@@ -6790,18 +7009,33 @@ class WebXRApp {
         // Level 3 / other scenes never inherit reception TV plates or HTML boards
         if (scene.id !== 'reception') return [];
 
-        // Level 2 tour — only the map/reception TV for the active step (never Level 1 plates / VMV)
+        // Level 2 tour — map/reception TVs by step; Level 1 last (57_D) also keeps lobby plates
         if (this.receptionLevel2Active) {
             const step = typeof this.receptionLevel2Step === 'number' ? this.receptionLevel2Step : 0;
+            const mapSelect = this._isLevel1MapSelectScreen();
             return scene.screenOverlays.filter((overlay) => {
-                if (overlay.id === 'level2_map_tv') return this._isLevel1MapSelectScreen();
+                if (overlay.id === 'level2_map_tv') return mapSelect;
                 if (overlay.id === 'level2_reception_tv') return step === 21;
+                // Level 1 last (57_D) — dedicated pins (do not reuse 65_D / 60_D / 0063 overlays)
+                if (mapSelect) {
+                    return overlay.id === 'ceo_welcome_tv_57d'
+                        || overlay.id === 'chro_welcome_tv_57d'
+                        || overlay.id === 'who_we_are_tv_57d'
+                        || overlay.id === 'vmv_board_tv_57d';
+                }
                 return false;
             });
         }
 
         // CEO / CHRO / Who We Are TV plates until later steps; VMV board only on lift-area step
         return scene.screenOverlays.filter((overlay) => {
+            // 57_D-only pins — never on earlier Level 1 screens
+            if (overlay.id === 'ceo_welcome_tv_57d'
+                || overlay.id === 'chro_welcome_tv_57d'
+                || overlay.id === 'who_we_are_tv_57d'
+                || overlay.id === 'vmv_board_tv_57d') {
+                return false;
+            }
             // Corridor / entrance / Level 2 — never keep lobby or lift TV boards
             if (this.receptionReturnFromVmv
                 || this.receptionEntranceRightArrived
@@ -7118,8 +7352,10 @@ class WebXRApp {
                 this.viewer.setScreenOverlaysOpacity(1);
             }
         }
-        // Level 3 / Level 2 / non-reception — never keep lobby Who We Are, white TVs, or VMV board
-        if (!scene || scene.id !== 'reception' || this.receptionLevel2Active) {
+        // Level 3 / Level 2 tour / non-reception — hide lobby Who/VMV (keep on Level 1 last 57_D)
+        const hideLevel1Html = !scene || scene.id !== 'reception'
+            || (this.receptionLevel2Active && !this._isLevel1MapSelectScreen());
+        if (hideLevel1Html) {
             if (this.whoWeAreStandee) this.whoWeAreStandee.setVisible(false);
             this._forceHideVmvBoard();
             if (!scene || scene.id !== 'reception') this._clearReceptionSceneOverlays();
@@ -7128,7 +7364,7 @@ class WebXRApp {
         }
         // Re-pin HTML standees after look/media are ready
         requestAnimationFrame(() => {
-            if (!scene || scene.id !== 'reception' || this.receptionLevel2Active) {
+            if (hideLevel1Html) {
                 if (this.whoWeAreStandee) this.whoWeAreStandee.setVisible(false);
                 this._forceHideVmvBoard();
                 if (!scene || scene.id !== 'reception') this._clearReceptionSceneOverlays();
@@ -7212,6 +7448,16 @@ class WebXRApp {
 
         // Close any open menu drawer
         this.closeFlowNavigator();
+        // Scene change must not leave Level 3 / cinematic popups floating over the new 360
+        if (!options.keepPopups && typeof this._devCloseExperiences === 'function') {
+            // Skip if we just closed in jumpToFlowStep → _devGotoScene (idempotent)
+            if (document.body.classList.contains('is-level3-popup-open')
+                || document.body.classList.contains('is-level3-next-steps-open')
+                || document.body.classList.contains('is-who-we-are-open')
+                || document.body.classList.contains('is-vmv-open')) {
+                this._devCloseExperiences();
+            }
+        }
 
         const fromHotspot = options.fromHotspot || null;
         const useForwardTransition = !!(fromHotspot && fromHotspot.type === 'portal' && this.viewer);
@@ -7556,27 +7802,49 @@ class WebXRApp {
         const hs = (scene.hotspots || []).find((h) => h && h.id === hotspotId);
         if (!hs) return;
 
-        // Aim at the next hotspot on this 360 (arrow / play), not post-arrival look
-        const pitch = typeof hs.revealPitch === 'number'
-            ? hs.revealPitch
-            : (typeof hs.pitch === 'number' ? hs.pitch : hs.lookPitch);
-        const yaw = typeof hs.revealYaw === 'number'
-            ? hs.revealYaw
-            : (typeof hs.yaw === 'number' ? hs.yaw : hs.lookYaw);
-        if (typeof pitch !== 'number' || typeof yaw !== 'number') return;
+        // Aim at the next hotspot yaw on this 360; look pitch stays level (0).
+        // useHotspotPos: prefer pitch/yaw (arrow marker) over reveal* (often board/TV front).
+        let pitch;
+        let yaw;
+        if (typeof opts.pitch === 'number' && typeof opts.yaw === 'number') {
+            pitch = opts.pitch;
+            yaw = opts.yaw;
+        } else if (opts.useHotspotPos) {
+            yaw = typeof hs.yaw === 'number' ? hs.yaw : hs.lookYaw;
+            pitch = 0;
+        } else {
+            yaw = typeof hs.revealYaw === 'number'
+                ? hs.revealYaw
+                : (typeof hs.yaw === 'number' ? hs.yaw : hs.lookYaw);
+            pitch = 0;
+        }
+        if (typeof yaw !== 'number') return;
+        if (typeof pitch !== 'number') pitch = 0;
 
         const delayMs = typeof opts.delayMs === 'number' ? opts.delayMs : 450;
         const duration = typeof opts.duration === 'number' ? opts.duration : 2400;
+        const sceneIdAtCall = this.currentSceneId;
 
         if (this._postVideoLookTimer) {
             clearTimeout(this._postVideoLookTimer);
             this._postVideoLookTimer = null;
         }
+        // Lock look/hotspots for the whole wait + pan (everywhere this helper runs)
+        if (typeof this.viewer._setLookInputLocked === 'function') {
+            this.viewer._setLookInputLocked(true);
+        }
         this._postVideoLookTimer = setTimeout(() => {
             this._postVideoLookTimer = null;
-            if (!this.viewer || this.currentSceneId !== 'reception') return;
-            // Ensure guide video is playing again as we pan
-            this._resumeSceneGuideVideosAfterModal();
+            if (!this.viewer || this.currentSceneId !== sceneIdAtCall) {
+                if (this.viewer && typeof this.viewer._setLookInputLocked === 'function') {
+                    this.viewer._setLookInputLocked(false);
+                }
+                return;
+            }
+            // Ensure guide video is playing again as we pan (reception Level 1 guides)
+            if (typeof this._resumeSceneGuideVideosAfterModal === 'function') {
+                this._resumeSceneGuideVideosAfterModal();
+            }
             this.viewer.animateCamera({
                 pitch,
                 yaw,
@@ -7729,7 +7997,7 @@ class WebXRApp {
 
     /**
      * Values panel close / "Continue to the reception area" — close popup,
-     * aim at the VMV board pose, then re-pin the HTML frame (no top-left flash).
+     * keep VMV board look as pan start, then smooth-pan to Follow the arrow.
      */
     exitValuesExperienceToFrame() {
         this.receptionGuidesCorridorArrived = true;
@@ -7752,16 +8020,11 @@ class WebXRApp {
         this.currentSceneId = 'reception';
         this.visitedScenes.add('reception');
 
-        // Aim at the VMV board pose before pinning the HTML frame (avoids top-left flash)
+        // Start look on the VMV board (where the panel opened) — pan begins from here
         const nearLift = (scene.hotspots || []).find((h) => h.id === 'near_lift_for_vmv');
-        const follow = (scene.hotspots || []).find((h) => h.id === 'follow_arrow_level2');
         const sphereYaw = typeof (nearLift && nearLift.sphereYaw) === 'number' ? nearLift.sphereYaw : 0;
-        const lookPitch = (follow && typeof follow.revealPitch === 'number')
-            ? follow.revealPitch
-            : (nearLift && typeof nearLift.lookPitch === 'number' ? nearLift.lookPitch : 0);
-        const lookYaw = (follow && typeof follow.revealYaw === 'number')
-            ? follow.revealYaw
-            : (nearLift && typeof nearLift.lookYaw === 'number' ? nearLift.lookYaw : 128);
+        const lookPitch = nearLift && typeof nearLift.lookPitch === 'number' ? nearLift.lookPitch : 1;
+        const lookYaw = nearLift && typeof nearLift.lookYaw === 'number' ? nearLift.lookYaw : 126;
         if (this.viewer) {
             if (typeof this.viewer.setSphereRotationY === 'function') {
                 this.viewer.setSphereRotationY(sphereYaw);
@@ -7791,6 +8054,8 @@ class WebXRApp {
             this.refreshDevHotspotList();
             this.refreshDevScreenOverlayList();
         }
+        // Same as Who We Are / Manufacturing / Product: smooth pan to Follow the arrow
+        this._smoothLookToHotspotAfterVideo('follow_arrow_level2', { useHotspotPos: true });
     }
 
     /**
@@ -9505,7 +9770,7 @@ class WebXRApp {
         );
     }
 
-    /** Level 3 panorama + look for a stay-in-scene step (1–6). */
+    /** Level 3 panorama + look for a stay-in-scene step (1–4). */
     _level3MediaForStep(step) {
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.level3;
         if (!scene) return null;
@@ -9633,6 +9898,12 @@ class WebXRApp {
             this.refreshDevHotspotList();
             this.refreshDevScreenOverlayList();
         }
+        // Same as Who We Are → Guides: smooth pan to Follow the arrow
+        if (this.receptionLevel2Active
+            && this.receptionLevel2Step === 21
+            && this.currentSceneId === 'reception') {
+            this._smoothLookToHotspotAfterVideo('level2_follow_22');
+        }
     }
 
     /** Level 2 Product and Therapeutic Areas — anatomy infographic on TV popup */
@@ -9707,6 +9978,12 @@ class WebXRApp {
         if (this.devPanelOpen) {
             this.refreshDevHotspotList();
             this.refreshDevScreenOverlayList();
+        }
+        // Same as Manufacturing close → Follow the arrow: smooth pan to HQ exit arrow
+        if (this.receptionLevel2Active
+            && this.receptionLevel2Step === 25
+            && this.currentSceneId === 'reception') {
+            this._smoothLookToHotspotAfterVideo('level2_follow_hq');
         }
     }
 

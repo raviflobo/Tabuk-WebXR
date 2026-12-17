@@ -46,7 +46,7 @@ window.COURSE_DATA = {
             // Replaced Videos/51_D_4k.mov with still 360
             // bgVideo: "Videos/51_D_4k.mov",
             bgImage: "assets/images/CAM_20261123095205_0057_D.jpg",
-            initialPitch: -1,
+            initialPitch: 0,
             initialYaw: 126,
             sphereYaw: 155,
             cardText: "Corporate Reception\nFind the marker to continue",
@@ -120,6 +120,60 @@ window.COURSE_DATA = {
                         tr: { pitch: 14.6, yaw: 1.9 },
                         br: { pitch: -6.6, yaw: 1.8 },
                         bl: { pitch: -19.5, yaw: 346.6 }
+                    }
+                },
+                {
+                    // Level 1 last (57_D) only — CEO white plate (separate pins from 65_D)
+                    id: "ceo_welcome_tv_57d",
+                    image: "assets/images/ceo_tv_plate_white.png",
+                    radius: 370.0,
+                    corners: {
+                        tl: { pitch: 1.0, yaw: 144.1 },
+                        tr: { pitch: 1.2, yaw: 153.4 },
+                        br: { pitch: -5.1, yaw: 153.4 },
+                        bl: { pitch: -4.6, yaw: 144.1 }
+                    }
+                },
+                {
+                    // Level 1 last (57_D) only — CHRO white plate (separate pins from 60_D)
+                    id: "chro_welcome_tv_57d",
+                    image: "assets/images/ceo_tv_plate_white.png",
+                    radius: 370.0,
+                    corners: {
+                        tl: { pitch: 1.7, yaw: 207.5 },
+                        tr: { pitch: 1.4, yaw: 216.3 },
+                        br: { pitch: -4.0, yaw: 216.3 },
+                        bl: { pitch: -4.5, yaw: 207.4 }
+                    }
+                },
+                {
+                    // Level 1 last (57_D) only — Who We Are (separate pins from 60_D)
+                    id: "who_we_are_tv_57d",
+                    htmlPanel: true,
+                    radius: 370.0,
+                    rot: 0,
+                    tiltTop: 0,
+                    tiltBottom: 0,
+                    corners: {
+                        tl: { pitch: 3.5, yaw: 193.1 },
+                        tr: { pitch: 3.6, yaw: 204.7 },
+                        br: { pitch: -3.1, yaw: 204.5 },
+                        bl: { pitch: -3.7, yaw: 193.1 }
+                    }
+                },
+                {
+                    // Level 1 last (57_D) only — VMV board (separate pins from lift 0063)
+                    id: "vmv_board_tv_57d",
+                    htmlPanel: true,
+                    radius: 291.5,
+                    rot: 0.0,
+                    tiltTop: 0.0,
+                    tiltBottom: -13.3,
+                    corners: {
+                        tl: { pitch: 6.4, yaw: 175.8 },
+                        tr: { pitch: 6.4, yaw: 183.6 },
+                        br: { pitch: -0.8, yaw: 183.5 },
+                        bl: { pitch: -14.3, yaw: 175.9 }
                     }
                 },
                 {
@@ -268,8 +322,8 @@ window.COURSE_DATA = {
                     playOnWhite: true,
                     modalId: "modal_video_chro",
                     // Front view of CHRO TV on 60_D — screen 07
-                    lookPitch: -7,
-                    lookYaw: 190,
+                    lookPitch: 0,
+                    lookYaw: 196,
                     sphereYaw: 155,
                 },
                 {
@@ -301,8 +355,8 @@ window.COURSE_DATA = {
                     hideLabel: true,
                     label: "Who We Are play",
                     prompt: "Click on play to<br>discover who we are",
-                    pitch: 6,
-                    yaw: 177,
+                    pitch: -1,
+                    yaw: 154,
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,
@@ -514,7 +568,7 @@ window.COURSE_DATA = {
                     promptIcon: "location",
                     hideLabel: true,
                     label: "DEV 57_D → 17 exterior play",
-                    prompt: "Select to move to level 2",
+                    prompt: "Select to move to Dammam Plant",
                     pitch: -9,
                     yaw: 257,
                     playOffsetY: 0,
@@ -711,8 +765,8 @@ window.COURSE_DATA = {
             envType: "intro",
             envIndex: 3,
             bgImage: "assets/images/Scene 3/CAM_20261123095922_0068_D.JPG",
-            initialPitch: -7,
-            initialYaw: 318,
+            initialPitch: -1,
+            initialYaw: 314,
             sphereYaw: 155,
             hotspots: [
                 {
@@ -788,75 +842,48 @@ window.COURSE_DATA = {
                     transitionImage: "assets/images/Scene 3/CAM_20261123101447_0085_D.JPG",
                     sphereYaw: 0,
                     lookPitch: 0,
-                    lookYaw: 278,
+                    lookYaw: 181,
                     arriveLevel3Step: 4
                 },
                 {
-                    // Step 4 (85_D) → Follow the arrow → step 5 (91_D HR)
-                    id: "level3_follow_5",
-                    type: "portal",
-                    icon: "arrow",
-                    label: "4 → 5 Follow the arrow",
-                    prompt: "Follow the arrow",
-                    pitch: -21,
-                    yaw: 225,
-                    arrowYaw: 0,
-                    promptOffsetY: 0,
-                    arrowScale: 1,
-                    stayInScene: true,
-                    transitionImage: "assets/images/Scene 3/CAM_20261123101904_0091_D.JPG",
-                    sphereYaw: 0,
-                    lookPitch: 0,
-                    lookYaw: 303,
-                    arriveLevel3Step: 5
-                },
-                {
-                    // Step 5 (91_D) — HR Services glass hub stuck on 360 (one pitch/yaw like Follow the arrow)
-                    // Options expand as HTML stack under this single hotspot — not separate 360 pins
+                    // Step 4 (85_D Toward HR) — same HR Services “Tap to explore” hub (no separate 91_D screen)
                     id: "level3_hr_services",
                     type: "modal",
                     icon: "hrPill",
                     promptIcon: "hr",
                     hrHub: true,
+                    // Stick to pitch/yaw on the 360 (planar wall pin — size from Scale/Distance)
+                    glue: true,
                     hideLabel: true,
-                    label: "5 HR Services",
+                    label: "4 HR Services",
                     prompt: "HR Services",
                     promptSub: "Tap to explore",
-                    pitch: -3,
-                    yaw: 308,
+                    pitch: -4,
+                    yaw: 154,
+                    scale: 0.89,
+                    radius: 354,
+                    // Wall-stick pivot: center = middle of main button; Rot X/Y/Z around it
+                    hrPivot: "center",
+                    rotX: 0,
+                    rotY: -20,
+                    rotZ: 0,
+                    hrSpacing: 10,
+                    hrLinkSpacing: 13,
                     sphereYaw: 0,
                     lookPitch: 0,
-                    lookYaw: 0
+                    lookYaw: 0,
+                    rot: -20,
                 },
                 {
-                    // Step 5 → Follow the arrow → step 6 (85_D) — after all 3 HR buttons
-                    id: "level3_follow_6",
-                    type: "portal",
-                    icon: "arrow",
-                    label: "5 → 6 Follow the arrow",
-                    prompt: "Follow the arrow",
-                    pitch: -17,
-                    yaw: 113,
-                    arrowYaw: 0,
-                    promptOffsetY: 0,
-                    arrowScale: 1,
-                    stayInScene: true,
-                    transitionImage: "assets/images/Scene 3/CAM_20261123101447_0085_D.JPG",
-                    sphereYaw: 0,
-                    lookPitch: 0,
-                    lookYaw: 278,
-                    arriveLevel3Step: 6
-                },
-                {
-                    // Step 6 (85_D) — Your Next Steps
+                    // Same step 4 · 85_D — unlocks after HR (replaces follow-the-arrow)
                     id: "level3_next_steps",
                     type: "modal",
                     icon: "monitor",
                     hideLabel: true,
-                    label: "6 Your Next Steps",
+                    label: "4 Your Next Steps",
                     prompt: "Your Next Steps — tap to explore",
-                    pitch: -16,
-                    yaw: 280,
+                    pitch: -9,
+                    yaw: 6,
                     playOffsetY: 0,
                     promptWidth: 240,
                     playOnWhite: true,

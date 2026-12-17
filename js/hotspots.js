@@ -286,7 +286,18 @@ class HotspotManager {
             const expanded = !!data.hrExpanded;
             const visited = data.hrVisited || {};
             wrapper.classList.add('hotspot-hr-pill', 'hotspot-hr-hub');
+            if (data.glue !== false) wrapper.classList.add('is-hr-wall');
             if (expanded) wrapper.classList.add('is-hr-expanded');
+            // matrix3d maps local (0,0); geometric pivot is plane center (pitch/yaw)
+            wrapper.style.transformOrigin = '0 0';
+            const spacing = typeof data.hrSpacing === 'number' && Number.isFinite(data.hrSpacing)
+                ? Math.max(0, Math.min(40, data.hrSpacing))
+                : 10;
+            const linkSpacing = typeof data.hrLinkSpacing === 'number' && Number.isFinite(data.hrLinkSpacing)
+                ? Math.max(0, Math.min(24, data.hrLinkSpacing))
+                : 6;
+            wrapper.style.setProperty('--hr-spacing', `${spacing}px`);
+            wrapper.style.setProperty('--hr-link-spacing', `${linkSpacing}px`);
             const title = data.prompt || 'HR Services';
             const sub = data.promptSub || 'Tap to explore';
             const link = (action, label, tone, delay) => `
@@ -605,8 +616,16 @@ class HotspotManager {
                     const rot = typeof data.rot === 'number' ? data.rot : 0;
                     el.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
                 } else if (data.icon === 'hrPill') {
-                    // Stick like Follow the arrow: anchor top-center at pitch/yaw, stack grows down
-                    el.style.transform = 'translate(-50%, 0)';
+                    // Stick to pitch/yaw on the wall (matrix3d). Pivot = plane center.
+                    if (!this._applyHrWallStick(el, data)) {
+                        const hrVisual = this._hrVisualScale(data);
+                        el.style.left = `${screen.x}px`;
+                        el.style.top = `${screen.y}px`;
+                        el.style.width = '';
+                        el.style.height = '';
+                        el.style.transformOrigin = 'center center';
+                        el.style.transform = `translate(-50%, -50%) scale(${hrVisual})`;
+                    }
                 } else {
                     el.style.transform = '';
                 }
@@ -679,6 +698,218 @@ class HotspotManager {
         if (entry) {
             entry.data.arrowScale = scale;
             entry.el.style.setProperty('--arrow-scale', String(scale));
+        }
+        return true;
+    }
+
+    /** Fallback billboard scale when wall pin cannot project. */
+    _hrVisualScale(data) {
+        const scale = typeof data.scale === 'number' && Number.isFinite(data.scale)
+            ? Math.max(0.25, Math.min(2.5, data.scale))
+            : 1;
+        const radius = typeof data.radius === 'number' && Number.isFinite(data.radius)
+            ? Math.max(160, Math.min(520, data.radius))
+            : 370;
+        return Math.round(scale * (370 / radius) * 1000) / 1000;
+    }
+
+    /**
+     * Stick HR hub to a fixed pitch/yaw on the 360 (same planar pin as Who We Are / VMV).
+     * Scale = angular width; Distance = sphere depth. Size does not grow while panning.
+     */
+    _applyHrWallStick(el, data) {
+        const Pin = window.HtmlCornerPin;
+        if (!Pin || !this.viewer || !this.viewer.camera || !window.THREE) return false;
+        this.viewer.camera.updateMatrixWorld(true);
+
+        const pitch = Number(data.pitch);
+        const yaw = Number(data.yaw);
+        if (!Number.isFinite(pitch) || !Number.isFinite(yaw)) return false;
+
+        const scale = typeof data.scale === 'number' && Number.isFinite(data.scale)
+            ? Math.max(0.25, Math.min(2.5, data.scale))
+            : 1;
+        const radius = typeof data.radius === 'number' && Number.isFinite(data.radius)
+            ? Math.max(160, Math.min(520, data.radius))
+            : 370;
+
+        const stack = el.querySelector('.hr-pill-stack') || el;
+        const mainBtn = el.querySelector('.hr-pill-main');
+        const expanded = !!data.hrExpanded;
+        // Main pill CSS height is locked — angular size of MAIN stays constant on expand.
+        const HR_W = 300;
+        const HR_MAIN_H = 60;
+        if (mainBtn) {
+            mainBtn.style.height = `${HR_MAIN_H}px`;
+            mainBtn.style.minHeight = `${HR_MAIN_H}px`;
+            mainBtn.style.maxHeight = `${HR_MAIN_H}px`;
+            mainBtn.style.flex = `0 0 ${HR_MAIN_H}px`;
+            mainBtn.style.boxSizing = 'border-box';
+        }
+        const spacing = typeof data.hrSpacing === 'number' && Number.isFinite(data.hrSpacing)
+            ? Math.max(0, Math.min(40, data.hrSpacing))
+            : 10;
+        const linkSpacing = typeof data.hrLinkSpacing === 'number' && Number.isFinite(data.hrLinkSpacing)
+            ? Math.max(0, Math.min(24, data.hrLinkSpacing))
+            : 6;
+        el.style.setProperty('--hr-spacing', `${spacing}px`);
+        el.style.setProperty('--hr-link-spacing', `${linkSpacing}px`);
+        // Remeasure when expand / spacing changes so matrix W×H matches the real border box
+        const spacingKey = `${spacing}|${linkSpacing}`;
+        if (!el._hrNatW || el._hrNatExpanded !== expanded || el._hrSpacingKey !== spacingKey) {
+            el.style.left = '0px';
+            el.style.top = '0px';
+            el.style.width = `${HR_W}px`;
+            el.style.height = 'auto';
+            el.style.transform = 'none';
+            el.style.overflow = 'visible';
+            el._hrNatW = Math.max(120, Math.round(stack.offsetWidth || HR_W));
+            el._hrNatH = Math.max(
+                HR_MAIN_H,
+                Math.round(stack.offsetHeight || HR_MAIN_H)
+            );
+            el._hrNatExpanded = expanded;
+            el._hrSpacingKey = spacingKey;
+        }
+        const w = el._hrNatW;
+        const h = el._hrNatH;
+
+        // Main button angular band is LOCKED to pitch/yaw.
+        // On expand, the plane grows DOWN only — main pill does not move.
+        // hrPivot "center" = pitch/yaw is center of the MAIN button (not the full stack).
+        // hrPivot "top" = pitch/yaw is top edge of the main button.
+        const yawHalf = 11 * scale;
+        const mainPitchSpan = yawHalf * 2 * (HR_MAIN_H / Math.max(1, w));
+        const pitchSpan = mainPitchSpan * (h / HR_MAIN_H);
+        const pivot = data.hrPivot === 'top' ? 'top' : 'center';
+        const mainHalf = mainPitchSpan * 0.5;
+        const topPitch = pivot === 'top' ? pitch : (pitch + mainHalf);
+        const bottomPitch = topPitch - pitchSpan;
+        let corners = {
+            tl: { pitch: topPitch, yaw: yaw - yawHalf },
+            tr: { pitch: topPitch, yaw: yaw + yawHalf },
+            br: { pitch: bottomPitch, yaw: yaw + yawHalf },
+            bl: { pitch: bottomPitch, yaw: yaw - yawHalf }
+        };
+        // Rot X / Y / Z around MAIN button center (stable on open/close)
+        const rotX = typeof data.rotX === 'number' && Number.isFinite(data.rotX) ? data.rotX : 0;
+        const rotY = typeof data.rotY === 'number' && Number.isFinite(data.rotY)
+            ? data.rotY
+            : (typeof data.rot === 'number' && Number.isFinite(data.rot) ? data.rot : 0);
+        const rotZ = typeof data.rotZ === 'number' && Number.isFinite(data.rotZ) ? data.rotZ : 0;
+        const mainCenterPitch = pivot === 'top' ? (pitch - mainHalf) : pitch;
+        const pivotPY = { pitch: mainCenterPitch, yaw };
+        if (rotX && typeof Pin.applyRotX === 'function') {
+            corners = Pin.applyRotX(this.viewer, corners, rotX, radius, pivotPY);
+        }
+        if (rotY && typeof Pin.applyRotY === 'function') {
+            corners = Pin.applyRotY(this.viewer, corners, rotY, radius, pivotPY);
+        }
+        if (rotZ && typeof Pin.applyRotZ === 'function') {
+            corners = Pin.applyRotZ(this.viewer, corners, rotZ, radius, pivotPY);
+        }
+
+        const screen = Pin.planarScreenCorners(this.viewer, corners, radius);
+        if (!screen) return false;
+        const { tl, tr, br, bl } = screen;
+        if ([tl, tr, br, bl].some((p) => !p || !p.visible)) return false;
+
+        const m = Pin.matrix3dFromCorners(
+            w,
+            h,
+            { x: tl.x, y: tl.y },
+            { x: tr.x, y: tr.y },
+            { x: br.x, y: br.y },
+            { x: bl.x, y: bl.y }
+        );
+        if (!m) return false;
+
+        el.style.left = '0px';
+        el.style.top = '0px';
+        el.style.width = `${w}px`;
+        el.style.height = `${h}px`;
+        el.style.overflow = 'visible';
+        el.style.transformOrigin = '0 0';
+        el.style.transform = `matrix3d(${m.join(',')})`;
+        return true;
+    }
+
+    /** HR Services hub — pivot (center|top) + Rot X/Y/Z + spacing. */
+    setHrPivot(id, {
+        hrPivot, rotX, rotY, rotZ, rot, hrSpacing, hrLinkSpacing
+    } = {}) {
+        const hotspot = this.getHotspotById(id);
+        const entry = this.elements.find((e) => e.data.id === id);
+        if (!hotspot || hotspot.icon !== 'hrPill') return false;
+        if (hrPivot === 'top' || hrPivot === 'center') {
+            hotspot.hrPivot = hrPivot;
+            if (entry) entry.data.hrPivot = hrPivot;
+        }
+        const clampRot = (n) => Math.max(-90, Math.min(90, n));
+        const writeRot = (key, val) => {
+            if (typeof val !== 'number' || !Number.isFinite(val)) return;
+            const next = clampRot(val);
+            hotspot[key] = next;
+            if (entry) entry.data[key] = next;
+        };
+        writeRot('rotX', rotX);
+        writeRot('rotY', typeof rotY === 'number' ? rotY : rot);
+        writeRot('rotZ', rotZ);
+        if (typeof hotspot.rotY === 'number') {
+            hotspot.rot = hotspot.rotY;
+            if (entry) entry.data.rot = hotspot.rotY;
+        }
+        if (typeof hrSpacing === 'number' && Number.isFinite(hrSpacing)) {
+            const next = Math.max(0, Math.min(40, hrSpacing));
+            hotspot.hrSpacing = next;
+            if (entry) {
+                entry.data.hrSpacing = next;
+                entry.el.style.setProperty('--hr-spacing', `${next}px`);
+            }
+        }
+        if (typeof hrLinkSpacing === 'number' && Number.isFinite(hrLinkSpacing)) {
+            const next = Math.max(0, Math.min(24, hrLinkSpacing));
+            hotspot.hrLinkSpacing = next;
+            if (entry) {
+                entry.data.hrLinkSpacing = next;
+                entry.el.style.setProperty('--hr-link-spacing', `${next}px`);
+            }
+        }
+        if (entry) {
+            entry.el._hrNatW = null;
+            entry.el._hrNatExpanded = undefined;
+            entry.el._hrSpacingKey = undefined;
+            this.updatePositions();
+        }
+        return true;
+    }
+
+    /** HR Services hub — resize (1 = 100%). */
+    setHrScale(id, scale) {
+        const hotspot = this.getHotspotById(id);
+        const entry = this.elements.find((e) => e.data.id === id);
+        if (!hotspot || hotspot.icon !== 'hrPill') return false;
+        if (typeof scale !== 'number' || !Number.isFinite(scale)) return false;
+        const next = Math.max(0.25, Math.min(2.5, scale));
+        hotspot.scale = next;
+        if (entry) {
+            entry.data.scale = next;
+            this.updatePositions();
+        }
+        return true;
+    }
+
+    /** HR Services hub — distance (higher = farther on the sphere). */
+    setHrRadius(id, radius) {
+        const hotspot = this.getHotspotById(id);
+        const entry = this.elements.find((e) => e.data.id === id);
+        if (!hotspot || hotspot.icon !== 'hrPill') return false;
+        if (typeof radius !== 'number' || !Number.isFinite(radius)) return false;
+        const next = Math.max(160, Math.min(520, radius));
+        hotspot.radius = next;
+        if (entry) {
+            entry.data.radius = next;
+            this.updatePositions();
         }
         return true;
     }

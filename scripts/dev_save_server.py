@@ -27,6 +27,7 @@ HOTSPOT_NUM_KEYS = (
     "pitch",
     "yaw",
     "radius",
+    "scale",
     "worldHeight",
     "worldWidth",
     "worldRot",
@@ -47,6 +48,11 @@ HOTSPOT_NUM_KEYS = (
     "arrowCurve",
     "arrowSpacing",
     "rot",
+    "rotX",
+    "rotY",
+    "rotZ",
+    "hrSpacing",
+    "hrLinkSpacing",
     "lookPitch",
     "lookYaw",
     "sphereYaw",
@@ -60,6 +66,10 @@ HOTSPOT_NUM_KEYS = (
     "frameEmissive",
     "frameLightWrap",
     "posterBrightness",
+)
+
+HOTSPOT_STR_KEYS = (
+    "hrPivot",
 )
 
 
@@ -195,27 +205,38 @@ def replace_hotspot_fields(src: str, scene_id: str, hotspot: dict) -> tuple[str,
     block = scene_body[hs_start:hs_end]
     updated = block
     count = 0
+    def _insert_field(block_text: str, key: str, value_js: str) -> tuple[str, int]:
+        key_re = re.compile(
+            rf"(\b{re.escape(key)}\s*:\s*)(-?\d+(?:\.\d+)?|\"[^\"]*\"|'[^']*')"
+        )
+        if key_re.search(block_text):
+            return key_re.subn(rf"\g<1>{value_js}", block_text, count=1)
+        m_close = re.search(r"\}\s*$", block_text)
+        if not m_close:
+            return block_text, 0
+        head = block_text[: m_close.start()].rstrip()
+        if head and not head.endswith(","):
+            head += ","
+        return (
+            f"{head}\n                    {key}: {value_js},\n"
+            "                }",
+            1,
+        )
+
     for key in HOTSPOT_NUM_KEYS:
         if key not in hotspot or not isinstance(hotspot[key], (int, float)):
             continue
-        key_re = re.compile(rf"(\b{re.escape(key)}\s*:\s*)(-?\d+(?:\.\d+)?)")
-        if key_re.search(updated):
-            updated, n = key_re.subn(rf"\g<1>{fmt_num(hotspot[key])}", updated, count=1)
-            count += n
-        else:
-            # Insert before closing brace — add a trailing comma on the prior property
-            # if missing (otherwise lookYaw: 199\nsphereYaw: 1 breaks JS parse).
-            m_close = re.search(r"\}\s*$", updated)
-            if not m_close:
-                continue
-            head = updated[: m_close.start()].rstrip()
-            if head and not head.endswith(","):
-                head += ","
-            updated = (
-                f"{head}\n                    {key}: {fmt_num(hotspot[key])},\n"
-                "                }"
-            )
-            count += 1
+        updated, n = _insert_field(updated, key, fmt_num(hotspot[key]))
+        count += n
+    for key in HOTSPOT_STR_KEYS:
+        if key not in hotspot or not isinstance(hotspot[key], str):
+            continue
+        # Only allow known safe enum strings
+        if key == "hrPivot" and hotspot[key] not in ("center", "top"):
+            continue
+        val_js = json.dumps(hotspot[key])
+        updated, n = _insert_field(updated, key, val_js)
+        count += n
     if updated == block:
         return src, 0
     new_scene = scene_body[:hs_start] + updated + scene_body[hs_end:]

@@ -3314,6 +3314,25 @@ html, body {
 }
 
 /* Hide Navigate FAB while Who We Are / VMV / Level 3 popup is open */
+/* Camera pan / teleport — block look-drag + all scene UI taps until it finishes */
+body.is-camera-panning #hotspots-layer,
+body.is-camera-panning #hud-layer,
+body.is-camera-panning #vmv-poster-hotspot,
+body.is-camera-panning #values-entry-arrow,
+body.is-camera-panning #level3-hr-hub,
+body.is-camera-panning #scene-info-card,
+body.is-camera-panning .flow-nav-fab,
+body.is-camera-panning #quick-menu-drawer,
+body.is-camera-panning #reception-tip,
+body.is-camera-panning #guide-character {
+    pointer-events: none !important;
+}
+
+body.is-camera-panning #vr-viewport,
+body.is-camera-panning #vr-viewport canvas {
+    cursor: default !important;
+}
+
 body.is-who-we-are-open .flow-nav-fab,
 body.is-vmv-open .flow-nav-fab,
 body.is-level3-popup-open .flow-nav-fab {
@@ -9688,17 +9707,41 @@ body.is-dev-panel-open .level2-anatomy-pin {
 /* Level 3 — HR glass hub stuck on 360 (one pitch/yaw like Follow the arrow) */
 .hotspot-item.hotspot-hr-pill,
 .hotspot-item.hotspot-hr-pill-wrap {
-    width: fit-content;
-    height: fit-content;
+    width: 300px;
+    height: auto;
     margin: 0;
     pointer-events: auto;
     z-index: 6;
+    --hr-scale: 1;
+    /* Local matrix origin stays 0 0; plane is centered on pitch/yaw in 3D */
+    transform-origin: 0 0;
+    overflow: visible;
+}
+.hotspot-item.hotspot-hr-pill.is-hr-wall {
+    /* matrix3d — rotation/perspective pivot is the hub center (pitch/yaw) */
+    transform-origin: 0 0;
+    will-change: transform;
+    overflow: visible !important;
+}
+.hotspot-item.hotspot-hr-pill.is-hr-wall .hr-pill-stack {
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+    overflow: visible;
+}
+.hotspot-item.hotspot-hr-pill.is-hr-wall .hr-pill-main {
+    /* Keep main pill height locked even when options open */
+    height: 60px !important;
+    min-height: 60px !important;
+    max-height: 60px !important;
+    flex: 0 0 60px !important;
 }
 .hotspot-item.hotspot-hr-pill .hr-pill-stack {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    justify-content: flex-start;
+    gap: var(--hr-spacing, 10px);
     width: min(300px, 82vw);
     pointer-events: auto;
 }
@@ -9708,7 +9751,11 @@ body.is-dev-panel-open .level2-anatomy-pin {
     gap: 10px;
     box-sizing: border-box;
     width: 100%;
-    padding: 10px 14px 10px 10px;
+    height: 56px;
+    min-height: 56px;
+    max-height: 56px;
+    flex: 0 0 56px;
+    padding: 0 14px 0 10px;
     border-radius: 999px;
     border: 0;
     font: inherit;
@@ -9719,10 +9766,16 @@ body.is-dev-panel-open .level2-anatomy-pin {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 4px 16px rgba(0, 30, 60, 0.12);
-    transition: box-shadow 0.15s ease, transform 0.15s ease, filter 0.15s ease;
+    transition: box-shadow 0.15s ease, filter 0.15s ease;
     pointer-events: auto;
+    overflow: hidden;
+    transform-origin: center center;
 }
 .hotspot-item.hotspot-hr-pill .hr-pill-main {
+    height: 60px;
+    min-height: 60px;
+    max-height: 60px;
+    flex: 0 0 60px;
     background: rgba(255, 255, 255, 0.78);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
@@ -9733,7 +9786,6 @@ body.is-dev-panel-open .level2-anatomy-pin {
 }
 .hotspot-item.hotspot-hr-pill .hr-pill:hover,
 .hotspot-item.hotspot-hr-pill .hr-pill:focus-visible {
-    transform: translateY(-1px);
     box-shadow:
         0 0 0 1px rgba(94, 231, 255, 0.7),
         0 10px 30px rgba(0, 40, 80, 0.2),
@@ -9763,22 +9815,30 @@ body.is-dev-panel-open .level2-anatomy-pin {
 .hotspot-item.hotspot-hr-pill .hr-pill-copy {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     gap: 2px;
     line-height: 1.15;
     min-width: 0;
     flex: 1;
+    overflow: hidden;
 }
 .hotspot-item.hotspot-hr-pill .hr-pill-copy strong {
     color: #0d2c5a;
     font-size: 15px;
     font-weight: 700;
     letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .hotspot-item.hotspot-hr-pill .hr-pill-copy em {
     color: #6a7a90;
     font-size: 12px;
     font-style: normal;
     font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .hotspot-item.hotspot-hr-pill .hr-pill-label {
     flex: 1;
@@ -9786,6 +9846,9 @@ body.is-dev-panel-open .level2-anatomy-pin {
     font-weight: 700;
     color: #0d2c5a;
     letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .hotspot-item.hotspot-hr-pill .hr-pill-chevron {
     color: #1e5bb8;
@@ -9801,22 +9864,24 @@ body.is-dev-panel-open .level2-anatomy-pin {
 .hotspot-item.hotspot-hr-pill .hr-pill-links {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--hr-link-spacing, 6px);
     align-items: flex-start;
+    width: 100%;
 }
 .hotspot-item.hotspot-hr-pill .hr-pill-links[hidden] {
     display: none !important;
 }
-/* Three option buttons only — 90% size; main HR pill stays full */
+/* Three option buttons — fixed height, no scale (scale stretched the wall pin) */
 .hotspot-item.hotspot-hr-pill .hr-pill-link {
     width: 100%;
-    transform: scale(0.9);
-    transform-origin: left center;
-    margin: -2px 0;
+    height: 52px;
+    min-height: 52px;
+    max-height: 52px;
+    flex: 0 0 52px;
+    margin: 0;
 }
 .hotspot-item.hotspot-hr-pill .hr-pill-link:hover,
 .hotspot-item.hotspot-hr-pill .hr-pill-link:focus-visible {
-    transform: translateY(-1px) scale(0.9);
     box-shadow:
         0 0 0 1px rgba(94, 231, 255, 0.7),
         0 10px 30px rgba(0, 40, 80, 0.2),
@@ -9828,8 +9893,8 @@ body.is-dev-panel-open .level2-anatomy-pin {
     animation-delay: calc(var(--hr-i, 0) * 70ms);
 }
 @keyframes level3HrHotspotIn {
-    from { opacity: 0; transform: translateY(12px) scale(0.82); }
-    to { opacity: 1; transform: translateY(0) scale(0.9); }
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 .hotspot-item.hotspot-hr-pill .hr-pill-link.is-hr-visited {
     box-shadow:
@@ -9907,8 +9972,12 @@ body.is-dev-panel-open .level2-anatomy-pin {
     display: flex;
     align-items: center;
     gap: 10px;
+    box-sizing: border-box;
     width: 100%;
-    padding: 10px 14px 10px 10px;
+    height: 60px;
+    min-height: 60px;
+    max-height: 60px;
+    padding: 0 14px 0 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.78);
     backdrop-filter: blur(14px);
@@ -9919,7 +9988,8 @@ body.is-dev-panel-open .level2-anatomy-pin {
     font: inherit;
     text-align: left;
     color: inherit;
-    transition: box-shadow 0.2s ease, transform 0.15s ease, margin-bottom 0.3s ease;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, margin-bottom 0.3s ease;
 }
 .level3-hr-main:hover,
 .level3-hr-main:focus-visible {
@@ -9996,10 +10066,14 @@ body.is-dev-panel-open .level2-anatomy-pin {
     align-items: center;
     gap: 10px;
     width: 100%;
+    height: 52px;
+    min-height: 52px;
+    max-height: 52px;
+    box-sizing: border-box;
     border: 0;
     cursor: pointer;
     text-align: left;
-    padding: 10px 14px 10px 10px;
+    padding: 0 14px 0 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.88);
     backdrop-filter: blur(12px);

@@ -168,7 +168,8 @@
             if (step !== 3) {
                 /* keep leadershipDone once earned */
             }
-            if (step !== 5) {
+            // HR hub lives on step 4 now — close HR panels when leaving it
+            if (step !== 4) {
                 this.closeLevel3HrContentPopups({ restore: false });
             }
             this.hideReceptionTip();
@@ -209,6 +210,28 @@
             this.hotspots.setHotspots(this._buildHotspotList(window.COURSE_DATA.scenes.level3));
         };
 
+        /** Toggle HR option links in place — avoids remount stretch of the main pill. */
+        proto._applyLevel3HrHubDomExpanded = function _applyLevel3HrHubDomExpanded(expanded) {
+            if (!this.hotspots || !this.hotspots.elements) return false;
+            const entry = this.hotspots.elements.find(
+                (e) => e.data && e.data.id === 'level3_hr_services'
+            );
+            if (!entry || !entry.el) return false;
+            entry.data.hrExpanded = !!expanded;
+            entry.el.classList.toggle('is-hr-expanded', !!expanded);
+            const links = entry.el.querySelector('.hr-pill-links');
+            if (links) links.hidden = !expanded;
+            const main = entry.el.querySelector('.hr-pill-main');
+            if (main) main.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            // Force wall-stick remasure so W×H matches content (no matrix stretch)
+            entry.el._hrNatW = null;
+            entry.el._hrNatExpanded = undefined;
+            if (typeof this.hotspots.updatePositions === 'function') {
+                this.hotspots.updatePositions();
+            }
+            return true;
+        };
+
         proto.setLevel3HrHubExpanded = function setLevel3HrHubExpanded(expanded) {
             this.level3HrHubExpanded = !!expanded;
             // Legacy 2D hub stays hidden — options are 3D hotspots in the 360
@@ -217,19 +240,26 @@
                 hub.hidden = true;
                 hub.classList.remove('is-visible', 'is-expanded', 'is-links-in');
             }
-            /* Clicking HR unlocks the Follow the arrow (next) */
-            if (expanded) this.unlockLevel3HrNextArrow();
-            else this._refreshLevel3Hotspots();
+            /* First open unlocks Your Next Steps — menu itself stays user-toggled */
+            if (expanded && !this.level3HrDone) {
+                this.unlockLevel3HrNextArrow();
+            }
+            if (!this._applyLevel3HrHubDomExpanded(!!expanded)) {
+                this._refreshLevel3Hotspots();
+            }
         };
 
         proto.toggleLevel3HrHubExpanded = function toggleLevel3HrHubExpanded() {
             this.setLevel3HrHubExpanded(!this.level3HrHubExpanded);
         };
 
-        /** Show Follow the arrow on HR step after the user engages HR Services. */
+        /**
+         * After HR on Toward HR (step 4): unlock Your Next Steps on the same 85_D.
+         * Keeps the 3 option buttons CLOSED — only the main pill shows until user opens it.
+         */
         proto.unlockLevel3HrNextArrow = function unlockLevel3HrNextArrow() {
             this.level3HrDone = true;
-            this.level3HrHubExpanded = true;
+            // Do not force-open the three option buttons
             this._refreshLevel3Hotspots();
             if (this.devPanelOpen && typeof this.refreshDevHotspotList === 'function') {
                 this.refreshDevHotspotList();
@@ -242,24 +272,20 @@
                 hub.hidden = true;
                 hub.classList.remove('is-visible', 'is-expanded', 'is-links-in');
             }
-            const onStep = this.currentSceneId === 'level3' && this.level3Step === 5
+            const onStep = this.currentSceneId === 'level3' && this.level3Step === 4
                 && !document.body.classList.contains('is-level3-popup-open');
             if (!onStep) {
                 this.level3HrHubExpanded = false;
                 return;
             }
-            if (this.level3HrDone) {
-                // Keep options visible after completion so user can revisit; Follow arrow also shows
-                this.level3HrHubExpanded = true;
-            } else if (this.level3HrVisited && this.level3HrVisited.size > 0) {
-                this.level3HrHubExpanded = true;
-            }
+            // Always land with the three option buttons closed
+            this.level3HrHubExpanded = false;
             this._refreshLevel3Hotspots();
         };
 
         proto.markLevel3HrVisited = function markLevel3HrVisited(key) {
             this.level3HrVisited.add(key);
-            /* Any HR option click also enables the next arrow */
+            /* Any HR option click unlocks Your Next Steps */
             this.unlockLevel3HrNextArrow();
             this.syncLevel3HrHub();
         };
@@ -335,6 +361,10 @@
                 && this.hotspots
                 && window.COURSE_DATA?.scenes?.level3) {
                 this.hotspots.setHotspots(this._buildHotspotList(window.COURSE_DATA.scenes.level3));
+                // Same as Manufacturing / Product / VMV: smooth pan to Follow the arrow
+                if (typeof this._smoothLookToHotspotAfterVideo === 'function') {
+                    this._smoothLookToHotspotAfterVideo('level3_follow_4');
+                }
             }
         };
 

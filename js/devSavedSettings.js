@@ -86,6 +86,38 @@ window.TABUK_DEV_SAVED = {
         "yaw": 257
       },
       {
+        "id": "map_ceo_play",
+        "type": "modal",
+        "pitch": -1.9,
+        "yaw": 148.8,
+        "lookPitch": -1.9,
+        "lookYaw": 148.8
+      },
+      {
+        "id": "map_chro_play",
+        "type": "modal",
+        "pitch": -1.4,
+        "yaw": 211.9,
+        "lookPitch": -1.4,
+        "lookYaw": 211.9
+      },
+      {
+        "id": "map_who_play",
+        "type": "modal",
+        "pitch": 0.1,
+        "yaw": 198.9,
+        "lookPitch": 0.1,
+        "lookYaw": 198.9
+      },
+      {
+        "id": "map_vmv_play",
+        "type": "modal",
+        "pitch": -0.6,
+        "yaw": 179.7,
+        "lookPitch": -0.6,
+        "lookYaw": 179.7
+      },
+      {
         "id": "enter_reception",
         "type": "portal",
         "pitch": -16,

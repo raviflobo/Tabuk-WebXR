@@ -5,8 +5,9 @@
 (function () {
     /* Bump MEDIA_REV whenever panorama / poster files are replaced on disk.
        Cache Storage keys include this rev — bare ?v= on URLs is stripped for matching. */
-    const MEDIA_REV = '42';
+    const MEDIA_REV = '45';
     const CACHE_NAME = `tabuk-webxr-media-v${MEDIA_REV}`;
+    const MEDIA_REV_STORAGE_KEY = 'tabuk-media-rev';
 
     const MEDIA_ASSETS = [
         { url: 'Audios/CEO_Intro.mp3', type: 'audio', label: 'CEO_Intro.mp3' },
@@ -269,7 +270,8 @@
             // Also try encoded form used in modal profiles
             const encoded = encodeURI(key);
             if (this.blobUrls.has(encoded)) return this.blobUrls.get(encoded);
-            return url;
+            // Always bust HTTP / TextureLoader cache when blob is not ready yet
+            return this._fetchKey(url);
         }
 
         /** Rewrite DOM <img> / CSS --thumb to blob URLs after preload. */
@@ -329,7 +331,7 @@
         async _openCache() {
             if (!('caches' in window)) return null;
             try {
-                // Drop prior rev caches so replaced panoramas are not sticky
+                // Drop ALL prior media caches so replaced panoramas are not sticky
                 const keys = await caches.keys();
                 await Promise.all(
                     keys
@@ -340,6 +342,25 @@
             } catch (e) {
                 return null;
             }
+        }
+
+        /** DEV / recovery — wipe every Tabuk media cache + in-memory blobs. */
+        async clearAllMediaCaches() {
+            this.blobUrls.forEach((objectUrl) => {
+                try { URL.revokeObjectURL(objectUrl); } catch (e) { /* ignore */ }
+            });
+            this.blobUrls.clear();
+            this.ready.clear();
+            this.failed.clear();
+            if (!('caches' in window)) return;
+            try {
+                const keys = await caches.keys();
+                await Promise.all(
+                    keys
+                        .filter((k) => k.startsWith('tabuk-webxr-media-'))
+                        .map((k) => caches.delete(k))
+                );
+            } catch (e) { /* ignore */ }
         }
 
         async _probeSize(url) {
@@ -485,6 +506,20 @@
         }
 
         async preload({ onlyFailed = false } = {}) {
+            // New MEDIA_REV → wipe every Tabuk media cache + blobs so replaced
+            // panoramas are never sticky (Cache Storage can outlive a file replace).
+            if (!onlyFailed) {
+                try {
+                    const prev = localStorage.getItem(MEDIA_REV_STORAGE_KEY);
+                    if (prev !== MEDIA_REV) {
+                        await this.clearAllMediaCaches();
+                        localStorage.setItem(MEDIA_REV_STORAGE_KEY, MEDIA_REV);
+                    }
+                } catch (e) {
+                    try { await this.clearAllMediaCaches(); } catch (_) { /* ignore */ }
+                }
+            }
+
             const queue = onlyFailed
                 ? this.assets.filter((a) => this.failed.has(a.url))
                 : this.assets.filter((a) => !this.ready.has(a.url));

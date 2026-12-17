@@ -45,7 +45,7 @@ window.COURSE_DATA = {
             envType: "intro",
             // Replaced Videos/51_D_4k.mov with still 360
             // bgVideo: "Videos/51_D_4k.mov",
-            bgImage: "assets/images/CAM_20261123095205_0057_D.jpg",
+            bgImage: "assets/images/CAM_20261123095205_0057_D.jpg?v=45",
             initialPitch: 0,
             initialYaw: 126,
             sphereYaw: 155,
@@ -583,6 +583,82 @@ window.COURSE_DATA = {
                     // Media only — screen 18 look comes from level2_follow_19
                     arriveLevel2Step: 18,
                     sphereYaw: 101,
+                },
+                {
+                    // 57_D last screen — CEO play (opens CEO video in place; DEV pitch/yaw)
+                    id: "map_ceo_play",
+                    type: "modal",
+                    icon: "monitor",
+                    hideLabel: true,
+                    label: "57_D · CEO play",
+                    prompt: "CEO message",
+                    pitch: -1.9,
+                    yaw: 148.8,
+                    playOffsetY: 0,
+                    promptWidth: 140,
+                    playOnWhite: true,
+                    outlineHit: true,
+                    modalId: "modal_video_welcome",
+                    lookPitch: -1.9,
+                    lookYaw: 148.8,
+                    openFromMapSelect: true
+                },
+                {
+                    // 57_D last screen — CHRO play (opens CHRO video in place; DEV pitch/yaw)
+                    id: "map_chro_play",
+                    type: "modal",
+                    icon: "monitor",
+                    hideLabel: true,
+                    label: "57_D · CHRO play",
+                    prompt: "CHRO message",
+                    pitch: -1.4,
+                    yaw: 211.9,
+                    playOffsetY: 0,
+                    promptWidth: 140,
+                    playOnWhite: true,
+                    outlineHit: true,
+                    modalId: "modal_video_chro",
+                    lookPitch: -1.4,
+                    lookYaw: 211.9,
+                    openFromMapSelect: true
+                },
+                {
+                    // 57_D last screen — Who We Are play (opens Who popup in place; DEV pitch/yaw)
+                    id: "map_who_play",
+                    type: "modal",
+                    icon: "monitor",
+                    hideLabel: true,
+                    label: "57_D · Who We Are play",
+                    prompt: "Who We Are",
+                    pitch: 0.1,
+                    yaw: 198.9,
+                    playOffsetY: 0,
+                    promptWidth: 140,
+                    playOnWhite: true,
+                    outlineHit: true,
+                    lookPitch: 0.1,
+                    lookYaw: 198.9,
+                    openFromMapSelect: true,
+                    openWhoWeAre: true
+                },
+                {
+                    // 57_D last screen — VMV play (opens Vision/Values in place; DEV pitch/yaw)
+                    id: "map_vmv_play",
+                    type: "modal",
+                    icon: "monitor",
+                    hideLabel: true,
+                    label: "57_D · VMV play",
+                    prompt: "Vision, Mission & Values",
+                    pitch: -0.6,
+                    yaw: 179.7,
+                    playOffsetY: 0,
+                    promptWidth: 160,
+                    playOnWhite: true,
+                    outlineHit: true,
+                    lookPitch: -0.6,
+                    lookYaw: 179.7,
+                    openFromMapSelect: true,
+                    openValuesExperience: true
                 },
                 {
                     // Screen 18 (0005 exterior) → Follow the arrow → 19

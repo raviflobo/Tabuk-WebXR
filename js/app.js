@@ -28,6 +28,7 @@ class WebXRApp {
         this.receptionLevel2Active = false;
         this.receptionLevel2Step = 0;
         this.receptionLevel2ProductDone = false;
+        this._openedFromMapSelect = false;
         this.level3Step = 1;
         this.level3LeadersVisited = new Set();
         this.level3LeadershipDone = false;
@@ -3913,7 +3914,7 @@ class WebXRApp {
             // Screen 27 — 57_D hold the authored 360 look (portal arrival).
             // Do NOT aim at level2_kiosk hotspot pitch/yaw.
             const mainEntrance = find('follow_to_level2_reception');
-            mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.jpg';
+            mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.jpg?v=45';
             if (mainEntrance && typeof mainEntrance.sphereYaw === 'number') {
                 sphereYaw = mainEntrance.sphereYaw;
             } else if (kiosk && typeof kiosk.sphereYaw === 'number') {
@@ -6678,6 +6679,13 @@ class WebXRApp {
                     if (h.id === 'level2_kiosk') {
                         return { ...h, hidden: !this._isLevel1MapSelectScreen() };
                     }
+                    // 57_D last — CEO / CHRO / Who / VMV play icons (in-place popups)
+                    if (h.id === 'map_ceo_play'
+                        || h.id === 'map_chro_play'
+                        || h.id === 'map_who_play'
+                        || h.id === 'map_vmv_play') {
+                        return { ...h, hidden: !this._isLevel1MapSelectScreen() };
+                    }
                     if (h.id === 'welcome_guide' || h.id === 'welcome_guide_name') {
                         const pitch = typeof h.level2Pitch === 'number' ? h.level2Pitch : h.pitch;
                         const yaw = typeof h.level2Yaw === 'number' ? h.level2Yaw : h.yaw;
@@ -6866,7 +6874,9 @@ class WebXRApp {
                     || h.id === 'level2_who_we_are'
                     || h.id === 'level2_follow_22' || h.id === 'level2_follow_23'
                     || h.id === 'level2_follow_24' || h.id === 'level2_follow_25'
-                    || h.id === 'level2_product_areas' || h.id === 'level2_follow_hq') {
+                    || h.id === 'level2_product_areas' || h.id === 'level2_follow_hq'
+                    || h.id === 'map_ceo_play' || h.id === 'map_chro_play'
+                    || h.id === 'map_who_play' || h.id === 'map_vmv_play') {
                     return { ...h, hidden: true };
                 }
                 return { ...h };
@@ -7759,6 +7769,12 @@ class WebXRApp {
             this.viewer.setLookAt(this._videoModalLook.pitch, this._videoModalLook.yaw);
         }
 
+        // 57_D last-screen replays — stay put (no unlock / pan)
+        if (this._openedFromMapSelect) {
+            this._finishMapSelectContentClose();
+            return;
+        }
+
         if (profile.id === 'ceo') {
             if (this.receptionChroUnlocked) {
                 this._videoModalLook = null;
@@ -7787,6 +7803,41 @@ class WebXRApp {
 
         this._resumeSceneGuideVideosAfterModal();
         this._videoModalLook = null;
+    }
+
+    /** Mark content opened from 57_D last-screen replay icons. */
+    _markOpenedFromMapSelect(hotspot) {
+        this._openedFromMapSelect = !!(hotspot && hotspot.openFromMapSelect);
+    }
+
+    /** After closing a 57_D replay — remount map CTAs / overlays; keep camera. */
+    _finishMapSelectContentClose() {
+        this._openedFromMapSelect = false;
+        this._videoModalLook = null;
+        if (this._postVideoLookTimer) {
+            clearTimeout(this._postVideoLookTimer);
+            this._postVideoLookTimer = null;
+        }
+        if (this.viewer && typeof this.viewer._cancelCameraAnim === 'function') {
+            this.viewer._cancelCameraAnim();
+        }
+        // Keep Level 1 last-screen gates
+        this.receptionLevel2Active = true;
+        this.receptionLevel2Step = 0;
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes.reception;
+        if (scene && this.hotspots) {
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+            }
+        }
+        if (typeof this._resumeSceneGuideVideosAfterModal === 'function') {
+            this._resumeSceneGuideVideosAfterModal();
+        }
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
     }
 
     /**
@@ -7998,8 +8049,14 @@ class WebXRApp {
     /**
      * Values panel close / "Continue to the reception area" — close popup,
      * keep VMV board look as pan start, then smooth-pan to Follow the arrow.
+     * From 57_D map replay — stay on last screen (no lift / pan).
      */
     exitValuesExperienceToFrame() {
+        if (this._openedFromMapSelect) {
+            this._finishMapSelectContentClose();
+            return;
+        }
+
         this.receptionGuidesCorridorArrived = true;
         this.receptionLiftAreaArrived = true;
         this.receptionRightArrived = true;
@@ -10079,7 +10136,7 @@ class WebXRApp {
         const sphereYaw = (portal && typeof portal.sphereYaw === 'number')
             ? portal.sphereYaw
             : (kiosk && typeof kiosk.sphereYaw === 'number' ? kiosk.sphereYaw : sceneOrient.sphereYaw);
-        const mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.jpg';
+        const mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.jpg?v=45';
 
         if (this.viewer && typeof this.viewer.preloadTexture === 'function') {
             this.viewer.preloadTexture(mediaUrl);
@@ -10144,6 +10201,11 @@ class WebXRApp {
 
     /** Close Who We Are (X) — return to 360, then ease to Discover guides arrow */
     closeWhoWeAreCinematic() {
+        if (this._openedFromMapSelect) {
+            this.hideTimelineCinematic({ restoreScene: true });
+            this._finishMapSelectContentClose();
+            return;
+        }
         this._unlockGuidesAfterWhoWeAre({ panToGuides: true });
     }
 
@@ -10152,6 +10214,12 @@ class WebXRApp {
      * panToGuides — smooth ease to discover_what_guides reveal angle.
      */
     _unlockGuidesAfterWhoWeAre({ panToGuides = true } = {}) {
+        if (this._openedFromMapSelect) {
+            this.hideTimelineCinematic({ restoreScene: true });
+            this._finishMapSelectContentClose();
+            return;
+        }
+
         // Hold the view the user had under the popup (pan start), then ease to arrow
         const keepPitch = this.viewer ? this.viewer.targetPitch : undefined;
         const keepYaw = this.viewer ? this.viewer.targetYaw : undefined;
@@ -10587,6 +10655,7 @@ class WebXRApp {
                 this.goToScene(hotspot.targetScene, { fromHotspot: hotspot });
             }
         } else if (hotspot.type === 'modal') {
+            this._markOpenedFromMapSelect(hotspot);
             // Stop reception tip VO/avatar when opening CEO/CHRO video players
             if (hotspot.modalId === 'modal_video_welcome' || hotspot.modalId === 'modal_video_chro') {
                 this.stopCeoIntroAudio();
@@ -10602,6 +10671,17 @@ class WebXRApp {
                     this.viewer._cancelCameraAnim();
                 }
                 this._rememberVideoModalLook(hotspot);
+            }
+            // 57_D last — Who We Are / VMV in place (no navigation)
+            if (hotspot.openWhoWeAre || hotspot.id === 'map_who_play') {
+                this.showTimelineCinematic();
+                return;
+            }
+            if (hotspot.openValuesExperience || hotspot.id === 'map_vmv_play') {
+                this.hideReceptionTip();
+                this.hideGuideCharacter(true);
+                if (this.valuesExperience) this.valuesExperience.open({ start: 'vision' });
+                return;
             }
             if (hotspot.id === 'reception_right_video') {
                 // Play → Who We Are popup (timeline → people → footprint → scale)

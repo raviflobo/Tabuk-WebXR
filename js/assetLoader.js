@@ -3,7 +3,10 @@
  * Skips assets already cached; only retries failed URLs.
  */
 (function () {
-    const CACHE_NAME = 'tabuk-webxr-media-v38';
+    /* Bump MEDIA_REV whenever panorama / poster files are replaced on disk.
+       Cache Storage keys include this rev — bare ?v= on URLs is stripped for matching. */
+    const MEDIA_REV = '40';
+    const CACHE_NAME = `tabuk-webxr-media-v${MEDIA_REV}`;
 
     const MEDIA_ASSETS = [
         { url: 'Audios/CEO_Intro.mp3', type: 'audio', label: 'CEO_Intro.mp3' },
@@ -17,7 +20,7 @@
         { url: 'Videos/welcome_360_4k.mov', type: 'video', label: 'welcome_360_4k.mov' },
         { url: 'assets/images/CAM_20261123095205_0057_D.jpg', type: 'image', label: 'CAM_20261123095205_0057_D.jpg' },
         { url: 'assets/images/CAM_20261123095245_0059_D.JPG', type: 'image', label: 'CAM_20261123095245_0059_D.JPG' },
-        { url: 'assets/images/CAM_20261123095308_0060_D.JPG', type: 'image', label: 'CAM_20261123095308_0060_D.JPG' },
+        { url: 'assets/images/CAM_20261123095308_0060_D.JPG?v=10', type: 'image', label: 'CAM_20261123095308_0060_D.JPG' },
         { url: 'assets/images/CAM_20261123095413_0062_D.JPG', type: 'image', label: 'CAM_20261123095413_0062_D.JPG' },
         { url: 'assets/images/CAM_20261123095509_0063_D.JPG', type: 'image', label: 'CAM_20261123095509_0063_D.JPG' },
         { url: 'assets/images/CAM_20261123095600_0065_D.JPG', type: 'image', label: 'CAM_20261123095600_0065_D.JPG' },
@@ -64,7 +67,7 @@
         { url: 'assets/images/leadership/faisal-alrebeishy.jpg', type: 'image', label: 'faisal-alrebeishy.jpg' },
         { url: 'assets/images/level2_standee_portrait.jpg', type: 'image', label: 'level2_standee_portrait.jpg' },
         { url: 'assets/images/modal_who_we_are.jpg', type: 'image', label: 'modal_who_we_are.jpg' },
-        { url: 'assets/images/who_we_are_framed_16x9.png?v=8', type: 'image', label: 'who_we_are_framed_16x9.png' },
+        { url: 'assets/images/who_we_are_framed_16x9.png?v=9', type: 'image', label: 'who_we_are_framed_16x9.png' },
         { url: 'assets/images/nav-thumbs/footprint.jpg', type: 'image', label: 'footprint.jpg' },
         { url: 'assets/images/nav-thumbs/level2_screen18.jpg', type: 'image', label: 'level2_screen18.jpg' },
         { url: 'assets/images/nav-thumbs/level2_screen19.jpg', type: 'image', label: 'level2_screen19.jpg' },
@@ -329,7 +332,7 @@
         async _openCache() {
             if (!('caches' in window)) return null;
             try {
-                // Drop prior media caches so replaced panoramas are not sticky
+                // Drop prior rev caches so replaced panoramas are not sticky
                 const keys = await caches.keys();
                 await Promise.all(
                     keys
@@ -353,9 +356,16 @@
             }
         }
 
+        /** Network + Cache Storage key — includes MEDIA_REV so replaced files re-download. */
+        _fetchKey(url) {
+            const bare = normalizeUrl(url) || String(url || '');
+            const join = bare.includes('?') ? '&' : '?';
+            return `${bare}${join}_r=${MEDIA_REV}`;
+        }
+
         async _readCachedBlob(cache, url) {
             if (!cache) return null;
-            const match = await cache.match(url);
+            const match = await cache.match(this._fetchKey(url));
             if (!match) return null;
             try {
                 return await match.blob();
@@ -371,7 +381,8 @@
                     'Content-Type': blob.type || 'application/octet-stream',
                     'Content-Length': String(blob.size)
                 });
-                await cache.put(url, new Response(blob, { status: 200, headers }));
+                const key = this._fetchKey(url);
+                await cache.put(key, new Response(blob, { status: 200, headers }));
             } catch (e) {
                 // Quota exceeded — keep in-memory blob URL only
                 console.warn('[AssetLoader] Cache put failed:', url, e);
@@ -379,8 +390,8 @@
         }
 
         async _fetchWithProgress(url, knownSize, onChunk) {
-            // no-cache: revalidate with server so replaced assets are not stuck on HTTP cache
-            const res = await fetch(url, { cache: 'no-cache' });
+            // reload: bypass HTTP cache so replaced panoramas are not sticky
+            const res = await fetch(this._fetchKey(url), { cache: 'reload' });
             if (!res.ok) {
                 throw new Error(`HTTP ${res.status}`);
             }

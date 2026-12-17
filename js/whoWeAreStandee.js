@@ -6,7 +6,7 @@
     const PANEL_W = 1653;
     const PANEL_H = 919;
     const Pin = window.HtmlCornerPin;
-    const POSTER_SRC = 'assets/images/who_we_are_framed_16x9.png?v=8';
+    const POSTER_SRC = 'assets/images/who_we_are_framed_16x9.png?v=9';
 
     class WhoWeAreStandee {
         constructor(viewer) {

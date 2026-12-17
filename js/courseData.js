@@ -242,7 +242,7 @@ window.COURSE_DATA = {
                     promptOffsetY: 0,
                     arrowScale: 1,
                     stayInScene: true,
-                    transitionImage: "assets/images/CAM_20261123095308_0060_D.JPG",
+                    transitionImage: "assets/images/CAM_20261123095308_0060_D.JPG?v=10",
                     sphereYaw: 155,
                     // Land facing the CHRO TV on 60_D (same as Navigate screen 07 / video_chro)
                     lookPitch: 2,

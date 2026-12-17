@@ -2240,7 +2240,12 @@ class WebXRApp {
             footprintPins: this.footprintPins
                 ? JSON.parse(JSON.stringify(this.footprintPins))
                 : null,
-            anatomyHits
+            anatomyHits,
+            anatomyHitAnchor: this._devSavedAnatomyHitAnchor === 'tip'
+                || (document.getElementById('level2-product-stage')
+                    && document.getElementById('level2-product-stage').classList.contains('is-anatomy-tip-anchored'))
+                ? 'tip'
+                : 'inset'
         };
     }
 
@@ -2404,7 +2409,11 @@ class WebXRApp {
             case 'card360':
                 return { ...base, therapeuticMediaMap: full.therapeuticMediaMap };
             case 'anatomy':
-                return { ...base, anatomyHits: full.anatomyHits };
+                return {
+                    ...base,
+                    anatomyHits: full.anatomyHits,
+                    anatomyHitAnchor: full.anatomyHitAnchor || 'tip'
+                };
             case 'footprint':
                 return { ...base, footprintPins: full.footprintPins };
             default:
@@ -2545,6 +2554,9 @@ class WebXRApp {
         }
         if (saved.therapeuticMediaMap) this._therapeuticMediaMap = { ...saved.therapeuticMediaMap };
         if (saved.anatomyHits) this._devSavedAnatomyHits = saved.anatomyHits;
+        if (saved.anatomyHitAnchor === 'tip' || saved.anatomyHitAnchor === 'inset') {
+            this._devSavedAnatomyHitAnchor = saved.anatomyHitAnchor;
+        }
         console.log('%c[DEV Save] Applied js/devSavedSettings.js', 'color:#22c55e');
     }
 
@@ -3080,17 +3092,126 @@ class WebXRApp {
             this.selectProductAnatomyArea(areaId);
         });
 
-        this._layoutAnatomyConnectors = () => this.layoutAnatomyConnectors();
+        this._layoutAnatomyConnectors = () => {
+            this.syncProductAnatomyStageScale();
+            this.layoutAnatomyConnectors();
+        };
         window.addEventListener('resize', this._layoutAnatomyConnectors);
+        if (typeof ResizeObserver !== 'undefined') {
+            if (this._anatomyStageResizeObs) {
+                try { this._anatomyStageResizeObs.disconnect(); } catch (_) { /* ignore */ }
+            }
+            this._anatomyStageResizeObs = new ResizeObserver(() => this._layoutAnatomyConnectors());
+            const slot = document.getElementById('level2-product-stage-slot');
+            const body = stage.closest('.level2-product-popup-body');
+            if (body) this._anatomyStageResizeObs.observe(body);
+            else if (slot) this._anatomyStageResizeObs.observe(slot);
+            else this._anatomyStageResizeObs.observe(stage);
+        }
         const img = stage.querySelector('.level2-product-anatomy');
         if (img) {
-            if (img.complete) this.layoutAnatomyConnectors();
-            else img.addEventListener('load', () => this.layoutAnatomyConnectors(), { once: true });
+            if (img.complete) this._layoutAnatomyConnectors();
+            else img.addEventListener('load', () => this._layoutAnatomyConnectors(), { once: true });
         } else {
-            this.layoutAnatomyConnectors();
+            this._layoutAnatomyConnectors();
         }
 
         this.bindProductAnatomyHitsDev();
+    }
+
+    /**
+     * Keep human figure + pins in one locked coordinate space.
+     * Scale the whole stage uniformly to fit the popup width — never resize
+     * the image independently (that would drift pin landmarks).
+     */
+    syncProductAnatomyStageScale() {
+        const stage = document.getElementById('level2-product-stage');
+        const slot = document.getElementById('level2-product-stage-slot');
+        if (!stage || !slot) return;
+        const body = stage.closest('.level2-product-popup-body');
+        if (!body) return;
+
+        // Measure natural (unscaled) stage size
+        stage.style.transform = 'none';
+        slot.style.width = '';
+        slot.style.height = '';
+
+        const naturalW = stage.offsetWidth;
+        const naturalH = stage.offsetHeight;
+        if (!naturalW || !naturalH) return;
+
+        const availW = Math.max(0, body.clientWidth - 4);
+        const availH = Math.max(0, body.clientHeight - 4);
+        let scale = 1;
+        if (availW > 0) scale = Math.min(scale, availW / naturalW);
+        if (availH > 0) scale = Math.min(scale, availH / naturalH);
+        if (!Number.isFinite(scale) || scale <= 0) scale = 1;
+        scale = Math.min(1, scale);
+
+        if (scale >= 0.999) {
+            stage.style.transform = 'none';
+            slot.style.width = `${naturalW}px`;
+            slot.style.height = `${naturalH}px`;
+            return;
+        }
+
+        stage.style.transform = `scale(${scale})`;
+        stage.style.transformOrigin = 'top left';
+        slot.style.width = `${naturalW * scale}px`;
+        slot.style.height = `${naturalH * scale}px`;
+    }
+
+    /**
+     * Convert outer-edge insets (--ax) into tip-X anchors (% from stage left)
+     * so pill tips stay fixed when browser width / font size changes.
+     */
+    _migrateAnatomyButtonTipsToAnchor() {
+        const stage = document.getElementById('level2-product-stage');
+        if (!stage || stage.classList.contains('is-anatomy-tip-anchored')) return false;
+        const stageRect = stage.getBoundingClientRect();
+        if (!stageRect.width || !stageRect.height) return false;
+
+        stage.querySelectorAll('.level2-anatomy-hotspot').forEach((hotspot) => {
+            const side = hotspot.getAttribute('data-side') || 'left';
+            const btn = hotspot.querySelector('.level2-anatomy-hit');
+            if (!btn) return;
+            const btnRect = btn.getBoundingClientRect();
+            const tipX = side === 'right' ? btnRect.left : btnRect.right;
+            const tipPct = ((tipX - stageRect.left) / stageRect.width) * 100;
+            if (!Number.isFinite(tipPct)) return;
+            hotspot.style.setProperty('--ax', `${Math.round(tipPct * 10) / 10}%`);
+        });
+
+        stage.classList.add('is-anatomy-tip-anchored');
+        this._devSavedAnatomyHitAnchor = 'tip';
+        this.layoutAnatomyConnectors();
+        return true;
+    }
+
+    _ensureAnatomyTipAnchor() {
+        const stage = document.getElementById('level2-product-stage');
+        if (!stage) return;
+        if (this._devSavedAnatomyHitAnchor === 'tip'
+            || stage.classList.contains('is-anatomy-tip-anchored')) {
+            stage.classList.add('is-anatomy-tip-anchored');
+            this.syncProductAnatomyStageScale();
+            this.layoutAnatomyConnectors();
+            return;
+        }
+        // Measure tips in unscaled space, then lock scale + connectors
+        this.syncProductAnatomyStageScale();
+        // Temporarily unscale for accurate tip conversion from legacy insets
+        const prev = stage.style.transform;
+        stage.style.transform = 'none';
+        requestAnimationFrame(() => {
+            this._migrateAnatomyButtonTipsToAnchor();
+            stage.style.transform = prev || 'none';
+            this.syncProductAnatomyStageScale();
+            this.layoutAnatomyConnectors();
+            if (typeof this._syncDevAnatomyHitSliders === 'function') {
+                this._syncDevAnatomyHitSliders();
+            }
+        });
     }
 
     layoutAnatomyConnectors() {
@@ -3105,6 +3226,8 @@ class WebXRApp {
             return Number.isFinite(n) ? n : fallback;
         };
 
+        const tipAnchored = stage.classList.contains('is-anatomy-tip-anchored');
+
         stage.querySelectorAll('.level2-anatomy-hotspot').forEach((hotspot) => {
             const id = hotspot.getAttribute('data-anatomy');
             const side = hotspot.getAttribute('data-side') || 'left';
@@ -3116,9 +3239,15 @@ class WebXRApp {
             const pinLeft = num(hotspot, '--px', 50);
             const pinTop = num(hotspot, '--py', 50);
 
-            const x1 = side === 'right'
-                ? ((btnRect.left - stageRect.left) / stageRect.width) * 100
-                : ((btnRect.right - stageRect.left) / stageRect.width) * 100;
+            // Tip = inner edge facing the body (stable when tip-anchored)
+            let x1;
+            if (tipAnchored) {
+                x1 = num(hotspot, '--ax', side === 'right' ? 60 : 40);
+            } else {
+                x1 = side === 'right'
+                    ? ((btnRect.left - stageRect.left) / stageRect.width) * 100
+                    : ((btnRect.right - stageRect.left) / stageRect.width) * 100;
+            }
             const y1 = ((btnRect.top + btnRect.height / 2 - stageRect.top) / stageRect.height) * 100;
 
             line.setAttribute('x1', String(x1));
@@ -3329,6 +3458,12 @@ class WebXRApp {
         if (tagsEl) tagsEl.textContent = data.tags;
 
         this._activeTherapeuticArea = areaId;
+        document.body.classList.add('is-level2-anatomy-open');
+        // Drop Product Areas + Follow FAH from the swapped card 360
+        const sceneForHide = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+        if (sceneForHide && this.hotspots) {
+            this.hotspots.setHotspots(this._buildHotspotList(sceneForHide));
+        }
         const cardBgPct = typeof this._therapeuticCardBgOpacity === 'number' ? this._therapeuticCardBgOpacity : 25;
         const glassAlpha = String((cardBgPct / 100) * 0.55);
         document.documentElement.style.setProperty('--level2-card-bg-opacity', glassAlpha);
@@ -3387,6 +3522,7 @@ class WebXRApp {
         }
 
         document.body.classList.remove('is-who-we-are-open');
+        document.body.classList.remove('is-level2-anatomy-open');
         const hotspotsLayer = document.getElementById('hotspots-layer');
         const hud = document.getElementById('hud-layer');
         if (hotspotsLayer) hotspotsLayer.style.visibility = '';
@@ -3522,6 +3658,8 @@ class WebXRApp {
                 });
             });
         }
+        // Tip-anchor pills so width resize does not move the connector tip
+        this._ensureAnatomyTipAnchor();
         this._syncDevAnatomyHitSliders();
         this.layoutAnatomyConnectors();
     }
@@ -6838,11 +6976,20 @@ class WebXRApp {
                     if (h.id === 'level2_follow_hq') {
                         return {
                             ...h,
-                            hidden: step !== 25 || !this.receptionLevel2ProductDone
+                            hidden: step !== 25
+                                || !this.receptionLevel2ProductDone
+                                || !!this._activeTherapeuticArea
+                                || document.body.classList.contains('is-level2-anatomy-open')
                         };
                     }
                     if (Object.prototype.hasOwnProperty.call(level2TourIds, h.id)) {
-                        return { ...h, hidden: level2TourIds[h.id] !== step };
+                        // Hide Product Areas + tour FAH while anatomy/therapeutic detail is open
+                        const anatomyOpen = !!this._activeTherapeuticArea
+                            || document.body.classList.contains('is-level2-anatomy-open');
+                        return {
+                            ...h,
+                            hidden: level2TourIds[h.id] !== step || anatomyOpen
+                        };
                     }
                     return { ...h, hidden: true };
                 });
@@ -7168,6 +7315,7 @@ class WebXRApp {
             const mapSelect = this._isLevel1MapSelectScreen();
             return scene.screenOverlays.filter((overlay) => {
                 if (overlay.id === 'level2_map_tv') return mapSelect;
+                if (overlay.id === 'level2_lobby_tv') return step === 19;
                 if (overlay.id === 'level2_reception_tv') return step === 21;
                 // Level 1 last (57_D) — dedicated pins (do not reuse 65_D / 60_D / 0063 overlays)
                 if (mapSelect) {
@@ -7251,6 +7399,12 @@ class WebXRApp {
             if (overlay.id === 'level2_map_tv') {
                 // Only Level 1 screen 17 (57_D map) — never Level 2 tour / other reception steps
                 return this._isLevel1MapSelectScreen();
+            }
+            if (overlay.id === 'level2_lobby_tv') {
+                // Level 2 · 02 Lobby (step 19) — Navy regional map on wall display
+                return this.receptionLevel2Active
+                    && (typeof this.receptionLevel2Step === 'number'
+                        ? this.receptionLevel2Step : 0) === 19;
             }
             if (overlay.id === 'level2_reception_tv') {
                 // Level 2 · 03 Reception (step 21) — network map behind Manufacturing play
@@ -10138,6 +10292,11 @@ class WebXRApp {
         overlay.hidden = false;
         overlay.className = 'timeline-cinematic level2-who-cinematic level2-product-cinematic';
         document.body.classList.add('is-who-we-are-open');
+        document.body.classList.add('is-level2-anatomy-open');
+        const sceneForHide = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
+        if (sceneForHide && this.hotspots) {
+            this.hotspots.setHotspots(this._buildHotspotList(sceneForHide));
+        }
         const img = overlay.querySelector('.level2-product-anatomy');
         if (img) img.style.opacity = '1';
         const bgPct = typeof this._productAnatomyOpacity === 'number' ? this._productAnatomyOpacity : 25;
@@ -10150,6 +10309,8 @@ class WebXRApp {
         this._selectedAnatomyArea = null;
         requestAnimationFrame(() => {
             overlay.classList.add('is-open');
+            this._ensureAnatomyTipAnchor();
+            this.syncProductAnatomyStageScale();
             this.layoutAnatomyConnectors();
         });
     }
@@ -10164,7 +10325,10 @@ class WebXRApp {
         // Keep therapeutic HUD open if we're transitioning into it
         const therapeutic = document.getElementById('level2-therapeutic-overlay');
         const therapeuticOpen = therapeutic && !therapeutic.hidden;
-        if (!therapeuticOpen) document.body.classList.remove('is-who-we-are-open');
+        if (!therapeuticOpen) {
+            document.body.classList.remove('is-who-we-are-open');
+            document.body.classList.remove('is-level2-anatomy-open');
+        }
         if (!restoreScene) return;
 
         // Closing the infographic unlocks Follow the arrow + bottom-right exit copy

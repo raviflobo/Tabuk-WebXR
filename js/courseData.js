@@ -191,7 +191,7 @@ window.COURSE_DATA = {
                 {
                     // Level 2 · 03 Reception (step 21) — network map behind Manufacturing play
                     id: "level2_reception_tv",
-                    image: "assets/images/Scene 2/Black Map with Yellow Border.png",
+                    image: "assets/images/Scene 2/Navy Regional Network Map.png",
                     radius: 370.0,
                     rot: 3.0,
                     corners: {
@@ -199,6 +199,19 @@ window.COURSE_DATA = {
                         tr: { pitch: 27.6, yaw: 304.6 },
                         br: { pitch: -34.4, yaw: 307.8 },
                         bl: { pitch: -38.6, yaw: 254.3 }
+                    }
+                },
+                {
+                    // Level 2 · 02 Lobby (step 19 / 0007_D) — Navy regional map on wall display
+                    id: "level2_lobby_tv",
+                    image: "assets/images/Scene 2/Navy Regional Network Map.png",
+                    radius: 370.0,
+                    rot: 0,
+                    corners: {
+                        tl: { pitch: 18.0, yaw: 95.0 },
+                        tr: { pitch: 18.0, yaw: 125.0 },
+                        br: { pitch: -12.0, yaw: 125.0 },
+                        bl: { pitch: -12.0, yaw: 95.0 }
                     }
                 },
             ],

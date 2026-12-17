@@ -3359,6 +3359,15 @@ body.is-level3-popup-open #level3-hr-hub {
     cursor: default;
 }
 
+/* Human anatomy detail (product + therapeutic 360): hide Product / Follow hotspots */
+body.is-level2-anatomy-open #hotspots-layer .hotspot-item,
+body.is-level2-anatomy-open #vmv-poster-hotspot,
+body.is-level2-anatomy-open #values-entry-arrow {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
 /* Keep top-left Tabuk logo above popups (with mute / fullscreen chrome) */
 body.is-who-we-are-open #hud-layer,
 body.is-vmv-open #hud-layer,
@@ -8691,17 +8700,28 @@ body.is-dragging-avatar * {
     align-items: center;
     justify-content: center;
     line-height: 0;
-    overflow: auto;
+    overflow: hidden;
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     transition: background-color 0.15s ease;
 }
 
+/* Slot holds layout size after uniform scale (keeps pins locked to the figure). */
+.level2-product-stage-slot {
+    position: relative;
+    display: block;
+    margin: 0 auto;
+    line-height: 0;
+    overflow: visible;
+}
+
 .level2-product-stage {
     position: relative;
     display: inline-block;
-    max-width: min(1180px, 96vw);
+    width: max-content;
+    max-width: none;
     line-height: 0;
+    transform-origin: top left;
     --bg-a: var(--level2-product-bg-opacity, 0.25);
     background:
         radial-gradient(ellipse 70% 55% at 50% 45%, rgba(255, 255, 255, calc(var(--bg-a) + 0.35)) 0%, transparent 70%),
@@ -8718,13 +8738,21 @@ body.is-dragging-avatar * {
     transition: background 0.15s ease;
 }
 
+/*
+ * Human figure: fixed design size (pins/% stay locked to body points).
+ * Narrow popups scale the whole stage uniformly via JS — never stretch the img alone.
+ */
+.level2-who-map.level2-product-anatomy,
 .level2-product-anatomy {
-    width: auto;
-    max-width: min(1180px, 96vw);
-    height: auto;
-    max-height: min(78vh, 820px);
-    object-fit: contain;
-    background: transparent;
+    display: block;
+    width: auto !important;
+    height: 600px !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: 2753 / 1536;
+    object-fit: fill;
+    object-position: center center;
+    background: transparent !important;
     opacity: 1;
     mix-blend-mode: normal;
     border-radius: 0 0 18px 18px;
@@ -8806,9 +8834,29 @@ body.is-dragging-avatar * {
     transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
 }
 
+/* Legacy: --ax = outer inset from left (left pills) / right (right pills) */
 .level2-anatomy-hotspot.is-right .level2-anatomy-hit {
     left: auto;
     right: var(--ax, 2%);
+}
+
+/*
+ * Tip-anchored: --ax is the connector tip X (% from stage left).
+ * Left pills grow leftward from the tip; right pills grow rightward.
+ * Keeps the tip locked when browser width / font size changes.
+ */
+.level2-product-stage.is-anatomy-tip-anchored .level2-anatomy-hotspot.is-left .level2-anatomy-hit {
+    left: var(--ax, 40%);
+    right: auto;
+    transform: translateX(-100%);
+    transform-origin: right center;
+}
+
+.level2-product-stage.is-anatomy-tip-anchored .level2-anatomy-hotspot.is-right .level2-anatomy-hit {
+    left: var(--ax, 60%);
+    right: auto;
+    transform: none;
+    transform-origin: left center;
 }
 
 .level2-anatomy-hit-icon {
@@ -8870,10 +8918,19 @@ body.is-dragging-avatar * {
     background: #fff;
 }
 
+.level2-product-stage.is-anatomy-tip-anchored .level2-anatomy-hotspot.is-left .level2-anatomy-hit:hover,
+.level2-product-stage.is-anatomy-tip-anchored .level2-anatomy-hotspot.is-left .level2-anatomy-hit:focus-visible {
+    transform: translateX(-100%) scale(1.03);
+}
+
 .level2-anatomy-hotspot.is-active .level2-anatomy-hit {
     background: #fff;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), 0 8px 20px rgba(0, 0, 0, 0.35);
     transform: scale(1.04);
+}
+
+.level2-product-stage.is-anatomy-tip-anchored .level2-anatomy-hotspot.is-left.is-active .level2-anatomy-hit {
+    transform: translateX(-100%) scale(1.04);
 }
 
 .level2-anatomy-hotspot.is-active .level2-anatomy-pin {

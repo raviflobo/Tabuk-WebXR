@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-17T15:03:57.774Z",
-  "lastSection": "hotspot",
+  "savedAt": "2026-12-17T15:21:58.217Z",
+  "lastSection": "anatomy",
   "scene": {
     "hotspots": [
       {
@@ -676,7 +676,7 @@ window.TABUK_DEV_SAVED = {
       },
       {
         "id": "level2_reception_tv",
-        "image": "assets/images/Scene 2/Black Map with Yellow Border.png",
+        "image": "assets/images/Scene 2/Navy Regional Network Map.png",
         "radius": 370,
         "rot": 3,
         "corners": {
@@ -697,51 +697,78 @@ window.TABUK_DEV_SAVED = {
             "yaw": 254.3
           }
         }
+      },
+      {
+        "id": "level2_lobby_tv",
+        "image": "assets/images/Scene 2/Navy Regional Network Map.png",
+        "radius": 370,
+        "rot": 0,
+        "corners": {
+          "tl": {
+            "pitch": 14.6,
+            "yaw": 136.7
+          },
+          "tr": {
+            "pitch": 16.7,
+            "yaw": 153.3
+          },
+          "br": {
+            "pitch": -10.8,
+            "yaw": 153.9
+          },
+          "bl": {
+            "pitch": -9.3,
+            "yaw": 136.6
+          }
+        },
+        "tiltTop": 0,
+        "tiltBottom": 0
       }
     ]
   },
   "productAnatomyOpacity": 5,
+  "anatomyHitAnchor": "tip",
   "anatomyHits": {
     "cns": {
-      "left": 16,
+      "left": 40,
       "top": 10,
       "height": 6,
-      "pinLeft": 58.5,
+      "pinLeft": 50,
       "pinTop": 8.5
     },
     "cardiovascular": {
-      "left": 13.5,
+      "left": 31,
       "top": 27,
       "height": 6,
-      "pinLeft": 59,
+      "pinLeft": 50,
       "pinTop": 29.5
     },
     "musculoskeletal": {
-      "left": 13,
+      "left": 31.5,
       "top": 45.5,
       "height": 6,
-      "pinLeft": 50,
+      "pinLeft": 42,
       "pinTop": 43.5
     },
     "infectious": {
-      "left": 16,
+      "left": 36.5,
       "top": 66,
       "height": 6,
-      "pinLeft": 55.5,
+      "pinLeft": 47,
       "pinTop": 66
     },
     "respiratory": {
-      "left": 6.5,
+      "left": 78.5,
       "top": 26.5,
       "height": 6,
-      "pinLeft": 61,
-      "pinTop": 27
+      "pinLeft": 52.5,
+      "pinTop": 27.5
     },
     "gi": {
-      "left": 5.5,
+      "left": 78,
       "top": 44,
       "height": 6,
-      "pinLeft": 60.5,
+      "pinLeft": 50,
       "pinTop": 44
     }
   },

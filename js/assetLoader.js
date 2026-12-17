@@ -5,7 +5,7 @@
 (function () {
     /* Bump MEDIA_REV whenever panorama / poster files are replaced on disk.
        Cache Storage keys include this rev — bare ?v= on URLs is stripped for matching. */
-    const MEDIA_REV = '47';
+    const MEDIA_REV = '49';
     const CACHE_NAME = `tabuk-webxr-media-v${MEDIA_REV}`;
     const MEDIA_REV_STORAGE_KEY = 'tabuk-media-rev';
 
@@ -45,11 +45,11 @@
         { url: 'assets/images/Scene 2/Human/Card 6.png', type: 'image', label: 'Card 6.png' },
         { url: 'assets/images/Scene 2/Human/Full Body.png', type: 'image', label: 'Full Body.png' },
         { url: 'assets/images/Scene 2/Neon Blue Regional Network Map.png', type: 'image', label: 'Neon Blue Regional Network Map.png' },
+        { url: 'assets/images/Scene 2/Navy Regional Network Map.png', type: 'image', label: 'Navy Regional Network Map.png' },
         { url: 'assets/images/Scene 3/CAM_20261123095922_0068_D.JPG', type: 'image', label: 'CAM_20261123095922_0068_D.JPG' },
         { url: 'assets/images/Scene 3/CAM_20261123101447_0085_D.JPG', type: 'image', label: 'CAM_20261123101447_0085_D.JPG' },
         { url: 'assets/images/Scene 3/CAM_20261123100916_0081_D.JPG', type: 'image', label: 'CAM_20261123100916_0081_D.JPG' },
         { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'ceo_tv_plate_white.png' },
-        { url: 'assets/images/Scene 2/Black Map with Yellow Border.png', type: 'image', label: 'Black Map with Yellow Border.png' },
         { url: 'assets/images/image15.png', type: 'image', label: 'image15.png' },
         { url: 'assets/images/image4.jpeg', type: 'image', label: 'image4.jpeg' },
         { url: 'assets/images/leadership/mohammed-al-hagbani.png', type: 'image', label: 'mohammed-al-hagbani.png' },

@@ -5,12 +5,11 @@
 (function () {
     /* Bump MEDIA_REV whenever panorama / poster files are replaced on disk.
        Cache Storage keys include this rev — bare ?v= on URLs is stripped for matching. */
-    const MEDIA_REV = '45';
+    const MEDIA_REV = '47';
     const CACHE_NAME = `tabuk-webxr-media-v${MEDIA_REV}`;
     const MEDIA_REV_STORAGE_KEY = 'tabuk-media-rev';
 
     const MEDIA_ASSETS = [
-        { url: 'Audios/CEO_Intro.mp3', type: 'audio', label: 'CEO_Intro.mp3' },
         { url: 'Audios/CHRO_Intro.mp3', type: 'audio', label: 'CHRO_Intro.mp3' },
         // CHRO player uses assets/video/chro-video.mp4 soundtrack (not a separate Notes mp3)
 
@@ -26,7 +25,6 @@
         { url: 'assets/images/CAM_20261123095509_0063_D.JPG', type: 'image', label: 'CAM_20261123095509_0063_D.JPG' },
         { url: 'assets/images/CAM_20261123095600_0065_D.JPG', type: 'image', label: 'CAM_20261123095600_0065_D.JPG' },
         { url: 'assets/images/Scene 2/CAM_20261110093847_0007_D.JPG', type: 'image', label: 'CAM_20261110093847_0007_D.JPG' },
-        { url: 'assets/images/Scene 2/CAM_20261110094031_0009_D.JPG', type: 'image', label: 'CAM_20261110094031_0009_D.JPG' },
         { url: 'assets/images/Scene 2/CAM_20261110094114_0010_D.JPG', type: 'image', label: 'CAM_20261110094114_0010_D.JPG' },
         { url: 'assets/images/Scene 2/CAM_20261110094133_0011_D.JPG', type: 'image', label: 'CAM_20261110094133_0011_D.JPG' },
         { url: 'assets/images/Scene 2/CAM_20261110104633_0018_D.JPG', type: 'image', label: 'CAM_20261110104633_0018_D.JPG' },
@@ -51,7 +49,6 @@
         { url: 'assets/images/Scene 3/CAM_20261123101447_0085_D.JPG', type: 'image', label: 'CAM_20261123101447_0085_D.JPG' },
         { url: 'assets/images/Scene 3/CAM_20261123100916_0081_D.JPG', type: 'image', label: 'CAM_20261123100916_0081_D.JPG' },
         { url: 'assets/images/ceo_tv_plate_white.png', type: 'image', label: 'ceo_tv_plate_white.png' },
-        { url: 'assets/images/level2_reception_black_plate.png', type: 'image', label: 'level2_reception_black_plate.png' },
         { url: 'assets/images/Scene 2/Black Map with Yellow Border.png', type: 'image', label: 'Black Map with Yellow Border.png' },
         { url: 'assets/images/image15.png', type: 'image', label: 'image15.png' },
         { url: 'assets/images/image4.jpeg', type: 'image', label: 'image4.jpeg' },
@@ -65,40 +62,38 @@
         { url: 'assets/images/leadership/sami-qassim.jpg', type: 'image', label: 'sami-qassim.jpg' },
         { url: 'assets/images/leadership/wisam-alkhatib.jpg', type: 'image', label: 'wisam-alkhatib.jpg' },
         { url: 'assets/images/leadership/faisal-alrebeishy.jpg', type: 'image', label: 'faisal-alrebeishy.jpg' },
-        { url: 'assets/images/level2_standee_portrait.jpg', type: 'image', label: 'level2_standee_portrait.jpg' },
         { url: 'assets/images/modal_who_we_are.jpg', type: 'image', label: 'modal_who_we_are.jpg' },
         { url: 'assets/images/who_we_are_framed_16x9.png?v=9', type: 'image', label: 'who_we_are_framed_16x9.png' },
-        { url: 'assets/images/nav-thumbs/footprint.jpg', type: 'image', label: 'footprint.jpg' },
-        { url: 'assets/images/nav-thumbs/level2_screen18.jpg', type: 'image', label: 'level2_screen18.jpg' },
-        { url: 'assets/images/nav-thumbs/level2_screen19.jpg', type: 'image', label: 'level2_screen19.jpg' },
-        { url: 'assets/images/nav-thumbs/level2_screen20.jpg', type: 'image', label: 'level2_screen20.jpg' },
-        { url: 'assets/images/nav-thumbs/level2_screen21.jpg', type: 'image', label: 'level2_screen21.jpg' },
-        { url: 'assets/images/nav-thumbs/level2_screen22.jpg', type: 'image', label: 'level2_screen22.jpg' },
-        { url: 'assets/images/nav-thumbs/level2_screen23.jpg', type: 'image', label: 'level2_screen23.jpg' },
-        { url: 'assets/images/nav-thumbs/level2_screen24.jpg', type: 'image', label: 'level2_screen24.jpg' },
-        { url: 'assets/images/nav-thumbs/level2_screen25.jpg', type: 'image', label: 'level2_screen25.jpg' },
-        { url: 'assets/images/nav-thumbs/level3_lobby.jpg', type: 'image', label: 'level3_lobby.jpg' },
-        { url: 'assets/images/nav-thumbs/level3_step1.jpg', type: 'image', label: 'level3_step1.jpg' },
-        { url: 'assets/images/nav-thumbs/level3_step2.jpg', type: 'image', label: 'level3_step2.jpg' },
-        { url: 'assets/images/nav-thumbs/level3_step3.jpg', type: 'image', label: 'level3_step3.jpg' },
-        { url: 'assets/images/nav-thumbs/level3_step4.jpg', type: 'image', label: 'level3_step4.jpg' },
-        { url: 'assets/images/nav-thumbs/people.jpg', type: 'image', label: 'people.jpg' },
-        { url: 'assets/images/nav-thumbs/reception_ceo.jpg', type: 'image', label: 'reception_ceo.jpg' },
-        { url: 'assets/images/nav-thumbs/reception_chro.jpg', type: 'image', label: 'reception_chro.jpg' },
-        { url: 'assets/images/nav-thumbs/reception_chro_arrow.jpg', type: 'image', label: 'reception_chro_arrow.jpg' },
-        { url: 'assets/images/nav-thumbs/reception_entrance_right.jpg?v=11', type: 'image', label: 'reception_entrance_right.jpg' },
-        { url: 'assets/images/nav-thumbs/reception_level2.jpg?v=11', type: 'image', label: 'reception_level2.jpg' },
+        { url: 'assets/images/nav-thumbs/footprint.jpg?v=14', type: 'image', label: 'footprint.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen18.jpg?v=14', type: 'image', label: 'level2_screen18.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen19.jpg?v=14', type: 'image', label: 'level2_screen19.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen21.jpg?v=14', type: 'image', label: 'level2_screen21.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen22.jpg?v=14', type: 'image', label: 'level2_screen22.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen23.jpg?v=14', type: 'image', label: 'level2_screen23.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen24.jpg?v=14', type: 'image', label: 'level2_screen24.jpg' },
+        { url: 'assets/images/nav-thumbs/level2_screen25.jpg?v=14', type: 'image', label: 'level2_screen25.jpg' },
+        { url: 'assets/images/nav-thumbs/level3_lobby.jpg?v=14', type: 'image', label: 'level3_lobby.jpg' },
+        { url: 'assets/images/nav-thumbs/level3_step1.jpg?v=14', type: 'image', label: 'level3_step1.jpg' },
+        { url: 'assets/images/nav-thumbs/level3_step2.jpg?v=14', type: 'image', label: 'level3_step2.jpg' },
+        { url: 'assets/images/nav-thumbs/level3_step3.jpg?v=14', type: 'image', label: 'level3_step3.jpg' },
+        { url: 'assets/images/nav-thumbs/level3_step4.jpg?v=14', type: 'image', label: 'level3_step4.jpg' },
+        { url: 'assets/images/nav-thumbs/people.jpg?v=14', type: 'image', label: 'people.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_ceo.jpg?v=14', type: 'image', label: 'reception_ceo.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_chro.jpg?v=14', type: 'image', label: 'reception_chro.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_chro_arrow.jpg?v=14', type: 'image', label: 'reception_chro_arrow.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_entrance_right.jpg?v=14', type: 'image', label: 'reception_entrance_right.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_level2.jpg?v=14', type: 'image', label: 'reception_level2.jpg' },
         { url: 'assets/images/Scene 1/Gemini_Generated_Image_sf9jkxsf9jkxsf9j.png', type: 'image', label: 'Level 2 select map' },
-        { url: 'assets/images/nav-thumbs/reception_guides.jpg', type: 'image', label: 'reception_guides.jpg' },
-        { url: 'assets/images/nav-thumbs/reception_guides_corridor.jpg', type: 'image', label: 'reception_guides_corridor.jpg' },
-        { url: 'assets/images/nav-thumbs/reception_left_arrow.jpg', type: 'image', label: 'reception_left_arrow.jpg' },
-        { url: 'assets/images/nav-thumbs/reception_lift_vmv.jpg', type: 'image', label: 'reception_lift_vmv.jpg' },
-        { url: 'assets/images/nav-thumbs/reception_return_back.jpg', type: 'image', label: 'reception_return_back.jpg' },
-        { url: 'assets/images/nav-thumbs/reception_who_play.jpg', type: 'image', label: 'reception_who_play.jpg' },
-        { url: 'assets/images/nav-thumbs/scale.jpg', type: 'image', label: 'scale.jpg' },
-        { url: 'assets/images/nav-thumbs/timeline.jpg', type: 'image', label: 'timeline.jpg' },
-        { url: 'assets/images/nav-thumbs/vault.jpg', type: 'image', label: 'vault.jpg' },
-        { url: 'assets/images/nav-thumbs/welcome.jpg', type: 'image', label: 'welcome.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_guides.jpg?v=14', type: 'image', label: 'reception_guides.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_guides_corridor.jpg?v=14', type: 'image', label: 'reception_guides_corridor.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_left_arrow.jpg?v=14', type: 'image', label: 'reception_left_arrow.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_lift_vmv.jpg?v=14', type: 'image', label: 'reception_lift_vmv.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_return_back.jpg?v=14', type: 'image', label: 'reception_return_back.jpg' },
+        { url: 'assets/images/nav-thumbs/reception_who_play.jpg?v=14', type: 'image', label: 'reception_who_play.jpg' },
+        { url: 'assets/images/nav-thumbs/scale.jpg?v=14', type: 'image', label: 'scale.jpg' },
+        { url: 'assets/images/nav-thumbs/timeline.jpg?v=14', type: 'image', label: 'timeline.jpg' },
+        { url: 'assets/images/nav-thumbs/vault.jpg?v=14', type: 'image', label: 'vault.jpg' },
+        { url: 'assets/images/nav-thumbs/welcome.jpg?v=14', type: 'image', label: 'welcome.jpg' },
         { url: 'assets/images/people_purpose_lab.jpg', type: 'image', label: 'people_purpose_lab.jpg' },
         { url: 'assets/images/people_purpose_line.jpg', type: 'image', label: 'people_purpose_line.jpg' },
         { url: 'assets/images/scene0_exterior.jpg', type: 'image', label: 'scene0_exterior.jpg' },
@@ -109,23 +104,12 @@
         { url: 'assets/images/scene3_tabuk_plant.jpg', type: 'image', label: 'scene3_tabuk_plant.jpg' },
         { url: 'assets/images/scene4_completion.jpg', type: 'image', label: 'scene4_completion.jpg' },
         { url: 'assets/images/scene4_summary.jpg', type: 'image', label: 'scene4_summary.jpg' },
-        { url: 'assets/images/tablet_ceo.png', type: 'image', label: 'tablet_ceo.png' },
-        { url: 'assets/images/tablet_chro.png', type: 'image', label: 'tablet_chro.png' },
         { url: 'assets/images/tabuk_aperture_logo.png', type: 'image', label: 'tabuk_aperture_logo.png' },
-        { url: 'assets/images/timeline_beat_1994.png', type: 'image', label: 'timeline_beat_1994.png' },
-        { url: 'assets/images/timeline_beat_responsibility.png', type: 'image', label: 'timeline_beat_responsibility.png' },
-        { url: 'assets/images/timeline_beat_today_ksa.png', type: 'image', label: 'timeline_beat_today_ksa.png' },
         { url: 'assets/images/timeline_beat_values.png', type: 'image', label: 'timeline_beat_values.png' },
-        { url: 'assets/images/video_chro_welcome.png', type: 'image', label: 'video_chro_welcome.png' },
-        { url: 'assets/images/video_executive_welcome.png', type: 'image', label: 'video_executive_welcome.png' },
-        { url: 'assets/images/vmv_iceberg_board_portrait.jpg', type: 'image', label: 'vmv_iceberg_board_portrait.jpg' },
-        { url: 'assets/images/vmv_iceberg_frame_bg.png', type: 'image', label: 'vmv_iceberg_frame_bg.png' },
         { url: 'assets/images/vmv_iceberg_hd.png', type: 'image', label: 'vmv_iceberg_hd.png' },
         { url: 'assets/images/vmv_lobby.png', type: 'image', label: 'vmv_lobby.png' },
         { url: 'assets/images/vmv_vault_scene.jpg', type: 'image', label: 'vmv_vault_scene.jpg' },
-        { url: 'assets/images/vmv_icons/check.svg', type: 'image', label: 'check.svg' },
         { url: 'assets/images/vmv_icons/integrity.svg', type: 'image', label: 'integrity.svg' },
-        { url: 'assets/images/vmv_icons/lock.svg', type: 'image', label: 'lock.svg' },
         { url: 'assets/images/vmv_icons/respect.svg', type: 'image', label: 'respect.svg' },
         { url: 'assets/images/vmv_icons/results.svg', type: 'image', label: 'results.svg' },
         { url: 'assets/images/vmv_icons/stakeholder.svg', type: 'image', label: 'stakeholder.svg' },
@@ -140,12 +124,6 @@
         { url: 'assets/images/vmv_office.png', type: 'image', label: 'vmv_office.png' },
         { url: 'assets/images/vmv_plant.png', type: 'image', label: 'vmv_plant.png' },
         { url: 'assets/images/welcome_tip_avatar.png', type: 'image', label: 'welcome_tip_avatar.png' },
-        { url: 'assets/images/who_standee_logo.png', type: 'image', label: 'who_standee_logo.png' },
-        { url: 'assets/images/who_standee_footer_lab.jpg', type: 'image', label: 'Who We Are standee footer lab' },
-        { url: 'assets/images/who_standee_footer_network.jpg', type: 'image', label: 'Who We Are standee footer network' },
-        { url: 'assets/images/who_we_are_frame_portrait.jpg', type: 'image', label: 'who_we_are_frame_portrait.jpg' },
-        { url: 'assets/images/who_we_are_portrait.jpg', type: 'image', label: 'who_we_are_portrait.jpg' },
-        { url: 'assets/images/who_we_are_standee_2x5.png', type: 'image', label: 'who_we_are_standee_2x5.png' },
         { url: 'assets/growing-with-tabuk-arch-transparent.png', type: 'image', label: 'growing-with-tabuk-arch-transparent.png' },
         { url: 'assets/logo_en.png', type: 'image', label: 'logo_en.png' },
         { url: 'assets/models/electronic_kiosk.glb', type: 'model', label: 'electronic_kiosk.glb' },
@@ -365,6 +343,60 @@
                         .map((k) => caches.delete(k))
                 );
             } catch (e) { /* ignore */ }
+        }
+
+        /**
+         * Drop in-memory + Cache Storage entries whose normalized URL matches.
+         * Used after nav-thumb capture so cards don't keep stale blobs.
+         */
+        async invalidateMatching(predicate) {
+            const test = typeof predicate === 'function'
+                ? predicate
+                : (url) => predicate.test(String(url || ''));
+            const hit = [];
+            this.blobUrls.forEach((objectUrl, key) => {
+                if (!test(key)) return;
+                hit.push(key);
+                try { URL.revokeObjectURL(objectUrl); } catch (e) { /* ignore */ }
+                this.blobUrls.delete(key);
+                this.ready.delete(key);
+                this.failed.delete(key);
+            });
+            // Also clear ready keys that never got a blob map entry
+            Array.from(this.ready).forEach((key) => {
+                if (!test(key)) return;
+                this.ready.delete(key);
+                if (!hit.includes(key)) hit.push(key);
+            });
+            const cache = await this._openCache();
+            if (cache && hit.length) {
+                await Promise.all(hit.map(async (url) => {
+                    try { await cache.delete(this._fetchKey(url)); } catch (e) { /* ignore */ }
+                }));
+            }
+            return hit;
+        }
+
+        /** Re-download matching assets (after invalidateMatching) and re-apply DOM thumbs. */
+        async reloadMatching(predicate, root = document) {
+            const dropped = await this.invalidateMatching(predicate);
+            if (!dropped.length) {
+                this.applyToDom(root);
+                return dropped;
+            }
+            const want = new Set(dropped);
+            const queue = this.assets.filter((a) => want.has(normalizeUrl(a.url)));
+            const cache = await this._openCache();
+            const byteOffsets = new Map();
+            for (const asset of queue) {
+                try {
+                    await this._loadOne(asset, cache, byteOffsets);
+                } catch (err) {
+                    console.warn('[AssetLoader] reloadMatching failed:', asset.url, err);
+                }
+            }
+            this.applyToDom(root);
+            return dropped;
         }
 
         async _probeSize(url) {

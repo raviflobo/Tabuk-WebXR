@@ -240,10 +240,6 @@
                 hub.hidden = true;
                 hub.classList.remove('is-visible', 'is-expanded', 'is-links-in');
             }
-            /* First open unlocks Your Next Steps — menu itself stays user-toggled */
-            if (expanded && !this.level3HrDone) {
-                this.unlockLevel3HrNextArrow();
-            }
             if (!this._applyLevel3HrHubDomExpanded(!!expanded)) {
                 this._refreshLevel3Hotspots();
             }
@@ -254,15 +250,37 @@
         };
 
         /**
-         * After HR on Toward HR (step 4): unlock Your Next Steps on the same 85_D.
-         * Keeps the 3 option buttons CLOSED — only the main pill shows until user opens it.
+         * After all three HR options on Toward HR (step 4): unlock Your Next Steps.
          */
         proto.unlockLevel3HrNextArrow = function unlockLevel3HrNextArrow() {
             this.level3HrDone = true;
-            // Do not force-open the three option buttons
             this._refreshLevel3Hotspots();
             if (this.devPanelOpen && typeof this.refreshDevHotspotList === 'function') {
                 this.refreshDevHotspotList();
+            }
+        };
+
+        proto._level3HrAllVisited = function _level3HrAllVisited() {
+            const visited = this.level3HrVisited || new Set();
+            return visited.has('onboarding')
+                && visited.has('growing')
+                && visited.has('peopletech');
+        };
+
+        /**
+         * After the third HR panel closes — unlock Next Steps, collapse hub, smooth pan to it.
+         */
+        proto._maybePanToLevel3NextStepsAfterHr = function _maybePanToLevel3NextStepsAfterHr() {
+            if (this.currentSceneId !== 'level3' || this.level3Step !== 4) return;
+            if (!this._level3HrAllVisited()) return;
+            if (this._level3HrNextStepsPanDone) return;
+            this._level3HrNextStepsPanDone = true;
+            this.unlockLevel3HrNextArrow();
+            if (typeof this.setLevel3HrHubExpanded === 'function') {
+                this.setLevel3HrHubExpanded(false);
+            }
+            if (typeof this._smoothLookToHotspotAfterVideo === 'function') {
+                this._smoothLookToHotspotAfterVideo('level3_next_steps', { useHotspotPos: true });
             }
         };
 
@@ -272,22 +290,24 @@
                 hub.hidden = true;
                 hub.classList.remove('is-visible', 'is-expanded', 'is-links-in');
             }
-            const onStep = this.currentSceneId === 'level3' && this.level3Step === 4
-                && !document.body.classList.contains('is-level3-popup-open');
-            if (!onStep) {
+            const onLevel3HrStep = this.currentSceneId === 'level3' && this.level3Step === 4;
+            // Leaving Toward HR — reset so next visit starts with options closed
+            if (!onLevel3HrStep) {
                 this.level3HrHubExpanded = false;
                 return;
             }
-            // Always land with the three option buttons closed
-            this.level3HrHubExpanded = false;
+            // Popup open — hide hub but keep expanded so close restores the three options
+            if (document.body.classList.contains('is-level3-popup-open')) {
+                return;
+            }
+            // Remount while preserving open/closed — only HR Services toggles collapse
             this._refreshLevel3Hotspots();
         };
 
         proto.markLevel3HrVisited = function markLevel3HrVisited(key) {
             this.level3HrVisited.add(key);
-            /* Any HR option click unlocks Your Next Steps */
-            this.unlockLevel3HrNextArrow();
-            this.syncLevel3HrHub();
+            // Refresh visited ticks; Next Steps unlocks only after all three (on close + pan)
+            this._refreshLevel3Hotspots();
         };
 
         proto.closeLevel3HrContentPopups = function closeLevel3HrContentPopups(opts = {}) {
@@ -463,6 +483,7 @@
 
         proto.closeLevel3OnboardingPopup = function closeLevel3OnboardingPopup(opts = {}) {
             closeCinematic('level3-onboarding-overlay', this, opts.restoreScene !== false);
+            if (opts.restoreScene !== false) this._maybePanToLevel3NextStepsAfterHr();
         };
 
         proto.openLevel3GrowingPopup = function openLevel3GrowingPopup() {
@@ -491,6 +512,7 @@
 
         proto.closeLevel3GrowingPopup = function closeLevel3GrowingPopup(opts = {}) {
             closeCinematic('level3-growing-overlay', this, opts.restoreScene !== false);
+            if (opts.restoreScene !== false) this._maybePanToLevel3NextStepsAfterHr();
         };
 
         proto._fitLevel3PeopleTechFrame = function _fitLevel3PeopleTechFrame() {
@@ -580,6 +602,7 @@
             this._syncLevel3PeopleTechMaximizeUi(false);
             document.body.classList.remove('is-level3-peopletech-maximized');
             closeCinematic('level3-peopletech-overlay', this, opts.restoreScene !== false);
+            if (opts.restoreScene !== false) this._maybePanToLevel3NextStepsAfterHr();
         };
 
         proto.updateLevel3NextStepsChrome = function updateLevel3NextStepsChrome(index) {
@@ -711,6 +734,7 @@
             this.level3HrVisited = new Set();
             this.level3HrDone = false;
             this.level3HrHubExpanded = false;
+            this._level3HrNextStepsPanDone = false;
             this.level3NsSlide = 0;
             document.body.classList.remove(
                 'is-level3-popup-open',

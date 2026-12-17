@@ -9,7 +9,7 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-17T14:25:46.557Z",
+  "savedAt": "2026-12-17T15:03:57.774Z",
   "lastSection": "hotspot",
   "scene": {
     "hotspots": [
@@ -21,8 +21,8 @@ window.TABUK_DEV_SAVED = {
         "promptOffsetY": 0,
         "arrowScale": 1,
         "arrowYaw": 0,
-        "lookPitch": -10,
-        "lookYaw": 4,
+        "lookPitch": 0,
+        "lookYaw": 53,
         "sphereYaw": 0
       },
       {
@@ -48,8 +48,9 @@ window.TABUK_DEV_SAVED = {
         "type": "portal",
         "pitch": -14,
         "yaw": 230,
-        "lookPitch": 0,
-        "lookYaw": 181,
+        "lookPitch": -3,
+        "lookYaw": 184,
+        "lookFov": 70,
         "sphereYaw": 0,
         "promptOffsetY": 0,
         "arrowScale": 1,
@@ -187,8 +188,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "enter_hq",
         "type": "portal",
-        "pitch": -13,
-        "yaw": 91,
+        "pitch": -12,
+        "yaw": 94,
         "promptOffsetY": -15,
         "arrowScale": 1,
         "arrowYaw": 0,
@@ -218,8 +219,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "near_lift_for_vmv",
         "type": "portal",
-        "pitch": -14,
-        "yaw": 356,
+        "pitch": -16,
+        "yaw": 354,
         "promptOffsetY": 0,
         "arrowScale": 1,
         "arrowYaw": 0,
@@ -385,8 +386,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "reception_guide_360",
         "type": "avatar",
-        "pitch": -26.1,
-        "yaw": 76.5,
+        "pitch": -26.4,
+        "yaw": 79.9,
         "radius": 358,
         "worldHeight": 200,
         "worldWidth": 101,
@@ -446,10 +447,7 @@ window.TABUK_DEV_SAVED = {
             "pitch": -15.1,
             "yaw": 105.4
           }
-        },
-        "rot": 0,
-        "tiltTop": 0,
-        "tiltBottom": 0
+        }
       },
       {
         "id": "chro_welcome_tv",
@@ -472,10 +470,7 @@ window.TABUK_DEV_SAVED = {
             "pitch": -18,
             "yaw": 187.6
           }
-        },
-        "rot": 0,
-        "tiltTop": 0,
-        "tiltBottom": 0
+        }
       },
       {
         "id": "who_we_are_tv",
@@ -530,6 +525,32 @@ window.TABUK_DEV_SAVED = {
         }
       },
       {
+        "id": "vmv_board_tv_corridor",
+        "htmlPanel": true,
+        "radius": 295,
+        "rot": 0,
+        "tiltTop": 0,
+        "tiltBottom": -13.2,
+        "corners": {
+          "tl": {
+            "pitch": 14.8,
+            "yaw": 346.9
+          },
+          "tr": {
+            "pitch": 14.6,
+            "yaw": 1.9
+          },
+          "br": {
+            "pitch": -6.6,
+            "yaw": 1.8
+          },
+          "bl": {
+            "pitch": -19.5,
+            "yaw": 346.6
+          }
+        }
+      },
+      {
         "id": "ceo_welcome_tv_57d",
         "image": "assets/images/ceo_tv_plate_white.png",
         "radius": 370,
@@ -550,10 +571,7 @@ window.TABUK_DEV_SAVED = {
             "pitch": -4.6,
             "yaw": 144.1
           }
-        },
-        "rot": 0,
-        "tiltTop": 0,
-        "tiltBottom": 0
+        }
       },
       {
         "id": "chro_welcome_tv_57d",
@@ -576,10 +594,7 @@ window.TABUK_DEV_SAVED = {
             "pitch": -4.5,
             "yaw": 207.4
           }
-        },
-        "rot": 0,
-        "tiltTop": 0,
-        "tiltBottom": 0
+        }
       },
       {
         "id": "who_we_are_tv_57d",
@@ -634,56 +649,30 @@ window.TABUK_DEV_SAVED = {
         }
       },
       {
-        "id": "vmv_board_tv_corridor",
-        "htmlPanel": true,
-        "radius": 295,
-        "rot": 0,
-        "tiltTop": 0,
-        "tiltBottom": -13.2,
-        "corners": {
-          "tl": {
-            "pitch": 14.8,
-            "yaw": 346.9
-          },
-          "tr": {
-            "pitch": 14.6,
-            "yaw": 1.9
-          },
-          "br": {
-            "pitch": -6.6,
-            "yaw": 1.8
-          },
-          "bl": {
-            "pitch": -19.5,
-            "yaw": 346.6
-          }
-        }
-      },
-      {
         "id": "level2_map_tv",
         "image": "assets/images/Scene 1/Gemini_Generated_Image_sf9jkxsf9jkxsf9j.png",
         "radius": 370,
         "corners": {
           "tl": {
-            "pitch": -3.5,
-            "yaw": 248.4
+            "pitch": -3.4,
+            "yaw": 248.5
           },
           "tr": {
             "pitch": -3.5,
-            "yaw": 264.7
+            "yaw": 264.4
           },
           "br": {
-            "pitch": 0.7,
+            "pitch": -11,
             "yaw": 267
           },
           "bl": {
-            "pitch": -22,
+            "pitch": -10.5,
             "yaw": 246.6
           }
         },
         "rot": 0,
         "tiltTop": 0,
-        "tiltBottom": -23.4
+        "tiltBottom": 0
       },
       {
         "id": "level2_reception_tv",

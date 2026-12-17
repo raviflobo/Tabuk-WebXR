@@ -3,6 +3,18 @@
  * Renders spatial interactive markers projected accurately onto the 360 sphere
  */
 
+/** Last-screen replays share visited ticks with the earlier Level 1 content. */
+const HOTSPOT_VISIT_ALIASES = {
+    map_ceo_play: ['video_welcome'],
+    video_welcome: ['map_ceo_play'],
+    map_chro_play: ['video_chro'],
+    video_chro: ['map_chro_play'],
+    map_who_play: ['reception_right_video'],
+    reception_right_video: ['map_who_play'],
+    map_vmv_play: ['vision_mission_values'],
+    vision_mission_values: ['map_vmv_play']
+};
+
 class HotspotManager {
     constructor(viewer, overlayContainerId, onHotspotClick) {
         this.viewer = viewer;
@@ -78,10 +90,18 @@ class HotspotManager {
         this.updatePositions();
     }
 
+    _visitAliasIds(id) {
+        if (!id) return [];
+        return HOTSPOT_VISIT_ALIASES[id] || [];
+    }
+
     _isHotspotVisited(data) {
         if (!data) return false;
         if (data.visited) return true;
-        return !!(this.visitedIds && data.id && this.visitedIds.has(data.id));
+        if (!this.visitedIds || !data.id) return false;
+        if (this.visitedIds.has(data.id)) return true;
+        // 57_D last-screen replays tick if the earlier CEO / CHRO / Who / VMV was visited
+        return this._visitAliasIds(data.id).some((aliasId) => this.visitedIds.has(aliasId));
     }
 
     _supportsVisitedCheck(data) {
@@ -102,12 +122,8 @@ class HotspotManager {
         return `<svg class="hotspot-play-icon" viewBox="0 0 24 24" width="${size}" height="${size}" fill="${fill}" aria-hidden="true"><path d="M8.5 5.8v12.4L19 12 8.5 5.8z"/></svg>`;
     }
 
-    /** Swap play-style markers to a tick after the user visits that hotspot. */
-    markVisited(id) {
-        if (!id) return false;
-        if (this.visitedIds) this.visitedIds.add(id);
-        const entry = this.elements.find((e) => e.data && e.data.id === id);
-        if (!entry) return false;
+    _applyVisitedVisual(entry) {
+        if (!entry || !entry.el || !entry.data) return false;
         if (!this._supportsVisitedCheck(entry.data)) return false;
         entry.data.visited = true;
         entry.el.classList.add('is-visited');
@@ -116,10 +132,24 @@ class HotspotManager {
             const existing = host.querySelector('.hotspot-play-icon');
             if (!existing || existing.classList.contains('hotspot-check-icon')) return;
             const size = existing.getAttribute('width') || '14';
-            const fill = '#ffffff';
-            existing.outerHTML = this._checkIconSvg(fill, size);
+            existing.outerHTML = this._checkIconSvg('#ffffff', size);
         });
         return true;
+    }
+
+    /** Swap play-style markers to a tick after the user visits that hotspot. */
+    markVisited(id) {
+        if (!id) return false;
+        const ids = [id, ...this._visitAliasIds(id)];
+        ids.forEach((visitId) => {
+            if (this.visitedIds) this.visitedIds.add(visitId);
+        });
+        let applied = false;
+        ids.forEach((visitId) => {
+            const entry = this.elements.find((e) => e.data && e.data.id === visitId);
+            if (entry && this._applyVisitedVisual(entry)) applied = true;
+        });
+        return applied || !!(this.visitedIds && this.visitedIds.has(id));
     }
 
     createHotspotElement(data) {

@@ -1569,6 +1569,16 @@ class WebXRApp {
                 });
             });
         }
+        const captureAll = document.getElementById('dev-capture-all-thumbs');
+        if (captureAll && captureAll.dataset.bound !== '1') {
+            captureAll.dataset.bound = '1';
+            captureAll.addEventListener('click', () => {
+                this.captureAllNavThumbs().catch((err) => {
+                    console.warn('[DEV Capture All]', err);
+                    this._setDevSaveStatus(`All-level capture failed: ${err && err.message ? err.message : err}`, true);
+                });
+            });
+        }
         this._pingDevSaveServer().then((ok) => {
             if (ok) this._setDevSaveStatus('Save server ready on :8787 — Save / Capture nav thumbs available.');
         }).catch(() => { /* ignore */ });
@@ -1717,7 +1727,14 @@ class WebXRApp {
             vault: 'vault.jpg',
             reception_return_back: 'reception_return_back.jpg',
             reception_entrance_right: 'reception_entrance_right.jpg',
-            reception_level2: 'reception_level2.jpg'
+            reception_level2: 'reception_level2.jpg',
+            level2_screen18: 'level2_screen18.jpg',
+            level2_screen19: 'level2_screen19.jpg',
+            level2_screen21: 'level2_screen21.jpg',
+            level2_screen22: 'level2_screen22.jpg',
+            level2_screen23: 'level2_screen23.jpg',
+            level2_screen24: 'level2_screen24.jpg',
+            level2_screen25: 'level2_screen25.jpg'
         };
         const results = [];
         for (const stepId of stepIds) {
@@ -1757,11 +1774,25 @@ class WebXRApp {
         ];
         this._setDevSaveStatus('Capturing Level 1 thumbs from saved scene orientation…');
         const results = await this.captureNavThumbsForSteps(steps);
+        await this._refreshNavThumbsInDom();
         this._setDevSaveStatus(`Level 1 nav thumbs captured (${results.length}).`);
-        document.querySelectorAll('.scene-nav-item[data-nav-level="1"]').forEach((btn) => {
-            const style = btn.getAttribute('style') || '';
-            btn.setAttribute('style', style.replace(/(\.jpg)(\?v=\d+)?/g, `$1?v=${Date.now()}`));
-        });
+        return results;
+    }
+
+    async captureLevel2NavThumbs() {
+        const steps = [
+            'level2_screen18',
+            'level2_screen19',
+            'level2_screen21',
+            'level2_screen22',
+            'level2_screen23',
+            'level2_screen24',
+            'level2_screen25'
+        ];
+        this._setDevSaveStatus('Capturing Level 2 thumbs from saved scene orientation…');
+        const results = await this.captureNavThumbsForSteps(steps);
+        await this._refreshNavThumbsInDom();
+        this._setDevSaveStatus(`Level 2 nav thumbs captured (${results.length}).`);
         return results;
     }
 
@@ -1780,18 +1811,78 @@ class WebXRApp {
                 this.jumpToFlowStep(slideId);
             }
             await wait(1200);
+            if (typeof this._devCloseExperiences === 'function') {
+                this._devCloseExperiences();
+            }
             this._snapViewerToSavedSceneOrientation();
             await wait(150);
             await this.captureCurrentNavThumb(item.file);
             if (item.also) await this.captureCurrentNavThumb(item.also);
             await wait(200);
         }
+        await this._refreshNavThumbsInDom();
         this._setDevSaveStatus('Level 3 nav thumbs captured from scene orientation.');
-        // bump cache on nav cards
-        document.querySelectorAll('.scene-nav-item[data-nav-level="3"]').forEach((btn) => {
-            const style = btn.getAttribute('style') || '';
-            btn.setAttribute('style', style.replace(/(\.jpg)(\?v=\d+)?/g, `$1?v=${Date.now()}`));
+    }
+
+    async captureAllNavThumbs() {
+        this._setDevSaveStatus('Capturing nav thumbs for all levels from saved orientations…');
+        const l1 = await this.captureLevel1NavThumbs();
+        const l2 = await this.captureLevel2NavThumbs();
+        await this.captureLevel3NavThumbs();
+        const total = (l1 ? l1.length : 0) + (l2 ? l2.length : 0) + 4;
+        await this._refreshNavThumbsInDom();
+        this._setDevSaveStatus(`All-level nav thumbs captured (~${total} files) from saved 360 orientations.`);
+        return { l1, l2 };
+    }
+
+    /**
+     * After writing new nav-thumb JPEGs, drop stale Cache Storage / blob URLs
+     * and point cards at freshly re-fetched blobs (CSS ?v= bumps are ignored
+     * once AssetLoader has rewritten --thumb to blob:).
+     */
+    async _refreshNavThumbsInDom() {
+        const stamp = Date.now();
+        const stepFile = {
+            welcome: 'welcome.jpg',
+            welcome_portal: 'welcome.jpg',
+            reception_left_arrow: 'reception_left_arrow.jpg',
+            reception_ceo: 'reception_ceo.jpg',
+            reception_chro_arrow: 'reception_chro_arrow.jpg',
+            reception_chro: 'reception_chro.jpg',
+            reception_who_play: 'reception_who_play.jpg',
+            timeline: 'timeline.jpg',
+            people: 'people.jpg',
+            footprint: 'footprint.jpg',
+            scale: 'scale.jpg',
+            reception_guides: 'reception_guides.jpg',
+            reception_guides_corridor: 'reception_guides_corridor.jpg',
+            reception_lift_vmv: 'reception_lift_vmv.jpg',
+            vision: 'reception_lift_vmv.jpg',
+            mission: 'reception_lift_vmv.jpg',
+            values: 'vault.jpg',
+            vault: 'vault.jpg',
+            reception_level2: 'reception_level2.jpg',
+            level2_screen18: 'level2_screen18.jpg',
+            level2_screen19: 'level2_screen19.jpg',
+            level2_screen21: 'level2_screen21.jpg',
+            level2_screen22: 'level2_screen22.jpg',
+            level2_screen23: 'level2_screen23.jpg',
+            level2_screen24: 'level2_screen24.jpg',
+            level2_screen25: 'level2_screen25.jpg',
+            level3_lobby: 'level3_step1.jpg',
+            level3_step2: 'level3_step2.jpg',
+            level3_step3: 'level3_step3.jpg',
+            level3_step4: 'level3_step4.jpg'
+        };
+        document.querySelectorAll('.scene-nav-item').forEach((btn) => {
+            const step = btn.getAttribute('data-flow-step') || '';
+            const file = stepFile[step];
+            if (!file) return;
+            btn.style.setProperty('--thumb', `url("/assets/images/nav-thumbs/${file}?v=${stamp}")`);
         });
+        if (this.assets && typeof this.assets.reloadMatching === 'function') {
+            await this.assets.reloadMatching((url) => /nav-thumbs\//.test(String(url || '')));
+        }
     }
 
     _setDevSaveStatus(msg, isError) {
@@ -2027,7 +2118,7 @@ class WebXRApp {
                     'arrowScale', 'arrowYaw', 'arrowCount', 'arrowCurve', 'arrowSpacing',
                     'rot', 'rotX', 'rotY', 'rotZ',
                     'hrSpacing', 'hrLinkSpacing',
-                    'lookPitch', 'lookYaw', 'sphereYaw', 'revealPitch', 'revealYaw',
+                    'lookPitch', 'lookYaw', 'lookFov', 'sphereYaw', 'revealPitch', 'revealYaw',
                     'curveCut', 'curveSoft', 'curveRadius'
                 ].forEach((key) => {
                     if (typeof src[key] === 'number') out[key] = this._roundDevNum(src[key], 3);
@@ -3747,9 +3838,11 @@ class WebXRApp {
             this.level3HrDone = gates.level3HrDone;
             if (gates.level3HrDone) {
                 this.level3HrVisited = new Set(['onboarding', 'growing', 'peopletech']);
+                this._level3HrNextStepsPanDone = true;
             } else {
                 this.level3HrVisited = new Set();
                 this.level3HrHubExpanded = false;
+                this._level3HrNextStepsPanDone = false;
             }
         }
 
@@ -4328,9 +4421,11 @@ class WebXRApp {
                 this.level3HrDone = gates.level3HrDone;
                 if (gates.level3HrDone) {
                     this.level3HrVisited = new Set(['onboarding', 'growing', 'peopletech']);
+                    this._level3HrNextStepsPanDone = true;
                 } else {
                     this.level3HrVisited = new Set();
                     this.level3HrHubExpanded = false;
+                    this._level3HrNextStepsPanDone = false;
                 }
             }
         }
@@ -4382,6 +4477,9 @@ class WebXRApp {
                 this.viewer.loadTexture(resolved, () => {
                     this.viewer.setSphereRotationY(l3.sphereYaw);
                     this.viewer.setLookAt(l3.lookPitch, l3.lookYaw);
+                    if (typeof l3.lookFov === 'number' && typeof this.viewer.setFov === 'function') {
+                        this.viewer.setFov(l3.lookFov, true);
+                    }
                     if (typeof this.revealLevel3Step === 'function') {
                         this.revealLevel3Step(gates.level3Step);
                     } else {
@@ -4394,7 +4492,7 @@ class WebXRApp {
                     targetPitch: l3.lookPitch,
                     targetYaw: l3.lookYaw,
                     hardCut: true,
-                    targetFov: this.viewer.maxFov
+                    targetFov: typeof l3.lookFov === 'number' ? l3.lookFov : this.viewer.maxFov
                 });
             }
         }
@@ -7486,6 +7584,7 @@ class WebXRApp {
             this.level3HrVisited = new Set();
             this.level3HrDone = false;
             this.level3HrHubExpanded = false;
+            this._level3HrNextStepsPanDone = false;
         }
         // Leaving reception (or entering Level 3) — drop Who We Are / white TVs / VMV immediately
         if (sceneId === 'level3' || (prevSceneId === 'reception' && sceneId !== 'reception')) {
@@ -7632,6 +7731,7 @@ class WebXRApp {
         let mediaUrl = scene.bgVideo || scene.bgImage;
 
         // Level 3 stay-in-scene steps — swap panorama to the active step still
+        let level3LookFov = null;
         if (sceneId === 'level3') {
             const l3 = this._level3MediaForStep(this.level3Step || 1);
             if (l3) {
@@ -7640,6 +7740,7 @@ class WebXRApp {
                 pitch = l3.lookPitch;
                 yaw = l3.lookYaw;
                 sphereYaw = l3.sphereYaw;
+                if (typeof l3.lookFov === 'number') level3LookFov = l3.lookFov;
             }
         }
 
@@ -7652,7 +7753,7 @@ class WebXRApp {
             return;
         }
 
-        let lookFov = null;
+        let lookFov = level3LookFov;
         if (sceneId === 'reception' && options.flowJump) {
             const flow = this._resolveReceptionFlowMedia(
                 this._receptionGatesSnapshot(),
@@ -8558,6 +8659,9 @@ class WebXRApp {
         const lookPitch = destOrient.pitch;
         const lookYaw = destOrient.yaw;
         const sphereYaw = destOrient.sphereYaw;
+        const landFov = typeof hotspot.lookFov === 'number'
+            ? hotspot.lookFov
+            : this.viewer.maxFov;
         const imageUrl = (this.assets && typeof this.assets.getUrl === 'function')
             ? this.assets.getUrl(hotspot.transitionImage)
             : hotspot.transitionImage;
@@ -8631,7 +8735,7 @@ class WebXRApp {
             targetPitch: lookPitch,
             targetYaw: lookYaw,
             sphereYaw,
-            targetFov: this.viewer.maxFov,
+            targetFov: landFov,
             dissolveDuration: dissolveMs,
             keepLookDuringFade: false,
             onDissolveStart: beginHtmlCrossfade,
@@ -9896,12 +10000,14 @@ class WebXRApp {
                 sphereYaw: orient.sphereYaw
             };
         }
-        return {
+        const out = {
             mediaUrl: portal.transitionImage,
             lookPitch: typeof portal.lookPitch === 'number' ? portal.lookPitch : 0,
             lookYaw: typeof portal.lookYaw === 'number' ? portal.lookYaw : 0,
             sphereYaw: typeof portal.sphereYaw === 'number' ? portal.sphereYaw : 0
         };
+        if (typeof portal.lookFov === 'number') out.lookFov = portal.lookFov;
+        return out;
     }
 
     /** Level 2 tour — land on a Scene 2 still (screens 18–22) */

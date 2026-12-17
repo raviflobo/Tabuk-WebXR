@@ -46,8 +46,8 @@ window.COURSE_DATA = {
             // Replaced Videos/51_D_4k.mov with still 360
             // bgVideo: "Videos/51_D_4k.mov",
             bgImage: "assets/images/CAM_20261123095205_0057_D.jpg",
-            initialPitch: -3,
-            initialYaw: 113,
+            initialPitch: -1,
+            initialYaw: 112,
             sphereYaw: 155,
             cardText: "Corporate Reception\nFind the marker to continue",
             // Glue panels onto screens in the 360 — pin 4 corners in DEV
@@ -226,8 +226,9 @@ window.COURSE_DATA = {
                     playOnWhite: true,
                     modalId: "modal_video_welcome",
                     // Front view of CEO TV on left reception (65_D) — screen 05
-                    lookPitch: 1,
-                    lookYaw: 203
+                    lookPitch: -3,
+                    lookYaw: 141,
+                    sphereYaw: 101,
                 },
                 {
                     // After CEO — Follow the arrow → 60_D right reception
@@ -243,13 +244,14 @@ window.COURSE_DATA = {
                     arrowScale: 1,
                     stayInScene: true,
                     transitionImage: "assets/images/CAM_20261123095308_0060_D.JPG?v=10",
+                    // Destination 60_D sphere (must match video_chro / scene CHRO look)
                     sphereYaw: 155,
                     // Land facing the CHRO TV on 60_D (same as Navigate screen 07 / video_chro)
                     lookPitch: 2,
                     lookYaw: 211,
                     // Front view while arrow is still on left reception (65_D) — screen 06
-                    revealPitch: -14,
-                    revealYaw: 224,
+                    revealPitch: -6,
+                    revealYaw: 191,
                     arriveReceptionChro: true
                 },
                 {
@@ -267,8 +269,8 @@ window.COURSE_DATA = {
                     playOnWhite: true,
                     modalId: "modal_video_chro",
                     // Front view of CHRO TV on 60_D — screen 07
-                    lookPitch: 0,
-                    lookYaw: 199,
+                    lookPitch: -7,
+                    lookYaw: 190,
                     sphereYaw: 155,
                 },
                 {

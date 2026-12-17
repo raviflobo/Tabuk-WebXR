@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-17T09:34:51.571Z",
-  "lastSection": "screen",
+  "savedAt": "2026-12-17T10:45:08.713Z",
+  "lastSection": "orientation",
   "scene": {
     "hotspots": [
       {
@@ -111,8 +111,9 @@ window.TABUK_DEV_SAVED = {
         "type": "modal",
         "pitch": 1,
         "yaw": 123,
-        "lookPitch": 1,
-        "lookYaw": 203
+        "lookPitch": -3,
+        "lookYaw": 141,
+        "sphereYaw": 101
       },
       {
         "id": "video_chro_welcome",
@@ -121,15 +122,18 @@ window.TABUK_DEV_SAVED = {
         "yaw": 224,
         "promptOffsetY": 0,
         "arrowScale": 1,
-        "arrowYaw": 0
+        "arrowYaw": 0,
+        "revealPitch": -6,
+        "revealYaw": 191,
+        "sphereYaw": 155
       },
       {
         "id": "video_chro",
         "type": "modal",
         "pitch": 2,
         "yaw": 211,
-        "lookPitch": 0,
-        "lookYaw": 199,
+        "lookPitch": -7,
+        "lookYaw": 190,
         "sphereYaw": 155
       },
       {
@@ -362,8 +366,8 @@ window.TABUK_DEV_SAVED = {
         "curveRadius": 29
       }
     ],
-    "initialPitch": -3,
-    "initialYaw": 113,
+    "initialPitch": -1,
+    "initialYaw": 112,
     "sphereYaw": 155,
     "screenOverlays": [
       {

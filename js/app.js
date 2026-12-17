@@ -3847,9 +3847,14 @@ class WebXRApp {
             if (typeof guides.lookFov === 'number') lookFov = guides.lookFov;
         } else if (chroArrived && chroArrow) {
             mediaUrl = chroArrow.transitionImage || mediaUrl;
-            sphereYaw = typeof chroArrow.sphereYaw === 'number' ? chroArrow.sphereYaw : sphereYaw;
             const whoPlay = find('reception_right_video');
             const chroTv = find('video_chro');
+            // 60_D sphere — prefer CHRO TV authored yaw (155), not left-reception arrow yaw
+            if (chroTv && typeof chroTv.sphereYaw === 'number') {
+                sphereYaw = chroTv.sphereYaw;
+            } else if (typeof chroArrow.sphereYaw === 'number') {
+                sphereYaw = chroArrow.sphereYaw;
+            }
             // Who We Are beat — face the standee (not CHRO portal arrival doors)
             if ((gates.rightArrived || gates.right) && whoPlay) {
                 if (typeof whoPlay.lookPitch === 'number') lookPitch = whoPlay.lookPitch;
@@ -3907,7 +3912,12 @@ class WebXRApp {
         ) {
             if (chroArrived && chroArrow) {
                 mediaUrl = chroArrow.transitionImage || mediaUrl;
-                sphereYaw = typeof chroArrow.sphereYaw === 'number' ? chroArrow.sphereYaw : sphereYaw;
+                const chroTv = find('video_chro');
+                if (chroTv && typeof chroTv.sphereYaw === 'number') {
+                    sphereYaw = chroTv.sphereYaw;
+                } else if (typeof chroArrow.sphereYaw === 'number') {
+                    sphereYaw = chroArrow.sphereYaw;
+                }
             }
             if (typeof guides.revealPitch === 'number') lookPitch = guides.revealPitch;
             if (typeof guides.revealYaw === 'number') lookYaw = guides.revealYaw;
@@ -6933,13 +6943,14 @@ class WebXRApp {
                 && !this.receptionLiftUnlocked
             ) {
                 const guides = (scene.hotspots || []).find((h) => h.id === 'discover_what_guides');
-                const chroArrow = (scene.hotspots || []).find((h) => h.id === 'video_chro_welcome');
+                const chroTv = (scene.hotspots || []).find((h) => h.id === 'video_chro');
                 return {
                     pitch: guides && typeof guides.revealPitch === 'number' ? guides.revealPitch : 1,
                     yaw: guides && typeof guides.revealYaw === 'number' ? guides.revealYaw : 188,
-                    sphereYaw: (this.receptionChroArrived && chroArrow && typeof chroArrow.sphereYaw === 'number')
-                        ? chroArrow.sphereYaw
-                        : (typeof scene.sphereYaw === 'number' ? scene.sphereYaw : 101)
+                    // Stay on 60_D sphere (155) while guides arrow is still on CHRO reception
+                    sphereYaw: (this.receptionChroArrived && chroTv && typeof chroTv.sphereYaw === 'number')
+                        ? chroTv.sphereYaw
+                        : (typeof scene.sphereYaw === 'number' ? scene.sphereYaw : 155)
                 };
             }
             // Prefer gate-resolved step look when Navigate / flow left gates set
@@ -7363,19 +7374,96 @@ class WebXRApp {
         if (this.currentSceneId !== 'reception') return;
         if (!profile) return;
 
-        // Guide was paused when the player opened — resume stuck 360 VO
-        this._resumeSceneGuideVideosAfterModal();
+        // Restore the exact look used when the panel opened (TV front)
+        if (this._videoModalLook && this.viewer && typeof this.viewer.setLookAt === 'function') {
+            this.viewer.setLookAt(this._videoModalLook.pitch, this._videoModalLook.yaw);
+        }
 
         if (profile.id === 'ceo') {
-            if (this.receptionChroUnlocked) return;
-            // Unlock Follow-the-arrow only; CHRO tip waits until 60_D land
+            if (this.receptionChroUnlocked) {
+                this._videoModalLook = null;
+                this._resumeSceneGuideVideosAfterModal();
+                return;
+            }
+            // Unlock Follow-the-arrow + remount CEO guide avatar
             this.unlockChroHotspot();
+            this.hideGuideCharacter(false);
+            // Remount may recreate video entries — resume after a frame
+            requestAnimationFrame(() => this._resumeSceneGuideVideosAfterModal());
+            // From TV open look → ease to next hotspot (arrow); guide stays visible
+            this._smoothLookToHotspotAfterVideo('video_chro_welcome');
+            this._videoModalLook = null;
             return;
         }
 
         if (profile.id === 'chro') {
-            // Right-reception Who We Are arrow after CHRO close (even if closed early)
             this.unlockReceptionRightHotspot();
+            this.hideGuideCharacter(false);
+            requestAnimationFrame(() => this._resumeSceneGuideVideosAfterModal());
+            // Stay on CHRO TV look — no pan to Who We Are
+            this._videoModalLook = null;
+            return;
+        }
+
+        this._resumeSceneGuideVideosAfterModal();
+        this._videoModalLook = null;
+    }
+
+    /**
+     * After CEO/CHRO video close: start from the TV open look, then smoothly
+     * pan to the next hotspot marker (pitch/yaw). Prefer reveal* when authored
+     * for the current 360; otherwise the hotspot's own pitch/yaw.
+     */
+    _smoothLookToHotspotAfterVideo(hotspotId, opts = {}) {
+        if (!this.viewer || typeof this.viewer.animateCamera !== 'function') return;
+        const scene = window.COURSE_DATA && window.COURSE_DATA.scenes
+            && window.COURSE_DATA.scenes[this.currentSceneId];
+        if (!scene) return;
+        const hs = (scene.hotspots || []).find((h) => h && h.id === hotspotId);
+        if (!hs) return;
+
+        // Aim at the next hotspot on this 360 (arrow / play), not post-arrival look
+        const pitch = typeof hs.revealPitch === 'number'
+            ? hs.revealPitch
+            : (typeof hs.pitch === 'number' ? hs.pitch : hs.lookPitch);
+        const yaw = typeof hs.revealYaw === 'number'
+            ? hs.revealYaw
+            : (typeof hs.yaw === 'number' ? hs.yaw : hs.lookYaw);
+        if (typeof pitch !== 'number' || typeof yaw !== 'number') return;
+
+        const delayMs = typeof opts.delayMs === 'number' ? opts.delayMs : 450;
+        const duration = typeof opts.duration === 'number' ? opts.duration : 2400;
+
+        if (this._postVideoLookTimer) {
+            clearTimeout(this._postVideoLookTimer);
+            this._postVideoLookTimer = null;
+        }
+        this._postVideoLookTimer = setTimeout(() => {
+            this._postVideoLookTimer = null;
+            if (!this.viewer || this.currentSceneId !== 'reception') return;
+            // Ensure guide video is playing again as we pan
+            this._resumeSceneGuideVideosAfterModal();
+            this.viewer.animateCamera({
+                pitch,
+                yaw,
+                duration,
+                easing: 'out'
+            });
+        }, delayMs);
+    }
+
+    /** Remember TV front look when CEO/CHRO player opens — used as pan start on close. */
+    _rememberVideoModalLook(hotspot) {
+        if (!this.viewer) return;
+        const pitch = typeof hotspot.lookPitch === 'number'
+            ? hotspot.lookPitch
+            : this.viewer.targetPitch;
+        const yaw = typeof hotspot.lookYaw === 'number'
+            ? hotspot.lookYaw
+            : this.viewer.targetYaw;
+        this._videoModalLook = { pitch, yaw };
+        if (typeof this.viewer.setLookAt === 'function') {
+            this.viewer.setLookAt(pitch, yaw);
         }
     }
 
@@ -8663,9 +8751,12 @@ class WebXRApp {
     _resumeSceneGuideVideosAfterModal() {
         const list = (this.viewer && this.viewer._sceneAvatars) || [];
         list.forEach((entry) => {
-            if (!entry || !entry.isVideo || !entry.videoEl || !entry._pausedForModal) return;
+            if (!entry || !entry.isVideo || !entry.videoEl) return;
+            const wasPaused = !!entry._pausedForModal;
             entry._pausedForModal = false;
-            if (!entry.mesh || !entry.mesh.visible || entry._wantVisible === false) return;
+            if (!entry.mesh || entry._wantVisible === false) return;
+            // Remount after unlock may leave mesh flag off — force visible for CEO guide
+            entry.mesh.visible = true;
             entry._posterHold = false;
             entry._videoPlaying = true;
             entry.videoEl.muted = !!this.isAudioMuted;
@@ -8677,7 +8768,10 @@ class WebXRApp {
                 }
                 return;
             }
-            video.play().catch(() => {});
+            // Always kick play after modal — remounted entries may lack _pausedForModal
+            if (wasPaused || video.paused) {
+                video.play().catch(() => {});
+            }
         });
     }
 
@@ -9632,29 +9726,73 @@ class WebXRApp {
         this.stopChroIntroAudio();
     }
 
-    /** Close Who We Are (X) — return to 360 and reveal "discover what guides us" */
+    /** Close Who We Are (X) — return to 360, then ease to Discover guides arrow */
     closeWhoWeAreCinematic() {
-        if (this.receptionRightArrived) {
-            this.receptionVmvEntryUnlocked = true;
-            this.receptionRightArrived = true;
-            this.receptionGuidesCorridorArrived = false;
-            this.receptionLiftAreaArrived = false;
+        this._unlockGuidesAfterWhoWeAre({ panToGuides: true });
+    }
+
+    /**
+     * After Who We Are (X or VO end): unlock guides arrow, remount CTAs.
+     * panToGuides — smooth ease to discover_what_guides reveal angle.
+     */
+    _unlockGuidesAfterWhoWeAre({ panToGuides = true } = {}) {
+        // Hold the view the user had under the popup (pan start), then ease to arrow
+        const keepPitch = this.viewer ? this.viewer.targetPitch : undefined;
+        const keepYaw = this.viewer ? this.viewer.targetYaw : undefined;
+        const keepSphere = this.viewer && typeof this.viewer.sphereRotationY === 'number'
+            ? this.viewer.sphereRotationY
+            : undefined;
+
+        if (this._postVideoLookTimer) {
+            clearTimeout(this._postVideoLookTimer);
+            this._postVideoLookTimer = null;
         }
+        if (this.viewer && typeof this.viewer._cancelCameraAnim === 'function') {
+            this.viewer._cancelCameraAnim();
+        }
+
+        this.receptionVmvEntryUnlocked = true;
+        this.receptionRightArrived = true;
+        this.receptionGuidesCorridorArrived = false;
+        this.receptionLiftAreaArrived = false;
+
         this.hideTimelineCinematic({ restoreScene: true });
-        if (this.currentSceneId === 'reception' && this.hotspots && window.COURSE_DATA) {
+
+        if (this.currentSceneId !== 'reception') {
+            this.goToScene('reception');
+        } else if (this.hotspots && window.COURSE_DATA) {
             const scene = window.COURSE_DATA.scenes.reception;
             if (scene) {
                 this.hotspots.setHotspots(this._buildHotspotList(scene));
                 if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
                     this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
                 }
-                // Keep the user's last view — do not snap to guides reveal
             }
         }
+
+        // Restore popup-open look first so the ease starts from here (not a snap)
+        if (this.viewer && typeof keepPitch === 'number' && typeof keepYaw === 'number') {
+            if (typeof keepSphere === 'number' && typeof this.viewer.setSphereRotationY === 'function') {
+                this.viewer.setSphereRotationY(keepSphere);
+            }
+            if (typeof this.viewer.setLookAt === 'function') {
+                this.viewer.setLookAt(keepPitch, keepYaw);
+            }
+        }
+
         this.hideReceptionTip();
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
+
+        if (panToGuides) {
+            // Smooth pan to Follow-the-arrow (discover what guides us) reveal angle
+            this._smoothLookToHotspotAfterVideo('discover_what_guides');
+        }
     }
 
-    /** Face the Discover what guides us arrow when it unlocks */
+    /** Snap to Discover guides reveal (DEV / Navigate). Live close uses smooth pan. */
     _lookAtGuidesHotspotReveal(scene) {
         if (!this.viewer || typeof this.viewer.setLookAt !== 'function') return;
         const guides = (scene && scene.hotspots || []).find((h) => h.id === 'discover_what_guides');
@@ -9810,35 +9948,8 @@ class WebXRApp {
     }
 
     _returnToWhoWeAreForVmvEntry() {
-        this.receptionVmvEntryUnlocked = true;
-        // Keep right-side context; TV graphic hides once guides unlock
-        this.receptionRightArrived = true;
-        this.receptionGuidesCorridorArrived = false;
-        this.receptionLiftAreaArrived = false;
-        this.hideTimelineCinematic({ restoreScene: true });
-        if (this.currentSceneId !== 'reception') {
-            // Preserve look across scene reload
-            const keepPitch = this.viewer ? this.viewer.targetPitch : undefined;
-            const keepYaw = this.viewer ? this.viewer.targetYaw : undefined;
-            this.goToScene('reception');
-            if (this.viewer && typeof keepPitch === 'number' && typeof keepYaw === 'number') {
-                setTimeout(() => {
-                    if (typeof this.viewer.setLookAt === 'function') {
-                        this.viewer.setLookAt(keepPitch, keepYaw);
-                    }
-                }, 120);
-            }
-        } else if (this.hotspots && window.COURSE_DATA) {
-            const scene = window.COURSE_DATA.scenes.reception;
-            if (scene) {
-                this.hotspots.setHotspots(this._buildHotspotList(scene));
-                if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
-                    this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
-                }
-                // Keep the user's last view — do not snap to guides reveal
-            }
-        }
-        this.hideReceptionTip();
+        // VO finished — unlock guides, then ease to Follow-the-arrow reveal
+        this._unlockGuidesAfterWhoWeAre({ panToGuides: true });
     }
 
     _offerValuesExperience() {
@@ -10007,11 +10118,15 @@ class WebXRApp {
                     this.stopChroIntroAudio();
                     this.stopTipAvatar();
                     this._pauseSceneGuideVideosForModal();
-                    if (this.viewer && typeof this.viewer.setLookAt === 'function') {
-                        const pitch = typeof hotspot.lookPitch === 'number' ? hotspot.lookPitch : this.viewer.targetPitch;
-                        const yaw = typeof hotspot.lookYaw === 'number' ? hotspot.lookYaw : this.viewer.targetYaw;
-                        this.viewer.setLookAt(pitch, yaw);
+                    // Cancel any pending post-close pan — next look only after this panel closes
+                    if (this._postVideoLookTimer) {
+                        clearTimeout(this._postVideoLookTimer);
+                        this._postVideoLookTimer = null;
                     }
+                    if (this.viewer && typeof this.viewer._cancelCameraAnim === 'function') {
+                        this.viewer._cancelCameraAnim();
+                    }
+                    this._rememberVideoModalLook(hotspot);
                 }
                 window.modalManager.showComplexModal(hotspot.modalId);
                 return;
@@ -10062,12 +10177,15 @@ class WebXRApp {
                 this.stopChroIntroAudio();
                 this.stopTipAvatar();
                 this._pauseSceneGuideVideosForModal();
-                // Snap camera to authored TV front view (CEO lookYaw 203)
-                if (this.viewer && typeof this.viewer.setLookAt === 'function') {
-                    const pitch = typeof hotspot.lookPitch === 'number' ? hotspot.lookPitch : this.viewer.targetPitch;
-                    const yaw = typeof hotspot.lookYaw === 'number' ? hotspot.lookYaw : this.viewer.targetYaw;
-                    this.viewer.setLookAt(pitch, yaw);
+                // Cancel any pending post-close pan — next look only after this panel closes
+                if (this._postVideoLookTimer) {
+                    clearTimeout(this._postVideoLookTimer);
+                    this._postVideoLookTimer = null;
                 }
+                if (this.viewer && typeof this.viewer._cancelCameraAnim === 'function') {
+                    this.viewer._cancelCameraAnim();
+                }
+                this._rememberVideoModalLook(hotspot);
             }
             if (hotspot.id === 'reception_right_video') {
                 // Play → Who We Are popup (timeline → people → footprint → scale)

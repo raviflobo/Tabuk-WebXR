@@ -4,7 +4,7 @@ Local DEV save endpoint — writes live WebXR settings into project files.
 
   python3 scripts/dev_save_server.py
 
-Listens on http://127.0.0.1:8787
+Listens on http://127.0.0.1:8787 (falls back to :8788 if 8787 is taken)
   GET  /health
   POST /dev/save   JSON body from the DEV panel Save button
 """
@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HOST = "127.0.0.1"
 PORT = 8787
+FALLBACK_PORT = 8788
 COURSE_DATA = ROOT / "js" / "courseData.js"
 SAVED_SETTINGS = ROOT / "js" / "devSavedSettings.js"
 NAV_THUMBS = ROOT / "assets" / "images" / "nav-thumbs"
@@ -416,6 +417,7 @@ class Handler(BaseHTTPRequestHandler):
                 200,
                 {
                     "ok": True,
+                    "service": "tabuk-dev-save",
                     "root": str(ROOT),
                     "courseData": str(COURSE_DATA),
                     "savedSettings": str(SAVED_SETTINGS),
@@ -486,9 +488,20 @@ class Handler(BaseHTTPRequestHandler):
             json_response(self, 500, {"ok": False, "error": str(exc)})
 
 
+def bind_server() -> tuple[ThreadingHTTPServer, int]:
+    last_err: OSError | None = None
+    for port in (PORT, FALLBACK_PORT):
+        try:
+            return ThreadingHTTPServer((HOST, port), Handler), port
+        except OSError as exc:
+            last_err = exc
+            print(f"[dev-save] {HOST}:{port} unavailable ({exc})")
+    raise SystemExit(f"[dev-save] could not bind {PORT} or {FALLBACK_PORT}: {last_err}")
+
+
 def main() -> None:
-    server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"[dev-save] listening on http://{HOST}:{PORT}")
+    server, port = bind_server()
+    print(f"[dev-save] listening on http://{HOST}:{port}")
     print(f"[dev-save] project root: {ROOT}")
     print("[dev-save] POST /dev/save · POST /dev/save-thumb · GET /health")
     try:

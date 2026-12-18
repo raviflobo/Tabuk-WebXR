@@ -14,6 +14,7 @@ class WebXRApp {
         this.visitedHotspots = new Set();
         this.isAudioMuted = this._loadAudioMutedPreference();
         this.devPanelOpen = false;
+        this._devSaveBaseUrl = null;
         this.receptionChroUnlocked = false;
         this.receptionChroArrived = false;
         this.receptionRightUnlocked = false;
@@ -1580,7 +1581,10 @@ class WebXRApp {
             });
         }
         this._pingDevSaveServer().then((ok) => {
-            if (ok) this._setDevSaveStatus('Save server ready on :8787 — Save / Capture nav thumbs available.');
+            if (ok) {
+                const port = (this._devSaveBaseUrl || '').split(':').pop() || '8787';
+                this._setDevSaveStatus(`Save server ready on :${port} — Save / Capture nav thumbs available.`);
+            }
         }).catch(() => { /* ignore */ });
     }
 
@@ -1694,7 +1698,7 @@ class WebXRApp {
         // Let setLookAt settle into the render loop before reading pixels
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         const dataUrl = this.captureViewerThumbDataUrl();
-        const res = await fetch('http://127.0.0.1:8787/dev/save-thumb', {
+        const res = await this._devSaveFetch('/dev/save-thumb', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ filename: name, dataUrl })
@@ -1893,19 +1897,58 @@ class WebXRApp {
         el.style.opacity = '0.95';
     }
 
-    async _pingDevSaveServer() {
+    _devSavePorts() {
+        return [8787, 8788];
+    }
+
+    _isTabukDevSaveHealth(data) {
+        return !!(data && data.ok && data.savedSettings);
+    }
+
+    async _probeDevSavePort(port, timeoutMs = 600) {
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), 600) : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
         try {
-            const res = await fetch('http://127.0.0.1:8787/health', {
+            const res = await fetch(`http://127.0.0.1:${port}/health`, {
                 method: 'GET',
                 signal: ctrl ? ctrl.signal : undefined
             });
-            return !!(res && res.ok);
+            if (!res || !res.ok) return false;
+            const data = await res.json().catch(() => null);
+            return this._isTabukDevSaveHealth(data);
         } catch (_) {
             return false;
         } finally {
             if (timer) clearTimeout(timer);
+        }
+    }
+
+    async _resolveDevSaveBase() {
+        if (this._devSaveBaseUrl) {
+            const cachedPort = Number(String(this._devSaveBaseUrl).split(':').pop());
+            if (await this._probeDevSavePort(cachedPort, 400)) return this._devSaveBaseUrl;
+            this._devSaveBaseUrl = null;
+        }
+        for (const port of this._devSavePorts()) {
+            if (await this._probeDevSavePort(port)) {
+                this._devSaveBaseUrl = `http://127.0.0.1:${port}`;
+                return this._devSaveBaseUrl;
+            }
+        }
+        throw new Error('Save server not running — start: python3 scripts/dev_save_server.py');
+    }
+
+    async _devSaveFetch(path, options) {
+        const base = await this._resolveDevSaveBase();
+        return fetch(`${base}${path}`, options);
+    }
+
+    async _pingDevSaveServer() {
+        try {
+            await this._resolveDevSaveBase();
+            return true;
+        } catch (_) {
+            return false;
         }
     }
 
@@ -2429,7 +2472,7 @@ class WebXRApp {
         this._setDevSaveStatus(`Saving ${label} (${payload.sceneId})…`);
         if (btn) btn.disabled = true;
         try {
-            const res = await fetch('http://127.0.0.1:8787/dev/save', {
+            const res = await this._devSaveFetch('/dev/save', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
@@ -2465,6 +2508,7 @@ class WebXRApp {
             const msg = (err && err.name === 'TypeError')
                 ? 'Save server not running — start: python3 scripts/dev_save_server.py'
                 : (err && err.message ? err.message : String(err));
+            this._devSaveBaseUrl = null;
             this._setDevSaveStatus(msg, true);
             throw err;
         } finally {

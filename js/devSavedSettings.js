@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-17T15:21:58.217Z",
-  "lastSection": "anatomy",
+  "savedAt": "2026-12-18T07:39:18.622Z",
+  "lastSection": "hotspot",
   "scene": {
     "hotspots": [
       {
@@ -198,8 +198,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "reception_right_video",
         "type": "modal",
-        "pitch": -1,
-        "yaw": 154,
+        "pitch": -13,
+        "yaw": 153,
         "playOffsetY": 0,
         "promptWidth": 170
       },

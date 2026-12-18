@@ -278,7 +278,9 @@ html, body {
 
 /* Storyboard Concentric Pulsing Hotspot — one shared center stack */
 .hotspot-info {
-    position: relative;
+    /* Keep absolute: relative would stack in-flow and shove later plays (Who We Are)
+       when an earlier 120px monitor marker (CHRO TV) enters the camera hemisphere. */
+    position: absolute;
     width: 56px;
     height: 56px;
     margin-left: -28px;

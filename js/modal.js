@@ -337,7 +337,7 @@ class ModalManager {
                 ? `<video id="deck-video-element" src="${portraitSrc}" class="deck-video-visual" playsinline preload="auto" draggable="false"></video>`
                 : `<img src="${portraitSrc}" alt="${profile.label}" class="deck-video-visual" draggable="false" />`;
             innerHtml = `
-                <div class="deck-modal-video-player is-holo-screen">
+                <div class="deck-modal-video-player is-holo-screen"${profile.id === 'ceo' ? ' style="transform-style:flat;perspective:none"' : ''}>
                     <div class="holo-bg-field" aria-hidden="true">
                         <div class="holo-bg-glow"></div>
                         <div class="holo-bg-rays"></div>
@@ -355,7 +355,7 @@ class ModalManager {
                         <div class="holo-aura holo-aura--core"></div>
                     </div>
 
-                    <div class="holo-projection">
+                    <div class="holo-projection"${profile.id === 'ceo' ? ' style="transform:none;transform-style:flat"' : ''}>
                         <div class="holo-glass-layers" aria-hidden="true">
                             <span class="holo-glass-layer holo-glass-layer--1"></span>
                             <span class="holo-glass-layer holo-glass-layer--2"></span>

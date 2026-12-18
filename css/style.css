@@ -7741,6 +7741,21 @@ body.is-dragging-avatar * {
     z-index: 2;
 }
 
+.modal-overlay.active:has(.deck-modal-video-player) .modal-container {
+    animation: tvScreenDropFromTop 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes tvScreenDropFromTop {
+    from {
+        opacity: 0;
+        transform: translateY(-115vh);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .modal-overlay:has(.deck-modal-video-player) #modal-content {
     overflow: visible;
 }
@@ -7961,7 +7976,6 @@ body.is-dragging-avatar * {
     overflow: visible;
     transform-style: preserve-3d;
     transform: rotateX(1deg) rotateY(-1.4deg) translateZ(4px);
-    animation: holoPlayerRise 0.55s var(--transition-smooth) both;
 }
 
 .holo-projection::before {
@@ -8402,6 +8416,7 @@ body.is-dragging-avatar * {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .modal-overlay:has(.deck-modal-video-player) .modal-container,
     .holo-projection,
     .holo-bg-glow,
     .holo-bg-rays,

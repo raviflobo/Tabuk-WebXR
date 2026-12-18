@@ -80,6 +80,7 @@ class ModalManager {
     close() {
         const closedProfile = this.activeVideoProfile;
         const ended = this.videoPlaybackEnded;
+        this._clearVideoEntranceWait();
         this.stopVideoPlayback();
         if (this.overlay) {
             this.overlay.classList.remove('active');
@@ -410,11 +411,17 @@ class ModalManager {
                     <div class="deck-video-subtitles" id="video-subtitles-box" hidden aria-hidden="true"></div>
                 </div>
             `;
-            setTimeout(() => this.startVideoPlayback(), 150);
         }
 
         this.contentContainer.innerHTML = innerHtml;
         this.overlay.classList.add('active');
+        if (this.activeVideoProfile) {
+            const videoEl = document.getElementById('deck-video-element');
+            if (videoEl) {
+                try { videoEl.pause(); } catch (e) { /* ignore */ }
+            }
+            this._queueVideoPlaybackAfterEntrance();
+        }
     }
 
     getActiveAudioDuration() {
@@ -533,7 +540,57 @@ class ModalManager {
         return audio;
     }
 
+    _clearVideoEntranceWait() {
+        if (this._videoEntranceTimer) {
+            clearTimeout(this._videoEntranceTimer);
+            this._videoEntranceTimer = null;
+        }
+        if (this._videoEntranceScreen && this._videoEntranceOnEnd) {
+            this._videoEntranceScreen.removeEventListener('animationend', this._videoEntranceOnEnd);
+        }
+        this._videoEntranceScreen = null;
+        this._videoEntranceOnEnd = null;
+        this._videoEntrancePending = false;
+    }
+
+    /** Drop the TV in from the top of the window, then start playback. */
+    _queueVideoPlaybackAfterEntrance() {
+        this._clearVideoEntranceWait();
+        this._videoEntrancePending = true;
+        const screen = this.overlay && this.overlay.querySelector('.modal-container');
+        const reduceMotion = window.matchMedia
+            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const start = () => {
+            if (!this._videoEntrancePending) return;
+            this._clearVideoEntranceWait();
+            if (!this.isOpen() || !this.activeVideoProfile) return;
+            this.startVideoPlayback();
+        };
+        if (!screen || reduceMotion) {
+            this._videoEntranceTimer = setTimeout(start, 0);
+            return;
+        }
+        this._videoEntranceScreen = screen;
+        this._videoEntranceOnEnd = (event) => {
+            if (event && event.target !== screen) return;
+            if (event && event.animationName && event.animationName !== 'tvScreenDropFromTop') return;
+            start();
+        };
+        screen.addEventListener('animationend', this._videoEntranceOnEnd);
+        const waitForDrop = () => {
+            if (!this._videoEntrancePending) return;
+            const drop = screen.getAnimations().find((anim) => anim.animationName === 'tvScreenDropFromTop');
+            if (drop && drop.playState !== 'finished' && drop.playState !== 'idle') {
+                this._videoEntranceTimer = setTimeout(waitForDrop, 80);
+                return;
+            }
+            start();
+        };
+        this._videoEntranceTimer = setTimeout(waitForDrop, 1200);
+    }
+
     startVideoPlayback() {
+        this._clearVideoEntranceWait();
         this.stopVideoPlayback();
         const audio = this.ensureWelcomeAudio();
         this.videoCurrentTime = 0;
@@ -550,6 +607,7 @@ class ModalManager {
     }
 
     toggleVideoPlay() {
+        if (this._videoEntrancePending) return;
         const audio = this.ensureWelcomeAudio();
         if (!audio) return;
         this.videoDuration = this.getActiveAudioDuration();
@@ -757,6 +815,7 @@ class ModalManager {
         // Capture before teardown so the X button always unlocks CHRO after CEO
         const closedProfile = this.activeVideoProfile;
         const ended = this.videoPlaybackEnded;
+        this._clearVideoEntranceWait();
         this.stopVideoPlayback();
         if (this.overlay) {
             this.overlay.classList.remove('active');

@@ -124,6 +124,10 @@ class WebXRApp {
         // 2. Initialize 360 Viewer
         this.viewer = new window.PanoramaViewer('vr-viewport');
         this._primeCinematicVoices();
+        if (this.viewer && typeof this.viewer.preloadScreenOverlayTexture === 'function') {
+            this.viewer.preloadScreenOverlayTexture('assets/images/Scene 2/Navy Regional Network Map.png');
+            this.viewer.preloadScreenOverlayTexture('assets/images/Scene 2/Neon Blue Regional Network Map.png');
+        }
 
         // Live HTML Who We Are standee + VMV wall board (corner-pinned panels)
         if (window.WhoWeAreStandee) {
@@ -8798,6 +8802,11 @@ class WebXRApp {
                     if (e.mesh && e._wantVisible !== false) e.mesh.visible = true;
                     e._posterHold = true;
                 });
+            }
+            // Wait for lobby / reception map textures so freeze recapture never
+            // bakes a white untextured plate over the wall display.
+            if (this.viewer && typeof this.viewer.whenScreenOverlaysReady === 'function') {
+                return this.viewer.whenScreenOverlaysReady(1500);
             }
         };
 

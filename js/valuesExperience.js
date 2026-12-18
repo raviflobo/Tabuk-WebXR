@@ -507,6 +507,7 @@
             else if (this.phase === 'summary') body = this._htmlSummary();
 
             this.stage.innerHTML = body + this._htmlCaption();
+            this.stage.scrollTop = 0;
         }
 
         _htmlCaption() {

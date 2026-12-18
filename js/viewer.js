@@ -67,6 +67,9 @@ class PanoramaViewer {
         // resolvedUrl → keyed first-frame canvas (stuck before play / before 360 ready)
         this._avatarPosterCache = new Map();
         this._screenOverlays = [];
+        // resolvedUrl → prepared THREE.Texture (kept across overlay remounts)
+        this._screenOverlayTexCache = new Map();
+        this._screenOverlayTexPending = new Map();
         this._raycaster = new THREE.Raycaster();
         this._pointerNdc = new THREE.Vector2();
         this.avatarDragEnabled = false;
@@ -1014,7 +1017,12 @@ class PanoramaViewer {
         // Mount destination guides under freeze, then optionally re-freeze so the
         // zoom fade shows next 360 + stuck first frame (not the previous room).
         if (typeof onDestinationReady === 'function') {
-            try { onDestinationReady(); } catch (err) {
+            try {
+                const destReady = onDestinationReady();
+                if (destReady && typeof destReady.then === 'function') {
+                    await destReady;
+                }
+            } catch (err) {
                 console.warn('onDestinationReady failed:', err);
             }
         }
@@ -1580,7 +1588,12 @@ class PanoramaViewer {
                     try { onDissolveStart(); } catch (_) { /* ignore */ }
                 }
                 if (typeof onDestinationReady === 'function') {
-                    try { onDestinationReady(); } catch (_) { /* ignore */ }
+                    try {
+                        const destReady = onDestinationReady();
+                        if (destReady && typeof destReady.then === 'function') {
+                            await destReady;
+                        }
+                    } catch (_) { /* ignore */ }
                 }
                 if (typeof onDissolveProgress === 'function') {
                     try { onDissolveProgress(1, 0); } catch (_) { /* ignore */ }
@@ -3515,12 +3528,90 @@ class PanoramaViewer {
             if (entry.mesh) {
                 if (entry.mesh.geometry) entry.mesh.geometry.dispose();
                 if (entry.mesh.material) {
-                    if (entry.mesh.material.map) entry.mesh.material.map.dispose();
+                    const map = entry.mesh.material.map;
+                    entry.mesh.material.map = null;
+                    // Cached maps stay alive for the next mount — disposing them
+                    // forced a white untextured plate until the PNG decoded again.
+                    if (map && !this._isCachedScreenOverlayTexture(map)) map.dispose();
                     entry.mesh.material.dispose();
                 }
             }
         });
         this._screenOverlays = [];
+    }
+
+    _isCachedScreenOverlayTexture(texture) {
+        if (!texture || !this._screenOverlayTexCache) return false;
+        for (const cached of this._screenOverlayTexCache.values()) {
+            if (cached === texture) return true;
+        }
+        return false;
+    }
+
+    _prepareScreenOverlayTexture(texture) {
+        if (!texture) return texture;
+        texture.generateMipmaps = true;
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        if (this.renderer && this.renderer.capabilities) {
+            texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+        }
+        if (THREE.LinearEncoding !== undefined) {
+            texture.encoding = THREE.LinearEncoding;
+        }
+        if ('colorSpace' in texture && THREE.NoColorSpace !== undefined) {
+            texture.colorSpace = THREE.NoColorSpace;
+        } else if ('colorSpace' in texture && THREE.LinearSRGBColorSpace !== undefined) {
+            texture.colorSpace = THREE.LinearSRGBColorSpace;
+        }
+        texture.needsUpdate = true;
+        return texture;
+    }
+
+    preloadScreenOverlayTexture(url) {
+        if (!url) return Promise.resolve(null);
+        const resolved = this._resolveMediaUrl(url);
+        if (this._screenOverlayTexCache.has(resolved)) {
+            return Promise.resolve(this._screenOverlayTexCache.get(resolved));
+        }
+        if (this._screenOverlayTexPending.has(resolved)) {
+            return this._screenOverlayTexPending.get(resolved);
+        }
+        const pending = new Promise((resolve, reject) => {
+            this.textureLoader.load(
+                resolved,
+                (texture) => {
+                    this._prepareScreenOverlayTexture(texture);
+                    this._screenOverlayTexCache.set(resolved, texture);
+                    this._screenOverlayTexPending.delete(resolved);
+                    resolve(texture);
+                },
+                undefined,
+                (err) => {
+                    this._screenOverlayTexPending.delete(resolved);
+                    reject(err);
+                }
+            );
+        });
+        this._screenOverlayTexPending.set(resolved, pending);
+        return pending;
+    }
+
+    whenScreenOverlaysReady(timeoutMs = 1500) {
+        const pending = (this._screenOverlays || [])
+            .map((entry) => entry && entry._mapReady)
+            .filter(Boolean);
+        if (!pending.length) return Promise.resolve();
+        return Promise.race([
+            Promise.all(pending.map((p) => Promise.resolve(p).catch(() => null))),
+            new Promise((resolve) => setTimeout(resolve, timeoutMs))
+        ]);
+    }
+
+    _screenOverlayMeshReady(entry) {
+        if (!entry || !entry.mesh || !entry.mesh.material) return false;
+        if (typeof entry.solidColor === 'number') return true;
+        return !!entry.mesh.material.map;
     }
 
     /** Fade all mesh screen overlays with the outgoing sphere (same opacity). */
@@ -3533,7 +3624,8 @@ class PanoramaViewer {
             mat.opacity = op;
             mat.depthWrite = false;
             mat.needsUpdate = true;
-            entry.mesh.visible = op > 0.001;
+            entry._wantOpacity = op;
+            entry.mesh.visible = op > 0.001 && this._screenOverlayMeshReady(entry);
         });
     }
 
@@ -3605,39 +3697,43 @@ class PanoramaViewer {
         const mesh = new THREE.Mesh(geometry, material);
         mesh.renderOrder = 8;
         mesh.frustumCulled = false;
-        mesh.visible = !data.hidden;
+        // Stay hidden until the map texture is on the material — a white MeshBasic
+        // plate otherwise flashes over the lobby / reception wall display.
+        mesh.visible = solidColor != null && !data.hidden;
         mesh.name = `screen-overlay-${data.id || 'unknown'}`;
         entry.mesh = mesh;
         entry.solidColor = solidColor;
+        entry._wantHidden = !!data.hidden;
+        entry._wantOpacity = 1;
 
         this.scene.add(mesh);
         this._updateScreenOverlayGeometry(entry);
         this._screenOverlays.push(entry);
 
         if (data.image && solidColor == null) {
-            this.textureLoader.load(
-                this._resolveMediaUrl(data.image),
-                (texture) => {
-                    // Large posters shown small need mipmaps + anisotropy to stay crisp
-                    texture.generateMipmaps = true;
-                    texture.minFilter = THREE.LinearMipmapLinearFilter;
-                    texture.magFilter = THREE.LinearFilter;
-                    texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-                    if (THREE.LinearEncoding !== undefined) {
-                        texture.encoding = THREE.LinearEncoding;
-                    }
-                    if ('colorSpace' in texture && THREE.NoColorSpace !== undefined) {
-                        texture.colorSpace = THREE.NoColorSpace;
-                    } else if ('colorSpace' in texture && THREE.LinearSRGBColorSpace !== undefined) {
-                        texture.colorSpace = THREE.LinearSRGBColorSpace;
-                    }
-                    material.map = texture;
-                    material.needsUpdate = true;
-                    mesh.visible = !data.hidden;
-                },
-                undefined,
-                (err) => console.warn('Screen overlay texture failed:', data.image, err)
-            );
+            const applyMap = (texture) => {
+                if (!entry.mesh || entry.mesh !== mesh) return;
+                material.map = texture;
+                material.needsUpdate = true;
+                const op = typeof entry._wantOpacity === 'number' ? entry._wantOpacity : 1;
+                mesh.visible = !entry._wantHidden && op > 0.001;
+            };
+            const resolved = this._resolveMediaUrl(data.image);
+            const cached = this._screenOverlayTexCache.get(resolved);
+            if (cached) {
+                applyMap(cached);
+                entry._mapReady = Promise.resolve(cached);
+            } else {
+                entry._mapReady = this.preloadScreenOverlayTexture(data.image)
+                    .then((texture) => {
+                        applyMap(texture);
+                        return texture;
+                    })
+                    .catch((err) => {
+                        console.warn('Screen overlay texture failed:', data.image, err);
+                        return null;
+                    });
+            }
         }
 
         return entry;

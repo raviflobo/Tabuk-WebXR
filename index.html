@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=24.43">
+    <link rel="stylesheet" href="css/style.css?v=24.49">
 </head>
 <body>
 
@@ -112,24 +112,25 @@
     <button id="btn-toggle-gyro" type="button" style="display: none;" aria-hidden="true"></button>
     <button id="btn-enter-xr" type="button" style="display: none;" aria-hidden="true"></button>
 
-    <!-- Welcome Overlay — left popup matching design mockup -->
+    <!-- Welcome Overlay — centered dark frosted glass card in front of gate -->
     <div id="welcome-modal-overlay" class="modal-overlay welcome-overlay">
         <aside class="welcome-side-panel" role="dialog" aria-labelledby="welcome-side-title">
             <div class="welcome-side-header">
                 <h1 id="welcome-side-title" class="welcome-side-title">
-                    Your First Day<br>at Tabuk
+                    Your First Day at Tabuk
                 </h1>
             </div>
 
             <div class="welcome-side-body">
-                <p>Welcome to Tabuk Pharmaceuticals where your journey begins. Today marks more than just your first day — it's the start of your impact.</p>
+                <p>Welcome to Tabuk Pharmaceuticals where your journey begins. Today marks more than just your first day &ndash; it's the start of your impact.</p>
                 <p>You'll move through three modules. Look for glowing markers and click them to explore the spaces around you.</p>
                 <p>It will take you about 30-35 minutes to complete this experience.</p>
-                <button class="welcome-side-closer neuros-button" type="button" onclick="window.app.dismissWelcomeIntro()">
-                    Your journey starts now.
-                    <span class="icon-button-arrow left" aria-hidden="true"></span>
-                    <span class="icon-button-arrow right" aria-hidden="true"></span>
-                    <span class="button-inner" aria-hidden="true"></span>
+                <button class="welcome-side-closer welcome-glass-cta" type="button" onclick="window.app.dismissWelcomeIntro()">
+                    <span>Start your Journey</span>
+                    <svg class="welcome-glass-cta-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 17L17 7"></path>
+                        <path d="M8 7h9v9"></path>
+                    </svg>
                 </button>
             </div>
         </aside>
@@ -1208,6 +1209,14 @@
             <select id="dev-screen-select" class="dev-select"></select>
         </label>
         <label class="dev-orientation-label">
+            TV Position Up/Down (Pitch) <strong id="dev-screen-pos-pitch-val">0.0°</strong>
+            <input type="range" id="dev-screen-pos-pitch" min="-85" max="85" step="0.1" value="0">
+        </label>
+        <label class="dev-orientation-label">
+            TV Position Left/Right (Yaw) <strong id="dev-screen-pos-yaw-val">0.0°</strong>
+            <input type="range" id="dev-screen-pos-yaw" min="0" max="360" step="0.1" value="0">
+        </label>
+        <label class="dev-orientation-label">
             Corner
             <select id="dev-screen-corner" class="dev-select">
                 <option value="tl">Top Left</option>
@@ -1499,35 +1508,34 @@ tipAvatar: —</pre>
 
     <!-- Application Scripts -->
     <!-- Navigate FAB last in DOM so it stacks above 360 / overlays -->
-    <button id="menu-toggle-btn" class="flow-nav-fab" type="button" aria-label="Open induction navigator" aria-controls="quick-menu-drawer" aria-expanded="false">
+    <button id="menu-toggle-btn" class="flow-nav-fab" type="button" aria-label="Open navigation menu" aria-controls="quick-menu-drawer" aria-expanded="false">
         <span class="flow-nav-fab-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M12 3.2L4.8 20.2a.6.6 0 0 0 .82.77L12 17.6l6.38 3.37a.6.6 0 0 0 .82-.77L12 3.2z"/>
             </svg>
         </span>
-        <span class="flow-nav-fab-label">Navigate</span>
+        <span class="flow-nav-fab-label">Navigation</span>
     </button>
 
     <script src="assets/lib/three.min.js"></script>
     <script src="assets/lib/GLTFLoader.js"></script>
     <script src="assets/lib/RGBELoader.js"></script>
     <script src="js/scorm.js?v=12.6"></script>
-    <script src="js/courseData.js?v=23.13"></script>
-    <script src="js/devSavedSettings.js?v=1.44"></script>
+    <script src="js/courseData.js?v=23.26"></script>
+    <script src="js/devSavedSettings.js?v=1.56"></script>
     <script src="js/level3Data.js?v=1.2"></script>
-    <script src="js/assetLoader.js?v=21.11"></script>
+    <script src="js/assetLoader.js?v=21.15"></script>
     <script src="js/lipsync.js?v=1.1"></script>
     <script src="js/gestures.js?v=1.2"></script>
-    <script src="js/viewer.js?v=21.83"></script>
+    <script src="js/viewer.js?v=21.84"></script>
     <script src="js/htmlCornerPin.js?v=1.6"></script>
     <script src="js/whoWeAreStandee.js?v=3.24"></script>
     <script src="js/vmvPosterPanel.js?v=1.15"></script>
     <script src="js/hotspots.js?v=20.62"></script>
     <script src="js/modal.js?v=16.3"></script>
     <script src="js/assessment.js?v=12.6"></script>
-    <script src="js/valuesExperience.js?v=47"></script>
-    <script src="js/app.js?v=24.05"></script>
+    <script src="js/valuesExperience.js?v=48"></script>
+    <script src="js/app.js?v=24.10"></script>
     <script src="js/level3Flow.js?v=1.37"></script>
 
 </body>

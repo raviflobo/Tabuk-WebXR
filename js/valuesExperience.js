@@ -840,12 +840,9 @@
             if (this.app && typeof this.app.hideGuideCharacter === 'function') {
                 this.app.hideGuideCharacter(!!hidden);
             }
-            // Hide live HTML wall board while Vision UI is open — re-pin on close
-            if (this.app && this.app.vmvPosterPanel && typeof this.app.vmvPosterPanel.setVisible === 'function') {
-                if (hidden) {
-                    this.app.vmvPosterPanel.setVisible(false);
-                }
-                // restore happens in exitValuesExperienceToFrame via syncScreenOverlays
+            // Keep the live HTML VMV wall board visible when opening the VMV hotspot/UI
+            if (!hidden && this.app && this.app.vmvPosterPanel && typeof this.app.vmvPosterPanel.update === 'function') {
+                this.app.vmvPosterPanel.update();
             }
             if (!hidden && this.app && this.app.hotspots && this.app.currentSceneId && window.COURSE_DATA) {
                 const scene = window.COURSE_DATA.scenes[this.app.currentSceneId];

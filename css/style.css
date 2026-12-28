@@ -2388,54 +2388,75 @@ html, body {
     font-weight: 600;
 }
 
-/* ================= WELCOME POPUP (white card) ================= */
+/* ================= WELCOME POPUP (centered frosted glass card in front of gate) ================= */
 #welcome-modal-overlay.welcome-overlay,
 #welcome-modal-overlay {
     background: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     align-items: center;
-    justify-content: flex-start;
-    /* Balanced inset — card stays content-sized and vertically centered */
-    padding-top: max(8vh, env(safe-area-inset-top, 0px));
-    padding-bottom: max(8vh, calc(env(safe-area-inset-bottom, 0px) + 24px));
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
+    justify-content: center;
+    /* Centered directly in front of the building entrance gate */
+    padding-top: max(6vh, env(safe-area-inset-top, 0px));
+    padding-bottom: max(6vh, calc(env(safe-area-inset-bottom, 0px) + 24px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
     pointer-events: none;
     position: fixed;
     inset: 0;
     overflow: visible;
 }
 
-/* Left popup — clean white card inspired by tabukpharmaceuticals.com */
+/* Centered popup — dark transparent frosted glass card in front of the gate */
 .welcome-side-panel {
     pointer-events: auto;
     position: relative;
     isolation: isolate;
-    width: min(38vw, 480px);
+    width: min(90vw, 560px);
     height: auto;
-    max-height: min(88vh, calc(100dvh - 12vh));
-    min-width: min(300px, 100%);
-    margin: 0;
-    color: var(--tabuk-ink);
+    max-height: min(86vh, calc(100dvh - 10vh));
+    min-width: min(280px, 100%);
+    margin: 0 auto;
+    color: #ffffff;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
     gap: 0;
-    padding: clamp(36px, 4.2vh, 52px) clamp(22px, 2.6vw, 34px) clamp(34px, 4vh, 48px);
+    padding: clamp(24px, 3.2vh, 34px) clamp(22px, 2.8vw, 36px) clamp(22px, 3vh, 30px);
     text-align: left;
-    border-radius: 0 24px 24px 0;
+    border-radius: 22px;
     overflow: visible;
-    background: #ffffff;
-    border: none;
+    background: linear-gradient(
+        180deg,
+        rgba(12, 22, 34, 0.14) 0%,
+        rgba(8, 16, 26, 0.24) 100%
+    );
+    backdrop-filter: blur(8px) saturate(135%);
+    -webkit-backdrop-filter: blur(8px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.55);
     box-shadow:
-        0 12px 40px rgba(0, 49, 89, 0.14),
-        0 2px 8px rgba(0, 0, 0, 0.05);
-    animation: welcomePanelIn 0.7s var(--transition-smooth) both;
+        0 16px 42px rgba(0, 12, 26, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.30);
+    -webkit-font-smoothing: antialiased;
+    animation: welcomePanelIn 0.65s var(--transition-smooth) both;
 }
 
-.welcome-side-panel::before,
+.welcome-side-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.06) 0%,
+        rgba(255, 255, 255, 0.01) 38%,
+        rgba(255, 255, 255, 0) 60%
+    );
+}
+
 .welcome-side-panel::after {
     display: none;
 }
@@ -2448,7 +2469,7 @@ html, body {
 @keyframes welcomePanelIn {
     from {
         opacity: 0;
-        transform: translateX(-24px);
+        transform: translateY(18px) scale(0.97);
     }
     to {
         opacity: 1;
@@ -2461,22 +2482,23 @@ html, body {
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: clamp(10px, 2vw, 16px);
-    margin: 0 0 clamp(16px, 2vh, 22px);
+    gap: clamp(10px, 2vw, 14px);
+    margin: 0 0 clamp(10px, 1.5vh, 14px);
     flex-shrink: 0;
 }
 
 .welcome-side-title {
     font-family: var(--font-heading);
-    font-size: clamp(22px, 2.8vw + 0.6rem, 40px);
+    font-size: clamp(24px, 2.8vw, 36px);
     font-weight: 800;
-    color: var(--tabuk-ink);
+    color: #ffffff;
     letter-spacing: -0.02em;
-    line-height: 1.12;
+    line-height: 1.1;
     margin: 0;
     text-align: left;
     flex: 1 1 auto;
     min-width: 0;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
 }
 
 .welcome-side-logo {
@@ -2493,20 +2515,71 @@ html, body {
 .welcome-side-body {
     max-width: none;
     font-family: var(--font-body);
-    font-size: clamp(13px, 0.9vw + 0.55rem, 16px);
-    line-height: 1.55;
-    color: var(--tabuk-ink);
+    font-size: clamp(13px, 1.05vw, 15px);
+    line-height: 1.48;
+    color: rgba(255, 255, 255, 0.98);
     margin: 0;
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: clamp(10px, 1.6vh, 18px);
+    gap: clamp(9px, 1.3vh, 13px);
     min-height: 0;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.62);
 }
 
 .welcome-side-body p {
     margin: 0;
     text-align: left;
+}
+
+.welcome-glass-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    align-self: center;
+    margin: clamp(14px, 2vh, 20px) auto 0;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 9999px;
+    background: #ffffff;
+    color: #0d1b28;
+    font-family: var(--font-body);
+    font-size: clamp(14px, 1.15vw, 16px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.welcome-glass-cta-arrow {
+    width: 1.05em;
+    height: 1.05em;
+    flex-shrink: 0;
+    transition: transform 0.22s ease;
+}
+
+.welcome-glass-cta:hover {
+    background: #f4f9fc;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+}
+
+.welcome-glass-cta:hover .welcome-glass-cta-arrow {
+    transform: translate(2px, -2px);
+}
+
+.welcome-glass-cta:active {
+    transform: translateY(0);
+}
+
+.welcome-glass-cta:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
 }
 
 /* Copied from tabukpharmaceuticals.com Explore (.neuros-button) */
@@ -2618,7 +2691,7 @@ html, body {
 }
 
 .welcome-side-closer.neuros-button .button-inner::before {
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.80);
     opacity: 1;
 }
 
@@ -2720,10 +2793,10 @@ html, body {
     }
 }
 
-/* Tablet — narrower left card */
+/* Tablet — centered frosted glass card */
 @media (max-width: 1100px) {
     .welcome-side-panel {
-        width: min(44vw, 440px);
+        width: min(86vw, 520px);
     }
 }
 
@@ -3254,30 +3327,36 @@ html, body {
     gap: 16px;
 }
 
-/* ================= FLOW NAV FAB (middle, 360-tour style) ================= */
+/* ================= FLOW NAV FAB (frosted glass pill + green pointer badge) ================= */
 .flow-nav-fab {
     position: fixed;
     left: 50%;
     bottom: max(22px, env(safe-area-inset-bottom, 0px) + 16px);
     transform: translateX(-50%);
-    /* Above drawer + most overlays so Navigate always receives clicks */
+    /* Above drawer + most overlays so Navigation always receives clicks */
     z-index: 60;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 12px 18px 12px 14px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    gap: 11px;
+    padding: 5px 22px 5px 5px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
     border-radius: 999px;
-    background: rgba(0, 49, 89, 0.88);
-    color: #ffffff;
+    background: linear-gradient(
+        180deg,
+        rgba(248, 248, 246, 0.78) 0%,
+        rgba(226, 224, 220, 0.66) 100%
+    );
+    color: #1f2428;
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 0.01em;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    letter-spacing: -0.01em;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
     cursor: pointer;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
     transition:
         transform 0.2s ease,
         background 0.2s ease,
@@ -3287,8 +3366,15 @@ html, body {
 }
 
 .flow-nav-fab:hover {
-    background: rgba(0, 98, 155, 0.95);
-    box-shadow: 0 12px 32px rgba(0, 98, 155, 0.35);
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(236, 234, 230, 0.78) 100%
+    );
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transform: translateX(-50%) translateY(-1px);
 }
 
 .flow-nav-fab:active {
@@ -3304,12 +3390,22 @@ html, body {
 
 .flow-nav-fab-icon {
     display: inline-flex;
-    width: 28px;
-    height: 28px;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.14);
+    background: #3f7e38;
+    color: #ffffff;
+    box-shadow:
+        0 3px 10px rgba(63, 126, 56, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.flow-nav-fab:hover .flow-nav-fab-icon {
+    background: #489040;
 }
 
 .flow-nav-fab-label {
@@ -10026,10 +10122,10 @@ body.is-dev-panel-open .level2-anatomy-pin {
     inset: 0;
     z-index: 2;
     pointer-events: none;
-    /* Heavier side/top pockets so type stays readable over iceberg glow */
+    /* Strong dark scrim so white type stays razor-sharp even from far down the corridor */
     background:
-        linear-gradient(90deg, rgba(1, 6, 16, 0.88) 0%, rgba(1, 6, 16, 0.55) 22%, rgba(1, 6, 16, 0.12) 38%, transparent 46%, transparent 54%, rgba(1, 6, 16, 0.12) 62%, rgba(1, 6, 16, 0.55) 78%, rgba(1, 6, 16, 0.88) 100%),
-        linear-gradient(180deg, rgba(1, 6, 16, 0.72) 0%, rgba(1, 6, 16, 0.2) 12%, transparent 22%, transparent 78%, rgba(1, 6, 16, 0.35) 90%, rgba(1, 6, 16, 0.7) 100%);
+        linear-gradient(90deg, rgba(1, 6, 16, 0.94) 0%, rgba(1, 6, 16, 0.78) 28%, rgba(1, 6, 16, 0.42) 44%, rgba(1, 6, 16, 0.28) 50%, rgba(1, 6, 16, 0.42) 56%, rgba(1, 6, 16, 0.78) 72%, rgba(1, 6, 16, 0.94) 100%),
+        linear-gradient(180deg, rgba(1, 6, 16, 0.85) 0%, rgba(1, 6, 16, 0.36) 24%, rgba(1, 6, 16, 0.18) 50%, rgba(1, 6, 16, 0.48) 84%, rgba(1, 6, 16, 0.86) 100%);
 }
 
 .vmv-standee-logo-wrap {
@@ -10103,129 +10199,135 @@ body.is-dev-panel-open .level2-anatomy-pin {
 .vmv-standee-vision,
 .vmv-standee-mission {
     position: absolute;
-    top: 6.5%;
-    width: 38%;
+    top: 7%;
+    width: 45%;
     z-index: 6;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding: 0;
-    background: none;
-    border: none;
-    box-shadow: none;
+    gap: 10px;
+    padding: 16px 14px 18px;
+    box-sizing: border-box;
+    background: rgba(2, 10, 26, 0.72);
+    border: 1.5px solid rgba(170, 220, 255, 0.34);
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
-.vmv-standee-vision { left: 1%; }
-.vmv-standee-mission { right: 1%; }
+.vmv-standee-vision { left: 2%; }
+.vmv-standee-mission { right: 2%; }
 
 .vmv-standee-section-icon {
-    width: 104px;
-    height: 104px;
+    width: 84px;
+    height: 84px;
     flex: 0 0 auto;
 }
 
 .vmv-standee-section-icon.large {
-    width: 112px;
-    height: 112px;
+    width: 96px;
+    height: 96px;
 }
 
 .vmv-standee-section-title {
     margin: 0;
     font-family: 'Sora', 'Manrope', sans-serif;
     font-style: normal;
-    font-weight: 700;
-    font-size: 40px;
+    font-weight: 800;
+    font-size: 48px;
     letter-spacing: 0.02em;
     color: #ffffff;
     -webkit-text-fill-color: #ffffff;
     background: none;
     text-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.75),
-        0 3px 10px rgba(0, 0, 0, 0.55);
+        0 2px 4px rgba(0, 0, 0, 0.95),
+        0 0 12px rgba(0, 0, 0, 0.8);
 }
 
 .vmv-standee-section-title.values {
     font-style: normal;
     font-family: 'Sora', 'Manrope', sans-serif;
-    font-size: 42px;
-    letter-spacing: 0.04em;
+    font-size: 50px;
+    letter-spacing: 0.03em;
 }
 
 .vmv-standee-body {
     margin: 0;
     font-family: 'Manrope', 'Sora', sans-serif;
-    font-size: 32px;
-    line-height: 1.38;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.96);
-    -webkit-text-fill-color: rgba(255, 255, 255, 0.96);
+    font-size: 36px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
     text-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.7),
-        0 2px 8px rgba(0, 0, 0, 0.5);
+        0 2px 4px rgba(0, 0, 0, 0.95),
+        0 0 10px rgba(0, 0, 0, 0.75);
 }
 
 .vmv-standee-values-head {
     /* Left pocket beside submerged iceberg — mid-lower tall board */
     position: absolute;
-    left: 1.5%;
-    top: 50%;
-    width: 32%;
+    left: 2%;
+    top: 49%;
+    width: 36%;
     z-index: 6;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
     text-align: center;
-    padding: 0;
-    background: none;
-    border: none;
-    box-shadow: none;
+    padding: 18px 14px;
+    box-sizing: border-box;
+    background: rgba(2, 10, 26, 0.72);
+    border: 1.5px solid rgba(170, 220, 255, 0.34);
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
 .vmv-standee-values-list {
     /* Right strip beside submerged mesh */
     position: absolute;
-    right: 1%;
+    right: 2%;
     left: auto;
-    top: 44%;
-    width: 36%;
+    top: 43%;
+    width: 44%;
     margin: 0;
-    padding: 0;
+    padding: 18px 16px;
+    box-sizing: border-box;
     list-style: none;
     z-index: 6;
     display: flex;
     flex-direction: column;
-    gap: 32px;
-    background: none;
-    border: none;
-    box-shadow: none;
+    gap: 26px;
+    background: rgba(2, 10, 26, 0.72);
+    border: 1.5px solid rgba(170, 220, 255, 0.34);
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
 .vmv-standee-value {
     display: grid;
-    grid-template-columns: 64px 1fr;
+    grid-template-columns: 60px 1fr;
     align-items: center;
     gap: 14px;
     position: relative;
 }
 
 .vmv-standee-value-icon {
-    width: 64px;
-    height: 64px;
+    width: 60px;
+    height: 60px;
 }
 
 .vmv-standee-value-label {
-    font-size: 32px;
-    font-weight: 700;
+    font-size: 38px;
+    font-weight: 800;
     letter-spacing: 0.015em;
     color: #ffffff;
     -webkit-text-fill-color: #ffffff;
     text-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.7),
-        0 2px 8px rgba(0, 0, 0, 0.5);
-    line-height: 1.2;
+        0 2px 4px rgba(0, 0, 0, 0.95),
+        0 0 10px rgba(0, 0, 0, 0.75);
+    line-height: 1.18;
 }
 
 .vmv-standee-value-line {
@@ -10244,15 +10346,15 @@ body.is-dev-panel-open .level2-anatomy-pin {
     bottom: 2.2%;
     margin: 0;
     z-index: 6;
-    font-size: 28px;
-    font-weight: 700;
+    font-size: 32px;
+    font-weight: 800;
     letter-spacing: 0.1em;
-    color: rgba(255, 255, 255, 0.92);
-    -webkit-text-fill-color: rgba(255, 255, 255, 0.92);
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
     text-transform: uppercase;
     text-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.7),
-        0 2px 8px rgba(0, 0, 0, 0.45);
+        0 2px 4px rgba(0, 0, 0, 0.95),
+        0 0 10px rgba(0, 0, 0, 0.75);
     padding: 0;
     background: none;
 }

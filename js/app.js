@@ -769,6 +769,8 @@ class WebXRApp {
         const nameRot = document.getElementById('dev-name-rot');
         const placeNameBtn = document.getElementById('dev-place-name-at-view');
         const screenSelect = document.getElementById('dev-screen-select');
+        const screenPosPitch = document.getElementById('dev-screen-pos-pitch');
+        const screenPosYaw = document.getElementById('dev-screen-pos-yaw');
         const screenCorner = document.getElementById('dev-screen-corner');
         const screenPitch = document.getElementById('dev-screen-pitch');
         const screenYaw = document.getElementById('dev-screen-yaw');
@@ -913,6 +915,45 @@ class WebXRApp {
             this.updateDevOrientationReadout();
         };
 
+        const applyScreenOverlayPosition = () => {
+            if (!screenSelect || !screenSelect.value || !screenPosPitch || !screenPosYaw) return;
+            const id = screenSelect.value;
+            const pitch = this._round1(Number(screenPosPitch.value));
+            let yaw = this._round1(Number(screenPosYaw.value));
+            yaw = this._round1(((yaw % 360) + 360) % 360);
+            this.viewer.setScreenOverlayCenter(id, pitch, yaw);
+            this.persistScreenOverlaySettings(id);
+            if (id === 'who_we_are_tv' || id === 'who_we_are_tv_57d') {
+                this._refreshWhoWeAreHtmlConfig(id);
+            }
+            if (id === 'vmv_board_tv' || id === 'vmv_board_tv_corridor' || id === 'vmv_board_tv_57d') {
+                this._refreshVmvHtmlConfig(id);
+            }
+            const center = this.viewer.getScreenOverlayCenter(id);
+            const ppVal = document.getElementById('dev-screen-pos-pitch-val');
+            const pyVal = document.getElementById('dev-screen-pos-yaw-val');
+            if (center) {
+                if (ppVal) ppVal.textContent = `${center.pitch.toFixed(1)}°`;
+                if (pyVal) pyVal.textContent = `${center.yaw.toFixed(1)}°`;
+            }
+            // Keep active single-corner sliders synced with the shifted quad
+            const live = this.viewer.getScreenOverlaySettings(id);
+            if (live && screenCorner && screenPitch && screenYaw) {
+                const c = live.corners[screenCorner.value || 'tl'];
+                if (c) {
+                    const cp = this._round1(c.pitch);
+                    const cy = this._round1(((c.yaw % 360) + 360) % 360);
+                    screenPitch.value = String(cp);
+                    screenYaw.value = String(cy);
+                    const pVal = document.getElementById('dev-screen-pitch-val');
+                    const yVal = document.getElementById('dev-screen-yaw-val');
+                    if (pVal) pVal.textContent = `${cp.toFixed(1)}°`;
+                    if (yVal) yVal.textContent = `${cy.toFixed(1)}°`;
+                }
+            }
+            this.updateDevOrientationReadout();
+        };
+
         const applyScreenOverlay = () => {
             if (!screenSelect || !screenSelect.value || !screenCorner || !screenPitch || !screenYaw) return;
             const id = screenSelect.value;
@@ -934,6 +975,15 @@ class WebXRApp {
             }
             if (id === 'vmv_board_tv' || id === 'vmv_board_tv_corridor' || id === 'vmv_board_tv_57d') {
                 this._refreshVmvHtmlConfig(id);
+            }
+            const center = this.viewer.getScreenOverlayCenter(id);
+            if (center) {
+                if (screenPosPitch) screenPosPitch.value = String(center.pitch);
+                if (screenPosYaw) screenPosYaw.value = String(center.yaw);
+                const ppVal = document.getElementById('dev-screen-pos-pitch-val');
+                const pyVal = document.getElementById('dev-screen-pos-yaw-val');
+                if (ppVal) ppVal.textContent = `${center.pitch.toFixed(1)}°`;
+                if (pyVal) pyVal.textContent = `${center.yaw.toFixed(1)}°`;
             }
             const pVal = document.getElementById('dev-screen-pitch-val');
             const yVal = document.getElementById('dev-screen-yaw-val');
@@ -1210,6 +1260,8 @@ class WebXRApp {
         if (namePitch) namePitch.addEventListener('input', applyNameTag);
         if (nameYaw) nameYaw.addEventListener('input', applyNameTag);
         if (nameRot) nameRot.addEventListener('input', applyNameTag);
+        if (screenPosPitch) screenPosPitch.addEventListener('input', applyScreenOverlayPosition);
+        if (screenPosYaw) screenPosYaw.addEventListener('input', applyScreenOverlayPosition);
         if (screenPitch) screenPitch.addEventListener('input', applyScreenOverlay);
         if (screenYaw) screenYaw.addEventListener('input', applyScreenOverlay);
         if (screenRadius) screenRadius.addEventListener('input', applyScreenOverlay);
@@ -5941,6 +5993,7 @@ class WebXRApp {
             modelSelect.appendChild(opt);
         });
         const prefer = list.find((h) => h.id === 'ceo_guide_360')
+            || list.find((h) => h.id === 'chro_guide_360')
             || list.find((h) => h.id === 'reception_guide_360')
             || list.find((h) => h.id === 'vmv_board_frame')
             || list.find((h) => h.wallMount || h.goldenFrame)
@@ -6348,6 +6401,8 @@ class WebXRApp {
 
     loadScreenOverlayIntoDevSliders() {
         const screenSelect = document.getElementById('dev-screen-select');
+        const screenPosPitch = document.getElementById('dev-screen-pos-pitch');
+        const screenPosYaw = document.getElementById('dev-screen-pos-yaw');
         const screenCorner = document.getElementById('dev-screen-corner');
         const screenPitch = document.getElementById('dev-screen-pitch');
         const screenYaw = document.getElementById('dev-screen-yaw');
@@ -6359,6 +6414,15 @@ class WebXRApp {
 
         const live = this.viewer.getScreenOverlaySettings(screenSelect.value);
         if (!live) return;
+        const center = this.viewer.getScreenOverlayCenter(screenSelect.value);
+        if (center) {
+            if (screenPosPitch) screenPosPitch.value = String(center.pitch);
+            if (screenPosYaw) screenPosYaw.value = String(center.yaw);
+            const ppVal = document.getElementById('dev-screen-pos-pitch-val');
+            const pyVal = document.getElementById('dev-screen-pos-yaw-val');
+            if (ppVal) ppVal.textContent = `${center.pitch.toFixed(1)}°`;
+            if (pyVal) pyVal.textContent = `${center.yaw.toFixed(1)}°`;
+        }
         const corner = screenCorner.value || 'tl';
         const c = live.corners[corner] || { pitch: 0, yaw: 0 };
         const pitch = this._round1(c.pitch);
@@ -7062,11 +7126,13 @@ class WebXRApp {
                             || this.receptionRightArrived
                     };
                 }
-                // CHRO play stays on 60_D — keep visible on Guide Us so learners can revisit
+                // CHRO play sits on CHRO TV before CHRO video finishes; Who We Are play replaces it after
                 if (h.id === 'video_chro') {
                     return {
                         ...h,
                         hidden: !this.receptionChroArrived
+                            || this.receptionRightUnlocked
+                            || this.receptionRightArrived
                             || this.receptionGuidesCorridorArrived
                             || this.receptionLiftAreaArrived
                             || this.receptionEntranceRightArrived
@@ -7197,6 +7263,19 @@ class WebXRApp {
                             || !!this.receptionLevel2Active
                     };
                 }
+                // 06 CHRO Welcome — stuck 360 full-body guide on 60_D
+                if (h.id === 'chro_guide_360') {
+                    return {
+                        ...h,
+                        halfBody: false,
+                        hidden: !this.receptionChroArrived
+                            || !!this.receptionGuidesCorridorArrived
+                            || !!this.receptionLiftAreaArrived
+                            || !!this.receptionEntranceRightArrived
+                            || !!this.receptionReturnFromVmv
+                            || !!this.receptionLevel2Active
+                    };
+                }
                 // Hide Tariq + name while on guides / lift / return steps
                 if (h.id === 'welcome_guide' || h.id === 'welcome_guide_name') {
                     return {
@@ -7245,7 +7324,25 @@ class WebXRApp {
             return;
         }
         const live = this.viewer.getScreenOverlaySettings(whoId);
-        this.whoWeAreStandee.setConfig(live || who);
+        // On 60_D, mirror chro_welcome_tv's exact size & corners so Who We Are fills the same CHRO TV
+        let config = live || who;
+        if (whoId === 'who_we_are_tv') {
+            const scene = window.COURSE_DATA && window.COURSE_DATA.scenes && window.COURSE_DATA.scenes.reception;
+            const chroOverlay = scene && Array.isArray(scene.screenOverlays)
+                ? scene.screenOverlays.find((o) => o && o.id === 'chro_welcome_tv')
+                : null;
+            if (chroOverlay && chroOverlay.corners) {
+                config = {
+                    ...(config || {}),
+                    corners: chroOverlay.corners,
+                    radius: chroOverlay.radius,
+                    rot: typeof chroOverlay.rot === 'number' ? chroOverlay.rot : 0,
+                    tiltTop: typeof chroOverlay.tiltTop === 'number' ? chroOverlay.tiltTop : 0,
+                    tiltBottom: typeof chroOverlay.tiltBottom === 'number' ? chroOverlay.tiltBottom : 0
+                };
+            }
+        }
+        this.whoWeAreStandee.setConfig(config);
         this.whoWeAreStandee.setVisible(true);
         this.whoWeAreStandee.update();
     }
@@ -7369,7 +7466,6 @@ class WebXRApp {
                 if (mapSelect) {
                     return overlay.id === 'ceo_welcome_tv_57d'
                         || overlay.id === 'chro_welcome_tv_57d'
-                        || overlay.id === 'who_we_are_tv_57d'
                         || overlay.id === 'vmv_board_tv_57d';
                 }
                 return false;
@@ -7419,8 +7515,10 @@ class WebXRApp {
                     && !this.receptionLevel2Active;
             }
             if (overlay.id === 'chro_welcome_tv') {
-                // Stay on 60_D until guides / lift / entrance right / level2
+                // Show CHRO message on 60_D until CHRO video finishes
                 return this.receptionChroArrived
+                    && !this.receptionRightUnlocked
+                    && !this.receptionRightArrived
                     && !this.receptionGuidesCorridorArrived
                     && !this.receptionLiftAreaArrived
                     && !this.receptionEntranceRightArrived
@@ -7428,8 +7526,9 @@ class WebXRApp {
                     && !this.receptionLevel2Active;
             }
             if (overlay.id === 'who_we_are_tv') {
-                // Who We Are banner on CHRO welcome (60_D) until guides / lift / entrance / level2
+                // Show Who We Are banner in the CHRO TV on 60_D after CHRO video finishes
                 return this.receptionChroArrived
+                    && (this.receptionRightUnlocked || this.receptionRightArrived)
                     && !this.receptionGuidesCorridorArrived
                     && !this.receptionLiftAreaArrived
                     && !this.receptionEntranceRightArrived
@@ -7461,6 +7560,27 @@ class WebXRApp {
                         ? this.receptionLevel2Step : 0) === 21;
             }
             return true;
+        }).map((overlay) => {
+            // Keep who_we_are_tv locked to chro_welcome_tv's exact live corners, size, rot & tilt
+            if (overlay.id === 'who_we_are_tv') {
+                const chroOverlay = (scene.screenOverlays || []).find((o) => o && o.id === 'chro_welcome_tv');
+                if (chroOverlay && chroOverlay.corners) {
+                    return {
+                        ...overlay,
+                        radius: chroOverlay.radius,
+                        rot: typeof chroOverlay.rot === 'number' ? chroOverlay.rot : 0,
+                        tiltTop: typeof chroOverlay.tiltTop === 'number' ? chroOverlay.tiltTop : 0,
+                        tiltBottom: typeof chroOverlay.tiltBottom === 'number' ? chroOverlay.tiltBottom : 0,
+                        corners: {
+                            tl: { ...chroOverlay.corners.tl },
+                            tr: { ...chroOverlay.corners.tr },
+                            br: { ...chroOverlay.corners.br },
+                            bl: { ...chroOverlay.corners.bl }
+                        }
+                    };
+                }
+            }
+            return overlay;
         });
     }
 

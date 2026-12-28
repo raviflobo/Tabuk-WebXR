@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-18T07:39:18.622Z",
-  "lastSection": "hotspot",
+  "savedAt": "2026-12-28T10:10:22.373Z",
+  "lastSection": "screen",
   "scene": {
     "hotspots": [
       {
@@ -91,58 +91,6 @@ window.TABUK_DEV_SAVED = {
         "labelOffsetX": 0
       },
       {
-        "id": "map_ceo_play",
-        "type": "modal",
-        "pitch": -4,
-        "yaw": 149,
-        "scale": 0.8,
-        "lookPitch": -1.9,
-        "lookYaw": 148.8,
-        "playOffsetY": 0,
-        "promptWidth": 110,
-        "labelOffsetY": -36,
-        "labelOffsetX": 0
-      },
-      {
-        "id": "map_chro_play",
-        "type": "modal",
-        "pitch": -3,
-        "yaw": 212,
-        "scale": 0.8,
-        "lookPitch": -1.4,
-        "lookYaw": 211.9,
-        "playOffsetY": 0,
-        "promptWidth": 122,
-        "labelOffsetY": -36,
-        "labelOffsetX": 0
-      },
-      {
-        "id": "map_who_play",
-        "type": "modal",
-        "pitch": -3,
-        "yaw": 199,
-        "scale": 0.8,
-        "lookPitch": 0.1,
-        "lookYaw": 198.9,
-        "playOffsetY": 0,
-        "promptWidth": 118,
-        "labelOffsetY": -36,
-        "labelOffsetX": 0
-      },
-      {
-        "id": "map_vmv_play",
-        "type": "modal",
-        "pitch": -3,
-        "yaw": 180,
-        "scale": 0.8,
-        "lookPitch": -0.6,
-        "lookYaw": 179.7,
-        "playOffsetY": 0,
-        "promptWidth": 166,
-        "labelOffsetY": -38,
-        "labelOffsetX": 0
-      },
-      {
         "id": "enter_reception",
         "type": "portal",
         "pitch": -16,
@@ -154,8 +102,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "video_welcome",
         "type": "modal",
-        "pitch": 1,
-        "yaw": 123,
+        "pitch": 0,
+        "yaw": 132,
         "lookPitch": -3,
         "lookYaw": 141,
         "sphereYaw": 101,
@@ -198,8 +146,10 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "reception_right_video",
         "type": "modal",
-        "pitch": -13,
-        "yaw": 153,
+        "pitch": 2,
+        "yaw": 211,
+        "lookPitch": 0,
+        "lookYaw": 196,
         "playOffsetY": 0,
         "promptWidth": 170
       },
@@ -386,16 +336,16 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "reception_guide_360",
         "type": "avatar",
-        "pitch": -26.4,
-        "yaw": 79.9,
-        "radius": 358,
+        "pitch": -25.5,
+        "yaw": 76.5,
+        "radius": 292,
         "worldHeight": 200,
         "worldWidth": 101,
-        "worldRot": -12,
+        "worldRot": -45,
         "worldRotX": 0,
         "worldRotZ": 0,
         "modelScale": 1,
-        "offsetX": 0,
+        "offsetX": -1,
         "offsetY": 0,
         "curveCut": 0,
         "curveSoft": 10,
@@ -406,17 +356,36 @@ window.TABUK_DEV_SAVED = {
         "id": "ceo_guide_360",
         "type": "avatar",
         "pitch": -40,
-        "yaw": 165.5,
-        "radius": 235,
+        "yaw": 173,
+        "radius": 207,
         "worldHeight": 200,
         "worldWidth": 101,
         "worldRot": 10,
         "worldRotX": 0,
         "worldRotZ": 0,
         "modelScale": 1,
-        "offsetX": 0,
+        "offsetX": 26,
         "offsetY": 0,
         "flipX": true,
+        "curveCut": 54,
+        "curveSoft": 10,
+        "curveRadius": 29
+      },
+      {
+        "id": "chro_guide_360",
+        "type": "avatar",
+        "pitch": -40,
+        "yaw": 178,
+        "radius": 207,
+        "worldHeight": 200,
+        "worldWidth": 101,
+        "worldRot": -10,
+        "worldRotX": 0,
+        "worldRotZ": 0,
+        "modelScale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "flipX": false,
         "curveCut": 54,
         "curveSoft": 10,
         "curveRadius": 29
@@ -428,203 +397,177 @@ window.TABUK_DEV_SAVED = {
     "screenOverlays": [
       {
         "id": "ceo_welcome_tv",
-        "image": "assets/images/ceo_tv_plate_white.png",
+        "image": "assets/images/ceo_tv_message_panel_v2.jpg?v=1",
         "radius": 370,
         "corners": {
           "tl": {
-            "pitch": 4.9,
-            "yaw": 105.7
+            "pitch": 18.5,
+            "yaw": 104.2
           },
           "tr": {
-            "pitch": 5.5,
-            "yaw": 144.8
+            "pitch": 20.5,
+            "yaw": 160.5
           },
           "br": {
-            "pitch": -18.7,
-            "yaw": 144.6
+            "pitch": -21.5,
+            "yaw": 160.2
           },
           "bl": {
-            "pitch": -15.1,
-            "yaw": 105.4
+            "pitch": -18,
+            "yaw": 104
           }
         }
       },
       {
         "id": "chro_welcome_tv",
-        "image": "assets/images/ceo_tv_plate_white.png",
+        "image": "assets/images/chro_tv_message_panel.jpg?v=1",
         "radius": 370,
         "corners": {
           "tl": {
-            "pitch": 8,
-            "yaw": 187.2
+            "pitch": 18.9,
+            "yaw": 167.9
           },
           "tr": {
-            "pitch": 7.2,
-            "yaw": 231
+            "pitch": 17.4,
+            "yaw": 250
           },
           "br": {
-            "pitch": -15.1,
-            "yaw": 231.1
+            "pitch": -24.5,
+            "yaw": 250.3
           },
           "bl": {
-            "pitch": -18,
-            "yaw": 187.6
+            "pitch": -29.8,
+            "yaw": 168.7
           }
         }
       },
       {
         "id": "who_we_are_tv",
-        "htmlPanel": true,
+        "image": "assets/images/who_we_are_framed_16x9.png?v=9",
         "radius": 370,
         "rot": 0,
         "tiltTop": 0,
         "tiltBottom": 0,
         "corners": {
           "tl": {
-            "pitch": 7.9,
-            "yaw": 142.5
+            "pitch": 18.9,
+            "yaw": 167.9
           },
           "tr": {
-            "pitch": 13.1,
-            "yaw": 169.6
+            "pitch": 17.4,
+            "yaw": 250
           },
           "br": {
-            "pitch": -12.7,
-            "yaw": 170.2
+            "pitch": -24.5,
+            "yaw": 250.3
           },
           "bl": {
-            "pitch": -8.9,
-            "yaw": 142.8
+            "pitch": -29.8,
+            "yaw": 168.7
           }
         }
       },
       {
         "id": "vmv_board_tv",
-        "htmlPanel": true,
+        "image": "assets/images/vmv_board_poster_hi.png?v=1",
         "radius": 291.5,
         "rot": 0,
         "tiltTop": 0,
         "tiltBottom": -13.2,
         "corners": {
           "tl": {
-            "pitch": 26.2,
-            "yaw": 111.6
+            "pitch": 27.1,
+            "yaw": 107.2
           },
           "tr": {
-            "pitch": 25.5,
-            "yaw": 141.1
+            "pitch": 25.4,
+            "yaw": 147.1
           },
           "br": {
-            "pitch": -18.3,
-            "yaw": 140.8
+            "pitch": -19.3,
+            "yaw": 147.1
           },
           "bl": {
-            "pitch": -31.1,
-            "yaw": 110.7
+            "pitch": -33.4,
+            "yaw": 105.7
           }
         }
       },
       {
         "id": "vmv_board_tv_corridor",
-        "htmlPanel": true,
+        "image": "assets/images/vmv_board_poster_hi.png?v=1",
         "radius": 295,
         "rot": 0,
         "tiltTop": 0,
         "tiltBottom": -13.2,
         "corners": {
           "tl": {
-            "pitch": 14.8,
-            "yaw": 346.9
+            "pitch": 14.7,
+            "yaw": 343.3
           },
           "tr": {
-            "pitch": 14.6,
-            "yaw": 1.9
+            "pitch": 15.2,
+            "yaw": 5.9
           },
           "br": {
-            "pitch": -6.6,
-            "yaw": 1.8
+            "pitch": -6.2,
+            "yaw": 5.4
           },
           "bl": {
-            "pitch": -19.5,
-            "yaw": 346.6
+            "pitch": -19.3,
+            "yaw": 343.1
           }
         }
       },
       {
         "id": "ceo_welcome_tv_57d",
-        "image": "assets/images/ceo_tv_plate_white.png",
+        "image": "assets/images/ceo_tv_message_panel_v2.jpg?v=1",
         "radius": 370,
         "corners": {
           "tl": {
-            "pitch": 1,
-            "yaw": 144.1
+            "pitch": 3.5,
+            "yaw": 140
           },
           "tr": {
-            "pitch": 1.2,
-            "yaw": 153.4
+            "pitch": 3.9,
+            "yaw": 157.5
           },
           "br": {
-            "pitch": -5.1,
-            "yaw": 153.4
+            "pitch": -7.9,
+            "yaw": 157.5
           },
           "bl": {
-            "pitch": -4.6,
-            "yaw": 144.1
+            "pitch": -7,
+            "yaw": 140
           }
         }
       },
       {
         "id": "chro_welcome_tv_57d",
-        "image": "assets/images/ceo_tv_plate_white.png",
+        "image": "assets/images/chro_tv_message_panel.jpg?v=1",
         "radius": 370,
         "corners": {
           "tl": {
-            "pitch": 1.7,
-            "yaw": 207.5
+            "pitch": 4.4,
+            "yaw": 203.7
           },
           "tr": {
-            "pitch": 1.4,
-            "yaw": 216.3
+            "pitch": 3.8,
+            "yaw": 220.2
           },
           "br": {
-            "pitch": -4,
-            "yaw": 216.3
+            "pitch": -6.4,
+            "yaw": 220.2
           },
           "bl": {
-            "pitch": -4.5,
-            "yaw": 207.4
-          }
-        }
-      },
-      {
-        "id": "who_we_are_tv_57d",
-        "htmlPanel": true,
-        "radius": 370,
-        "rot": 0,
-        "tiltTop": 0,
-        "tiltBottom": 0,
-        "corners": {
-          "tl": {
-            "pitch": 3.5,
-            "yaw": 193.1
-          },
-          "tr": {
-            "pitch": 3.6,
-            "yaw": 204.7
-          },
-          "br": {
-            "pitch": -3.1,
-            "yaw": 204.5
-          },
-          "bl": {
-            "pitch": -3.7,
-            "yaw": 193.1
+            "pitch": -7.3,
+            "yaw": 203.5
           }
         }
       },
       {
         "id": "vmv_board_tv_57d",
-        "htmlPanel": true,
+        "image": "assets/images/vmv_board_poster_hi.png?v=1",
         "radius": 291.5,
         "rot": 0,
         "tiltTop": 0,

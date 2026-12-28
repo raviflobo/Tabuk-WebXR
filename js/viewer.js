@@ -3796,6 +3796,55 @@ class PanoramaViewer {
         entry.mesh.geometry.computeBoundingSphere();
     }
 
+    getScreenOverlayCenter(id) {
+        const entry = (this._screenOverlays || []).find((o) => o.id === id);
+        if (!entry || !entry.corners) return null;
+        const keys = ['tl', 'tr', 'br', 'bl'];
+        let sumPitch = 0;
+        let sumSin = 0;
+        let sumCos = 0;
+        keys.forEach((k) => {
+            const c = entry.corners[k] || { pitch: 0, yaw: 0 };
+            sumPitch += Number(c.pitch) || 0;
+            const rad = ((Number(c.yaw) || 0) * Math.PI) / 180;
+            sumSin += Math.sin(rad);
+            sumCos += Math.cos(rad);
+        });
+        const round1 = (n) => Math.round(Number(n) * 10) / 10;
+        const avgPitch = sumPitch / 4;
+        const avgYaw = ((Math.atan2(sumSin, sumCos) * 180) / Math.PI + 360) % 360;
+        return {
+            pitch: round1(avgPitch),
+            yaw: round1(avgYaw)
+        };
+    }
+
+    setScreenOverlayCenter(id, targetPitch, targetYaw) {
+        const entry = (this._screenOverlays || []).find((o) => o.id === id);
+        if (!entry || !entry.corners) return false;
+        const cur = this.getScreenOverlayCenter(id);
+        if (!cur) return false;
+        const keys = ['tl', 'tr', 'br', 'bl'];
+        let dPitch = Number(targetPitch) - cur.pitch;
+        const dYaw = ((Number(targetYaw) - cur.yaw + 540) % 360) - 180;
+        // Clamp dPitch so all four corners stay inside [-89, 89] without squishing the quad
+        keys.forEach((k) => {
+            const p = Number(entry.corners[k]?.pitch) || 0;
+            if (p + dPitch > 89) dPitch = 89 - p;
+            if (p + dPitch < -89) dPitch = -89 - p;
+        });
+        const round1 = (n) => Math.round(Number(n) * 10) / 10;
+        keys.forEach((k) => {
+            const c = entry.corners[k] || { pitch: 0, yaw: 0 };
+            entry.corners[k] = {
+                pitch: round1((Number(c.pitch) || 0) + dPitch),
+                yaw: round1((((Number(c.yaw) || 0) + dYaw) % 360 + 360) % 360)
+            };
+        });
+        this._updateScreenOverlayGeometry(entry);
+        return true;
+    }
+
     setScreenOverlayCorner(id, cornerKey, pitch, yaw) {
         const entry = (this._screenOverlays || []).find((o) => o.id === id);
         if (!entry || !entry.corners[cornerKey]) return false;

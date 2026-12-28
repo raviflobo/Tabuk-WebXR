@@ -53,49 +53,48 @@ window.COURSE_DATA = {
             // Glue panels onto screens in the 360 — pin 4 corners in DEV
             screenOverlays: [
                 {
-                    // CEO TV — white plate (sticks with 4 corners)
+                    // CEO TV — tall full-wall message panel between side mirror (left) and guide (right)
                     id: "ceo_welcome_tv",
-                    image: "assets/images/ceo_tv_plate_white.png",
+                    image: "assets/images/ceo_tv_message_panel_v2.jpg?v=1",
                     radius: 370.0,
                     corners: {
-                        tl: { pitch: 4.9, yaw: 105.7 },
-                        tr: { pitch: 5.5, yaw: 144.8 },
-                        br: { pitch: -18.7, yaw: 144.6 },
-                        bl: { pitch: -15.1, yaw: 105.4 }
+                        tl: { pitch: 18.5, yaw: 104.2 },
+                        tr: { pitch: 20.5, yaw: 160.5 },
+                        br: { pitch: -21.5, yaw: 160.2 },
+                        bl: { pitch: -18.0, yaw: 104.0 }
                     }
                 },
                 {
-                    // CHRO TV on 60_D — white plate (sticks with 4 corners)
+                    // CHRO TV on 60_D — message panel (sticks with 4 corners)
                     id: "chro_welcome_tv",
-                    image: "assets/images/ceo_tv_plate_white.png",
+                    image: "assets/images/chro_tv_message_panel.jpg?v=1",
                     radius: 370.0,
                     corners: {
-                        tl: { pitch: 8.0, yaw: 187.2 },
-                        tr: { pitch: 7.2, yaw: 231.0 },
-                        br: { pitch: -15.1, yaw: 231.1 },
-                        bl: { pitch: -18.0, yaw: 187.6 }
+                        tl: { pitch: 18.9, yaw: 167.9 },
+                        tr: { pitch: 17.4, yaw: 250.0 },
+                        br: { pitch: -24.5, yaw: 250.3 },
+                        bl: { pitch: -29.8, yaw: 168.7 }
                     }
                 },
                 {
-                    // Who We Are — live HTML/JS standee panel pinned to 4 corners
+                    // Who We Are — shown inside CHRO TV after CHRO video (WebGL mesh, mirrors chro_welcome_tv)
                     id: "who_we_are_tv",
-                    htmlPanel: true,
+                    image: "assets/images/who_we_are_framed_16x9.png?v=9",
                     radius: 370.0,
                     rot: 0,
                     tiltTop: 0,
                     tiltBottom: 0,
-                    /* 16:9 framed poster — DEV-tuned four corners */
                     corners: {
-                        tl: { pitch: 7.9, yaw: 142.5 },
-                        tr: { pitch: 13.1, yaw: 169.6 },
-                        br: { pitch: -12.7, yaw: 170.2 },
-                        bl: { pitch: -8.9, yaw: 142.8 }
+                        tl: { pitch: 18.9, yaw: 167.9 },
+                        tr: { pitch: 17.4, yaw: 250.0 },
+                        br: { pitch: -24.5, yaw: 250.3 },
+                        bl: { pitch: -29.8, yaw: 168.7 }
                     }
                 },
                 {
-                    // VMV wall board — live HTML/JS panel (lift area 0063 / near_lift)
+                    // VMV wall board — WebGL mesh (lift area 0063 / near_lift) — never hides on pan/tilt
                     id: "vmv_board_tv",
-                    htmlPanel: true,
+                    image: "assets/images/vmv_board_poster_hi.png?v=1",
                     radius: 291.5,
                     rot: 0.0,
                     tiltTop: 0.0,
@@ -108,9 +107,9 @@ window.COURSE_DATA = {
                     }
                 },
                 {
-                    // VMV board for guides corridor 0062 (before lift-area arrival).
+                    // VMV board for guides corridor 0062 — WebGL mesh, never hides on pan/tilt
                     id: "vmv_board_tv_corridor",
-                    htmlPanel: true,
+                    image: "assets/images/vmv_board_poster_hi.png?v=1",
                     radius: 295.0,
                     rot: 0.0,
                     tiltTop: 0.0,
@@ -123,48 +122,33 @@ window.COURSE_DATA = {
                     }
                 },
                 {
-                    // Level 1 last (57_D) only — CEO white plate (separate pins from 65_D)
+                    // Level 1 last (57_D) only — CEO message panel (separate pins from 65_D)
                     id: "ceo_welcome_tv_57d",
-                    image: "assets/images/ceo_tv_plate_white.png",
+                    image: "assets/images/ceo_tv_message_panel_v2.jpg?v=1",
                     radius: 370.0,
                     corners: {
-                        tl: { pitch: 1.0, yaw: 144.1 },
-                        tr: { pitch: 1.2, yaw: 153.4 },
-                        br: { pitch: -5.1, yaw: 153.4 },
-                        bl: { pitch: -4.6, yaw: 144.1 }
+                        tl: { pitch: 3.5, yaw: 140.0 },
+                        tr: { pitch: 3.9, yaw: 157.5 },
+                        br: { pitch: -7.9, yaw: 157.5 },
+                        bl: { pitch: -7.0, yaw: 140.0 }
                     }
                 },
                 {
-                    // Level 1 last (57_D) only — CHRO white plate (separate pins from 60_D)
+                    // Level 1 last (57_D) only — CHRO message panel (separate pins from 60_D)
                     id: "chro_welcome_tv_57d",
-                    image: "assets/images/ceo_tv_plate_white.png",
+                    image: "assets/images/chro_tv_message_panel.jpg?v=1",
                     radius: 370.0,
                     corners: {
-                        tl: { pitch: 1.7, yaw: 207.5 },
-                        tr: { pitch: 1.4, yaw: 216.3 },
-                        br: { pitch: -4.0, yaw: 216.3 },
-                        bl: { pitch: -4.5, yaw: 207.4 }
+                        tl: { pitch: 4.4, yaw: 203.7 },
+                        tr: { pitch: 3.8, yaw: 220.2 },
+                        br: { pitch: -6.4, yaw: 220.2 },
+                        bl: { pitch: -7.3, yaw: 203.5 }
                     }
                 },
                 {
-                    // Level 1 last (57_D) only — Who We Are (separate pins from 60_D)
-                    id: "who_we_are_tv_57d",
-                    htmlPanel: true,
-                    radius: 370.0,
-                    rot: 0,
-                    tiltTop: 0,
-                    tiltBottom: 0,
-                    corners: {
-                        tl: { pitch: 3.5, yaw: 193.1 },
-                        tr: { pitch: 3.6, yaw: 204.7 },
-                        br: { pitch: -3.1, yaw: 204.5 },
-                        bl: { pitch: -3.7, yaw: 193.1 }
-                    }
-                },
-                {
-                    // Level 1 last (57_D) only — VMV board (separate pins from lift 0063)
+                    // Level 1 last (57_D) only — VMV board (WebGL mesh, separate pins from lift 0063)
                     id: "vmv_board_tv_57d",
-                    htmlPanel: true,
+                    image: "assets/images/vmv_board_poster_hi.png?v=1",
                     radius: 291.5,
                     rot: 0.0,
                     tiltTop: 0.0,
@@ -230,14 +214,14 @@ window.COURSE_DATA = {
                     curveRadius: 29,
                     flipX: true,
                     // Near left follow-arrow / lobby floor
-                    pitch: -26.4,
-                    yaw: 79.9,
-                    radius: 358,
-                    offsetX: 0,
+                    pitch: -25.5,
+                    yaw: 76.5,
+                    radius: 292,
+                    offsetX: -1,
                     offsetY: 0,
                     worldHeight: 200,
                     worldWidth: 101,
-                    worldRot: -12,
+                    worldRot: -45,
                     anchor: "feet",
                     faceCamera: true,
                     worldRotX: 0,
@@ -256,9 +240,9 @@ window.COURSE_DATA = {
                     flipX: true,
                     // Beside CEO TV on left reception (65_D)
                     pitch: -40,
-                    yaw: 165.5,
-                    radius: 235,
-                    offsetX: 0,
+                    yaw: 173,
+                    radius: 207,
+                    offsetX: 26,
                     offsetY: 0,
                     worldHeight: 200,
                     worldWidth: 101,
@@ -278,15 +262,48 @@ window.COURSE_DATA = {
                     curveRadius: 29,
                 },
                 {
-                    // Live play + text over glued white CEO TV panel
+                    // 06 CHRO Welcome — stuck 360 full-body guide
+                    id: "chro_guide_360",
+                    type: "avatar",
+                    video: "assets/video/guide_character.mp4?v=10",
+                    image: "assets/images/welcome_tip_avatar.png?v=4",
+                    label: "CHRO guide (360)",
+                    interactive: false,
+                    halfBody: false,
+                    flipX: false,
+                    // Beside CHRO TV on right reception (60_D)
+                    pitch: -40,
+                    yaw: 178,
+                    radius: 207,
+                    offsetX: 0,
+                    offsetY: 0,
+                    worldHeight: 200,
+                    worldWidth: 101,
+                    worldRot: -10,
+                    anchor: "feet",
+                    faceCamera: true,
+                    worldRotX: 0,
+                    worldRotZ: 0,
+                    modelScale: 1,
+                    frameMetalness: 0.72,
+                    frameRoughness: 0.42,
+                    frameEmissive: 0.34,
+                    frameLightWrap: 1.7,
+                    posterBrightness: 1.25,
+                    curveCut: 54,
+                    curveSoft: 10,
+                    curveRadius: 29,
+                },
+                {
+                    // Live play + text over CEO TV panel
                     id: "video_welcome",
                     type: "modal",
                     icon: "monitor",
                     hideLabel: true,
                     label: "CEO Welcome",
                     prompt: "Click on play to<br>view the CEO message",
-                    pitch: 1,
-                    yaw: 123,
+                    pitch: 0,
+                    yaw: 132,
                     playOffsetY: 0,
                     promptWidth: 160,
                     playOnWhite: true,
@@ -361,22 +378,22 @@ window.COURSE_DATA = {
                     arriveReceptionLeft: true
                 },
                 {
-                    // Play → Who We Are popup (modal card over blurred 360)
+                    // Play → Who We Are popup (centered on CHRO TV after CHRO video)
                     id: "reception_right_video",
                     type: "modal",
                     icon: "monitor",
                     hideLabel: true,
                     label: "Who We Are play",
                     prompt: "Click on play to<br>discover who we are",
-                    pitch: -13,
-                    yaw: 153,
+                    pitch: 2,
+                    yaw: 211,
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,
                     outlineHit: true,
-                    // Front view of Who We Are standee on 60_D — screen 08
-                    lookPitch: -8,
-                    lookYaw: 165
+                    // Front view of CHRO TV on 60_D
+                    lookPitch: 0,
+                    lookYaw: 196
                 },
                 {
                     // After Who We Are — guide-us corridor 360 (0062)
@@ -581,7 +598,7 @@ window.COURSE_DATA = {
                     promptIcon: "location",
                     hideLabel: true,
                     label: "DEV 57_D → 17 exterior play",
-                    prompt: "Select to move to Dammam Plant",
+                    prompt: "Work IN Action",
                     pitch: -10,
                     yaw: 257,
                     playOffsetY: 0,
@@ -597,94 +614,6 @@ window.COURSE_DATA = {
                     arriveLevel2Step: 18,
                     sphereYaw: 101,
                     labelOffsetY: -36,
-                    labelOffsetX: 0,
-                },
-                {
-                    // 57_D last screen — CEO play (opens CEO video in place; DEV pitch/yaw)
-                    id: "map_ceo_play",
-                    type: "modal",
-                    icon: "monitor",
-                    hideLabel: true,
-                    label: "57_D · CEO play",
-                    prompt: "CEO message",
-                    pitch: -4,
-                    yaw: 149,
-                    scale: 0.8,
-                    playOffsetY: 0,
-                    promptWidth: 110,
-                    playOnWhite: true,
-                    outlineHit: true,
-                    modalId: "modal_video_welcome",
-                    lookPitch: -1.9,
-                    lookYaw: 148.8,
-                    openFromMapSelect: true,
-                    labelOffsetY: -36,
-                    labelOffsetX: 0,
-                },
-                {
-                    // 57_D last screen — CHRO play (opens CHRO video in place; DEV pitch/yaw)
-                    id: "map_chro_play",
-                    type: "modal",
-                    icon: "monitor",
-                    hideLabel: true,
-                    label: "57_D · CHRO play",
-                    prompt: "CHRO message",
-                    pitch: -3,
-                    yaw: 212,
-                    scale: 0.8,
-                    playOffsetY: 0,
-                    promptWidth: 122,
-                    playOnWhite: true,
-                    outlineHit: true,
-                    modalId: "modal_video_chro",
-                    lookPitch: -1.4,
-                    lookYaw: 211.9,
-                    openFromMapSelect: true,
-                    labelOffsetY: -36,
-                    labelOffsetX: 0,
-                },
-                {
-                    // 57_D last screen — Who We Are play (opens Who popup in place; DEV pitch/yaw)
-                    id: "map_who_play",
-                    type: "modal",
-                    icon: "monitor",
-                    hideLabel: true,
-                    label: "57_D · Who We Are play",
-                    prompt: "Who We Are",
-                    pitch: -3,
-                    yaw: 199,
-                    scale: 0.8,
-                    playOffsetY: 0,
-                    promptWidth: 118,
-                    playOnWhite: true,
-                    outlineHit: true,
-                    lookPitch: 0.1,
-                    lookYaw: 198.9,
-                    openFromMapSelect: true,
-                    openWhoWeAre: true,
-                    labelOffsetY: -36,
-                    labelOffsetX: 0,
-                },
-                {
-                    // 57_D last screen — VMV play (opens Vision/Values in place; DEV pitch/yaw)
-                    id: "map_vmv_play",
-                    type: "modal",
-                    icon: "monitor",
-                    hideLabel: true,
-                    label: "57_D · VMV play",
-                    prompt: "Vision, Mission & Values",
-                    pitch: -3,
-                    yaw: 180,
-                    scale: 0.8,
-                    playOffsetY: 0,
-                    promptWidth: 166,
-                    playOnWhite: true,
-                    outlineHit: true,
-                    lookPitch: -0.6,
-                    lookYaw: 179.7,
-                    openFromMapSelect: true,
-                    openValuesExperience: true,
-                    labelOffsetY: -38,
                     labelOffsetX: 0,
                 },
                 {

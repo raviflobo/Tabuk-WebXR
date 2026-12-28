@@ -9,7 +9,7 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-28T14:54:12.983Z",
+  "savedAt": "2026-12-28T15:06:48.993Z",
   "lastSection": "screen",
   "scene": {
     "hotspots": [
@@ -409,6 +409,44 @@ window.TABUK_DEV_SAVED = {
         "curveCut": 54,
         "curveSoft": 10,
         "curveRadius": 29
+      },
+      {
+        "id": "corridor_guide_360",
+        "type": "avatar",
+        "pitch": -30,
+        "yaw": 110,
+        "radius": 250,
+        "worldHeight": 200,
+        "worldWidth": 100,
+        "worldRot": 0,
+        "worldRotX": 0,
+        "worldRotZ": 0,
+        "modelScale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "flipX": false,
+        "curveCut": 0,
+        "curveSoft": 10,
+        "curveRadius": 29
+      },
+      {
+        "id": "map_select_guide_360",
+        "type": "avatar",
+        "pitch": -31.5,
+        "yaw": 231,
+        "radius": 257,
+        "worldHeight": 228,
+        "worldWidth": 128,
+        "worldRot": -168,
+        "worldRotX": 0,
+        "worldRotZ": 0,
+        "modelScale": 1.86,
+        "offsetX": 0,
+        "offsetY": 0,
+        "flipX": false,
+        "curveCut": 0,
+        "curveSoft": 10,
+        "curveRadius": 29
       }
     ],
     "initialPitch": 0,
@@ -581,12 +619,12 @@ window.TABUK_DEV_SAVED = {
             "yaw": 198.2
           },
           "tr": {
-            "pitch": 6.7,
+            "pitch": 7.5,
             "yaw": 216.6
           },
           "br": {
-            "pitch": -7.1,
-            "yaw": 216.8
+            "pitch": -6.5,
+            "yaw": 216.7
           },
           "bl": {
             "pitch": -8,

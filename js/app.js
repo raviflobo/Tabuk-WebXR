@@ -1479,6 +1479,10 @@ class WebXRApp {
         const guide06Look = document.getElementById('dev-guide-06-look');
         const guide07Select = document.getElementById('dev-guide-07-select');
         const guide07Look = document.getElementById('dev-guide-07-look');
+        const guide13Select = document.getElementById('dev-guide-13-select');
+        const guide13Look = document.getElementById('dev-guide-13-look');
+        const guide24Select = document.getElementById('dev-guide-24-select');
+        const guide24Look = document.getElementById('dev-guide-24-look');
         if (guide04Select) {
             guide04Select.addEventListener('click', () => this._selectDevGuideAvatar('reception_guide_360'));
         }
@@ -1502,6 +1506,18 @@ class WebXRApp {
         }
         if (guide07Look) {
             guide07Look.addEventListener('click', () => this._lookAtDevGuideAvatar('who_guide_360'));
+        }
+        if (guide13Select) {
+            guide13Select.addEventListener('click', () => this._selectDevGuideAvatar('corridor_guide_360'));
+        }
+        if (guide13Look) {
+            guide13Look.addEventListener('click', () => this._lookAtDevGuideAvatar('corridor_guide_360'));
+        }
+        if (guide24Select) {
+            guide24Select.addEventListener('click', () => this._selectDevGuideAvatar('map_select_guide_360'));
+        }
+        if (guide24Look) {
+            guide24Look.addEventListener('click', () => this._lookAtDevGuideAvatar('map_select_guide_360'));
         }
 
         if (tipResetBtn) {
@@ -6035,6 +6051,8 @@ class WebXRApp {
         // (Rot X/Y/Z, position, size) never silently edit a hidden room's avatar.
         const liveVisible = live.filter((h) => (h.type === 'avatar' || h.glue) && !h.hidden);
         const preferOrder = [
+            'map_select_guide_360',
+            'corridor_guide_360',
             'chro_guide_360',
             'who_guide_360',
             'ceo_guide_360',
@@ -7303,6 +7321,14 @@ class WebXRApp {
                     if (h.id === 'level2_kiosk') {
                         return { ...h, hidden: !this._isLevel1MapSelectScreen() };
                     }
+                    // 24 Move to Work in Action (57_D map select) guide avatar
+                    if (h.id === 'map_select_guide_360') {
+                        return {
+                            ...h,
+                            halfBody: false,
+                            hidden: !this._isLevel1MapSelectScreen()
+                        };
+                    }
                     // 57_D last — CEO / CHRO / Who / VMV play icons (in-place popups)
                     if (h.id === 'map_ceo_play'
                         || h.id === 'map_chro_play'
@@ -7522,6 +7548,21 @@ class WebXRApp {
                             || !!this.receptionReturnFromVmv
                             || !!this.receptionLevel2Active
                     };
+                }
+                // 14 VMV (0063 lift area) — stuck 360 full-body guide
+                if (h.id === 'corridor_guide_360') {
+                    return {
+                        ...h,
+                        halfBody: false,
+                        hidden: !this.receptionLiftAreaArrived
+                            || !!this.receptionEntranceRightArrived
+                            || !!this.receptionReturnFromVmv
+                            || !!this.receptionLevel2Active
+                    };
+                }
+                // 24 Work in Action guide only appears in receptionLevel2Active step 0
+                if (h.id === 'map_select_guide_360') {
+                    return { ...h, hidden: true };
                 }
                 // Hide Tariq + name while on guides / lift / return steps
                 if (h.id === 'welcome_guide' || h.id === 'welcome_guide_name') {
@@ -8636,8 +8677,8 @@ class WebXRApp {
         // Transition back from CHRO office (0088_D) → 60_D (Who We Are in former CHRO TV spot)
         const flow = this._resolveReceptionFlowMedia(this._receptionGatesSnapshot());
         if (flow && flow.mediaUrl && this.viewer && typeof this.viewer.loadTexture === 'function') {
-            if (this.viewer.syncScreenOverlays) this.viewer.syncScreenOverlays([]);
-            this.hotspots.setHotspots([]);
+            // Keep CHRO TV overlay + CHRO avatar glued to the outgoing 360 during dissolve;
+            // finishReturn() swaps to Who We Are overlay + avatar once the dissolve finishes.
             this._flowMediaKey = `${flow.mediaType}:${flow.mediaUrl}`;
             this._flowMediaSig = `${this._flowMediaKey}|${flow.sphereYaw}|${flow.lookPitch}|${flow.lookYaw}`;
             this.viewer.loadTexture(
@@ -9206,9 +9247,10 @@ class WebXRApp {
         // Defer PLAYBACK only — first-frame poster must stay stuck through zoom in/out
         if (this.viewer) this.viewer._deferVideoAvatarReveal = true;
 
-        // Clear CTAs/guides before freeze snapshot (so old guide is not baked into freeze).
-        // Destination guide poster is armed on first dissolve progress tick (after freeze).
-        this.hotspots.setHotspots([]);
+        // Keep outgoing 3D avatars + CEO/CHRO/Who/VMV screen overlays visible so they
+        // stay glued inside the outgoing 360 during the zoom/dissolve transition.
+        // Only hide HTML CTAs so floating buttons don't distract during camera motion;
+        // armNextSphereElements() swaps avatars/overlays cleanly under the peak veil.
         if (hotspotsLayer) {
             hotspotsLayer.style.opacity = '0';
             hotspotsLayer.style.visibility = 'hidden';
@@ -11227,7 +11269,8 @@ class WebXRApp {
         const finish = () => {
             if (typeof onEnd === 'function') onEnd();
         };
-        const canSpeak = !this.isAudioMuted && ('speechSynthesis' in window);
+        // System-generated TTS disabled — the avatar video carries the spoken audio.
+        const canSpeak = false;
         if (canSpeak && window.speechSynthesis.getVoices().length === 0 && !opts._waitedForVoices) {
             const gen0 = this._cinematicSpeechGen;
             let done = false;

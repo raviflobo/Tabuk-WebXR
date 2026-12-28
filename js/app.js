@@ -39,6 +39,10 @@ class WebXRApp {
         this._flowNavLevel = 1;
         this._devSlideIndex = -1;
         this._devModelPlaceMode = false;
+        this._cornerDragActive = false;
+        this._cornerDragKey = null;
+        this._cornerDragRaf = null;
+        this._cornerDragLayer = null;
         this._navFabHideTimer = null;
         this._navFabIdleMs = 2800;
         this._devUnlockCode = '0080';
@@ -50,8 +54,8 @@ class WebXRApp {
             { id: 'reception_left_arrow', label: '03 Reception left arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: false, chro: false, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'left' } },
             { id: 'reception_ceo', label: '04 Reception CEO', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: false, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'ceo' } },
             { id: 'reception_chro_arrow', label: '05 CHRO Follow arrow', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: false, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false } },
-            { id: 'reception_chro', label: '06 Reception CHRO TV', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'chro' } },
-            { id: 'reception_who_play', label: '07 Who We Are play', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: false, liftArea: false, lift: false } },
+            { id: 'reception_chro', label: '06 Reception CHRO Office TV', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: false, rightArrived: false, vmv: false, liftArea: false, lift: false, tip: 'chro' } },
+            { id: 'reception_who_play', label: '07 Who We Are play (60_D)', kind: 'scene', scene: 'reception', gates: { leftArrived: true, chro: true, chroArrived: true, right: true, rightArrived: true, vmv: false, liftArea: false, lift: false } },
             { id: 'timeline', label: '08 Timeline', kind: 'cinematic', mode: 'wip' },
             { id: 'people', label: '09 People', kind: 'cinematic', mode: 'wip' },
             { id: 'footprint', label: '10 Footprint', kind: 'cinematic', mode: 'wip' },
@@ -779,6 +783,7 @@ class WebXRApp {
         const screenTiltTop = document.getElementById('dev-screen-tilt-top');
         const screenTiltBottom = document.getElementById('dev-screen-tilt-bottom');
         const placeScreenCornerBtn = document.getElementById('dev-place-screen-corner');
+        const toggleCornerDragBtn = document.getElementById('dev-toggle-corner-drag');
         const labelY = document.getElementById('dev-label-y');
         const labelX = document.getElementById('dev-label-x');
         const playY = document.getElementById('dev-play-y');
@@ -1272,7 +1277,15 @@ class WebXRApp {
             screenSelect.addEventListener('change', () => this.loadScreenOverlayIntoDevSliders());
         }
         if (screenCorner) {
-            screenCorner.addEventListener('change', () => this.loadScreenOverlayIntoDevSliders());
+            screenCorner.addEventListener('change', () => {
+                this.loadScreenOverlayIntoDevSliders();
+                this._updateCornerDragHandles();
+            });
+        }
+        if (toggleCornerDragBtn) {
+            toggleCornerDragBtn.addEventListener('click', () => {
+                this.setCornerDragMode(!this._cornerDragActive);
+            });
         }
         if (tipLeft) tipLeft.addEventListener('input', applyTipPlacement);
         if (tipBottom) tipBottom.addEventListener('input', applyTipPlacement);
@@ -1462,6 +1475,10 @@ class WebXRApp {
         const guide04Look = document.getElementById('dev-guide-04-look');
         const guide05Select = document.getElementById('dev-guide-05-select');
         const guide05Look = document.getElementById('dev-guide-05-look');
+        const guide06Select = document.getElementById('dev-guide-06-select');
+        const guide06Look = document.getElementById('dev-guide-06-look');
+        const guide07Select = document.getElementById('dev-guide-07-select');
+        const guide07Look = document.getElementById('dev-guide-07-look');
         if (guide04Select) {
             guide04Select.addEventListener('click', () => this._selectDevGuideAvatar('reception_guide_360'));
         }
@@ -1473,6 +1490,18 @@ class WebXRApp {
         }
         if (guide05Look) {
             guide05Look.addEventListener('click', () => this._lookAtDevGuideAvatar('ceo_guide_360'));
+        }
+        if (guide06Select) {
+            guide06Select.addEventListener('click', () => this._selectDevGuideAvatar('chro_guide_360'));
+        }
+        if (guide06Look) {
+            guide06Look.addEventListener('click', () => this._lookAtDevGuideAvatar('chro_guide_360'));
+        }
+        if (guide07Select) {
+            guide07Select.addEventListener('click', () => this._selectDevGuideAvatar('who_guide_360'));
+        }
+        if (guide07Look) {
+            guide07Look.addEventListener('click', () => this._lookAtDevGuideAvatar('who_guide_360'));
         }
 
         if (tipResetBtn) {
@@ -4311,33 +4340,41 @@ class WebXRApp {
             if (typeof guides.lookYaw === 'number') lookYaw = guides.lookYaw;
             if (typeof guides.lookFov === 'number') lookFov = guides.lookFov;
         } else if (chroArrived && chroArrow) {
-            mediaUrl = chroArrow.transitionImage || mediaUrl;
             const whoPlay = find('reception_right_video');
             const chroTv = find('video_chro');
-            // 60_D sphere — prefer CHRO TV authored yaw (155), not left-reception arrow yaw
-            if (chroTv && typeof chroTv.sphereYaw === 'number') {
-                sphereYaw = chroTv.sphereYaw;
-            } else if (typeof chroArrow.sphereYaw === 'number') {
-                sphereYaw = chroArrow.sphereYaw;
-            }
-            // Who We Are beat — face the standee (not CHRO portal arrival doors)
-            if ((gates.rightArrived || gates.right) && whoPlay) {
-                if (typeof whoPlay.lookPitch === 'number') lookPitch = whoPlay.lookPitch;
-                else if (typeof whoPlay.pitch === 'number') lookPitch = whoPlay.pitch;
-                if (typeof whoPlay.lookYaw === 'number') lookYaw = whoPlay.lookYaw;
-                else if (typeof whoPlay.yaw === 'number') lookYaw = whoPlay.yaw;
-            } else if (chroTv
-                && (gates.tip === 'chro'
-                    || typeof chroTv.lookPitch === 'number'
-                    || typeof chroTv.lookYaw === 'number')) {
-                // CHRO TV front view on 60_D
-                if (typeof chroTv.lookPitch === 'number') lookPitch = chroTv.lookPitch;
-                else if (typeof chroTv.pitch === 'number') lookPitch = chroTv.pitch;
-                if (typeof chroTv.lookYaw === 'number') lookYaw = chroTv.lookYaw;
-                else if (typeof chroTv.yaw === 'number') lookYaw = chroTv.yaw;
+            const inWhoWeAre = !!(gates.rightArrived || gates.right || vmvUnlocked);
+            if (inWhoWeAre) {
+                // Returned from CHRO office → 60_D (Who We Are in former CHRO TV spot)
+                mediaUrl = chroArrow.returnImage || 'assets/images/CAM_20261123095308_0060_D.JPG?v=10';
+                sphereYaw = (whoPlay && typeof whoPlay.sphereYaw === 'number')
+                    ? whoPlay.sphereYaw
+                    : 155;
+                if (whoPlay) {
+                    if (typeof whoPlay.lookPitch === 'number') lookPitch = whoPlay.lookPitch;
+                    else if (typeof whoPlay.pitch === 'number') lookPitch = whoPlay.pitch;
+                    if (typeof whoPlay.lookYaw === 'number') lookYaw = whoPlay.lookYaw;
+                    else if (typeof whoPlay.yaw === 'number') lookYaw = whoPlay.yaw;
+                }
             } else {
-                if (typeof chroArrow.lookPitch === 'number') lookPitch = chroArrow.lookPitch;
-                if (typeof chroArrow.lookYaw === 'number') lookYaw = chroArrow.lookYaw;
+                // CHRO office 360 (0088_D) — wall TV on the left
+                mediaUrl = chroArrow.transitionImage || mediaUrl;
+                if (chroTv && typeof chroTv.sphereYaw === 'number') {
+                    sphereYaw = chroTv.sphereYaw;
+                } else if (typeof chroArrow.sphereYaw === 'number') {
+                    sphereYaw = chroArrow.sphereYaw;
+                }
+                if (chroTv
+                    && (gates.tip === 'chro'
+                        || typeof chroTv.lookPitch === 'number'
+                        || typeof chroTv.lookYaw === 'number')) {
+                    if (typeof chroTv.lookPitch === 'number') lookPitch = chroTv.lookPitch;
+                    else if (typeof chroTv.pitch === 'number') lookPitch = chroTv.pitch;
+                    if (typeof chroTv.lookYaw === 'number') lookYaw = chroTv.lookYaw;
+                    else if (typeof chroTv.yaw === 'number') lookYaw = chroTv.yaw;
+                } else {
+                    if (typeof chroArrow.lookPitch === 'number') lookPitch = chroArrow.lookPitch;
+                    if (typeof chroArrow.lookYaw === 'number') lookYaw = chroArrow.lookYaw;
+                }
             }
         } else if (leftArrived && left) {
             mediaUrl = left.transitionImage || mediaUrl;
@@ -4376,13 +4413,11 @@ class WebXRApp {
             && guides
         ) {
             if (chroArrived && chroArrow) {
-                mediaUrl = chroArrow.transitionImage || mediaUrl;
-                const chroTv = find('video_chro');
-                if (chroTv && typeof chroTv.sphereYaw === 'number') {
-                    sphereYaw = chroTv.sphereYaw;
-                } else if (typeof chroArrow.sphereYaw === 'number') {
-                    sphereYaw = chroArrow.sphereYaw;
-                }
+                mediaUrl = chroArrow.returnImage || 'assets/images/CAM_20261123095308_0060_D.JPG?v=10';
+                const whoPlay = find('reception_right_video');
+                sphereYaw = (whoPlay && typeof whoPlay.sphereYaw === 'number')
+                    ? whoPlay.sphereYaw
+                    : 155;
             }
             if (typeof guides.revealPitch === 'number') lookPitch = guides.revealPitch;
             if (typeof guides.revealYaw === 'number') lookYaw = guides.revealYaw;
@@ -5740,6 +5775,9 @@ class WebXRApp {
         if (!this.devPanelOpen && this._devModelPlaceMode) {
             this.setDevModelPlaceMode(false);
         }
+        if (!this.devPanelOpen && this._cornerDragActive) {
+            this.setCornerDragMode(false);
+        }
         this._syncDevAvatarDrag();
         this._syncDevFootprintClass();
     }
@@ -5994,6 +6032,7 @@ class WebXRApp {
         });
         const prefer = list.find((h) => h.id === 'ceo_guide_360')
             || list.find((h) => h.id === 'chro_guide_360')
+            || list.find((h) => h.id === 'who_guide_360')
             || list.find((h) => h.id === 'reception_guide_360')
             || list.find((h) => h.id === 'vmv_board_frame')
             || list.find((h) => h.wallMount || h.goldenFrame)
@@ -6397,6 +6436,170 @@ class WebXRApp {
             screenSelect.value = prev;
         }
         this.loadScreenOverlayIntoDevSliders();
+    }
+
+    setCornerDragMode(active) {
+        this._cornerDragActive = !!active;
+        const btn = document.getElementById('dev-toggle-corner-drag');
+        if (btn) {
+            btn.textContent = this._cornerDragActive
+                ? 'Drag Corners on Screen: ON'
+                : 'Drag Corners on Screen: OFF';
+            btn.classList.toggle('is-active', this._cornerDragActive);
+        }
+        if (this._cornerDragActive) {
+            this._ensureCornerDragLayer();
+            if (this._cornerDragLayer) this._cornerDragLayer.style.display = 'block';
+            this._startCornerDragLoop();
+        } else {
+            this._cornerDragKey = null;
+            this._stopCornerDragLoop();
+            if (this._cornerDragLayer) this._cornerDragLayer.style.display = 'none';
+        }
+    }
+
+    _ensureCornerDragLayer() {
+        if (this._cornerDragLayer) return this._cornerDragLayer;
+        const layer = document.createElement('div');
+        layer.id = 'dev-corner-drag-layer';
+        layer.style.display = 'none';
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        const poly = document.createElementNS(svgNS, 'polygon');
+        poly.setAttribute('class', 'dev-corner-drag-poly');
+        svg.appendChild(poly);
+        layer.appendChild(svg);
+
+        this._cornerDragPoly = poly;
+        this._cornerDragPins = {};
+
+        ['tl', 'tr', 'br', 'bl'].forEach((key) => {
+            const pin = document.createElement('div');
+            pin.className = 'dev-corner-drag-pin';
+            pin.dataset.corner = key;
+            pin.textContent = key.toUpperCase();
+            pin.title = `Drag ${key.toUpperCase()} corner`;
+
+            pin.addEventListener('pointerdown', (e) => {
+                if (!this._cornerDragActive) return;
+                e.preventDefault();
+                e.stopPropagation();
+                this._cornerDragKey = key;
+                pin.classList.add('is-dragging');
+                try { pin.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+                const screenCorner = document.getElementById('dev-screen-corner');
+                if (screenCorner && screenCorner.value !== key) {
+                    screenCorner.value = key;
+                    this.loadScreenOverlayIntoDevSliders();
+                }
+                this._updateCornerDragHandles();
+            });
+
+            pin.addEventListener('pointermove', (e) => {
+                if (this._cornerDragKey !== key || !this.viewer) return;
+                e.preventDefault();
+                e.stopPropagation();
+                const screenSelect = document.getElementById('dev-screen-select');
+                const id = screenSelect && screenSelect.value;
+                if (!id) return;
+                const coords = this.viewer.screenToPitchYaw(e.clientX, e.clientY);
+                if (!coords) return;
+                this.viewer.setScreenOverlayCorner(id, key, coords.pitch, coords.yaw);
+                this.persistScreenOverlaySettings(id);
+                if (id === 'who_we_are_tv' || id === 'who_we_are_tv_57d') {
+                    this._refreshWhoWeAreHtmlConfig(id);
+                }
+                if (id === 'vmv_board_tv' || id === 'vmv_board_tv_corridor' || id === 'vmv_board_tv_57d') {
+                    this._refreshVmvHtmlConfig(id);
+                }
+                this.loadScreenOverlayIntoDevSliders();
+                this.updateDevOrientationReadout();
+                this._updateCornerDragHandles();
+            });
+
+            const endDrag = (e) => {
+                if (this._cornerDragKey !== key) return;
+                if (e) e.stopPropagation();
+                this._cornerDragKey = null;
+                pin.classList.remove('is-dragging');
+                try { if (e) pin.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+                this._updateCornerDragHandles();
+            };
+            pin.addEventListener('pointerup', endDrag);
+            pin.addEventListener('pointercancel', endDrag);
+
+            layer.appendChild(pin);
+            this._cornerDragPins[key] = pin;
+        });
+
+        document.body.appendChild(layer);
+        this._cornerDragLayer = layer;
+        return layer;
+    }
+
+    _startCornerDragLoop() {
+        if (this._cornerDragRaf) return;
+        const tick = () => {
+            if (!this._cornerDragActive) {
+                this._cornerDragRaf = null;
+                return;
+            }
+            this._updateCornerDragHandles();
+            this._cornerDragRaf = requestAnimationFrame(tick);
+        };
+        this._cornerDragRaf = requestAnimationFrame(tick);
+    }
+
+    _stopCornerDragLoop() {
+        if (this._cornerDragRaf) {
+            cancelAnimationFrame(this._cornerDragRaf);
+            this._cornerDragRaf = null;
+        }
+    }
+
+    _updateCornerDragHandles() {
+        if (!this._cornerDragActive || !this._cornerDragLayer || !this.viewer) return;
+        const screenSelect = document.getElementById('dev-screen-select');
+        const screenCorner = document.getElementById('dev-screen-corner');
+        const id = screenSelect && screenSelect.value;
+        if (!id) {
+            this._cornerDragLayer.style.display = 'none';
+            return;
+        }
+        const live = this.viewer.getScreenOverlaySettings(id);
+        if (!live || !live.corners) {
+            this._cornerDragLayer.style.display = 'none';
+            return;
+        }
+        this._cornerDragLayer.style.display = 'block';
+        const selectedKey = screenCorner ? (screenCorner.value || 'tl') : 'tl';
+        const rect = this.viewer.renderer && this.viewer.renderer.domElement
+            ? this.viewer.renderer.domElement.getBoundingClientRect()
+            : { left: 0, top: 0 };
+        const pts = [];
+        let allVisible = true;
+        ['tl', 'tr', 'br', 'bl'].forEach((key) => {
+            const c = live.corners[key];
+            const pin = this._cornerDragPins && this._cornerDragPins[key];
+            if (!c || !pin) return;
+            const proj = this.viewer.projectToScreen(c.pitch, c.yaw);
+            if (!proj || !proj.visible) {
+                pin.style.display = 'none';
+                allVisible = false;
+                return;
+            }
+            const x = rect.left + proj.x;
+            const y = rect.top + proj.y;
+            pin.style.display = 'flex';
+            pin.style.left = `${x}px`;
+            pin.style.top = `${y}px`;
+            pin.classList.toggle('is-selected', key === selectedKey && this._cornerDragKey !== key);
+            pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        });
+        if (this._cornerDragPoly) {
+            this._cornerDragPoly.setAttribute('points', allVisible && pts.length === 4 ? pts.join(' ') : '');
+        }
     }
 
     loadScreenOverlayIntoDevSliders() {
@@ -7263,12 +7466,28 @@ class WebXRApp {
                             || !!this.receptionLevel2Active
                     };
                 }
-                // 06 CHRO Welcome — stuck 360 full-body guide on 60_D
+                // 06 CHRO Welcome — stuck 360 full-body guide inside CHRO office (0088_D)
                 if (h.id === 'chro_guide_360') {
                     return {
                         ...h,
                         halfBody: false,
                         hidden: !this.receptionChroArrived
+                            || !!this.receptionRightUnlocked
+                            || !!this.receptionRightArrived
+                            || !!this.receptionGuidesCorridorArrived
+                            || !!this.receptionLiftAreaArrived
+                            || !!this.receptionEntranceRightArrived
+                            || !!this.receptionReturnFromVmv
+                            || !!this.receptionLevel2Active
+                    };
+                }
+                // 07 Who We Are — stuck 360 full-body guide on 60_D (after CHRO closes)
+                if (h.id === 'who_guide_360') {
+                    return {
+                        ...h,
+                        halfBody: false,
+                        hidden: !this.receptionChroArrived
+                            || (!this.receptionRightUnlocked && !this.receptionRightArrived)
                             || !!this.receptionGuidesCorridorArrived
                             || !!this.receptionLiftAreaArrived
                             || !!this.receptionEntranceRightArrived
@@ -7324,25 +7543,8 @@ class WebXRApp {
             return;
         }
         const live = this.viewer.getScreenOverlaySettings(whoId);
-        // On 60_D, mirror chro_welcome_tv's exact size & corners so Who We Are fills the same CHRO TV
-        let config = live || who;
-        if (whoId === 'who_we_are_tv') {
-            const scene = window.COURSE_DATA && window.COURSE_DATA.scenes && window.COURSE_DATA.scenes.reception;
-            const chroOverlay = scene && Array.isArray(scene.screenOverlays)
-                ? scene.screenOverlays.find((o) => o && o.id === 'chro_welcome_tv')
-                : null;
-            if (chroOverlay && chroOverlay.corners) {
-                config = {
-                    ...(config || {}),
-                    corners: chroOverlay.corners,
-                    radius: chroOverlay.radius,
-                    rot: typeof chroOverlay.rot === 'number' ? chroOverlay.rot : 0,
-                    tiltTop: typeof chroOverlay.tiltTop === 'number' ? chroOverlay.tiltTop : 0,
-                    tiltBottom: typeof chroOverlay.tiltBottom === 'number' ? chroOverlay.tiltBottom : 0
-                };
-            }
-        }
-        this.whoWeAreStandee.setConfig(config);
+        // who_we_are_tv lives on 60_D (separate room from CHRO office 0088_D chro_welcome_tv)
+        this.whoWeAreStandee.setConfig(live || who);
         this.whoWeAreStandee.setVisible(true);
         this.whoWeAreStandee.update();
     }
@@ -7560,27 +7762,6 @@ class WebXRApp {
                         ? this.receptionLevel2Step : 0) === 21;
             }
             return true;
-        }).map((overlay) => {
-            // Keep who_we_are_tv locked to chro_welcome_tv's exact live corners, size, rot & tilt
-            if (overlay.id === 'who_we_are_tv') {
-                const chroOverlay = (scene.screenOverlays || []).find((o) => o && o.id === 'chro_welcome_tv');
-                if (chroOverlay && chroOverlay.corners) {
-                    return {
-                        ...overlay,
-                        radius: chroOverlay.radius,
-                        rot: typeof chroOverlay.rot === 'number' ? chroOverlay.rot : 0,
-                        tiltTop: typeof chroOverlay.tiltTop === 'number' ? chroOverlay.tiltTop : 0,
-                        tiltBottom: typeof chroOverlay.tiltBottom === 'number' ? chroOverlay.tiltBottom : 0,
-                        corners: {
-                            tl: { ...chroOverlay.corners.tl },
-                            tr: { ...chroOverlay.corners.tr },
-                            br: { ...chroOverlay.corners.br },
-                            bl: { ...chroOverlay.corners.bl }
-                        }
-                    };
-                }
-            }
-            return overlay;
         });
     }
 
@@ -7709,13 +7890,13 @@ class WebXRApp {
                 && !this.receptionLiftUnlocked
             ) {
                 const guides = (scene.hotspots || []).find((h) => h.id === 'discover_what_guides');
-                const chroTv = (scene.hotspots || []).find((h) => h.id === 'video_chro');
+                const whoPlay = (scene.hotspots || []).find((h) => h.id === 'reception_right_video');
                 return {
                     pitch: guides && typeof guides.revealPitch === 'number' ? guides.revealPitch : 1,
                     yaw: guides && typeof guides.revealYaw === 'number' ? guides.revealYaw : 188,
                     // Stay on 60_D sphere (155) while guides arrow is still on CHRO reception
-                    sphereYaw: (this.receptionChroArrived && chroTv && typeof chroTv.sphereYaw === 'number')
-                        ? chroTv.sphereYaw
+                    sphereYaw: (this.receptionChroArrived && whoPlay && typeof whoPlay.sphereYaw === 'number')
+                        ? whoPlay.sphereYaw
                         : (typeof scene.sphereYaw === 'number' ? scene.sphereYaw : 155)
                 };
             }
@@ -8396,26 +8577,54 @@ class WebXRApp {
         if (this.currentSceneId !== 'reception' || !this.hotspots) return;
 
         const scene = window.COURSE_DATA.scenes.reception;
-        if (scene) {
-            this.hotspots.setHotspots(this._buildHotspotList(scene));
-            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
-                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+        const finishReturn = () => {
+            if (scene) {
+                this.hotspots.setHotspots(this._buildHotspotList(scene));
+                if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                    this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
+                }
+                requestAnimationFrame(() => {
+                    if (this.whoWeAreStandee && this.whoWeAreStandee.visible) {
+                        this.whoWeAreStandee.update();
+                    }
+                });
             }
-            // Keep the user's last view rotation after closing the video — do not snap look
+            if (this.devPanelOpen) {
+                this.refreshDevHotspotList();
+                this.refreshDevScreenOverlayList();
+            }
+            this.syncDevOrientationPanel();
+            this.showReceptionTip(
+                'Discover our story and our presence across the region.<br><em>Click on play to discover who we are.</em>',
+                { showAvatar: false }
+            );
+            this._speakCinematicLine(
+                'Now that you have heard from our leaders, let\'s take a closer look at Tabuk. Click play to discover who we are.',
+                null,
+                { avatar: true }
+            );
+        };
+
+        // Transition back from CHRO office (0088_D) → 60_D (Who We Are in former CHRO TV spot)
+        const flow = this._resolveReceptionFlowMedia(this._receptionGatesSnapshot());
+        if (flow && flow.mediaUrl && this.viewer && typeof this.viewer.loadTexture === 'function') {
+            if (this.viewer.syncScreenOverlays) this.viewer.syncScreenOverlays([]);
+            this.hotspots.setHotspots([]);
+            this._flowMediaKey = `${flow.mediaType}:${flow.mediaUrl}`;
+            this._flowMediaSig = `${this._flowMediaKey}|${flow.sphereYaw}|${flow.lookPitch}|${flow.lookYaw}`;
+            this.viewer.loadTexture(
+                flow.mediaUrl,
+                finishReturn,
+                {
+                    sphereYaw: flow.sphereYaw,
+                    targetPitch: flow.lookPitch,
+                    targetYaw: flow.lookYaw,
+                    dissolveDuration: 900
+                }
+            );
+            return;
         }
-        if (this.devPanelOpen) {
-            this.refreshDevHotspotList();
-            this.refreshDevScreenOverlayList();
-        }
-        this.showReceptionTip(
-            'Discover our story and our presence across the region.<br><em>Click on play to discover who we are.</em>',
-            { showAvatar: false }
-        );
-        this._speakCinematicLine(
-            'Now that you have heard from our leaders, let\'s take a closer look at Tabuk. Click play to discover who we are.',
-            null,
-            { avatar: true }
-        );
+        finishReturn();
     }
 
     revealReceptionLeftArrival() {

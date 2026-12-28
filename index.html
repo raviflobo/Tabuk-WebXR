@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TABUK PHARMACEUTICALS · INDUCTION</title>
     <meta name="description" content="Interactive WebXR Employee Induction Experience for Tabuk Pharmaceuticals covering Riyadh HQ, Dammam Plant, Tabuk Campus, and Final Assessment.">
-    <link rel="stylesheet" href="css/style.css?v=24.49">
+    <link rel="stylesheet" href="css/style.css?v=24.53">
 </head>
 <body>
 
@@ -126,7 +126,7 @@
                 <p>You'll move through three modules. Look for glowing markers and click them to explore the spaces around you.</p>
                 <p>It will take you about 30-35 minutes to complete this experience.</p>
                 <button class="welcome-side-closer welcome-glass-cta" type="button" onclick="window.app.dismissWelcomeIntro()">
-                    <span>Start your Journey</span>
+                    <span>Start your Journey Now.</span>
                     <svg class="welcome-glass-cta-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M7 17L17 7"></path>
                         <path d="M8 7h9v9"></path>
@@ -1163,6 +1163,20 @@
             <button type="button" id="dev-guide-05-look" class="dev-secondary-btn">Look at CEO</button>
         </div>
 
+        <div class="dev-section-title"><span>06 CHRO Office Guide (3D)</span><button type="button" class="dev-section-save" data-dev-save="model">Save</button></div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">CHRO office (0088_D) — use Model sliders above after Select</p>
+        <div class="dev-foot-dock">
+            <button type="button" id="dev-guide-06-select" class="dev-secondary-btn">Select CHRO guide</button>
+            <button type="button" id="dev-guide-06-look" class="dev-secondary-btn">Look at CHRO</button>
+        </div>
+
+        <div class="dev-section-title"><span>07 Who We Are Guide (3D)</span><button type="button" class="dev-section-save" data-dev-save="model">Save</button></div>
+        <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Who We Are (60_D) — use Model sliders above after Select</p>
+        <div class="dev-foot-dock">
+            <button type="button" id="dev-guide-07-select" class="dev-secondary-btn">Select Who guide</button>
+            <button type="button" id="dev-guide-07-look" class="dev-secondary-btn">Look at Who</button>
+        </div>
+
         <div class="dev-section-title"><span>Frame / Poster Look (VMV)</span><button type="button" class="dev-section-save" data-dev-save="frame">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Gold rim + poster backlight — auto-targets VMV photo frame</p>
         <label class="dev-orientation-label">
@@ -1250,6 +1264,7 @@
             <input type="range" id="dev-screen-tilt-bottom" min="-30" max="30" step="0.1" value="0">
         </label>
         <button type="button" id="dev-place-screen-corner" class="dev-secondary-btn">Place selected corner at view center</button>
+        <button type="button" id="dev-toggle-corner-drag" class="dev-secondary-btn">Drag Corners on Screen: OFF</button>
 
         <div class="dev-section-title"><span>L2 Manufacturing Guide (on-screen)</span><button type="button" class="dev-section-save" data-dev-save="tip">Save</button></div>
         <p class="dev-space-hint" style="margin:0 0 8px;opacity:0.75;">Placement + bottom vertical cut — Manufacturing &amp; distribution HUD</p>

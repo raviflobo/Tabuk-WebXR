@@ -65,19 +65,19 @@ window.COURSE_DATA = {
                     }
                 },
                 {
-                    // CHRO TV on 60_D — message panel (sticks with 4 corners)
+                    // CHRO TV on CHRO office 360 (0088_D) — message panel pinned to wall TV
                     id: "chro_welcome_tv",
                     image: "assets/images/chro_tv_message_panel.jpg?v=1",
                     radius: 370.0,
                     corners: {
-                        tl: { pitch: 18.9, yaw: 167.9 },
-                        tr: { pitch: 17.4, yaw: 250.0 },
-                        br: { pitch: -24.5, yaw: 250.3 },
-                        bl: { pitch: -29.8, yaw: 168.7 }
+                        tl: { pitch: 1.3, yaw: 23.9 },
+                        tr: { pitch: 1.3, yaw: 49.5 },
+                        br: { pitch: -14.9, yaw: 49.5 },
+                        bl: { pitch: -14.9, yaw: 23.9 }
                     }
                 },
                 {
-                    // Who We Are — shown inside CHRO TV after CHRO video (WebGL mesh, mirrors chro_welcome_tv)
+                    // Who We Are — shown at former CHRO TV spot on 60_D after closing CHRO video
                     id: "who_we_are_tv",
                     image: "assets/images/who_we_are_framed_16x9.png?v=9",
                     radius: 370.0,
@@ -214,8 +214,8 @@ window.COURSE_DATA = {
                     curveRadius: 29,
                     flipX: true,
                     // Near left follow-arrow / lobby floor
-                    pitch: -25.5,
-                    yaw: 76.5,
+                    pitch: -27.5,
+                    yaw: 79.5,
                     radius: 292,
                     offsetX: -1,
                     offsetY: 0,
@@ -226,7 +226,7 @@ window.COURSE_DATA = {
                     faceCamera: true,
                     worldRotX: 0,
                     worldRotZ: 0,
-                    modelScale: 1,
+                    modelScale: 1.05,
                 },
                 {
                     // 05 CEO Welcome — stuck 360 full-body guide (mirrored)
@@ -240,16 +240,16 @@ window.COURSE_DATA = {
                     flipX: true,
                     // Beside CEO TV on left reception (65_D)
                     pitch: -40,
-                    yaw: 173,
+                    yaw: 170.4,
                     radius: 207,
                     offsetX: 26,
                     offsetY: 0,
                     worldHeight: 200,
-                    worldWidth: 101,
-                    worldRot: 10,
+                    worldWidth: 100,
+                    worldRot: 24,
                     anchor: "feet",
                     faceCamera: true,
-                    worldRotX: 0,
+                    worldRotX: 11,
                     worldRotZ: 0,
                     modelScale: 1,
                     frameMetalness: 0.72,
@@ -272,17 +272,50 @@ window.COURSE_DATA = {
                     halfBody: false,
                     flipX: false,
                     // Beside CHRO TV on right reception (60_D)
-                    pitch: -40,
-                    yaw: 178,
-                    radius: 207,
+                    pitch: -48.5,
+                    yaw: 176.5,
+                    radius: 120,
                     offsetX: 0,
-                    offsetY: 0,
-                    worldHeight: 200,
-                    worldWidth: 101,
-                    worldRot: -10,
+                    offsetY: 6,
+                    worldHeight: 118,
+                    worldWidth: 63,
+                    worldRot: -170,
                     anchor: "feet",
                     faceCamera: true,
                     worldRotX: 0,
+                    worldRotZ: 0,
+                    modelScale: 1,
+                    frameMetalness: 0.72,
+                    frameRoughness: 0.42,
+                    frameEmissive: 0.34,
+                    frameLightWrap: 1.7,
+                    posterBrightness: 1.25,
+                    curveCut: 54,
+                    curveSoft: 10,
+                    curveRadius: 29,
+                },
+                {
+                    // 07 Who We Are — stuck 360 full-body guide on 60_D (independent from CHRO office)
+                    id: "who_guide_360",
+                    type: "avatar",
+                    video: "assets/video/guide_character.mp4?v=10",
+                    image: "assets/images/welcome_tip_avatar.png?v=4",
+                    label: "Who We Are guide (360)",
+                    interactive: false,
+                    halfBody: false,
+                    flipX: false,
+                    // Beside Who We Are screen on right reception (60_D)
+                    pitch: -40,
+                    yaw: 176,
+                    radius: 207,
+                    offsetX: 26,
+                    offsetY: 0,
+                    worldHeight: 200,
+                    worldWidth: 100,
+                    worldRot: -180,
+                    anchor: "feet",
+                    faceCamera: true,
+                    worldRotX: 11,
                     worldRotZ: 0,
                     modelScale: 1,
                     frameMetalness: 0.72,
@@ -301,24 +334,24 @@ window.COURSE_DATA = {
                     icon: "monitor",
                     hideLabel: true,
                     label: "CEO Welcome",
-                    prompt: "Click on play to<br>view the CEO message",
-                    pitch: 0,
-                    yaw: 132,
+                    prompt: "Click Play to Watch the CEO's Message.",
+                    pitch: -1.8,
+                    yaw: 149.6,
                     playOffsetY: 0,
-                    promptWidth: 160,
+                    promptWidth: 300,
                     playOnWhite: true,
                     modalId: "modal_video_welcome",
                     // Front view of CEO TV on left reception (65_D) — screen 05
-                    lookPitch: -3,
+                    lookPitch: 0,
                     lookYaw: 141,
                     sphereYaw: 101,
                 },
                 {
-                    // After CEO — Follow the arrow → 60_D right reception
+                    // After CEO — Follow the arrow → CHRO office 360 (0088_D)
                     id: "video_chro_welcome",
                     type: "portal",
                     icon: "arrow",
-                    label: "Next to reception on right",
+                    label: "Next to CHRO office",
                     prompt: "Follow the arrow",
                     pitch: -14,
                     yaw: 224,
@@ -326,35 +359,37 @@ window.COURSE_DATA = {
                     promptOffsetY: 0,
                     arrowScale: 1,
                     stayInScene: true,
-                    transitionImage: "assets/images/CAM_20261123095308_0060_D.JPG?v=10",
-                    // Destination 60_D sphere (must match video_chro / scene CHRO look)
-                    sphereYaw: 155,
-                    // Land facing the CHRO TV on 60_D (same as Navigate screen 07 / video_chro)
-                    lookPitch: 2,
-                    lookYaw: 211,
+                    transitionImage: "assets/images/Scene 1/CAM_20261123101624_0088_D.JPG",
+                    // Return to 60_D right reception after closing CHRO video
+                    returnImage: "assets/images/CAM_20261123095308_0060_D.JPG?v=10",
+                    // Destination CHRO office sphere
+                    sphereYaw: 0,
+                    // Land facing the wall TV in CHRO office
+                    lookPitch: -7.7,
+                    lookYaw: 163.9,
                     // Front view while arrow is still on left reception (65_D) — screen 06
                     revealPitch: -6,
                     revealYaw: 191,
                     arriveReceptionChro: true
                 },
                 {
-                    // Live play + text over glued white CHRO TV panel (60_D)
+                    // Live play + text over CHRO TV panel (CHRO office 0088_D)
                     id: "video_chro",
                     type: "modal",
                     icon: "monitor",
                     hideLabel: true,
                     label: "CHRO Welcome",
-                    prompt: "Click on play to<br>view the CHRO message",
-                    pitch: 2,
-                    yaw: 211,
+                    prompt: "Click Play to Watch the CHRO's Message.",
+                    pitch: -7.7,
+                    yaw: 163.9,
                     playOffsetY: 0,
-                    promptWidth: 170,
+                    promptWidth: 320,
                     playOnWhite: true,
                     modalId: "modal_video_chro",
-                    // Front view of CHRO TV on 60_D — screen 07
+                    // Front view of wall TV in CHRO office (0088_D)
                     lookPitch: 0,
-                    lookYaw: 196,
-                    sphereYaw: 155,
+                    lookYaw: 168,
+                    sphereYaw: 0,
                 },
                 {
                     id: "enter_hq",
@@ -385,15 +420,16 @@ window.COURSE_DATA = {
                     hideLabel: true,
                     label: "Who We Are play",
                     prompt: "Click on play to<br>discover who we are",
-                    pitch: 2,
-                    yaw: 211,
+                    pitch: -12,
+                    yaw: 208,
                     playOffsetY: 0,
                     promptWidth: 170,
                     playOnWhite: true,
                     outlineHit: true,
-                    // Front view of CHRO TV on 60_D
+                    // Front view of Who We Are screen on 60_D (former CHRO TV spot)
                     lookPitch: 0,
-                    lookYaw: 196
+                    lookYaw: 198,
+                    sphereYaw: 155
                 },
                 {
                     // After Who We Are — guide-us corridor 360 (0062)
@@ -598,7 +634,7 @@ window.COURSE_DATA = {
                     promptIcon: "location",
                     hideLabel: true,
                     label: "DEV 57_D → 17 exterior play",
-                    prompt: "Work IN Action",
+                    prompt: "Select to move to Work in Action",
                     pitch: -10,
                     yaw: 257,
                     playOffsetY: 0,

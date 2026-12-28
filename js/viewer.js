@@ -3671,17 +3671,38 @@ class PanoramaViewer {
             return entry;
         }
 
+        // Subdivide overlay into a 16x16 bilinear grid so trapezoidal TVs don't
+        // suffer 2-triangle diagonal warping on text and straight lines.
+        const segX = 16;
+        const segY = 16;
+        const vertCount = (segX + 1) * (segY + 1);
+        const positions = new Float32Array(vertCount * 3);
+        const uvs = new Float32Array(vertCount * 2);
+        const indices = [];
+        let uvIdx = 0;
+        for (let iy = 0; iy <= segY; iy++) {
+            const v = iy / segY; // 0 = top (tl→tr), 1 = bottom (bl→br)
+            for (let ix = 0; ix <= segX; ix++) {
+                const u = ix / segX; // 0 = left, 1 = right
+                uvs[uvIdx++] = u;
+                uvs[uvIdx++] = 1 - v;
+            }
+        }
+        for (let iy = 0; iy < segY; iy++) {
+            for (let ix = 0; ix < segX; ix++) {
+                const a = iy * (segX + 1) + ix;
+                const b = a + 1;
+                const c = a + (segX + 1);
+                const d = c + 1;
+                indices.push(a, b, d, a, d, c);
+            }
+        }
         const geometry = new THREE.BufferGeometry();
-        const positions = new Float32Array(12);
-        const uvs = new Float32Array([
-            0, 1, // tl
-            1, 1, // tr
-            1, 0, // br
-            0, 0  // bl
-        ]);
         geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-        geometry.setIndex([0, 1, 2, 0, 2, 3]);
+        geometry.setIndex(indices);
+        geometry.userData.gridSegX = segX;
+        geometry.userData.gridSegY = segY;
 
         const solidColor = typeof data.solidColor === 'number' ? data.solidColor : null;
         const material = new THREE.MeshBasicMaterial({
@@ -3791,7 +3812,31 @@ class PanoramaViewer {
             }
         }
 
-        vecs.forEach((v, i) => posAttr.setXYZ(i, v.x, v.y, v.z));
+        const segX = entry.mesh.geometry.userData.gridSegX || 1;
+        const segY = entry.mesh.geometry.userData.gridSegY || 1;
+        const tl = vecs[0];
+        const tr = vecs[1];
+        const br = vecs[2];
+        const bl = vecs[3];
+        if (segX === 1 && segY === 1) {
+            vecs.forEach((v, i) => posAttr.setXYZ(i, v.x, v.y, v.z));
+        } else {
+            // Bilinearly interpolate on the 3D planar quad (perspective-correct inside WebGL)
+            let pIdx = 0;
+            const topPt = new THREE.Vector3();
+            const botPt = new THREE.Vector3();
+            const pt = new THREE.Vector3();
+            for (let iy = 0; iy <= segY; iy++) {
+                const v = iy / segY;
+                for (let ix = 0; ix <= segX; ix++) {
+                    const u = ix / segX;
+                    topPt.lerpVectors(tl, tr, u);
+                    botPt.lerpVectors(bl, br, u);
+                    pt.lerpVectors(topPt, botPt, v);
+                    posAttr.setXYZ(pIdx++, pt.x, pt.y, pt.z);
+                }
+            }
+        }
         posAttr.needsUpdate = true;
         entry.mesh.geometry.computeBoundingSphere();
     }

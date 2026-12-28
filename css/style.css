@@ -493,7 +493,7 @@ html, body {
     background: transparent;
 }
 
-/* CEO TV — round Tabuk-blue play, green hover, white icon; prompt below */
+/* CEO / CHRO TV — green & white play with frosted halo; dark glass pill prompt below */
 .hotspot-item.hotspot-monitor-play-white {
     width: 120px;
     height: 120px;
@@ -501,19 +501,22 @@ html, body {
 }
 
 .hotspot-item.hotspot-monitor-play-white .hotspot-monitor-play {
-    width: 48px;
-    height: 48px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
-    background: var(--tabuk-blue);
-    border: 2px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 4px 16px rgba(56, 107, 183, 0.45);
-    animation: monitorPlayTabukPulse 2.2s ease-in-out infinite;
+    background: #63B246;
+    border: none;
+    box-shadow:
+        0 0 0 11px rgba(99, 178, 70, 0.28),
+        0 0 0 12px rgba(255, 255, 255, 0.52),
+        0 6px 20px rgba(0, 0, 0, 0.28);
+    animation: monitorPlayGreenPulse 2.4s ease-in-out infinite;
 }
 
 .hotspot-item.hotspot-monitor-play-white .hotspot-monitor-play .hotspot-play-icon {
-    width: 18px;
-    height: 18px;
-    transform: translateX(1px);
+    width: 20px;
+    height: 20px;
+    transform: translateX(1.5px);
     fill: #ffffff;
 }
 
@@ -554,18 +557,36 @@ html, body {
 }
 
 .hotspot-item.hotspot-monitor-play-white .hotspot-monitor-prompt {
-    top: calc(50% + 36px);
-    width: var(--prompt-width, 160px);
-    max-width: var(--prompt-width, 160px);
-    white-space: normal;
-    line-height: 1.25;
+    top: calc(50% + 52px);
+    width: max-content;
+    min-width: 0;
+    max-width: 90vw;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(18, 28, 34, 0.44);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+    line-height: 1.2;
+    text-align: center;
 }
 
 .hotspot-item.hotspot-monitor-play-white:hover .hotspot-monitor-play {
     animation: none;
-    background: var(--emerald-green);
-    transform: scale(1.1);
-    box-shadow: 0 6px 20px rgba(0, 168, 89, 0.55);
+    background: #559F3B;
+    transform: scale(1.08);
+    box-shadow:
+        0 0 0 13px rgba(99, 178, 70, 0.36),
+        0 0 0 14px rgba(255, 255, 255, 0.65),
+        0 8px 24px rgba(0, 0, 0, 0.32);
 }
 
 /* Who We Are standee — transparent shell; only play control is clickable */
@@ -618,11 +639,18 @@ html, body {
 .hotspot-item.hotspot-monitor-has-plate .hotspot-monitor-white-plate {
     position: relative;
     z-index: 1;
-    width: var(--prompt-width, 170px);
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: #ffffff;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    width: max-content;
+    min-width: 0;
+    max-width: 90vw;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(18, 28, 34, 0.44);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
     pointer-events: auto;
 }
 
@@ -631,10 +659,13 @@ html, body {
     z-index: 3;
     pointer-events: auto;
     cursor: pointer;
-    background: var(--tabuk-blue);
-    border: 2px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 4px 16px rgba(56, 107, 183, 0.45);
-    animation: monitorPlayTabukPulse 2.2s ease-in-out infinite;
+    background: #63B246;
+    border: none;
+    box-shadow:
+        0 0 0 11px rgba(99, 178, 70, 0.28),
+        0 0 0 12px rgba(255, 255, 255, 0.52),
+        0 6px 20px rgba(0, 0, 0, 0.28);
+    animation: monitorPlayGreenPulse 2.4s ease-in-out infinite;
 }
 
 .hotspot-item.hotspot-monitor-play-white.hotspot-monitor-has-plate .hotspot-monitor-play-click .hotspot-play-icon {
@@ -682,14 +713,34 @@ html, body {
     width: 100%;
     max-width: 100%;
     padding: 0;
+    border: none;
     border-radius: 0;
     background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     box-shadow: none;
-    color: #1b2b3a;
-    text-shadow: none;
+    color: #ffffff;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
     white-space: normal;
-    line-height: 1.25;
+    line-height: 1.28;
     pointer-events: none;
+}
+
+@keyframes monitorPlayGreenPulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow:
+            0 0 0 11px rgba(99, 178, 70, 0.28),
+            0 0 0 12px rgba(255, 255, 255, 0.52),
+            0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow:
+            0 0 0 14px rgba(99, 178, 70, 0.34),
+            0 0 0 15px rgba(255, 255, 255, 0.62),
+            0 8px 24px rgba(0, 0, 0, 0.32);
+    }
 }
 
 @keyframes monitorPlayTabukPulse {
@@ -2412,7 +2463,7 @@ html, body {
     pointer-events: auto;
     position: relative;
     isolation: isolate;
-    width: min(90vw, 560px);
+    width: min(92vw, 620px);
     height: auto;
     max-height: min(86vh, calc(100dvh - 10vh));
     min-width: min(280px, 100%);
@@ -2489,12 +2540,14 @@ html, body {
 
 .welcome-side-title {
     font-family: var(--font-heading);
-    font-size: clamp(24px, 2.8vw, 36px);
+    font-size: clamp(26px, 4.4vw, 48px);
     font-weight: 800;
     color: #ffffff;
     letter-spacing: -0.02em;
-    line-height: 1.1;
+    line-height: 1.08;
     margin: 0;
+    width: 100%;
+    white-space: nowrap;
     text-align: left;
     flex: 1 1 auto;
     min-width: 0;
@@ -2796,7 +2849,7 @@ html, body {
 /* Tablet — centered frosted glass card */
 @media (max-width: 1100px) {
     .welcome-side-panel {
-        width: min(86vw, 520px);
+        width: min(92vw, 620px);
     }
 }
 
@@ -4266,6 +4319,81 @@ body.is-dragging-avatar * {
 
 .dev-secondary-btn:hover {
     background: rgba(251, 191, 36, 0.22);
+}
+
+.dev-secondary-btn.is-active {
+    color: #0F172A;
+    background: #38BDF8;
+    border-color: #7DD3FC;
+}
+
+.dev-secondary-btn.is-active:hover {
+    background: #7DD3FC;
+}
+
+#dev-corner-drag-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+#dev-corner-drag-layer svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.dev-corner-drag-poly {
+    fill: rgba(56, 189, 248, 0.08);
+    stroke: #38BDF8;
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+}
+
+.dev-corner-drag-pin {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    margin-left: -15px;
+    margin-top: -15px;
+    border-radius: 50%;
+    border: 2.5px solid #FFFFFF;
+    background: rgba(14, 165, 233, 0.9);
+    color: #FFFFFF;
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(14, 165, 233, 0.45);
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.08s ease, background 0.12s ease;
+}
+
+.dev-corner-drag-pin:hover {
+    transform: scale(1.14);
+}
+
+.dev-corner-drag-pin.is-selected {
+    background: #F59E0B;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.65), 0 0 0 3px rgba(251, 191, 36, 0.55);
+}
+
+.dev-corner-drag-pin.is-dragging {
+    cursor: grabbing;
+    transform: scale(1.22);
+    background: #22C55E;
+    box-shadow: 0 3px 16px rgba(0, 0, 0, 0.7), 0 0 0 3px rgba(34, 197, 94, 0.55);
 }
 
 .dev-orientation-values {

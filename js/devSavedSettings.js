@@ -102,8 +102,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "video_welcome",
         "type": "modal",
-        "pitch": -1.8,
-        "yaw": 149.6,
+        "pitch": -3.0,
+        "yaw": 148.8,
         "lookPitch": 0,
         "lookYaw": 141,
         "sphereYaw": 101,
@@ -125,8 +125,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "video_chro",
         "type": "modal",
-        "pitch": -7.7,
-        "yaw": 163.9,
+        "pitch": -9.1,
+        "yaw": 154.5,
         "lookPitch": -3,
         "lookYaw": 168,
         "sphereYaw": 0,
@@ -146,8 +146,8 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "reception_right_video",
         "type": "modal",
-        "pitch": -12,
-        "yaw": 208,
+        "pitch": -3.0,
+        "yaw": 192.5,
         "lookPitch": 1,
         "lookYaw": 196,
         "sphereYaw": 155,

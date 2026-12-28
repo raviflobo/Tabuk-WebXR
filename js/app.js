@@ -8656,6 +8656,10 @@ class WebXRApp {
                     if (this.whoWeAreStandee && this.whoWeAreStandee.visible) {
                         this.whoWeAreStandee.update();
                     }
+                    // Start avatar playback + audio only after the transition completes
+                    if (this.viewer && typeof this.viewer.revealSceneVideoAvatars === 'function') {
+                        this.viewer.revealSceneVideoAvatars();
+                    }
                 });
             }
             if (this.devPanelOpen) {
@@ -8674,23 +8678,25 @@ class WebXRApp {
             );
         };
 
-        // Transition back from CHRO office (0088_D) → 60_D (Who We Are in former CHRO TV spot)
+        // Use the exact same zoom/veil portal transition as every other 360 room
+        // (keeps CHRO TV + avatar glued during exit, swaps to Who We Are under peak
+        // veil, and starts the Who We Are avatar only after the transition settles).
         const flow = this._resolveReceptionFlowMedia(this._receptionGatesSnapshot());
-        if (flow && flow.mediaUrl && this.viewer && typeof this.viewer.loadTexture === 'function') {
-            // Keep CHRO TV overlay + CHRO avatar glued to the outgoing 360 during dissolve;
-            // finishReturn() swaps to Who We Are overlay + avatar once the dissolve finishes.
-            this._flowMediaKey = `${flow.mediaType}:${flow.mediaUrl}`;
-            this._flowMediaSig = `${this._flowMediaKey}|${flow.sphereYaw}|${flow.lookPitch}|${flow.lookYaw}`;
-            this.viewer.loadTexture(
-                flow.mediaUrl,
-                finishReturn,
-                {
-                    sphereYaw: flow.sphereYaw,
-                    targetPitch: flow.lookPitch,
-                    targetYaw: flow.lookYaw,
-                    dissolveDuration: 900
-                }
-            );
+        if (flow && flow.mediaUrl && typeof this._playPortalTransitionImage === 'function') {
+            // Reset flags during the exit phase so outgoing CHRO office stays visible
+            // until armNextSphereElements() flips them under the peak veil.
+            this.receptionRightUnlocked = false;
+            this.receptionRightArrived = false;
+            this._playPortalTransitionImage({
+                id: 'return_to_who_we_are',
+                type: 'portal',
+                stayInScene: true,
+                transitionImage: flow.mediaUrl,
+                sphereYaw: flow.sphereYaw,
+                lookPitch: flow.lookPitch,
+                lookYaw: flow.lookYaw,
+                arriveWhoWeAre: true
+            });
             return;
         }
         finishReturn();
@@ -9138,6 +9144,11 @@ class WebXRApp {
                     this.receptionLiftAreaArrived = false;
                 } else if (typeof hotspot.arriveLevel3Step === 'number') {
                     this.level3Step = hotspot.arriveLevel3Step;
+                } else if (hotspot.arriveWhoWeAre) {
+                    this.receptionRightUnlocked = true;
+                    this.receptionRightArrived = true;
+                    this.receptionGuidesCorridorArrived = false;
+                    this.receptionLiftAreaArrived = false;
                 } else if (hotspot.stayInScene) {
                     this.receptionRightArrived = true;
                 }

@@ -4412,6 +4412,7 @@ class WebXRApp {
                 else if (typeof ceoTv.pitch === 'number') lookPitch = ceoTv.pitch;
                 if (typeof ceoTv.lookYaw === 'number') lookYaw = ceoTv.lookYaw;
                 else if (typeof ceoTv.yaw === 'number') lookYaw = ceoTv.yaw;
+                if (typeof ceoTv.lookFov === 'number') lookFov = ceoTv.lookFov;
             } else {
                 if (typeof left.lookPitch === 'number') lookPitch = left.lookPitch;
                 if (typeof left.lookYaw === 'number') lookYaw = left.lookYaw;

@@ -106,6 +106,7 @@ window.TABUK_DEV_SAVED = {
         "yaw": 148.8,
         "lookPitch": 0,
         "lookYaw": 141,
+        "lookFov": 76.9,
         "sphereYaw": 101,
         "playOffsetY": 0,
         "promptWidth": 300

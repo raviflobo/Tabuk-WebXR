@@ -408,6 +408,7 @@ window.COURSE_DATA = {
                     // Front view of CEO TV on left reception (65_D) — screen 05
                     lookPitch: 0,
                     lookYaw: 141,
+                    lookFov: 76.9,
                     sphereYaw: 101,
                 },
                 {

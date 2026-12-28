@@ -67,7 +67,7 @@ window.COURSE_DATA = {
                 {
                     // CHRO TV on CHRO office 360 (0088_D) — message panel pinned to wall TV
                     id: "chro_welcome_tv",
-                    image: "assets/images/chro_tv_message_panel.jpg?v=1",
+                    image: "assets/images/chro_tv_message_panel.jpg?v=2",
                     radius: 370.0,
                     corners: {
                         tl: { pitch: 1.3, yaw: 23.9 },
@@ -134,9 +134,9 @@ window.COURSE_DATA = {
                     }
                 },
                 {
-                    // Level 1 last (57_D) only — CHRO message panel (separate pins from 60_D)
-                    id: "chro_welcome_tv_57d",
-                    image: "assets/images/chro_tv_message_panel.jpg?v=1",
+                    // Level 1 last (57_D) only — Who We Are screen (replaces CHRO panel on 57_D)
+                    id: "who_we_are_tv_57d",
+                    image: "assets/images/who_we_are_framed_16x9.png?v=9",
                     radius: 370.0,
                     corners: {
                         tl: { pitch: 4.4, yaw: 203.7 },
@@ -240,16 +240,16 @@ window.COURSE_DATA = {
                     flipX: true,
                     // Beside CEO TV on left reception (65_D)
                     pitch: -40,
-                    yaw: 170.4,
+                    yaw: 170.5,
                     radius: 207,
                     offsetX: 26,
                     offsetY: 0,
                     worldHeight: 200,
                     worldWidth: 100,
-                    worldRot: 24,
+                    worldRot: 17,
                     anchor: "feet",
                     faceCamera: true,
-                    worldRotX: 11,
+                    worldRotX: 0,
                     worldRotZ: 0,
                     modelScale: 1,
                     frameMetalness: 0.72,
@@ -272,17 +272,17 @@ window.COURSE_DATA = {
                     halfBody: false,
                     flipX: false,
                     // Beside CHRO TV on right reception (60_D)
-                    pitch: -48.5,
-                    yaw: 176.5,
+                    pitch: -51,
+                    yaw: 205,
                     radius: 120,
                     offsetX: 0,
                     offsetY: 6,
                     worldHeight: 118,
                     worldWidth: 63,
-                    worldRot: -170,
+                    worldRot: -163,
                     anchor: "feet",
                     faceCamera: true,
-                    worldRotX: 0,
+                    worldRotX: -15,
                     worldRotZ: 0,
                     modelScale: 1,
                     frameMetalness: 0.72,
@@ -305,17 +305,17 @@ window.COURSE_DATA = {
                     halfBody: false,
                     flipX: false,
                     // Beside Who We Are screen on right reception (60_D)
-                    pitch: -40,
-                    yaw: 176,
-                    radius: 207,
+                    pitch: -32,
+                    yaw: 153,
+                    radius: 262,
                     offsetX: 26,
                     offsetY: 0,
-                    worldHeight: 200,
-                    worldWidth: 100,
-                    worldRot: -180,
+                    worldHeight: 210,
+                    worldWidth: 85,
+                    worldRot: 180,
                     anchor: "feet",
                     faceCamera: true,
-                    worldRotX: 11,
+                    worldRotX: 0,
                     worldRotZ: 0,
                     modelScale: 1,
                     frameMetalness: 0.72,
@@ -387,7 +387,7 @@ window.COURSE_DATA = {
                     playOnWhite: true,
                     modalId: "modal_video_chro",
                     // Front view of wall TV in CHRO office (0088_D)
-                    lookPitch: 0,
+                    lookPitch: -3,
                     lookYaw: 168,
                     sphereYaw: 0,
                 },
@@ -403,7 +403,7 @@ window.COURSE_DATA = {
                     promptOffsetY: -15,
                     arrowScale: 1,
                     // Screen 03 lobby (57_D) — default zoom FOV while arrow is on screen
-                    lookFov: 76.9,
+                    lookFov: 66,
                     // Left path — swap to 65_D still 360 (arrival look)
                     stayInScene: true,
                     transitionImage: "assets/images/CAM_20261123095600_0065_D.JPG",
@@ -427,8 +427,8 @@ window.COURSE_DATA = {
                     playOnWhite: true,
                     outlineHit: true,
                     // Front view of Who We Are screen on 60_D (former CHRO TV spot)
-                    lookPitch: 0,
-                    lookYaw: 198,
+                    lookPitch: 1,
+                    lookYaw: 196,
                     sphereYaw: 155
                 },
                 {

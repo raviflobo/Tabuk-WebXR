@@ -2197,9 +2197,10 @@ class WebXRApp {
 
         if ((target.kind === 'portal' || target.kind === 'reveal') && target.hotspot) {
             if (target.kind === 'reveal') {
+                // Reveal view sits on the PREVIOUS sphere — never overwrite the
+                // destination portal's sphereYaw (e.g. CEO 65_D vs CHRO 0088_D).
                 target.hotspot.revealPitch = orient.lookPitch;
                 target.hotspot.revealYaw = orient.lookYaw;
-                target.hotspot.sphereYaw = orient.sphereYaw;
             } else {
                 target.hotspot.lookPitch = orient.lookPitch;
                 target.hotspot.lookYaw = orient.lookYaw;
@@ -2213,8 +2214,8 @@ class WebXRApp {
                 } else {
                     live.lookPitch = orient.lookPitch;
                     live.lookYaw = orient.lookYaw;
+                    live.sphereYaw = orient.sphereYaw;
                 }
-                live.sphereYaw = orient.sphereYaw;
             }
         } else {
             target.scene.initialPitch = orient.lookPitch;
@@ -4423,7 +4424,7 @@ class WebXRApp {
             if (typeof guides.revealYaw === 'number') lookYaw = guides.revealYaw;
         }
 
-        // Screen 03 — reception lobby (57_D) left arrow — default zoom FOV 76.9°
+        // Screen 03 — reception lobby (57_D) left arrow — default zoom FOV 66°
         if (
             !leftArrived
             && !chroArrived
@@ -4435,7 +4436,7 @@ class WebXRApp {
         ) {
             if (left && typeof left.lookFov === 'number') lookFov = left.lookFov;
             else if (typeof scene.initialFov === 'number') lookFov = scene.initialFov;
-            else lookFov = 76.9;
+            else lookFov = 66;
         }
 
         return { mediaType, mediaUrl, sphereYaw, lookPitch, lookYaw, lookFov };
@@ -6030,17 +6031,44 @@ class WebXRApp {
             opt.textContent = `${h.label || h.id} [${kind}]`;
             modelSelect.appendChild(opt);
         });
-        const prefer = list.find((h) => h.id === 'ceo_guide_360')
-            || list.find((h) => h.id === 'chro_guide_360')
-            || list.find((h) => h.id === 'who_guide_360')
-            || list.find((h) => h.id === 'reception_guide_360')
-            || list.find((h) => h.id === 'vmv_board_frame')
-            || list.find((h) => h.wallMount || h.goldenFrame)
-            || list.find((h) => h.model)
-            || list[0];
-        if (prev && list.some((h) => h.id === prev)) modelSelect.value = prev;
-        else if (prefer) modelSelect.value = prefer.id;
+        // Prefer the avatar actually visible on the current screen so sliders
+        // (Rot X/Y/Z, position, size) never silently edit a hidden room's avatar.
+        const liveVisible = live.filter((h) => (h.type === 'avatar' || h.glue) && !h.hidden);
+        const preferOrder = [
+            'chro_guide_360',
+            'who_guide_360',
+            'ceo_guide_360',
+            'reception_guide_360',
+            'vmv_board_frame'
+        ];
+        let prefer = null;
+        for (const pid of preferOrder) {
+            prefer = liveVisible.find((h) => h.id === pid);
+            if (prefer) break;
+        }
+        if (!prefer) {
+            prefer = liveVisible.find((h) => h.wallMount || h.goldenFrame)
+                || liveVisible.find((h) => h.model)
+                || liveVisible[0]
+                || list.find((h) => h.id === 'ceo_guide_360')
+                || list.find((h) => h.id === 'chro_guide_360')
+                || list.find((h) => h.id === 'who_guide_360')
+                || list.find((h) => h.id === 'reception_guide_360')
+                || list.find((h) => h.id === 'vmv_board_frame')
+                || list.find((h) => h.wallMount || h.goldenFrame)
+                || list.find((h) => h.model)
+                || list[0];
+        }
+        const prevIsVisible = prev && liveVisible.some((h) => h.id === prev);
+        const nextId = prevIsVisible
+            ? prev
+            : (prefer ? prefer.id : (prev && list.some((h) => h.id === prev) ? prev : ''));
+        if (nextId) modelSelect.value = nextId;
         this._syncDevGuideCurveBlockVisibility();
+        if (nextId && nextId !== prev) {
+            this.loadAvatarImageSettingsIntoDevSliders();
+            this.loadFrameLookIntoDevSliders();
+        }
     }
 
     _syncDevGuideCurveBlockVisibility() {
@@ -7667,7 +7695,7 @@ class WebXRApp {
                 // Level 1 last (57_D) — dedicated pins (do not reuse 65_D / 60_D / 0063 overlays)
                 if (mapSelect) {
                     return overlay.id === 'ceo_welcome_tv_57d'
-                        || overlay.id === 'chro_welcome_tv_57d'
+                        || overlay.id === 'who_we_are_tv_57d'
                         || overlay.id === 'vmv_board_tv_57d';
                 }
                 return false;

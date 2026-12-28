@@ -336,8 +336,9 @@ class ModalManager {
             const visualHtml = profile.video
                 ? `<video id="deck-video-element" src="${portraitSrc}" class="deck-video-visual" playsinline preload="auto" draggable="false"></video>`
                 : `<img src="${portraitSrc}" alt="${profile.label}" class="deck-video-visual" draggable="false" />`;
+            const isFlatPlayer = profile.id === 'ceo' || profile.id === 'chro';
             innerHtml = `
-                <div class="deck-modal-video-player is-holo-screen"${profile.id === 'ceo' ? ' style="transform-style:flat;perspective:none"' : ''}>
+                <div class="deck-modal-video-player is-holo-screen"${isFlatPlayer ? ' style="transform-style:flat;perspective:none"' : ''}>
                     <div class="holo-bg-field" aria-hidden="true">
                         <div class="holo-bg-glow"></div>
                         <div class="holo-bg-rays"></div>
@@ -355,8 +356,8 @@ class ModalManager {
                         <div class="holo-aura holo-aura--core"></div>
                     </div>
 
-                    <div class="holo-projection"${profile.id === 'ceo' ? ' style="transform:none;transform-style:flat"' : ''}>
-                        <div class="holo-glass-layers" aria-hidden="true">
+                    <div class="holo-projection"${isFlatPlayer ? ' style="transform:none;transform-style:flat"' : ''}>
+                        ${isFlatPlayer ? '' : `<div class="holo-glass-layers" aria-hidden="true">
                             <span class="holo-glass-layer holo-glass-layer--1"></span>
                             <span class="holo-glass-layer holo-glass-layer--2"></span>
                         </div>
@@ -366,15 +367,15 @@ class ModalManager {
                             <span class="holo-corner holo-corner--tr"></span>
                             <span class="holo-corner holo-corner--bl"></span>
                             <span class="holo-corner holo-corner--br"></span>
-                        </div>
+                        </div>`}
 
                         <button type="button" class="video-close-btn" onclick="window.modalManager.closeVideoPlayer()" aria-label="Close video">&times;</button>
 
                         <div class="deck-video-curved-viewport">
                             ${visualHtml}
                             <div class="deck-video-overlay-gradient"></div>
-                            <div class="holo-screen-sheen" aria-hidden="true"></div>
-                            <div class="holo-rim-light" aria-hidden="true"></div>
+                            ${isFlatPlayer ? '' : `<div class="holo-screen-sheen" aria-hidden="true"></div>
+                            <div class="holo-rim-light" aria-hidden="true"></div>`}
 
                             <img class="deck-video-brand-logo" src="assets/logo_en.png" alt="Tabuk Pharmaceuticals" width="120" height="32" draggable="false">
 

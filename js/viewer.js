@@ -379,6 +379,8 @@ class PanoramaViewer {
         entry.anchor = data.anchor || 'feet';
         entry.faceCamera = data.faceCamera !== false;
         entry.worldRot = typeof data.worldRot === 'number' ? data.worldRot : 0;
+        entry.worldRotX = typeof data.worldRotX === 'number' ? data.worldRotX : 0;
+        entry.worldRotZ = typeof data.worldRotZ === 'number' ? data.worldRotZ : 0;
         entry.offsetX = typeof data.offsetX === 'number' ? data.offsetX : 0;
         entry.offsetY = typeof data.offsetY === 'number' ? data.offsetY : 0;
         entry.flipX = !!data.flipX;
@@ -2039,6 +2041,8 @@ class PanoramaViewer {
             // Monitors / props: center on pitch/yaw. Avatars: feet on mark.
             anchor: data.anchor || (isGluedProp ? 'center' : 'feet'),
             worldRot: typeof data.worldRot === 'number' ? data.worldRot : 0,
+            worldRotX: typeof data.worldRotX === 'number' ? data.worldRotX : 0,
+            worldRotZ: typeof data.worldRotZ === 'number' ? data.worldRotZ : 0,
             offsetX: typeof data.offsetX === 'number' ? data.offsetX : 0,
             offsetY: typeof data.offsetY === 'number' ? data.offsetY : 0,
             flipX: !!data.flipX,
@@ -2175,6 +2179,8 @@ class PanoramaViewer {
             anchor: data.anchor || 'feet',
             faceCamera: data.faceCamera !== false,
             worldRot: typeof data.worldRot === 'number' ? data.worldRot : 0,
+            worldRotX: typeof data.worldRotX === 'number' ? data.worldRotX : 0,
+            worldRotZ: typeof data.worldRotZ === 'number' ? data.worldRotZ : 0,
             offsetX: typeof data.offsetX === 'number' ? data.offsetX : 0,
             offsetY: typeof data.offsetY === 'number' ? data.offsetY : 0,
             flipX: !!data.flipX,

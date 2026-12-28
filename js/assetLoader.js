@@ -50,7 +50,7 @@
         { url: 'assets/images/Scene 3/CAM_20261123101447_0085_D.JPG', type: 'image', label: 'CAM_20261123101447_0085_D.JPG' },
         { url: 'assets/images/Scene 3/CAM_20261123100916_0081_D.JPG', type: 'image', label: 'CAM_20261123100916_0081_D.JPG' },
         { url: 'assets/images/ceo_tv_message_panel_v2.jpg?v=1', type: 'image', label: 'ceo_tv_message_panel_v2.jpg' },
-        { url: 'assets/images/chro_tv_message_panel.jpg?v=1', type: 'image', label: 'chro_tv_message_panel.jpg' },
+        { url: 'assets/images/chro_tv_message_panel.jpg?v=2', type: 'image', label: 'chro_tv_message_panel.jpg' },
         { url: 'assets/images/vmv_board_poster_hi.png?v=1', type: 'image', label: 'vmv_board_poster_hi.png' },
         { url: 'assets/images/image15.png', type: 'image', label: 'image15.png' },
         { url: 'assets/images/image4.jpeg', type: 'image', label: 'image4.jpeg' },

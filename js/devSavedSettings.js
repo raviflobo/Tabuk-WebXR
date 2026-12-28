@@ -9,7 +9,7 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-28T13:47:37.726Z",
+  "savedAt": "2026-12-28T14:54:12.983Z",
   "lastSection": "screen",
   "scene": {
     "hotspots": [
@@ -127,7 +127,7 @@ window.TABUK_DEV_SAVED = {
         "type": "modal",
         "pitch": -7.7,
         "yaw": 163.9,
-        "lookPitch": 0,
+        "lookPitch": -3,
         "lookYaw": 168,
         "sphereYaw": 0,
         "playOffsetY": 0,
@@ -141,15 +141,15 @@ window.TABUK_DEV_SAVED = {
         "promptOffsetY": -15,
         "arrowScale": 1,
         "arrowYaw": 0,
-        "lookFov": 76.9
+        "lookFov": 66
       },
       {
         "id": "reception_right_video",
         "type": "modal",
         "pitch": -12,
         "yaw": 208,
-        "lookPitch": 0,
-        "lookYaw": 198,
+        "lookPitch": 1,
+        "lookYaw": 196,
         "sphereYaw": 155,
         "playOffsetY": 0,
         "promptWidth": 170
@@ -357,12 +357,12 @@ window.TABUK_DEV_SAVED = {
         "id": "ceo_guide_360",
         "type": "avatar",
         "pitch": -40,
-        "yaw": 170.4,
+        "yaw": 170.5,
         "radius": 207,
         "worldHeight": 200,
         "worldWidth": 100,
-        "worldRot": 24,
-        "worldRotX": 11,
+        "worldRot": 17,
+        "worldRotX": 0,
         "worldRotZ": 0,
         "modelScale": 1,
         "offsetX": 26,
@@ -375,13 +375,13 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "chro_guide_360",
         "type": "avatar",
-        "pitch": -48.5,
-        "yaw": 176.5,
+        "pitch": -51,
+        "yaw": 205,
         "radius": 120,
         "worldHeight": 118,
         "worldWidth": 63,
-        "worldRot": -170,
-        "worldRotX": 0,
+        "worldRot": -163,
+        "worldRotX": -15,
         "worldRotZ": 0,
         "modelScale": 1,
         "offsetX": 0,
@@ -394,13 +394,13 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "who_guide_360",
         "type": "avatar",
-        "pitch": -40,
-        "yaw": 176,
-        "radius": 207,
-        "worldHeight": 200,
-        "worldWidth": 100,
-        "worldRot": -180,
-        "worldRotX": 11,
+        "pitch": -32,
+        "yaw": 153,
+        "radius": 262,
+        "worldHeight": 210,
+        "worldWidth": 85,
+        "worldRot": 180,
+        "worldRotX": 0,
         "worldRotZ": 0,
         "modelScale": 1,
         "offsetX": 26,
@@ -443,24 +443,24 @@ window.TABUK_DEV_SAVED = {
       },
       {
         "id": "chro_welcome_tv",
-        "image": "assets/images/chro_tv_message_panel.jpg?v=1",
+        "image": "assets/images/chro_tv_message_panel.jpg?v=2",
         "radius": 370,
         "corners": {
           "tl": {
-            "pitch": 14.2,
-            "yaw": 107.9
+            "pitch": 16.3,
+            "yaw": 114.7
           },
           "tr": {
-            "pitch": 15,
-            "yaw": 220
+            "pitch": 22.1,
+            "yaw": 194
           },
           "br": {
-            "pitch": -32.6,
-            "yaw": 219.7
+            "pitch": -43.1,
+            "yaw": 195.1
           },
           "bl": {
-            "pitch": -27.5,
-            "yaw": 107.9
+            "pitch": -31.8,
+            "yaw": 114.3
           }
         },
         "rot": 0,
@@ -476,20 +476,20 @@ window.TABUK_DEV_SAVED = {
         "tiltBottom": 0,
         "corners": {
           "tl": {
-            "pitch": 10.5,
-            "yaw": 181.9
+            "pitch": 24.3,
+            "yaw": 151.5
           },
           "tr": {
-            "pitch": 9.2,
-            "yaw": 232.5
-          },
-          "br": {
-            "pitch": -16.1,
+            "pitch": 28.5,
             "yaw": 232.6
           },
+          "br": {
+            "pitch": -33.7,
+            "yaw": 233.5
+          },
           "bl": {
-            "pitch": -17.9,
-            "yaw": 182.5
+            "pitch": -31.2,
+            "yaw": 152.4
           }
         }
       },
@@ -551,45 +551,51 @@ window.TABUK_DEV_SAVED = {
         "radius": 370,
         "corners": {
           "tl": {
-            "pitch": 3.5,
-            "yaw": 140
+            "pitch": 7.3,
+            "yaw": 143.9
           },
           "tr": {
-            "pitch": 3.9,
-            "yaw": 157.5
+            "pitch": 8.9,
+            "yaw": 171.3
           },
           "br": {
-            "pitch": -7.9,
-            "yaw": 157.5
+            "pitch": -7.7,
+            "yaw": 171.3
           },
           "bl": {
-            "pitch": -7,
-            "yaw": 140
+            "pitch": -6,
+            "yaw": 143.8
           }
-        }
+        },
+        "rot": 0,
+        "tiltTop": 0,
+        "tiltBottom": 0
       },
       {
-        "id": "chro_welcome_tv_57d",
-        "image": "assets/images/chro_tv_message_panel.jpg?v=1",
+        "id": "who_we_are_tv_57d",
+        "image": "assets/images/who_we_are_framed_16x9.png?v=9",
         "radius": 370,
         "corners": {
           "tl": {
-            "pitch": 4.4,
-            "yaw": 203.7
+            "pitch": 8.8,
+            "yaw": 198.2
           },
           "tr": {
-            "pitch": 3.8,
-            "yaw": 220.2
+            "pitch": 6.7,
+            "yaw": 216.6
           },
           "br": {
-            "pitch": -6.4,
-            "yaw": 220.2
+            "pitch": -7.1,
+            "yaw": 216.8
           },
           "bl": {
-            "pitch": -7.3,
-            "yaw": 203.5
+            "pitch": -8,
+            "yaw": 198.1
           }
-        }
+        },
+        "rot": 0,
+        "tiltTop": 0,
+        "tiltBottom": 0
       },
       {
         "id": "vmv_board_tv_57d",
@@ -600,20 +606,20 @@ window.TABUK_DEV_SAVED = {
         "tiltBottom": -13.3,
         "corners": {
           "tl": {
-            "pitch": 6.4,
-            "yaw": 175.8
+            "pitch": 6.3,
+            "yaw": 173.9
           },
           "tr": {
-            "pitch": 6.4,
-            "yaw": 183.6
+            "pitch": 6.5,
+            "yaw": 185.2
           },
           "br": {
-            "pitch": -0.8,
-            "yaw": 183.5
+            "pitch": -0.5,
+            "yaw": 185.6
           },
           "bl": {
-            "pitch": -14.3,
-            "yaw": 175.9
+            "pitch": -14.1,
+            "yaw": 173.7
           }
         }
       },

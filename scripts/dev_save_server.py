@@ -60,6 +60,7 @@ HOTSPOT_NUM_KEYS = (
     "sphereYaw",
     "revealPitch",
     "revealYaw",
+    "revealFov",
     "curveCut",
     "curveSoft",
     "curveRadius",

@@ -3308,12 +3308,15 @@ class PanoramaViewer {
             }
             this._aimAvatarLights(entry);
         } else {
-            // Flat PNG / tablet plates still billboard toward the camera
-            entry.mesh.lookAt(0, 0, 0);
-            entry.mesh.rotateY(Math.PI);
-            if (rotX) entry.mesh.rotateX(THREE.MathUtils.degToRad(rotX));
-            if (rotY) entry.mesh.rotateY(THREE.MathUtils.degToRad(rotY));
-            if (rotZ) entry.mesh.rotateZ(THREE.MathUtils.degToRad(rotZ));
+            // Flat PNG / video avatars: initialize YXZ rotation (180° flipped to match lookAt+rotateY(PI))
+            const baseFaceY = Math.atan2(-pos.x, -pos.z) + Math.PI + THREE.MathUtils.degToRad(rotY);
+            entry.mesh.rotation.order = 'YXZ';
+            entry._smoothFaceY = baseFaceY;
+            entry.mesh.rotation.set(
+                THREE.MathUtils.degToRad(rotX),
+                baseFaceY,
+                THREE.MathUtils.degToRad(rotZ)
+            );
         }
         entry.mesh.updateMatrixWorld(true);
     }
@@ -4356,10 +4359,38 @@ class PanoramaViewer {
         // Skip wall-mounted props (VMV frame etc.) — that X-scale squeeze looks like the board flattening.
         if (flatView) {
             const p = this._avatarCamPos || (this._avatarCamPos = new THREE.Vector3());
+            const camYawRad = THREE.MathUtils.degToRad(this.yaw || 0);
+            const camFaceY = Math.atan2(-Math.cos(camYawRad), -Math.sin(camYawRad)) + Math.PI;
+            const smoothFactor = 1 - Math.exp(-8 * Math.min(dt || 0.016, 0.05));
+            const maxTurnRad = THREE.MathUtils.degToRad(38);
+            const wrapPi = (a) => {
+                let x = a;
+                while (x > Math.PI) x -= Math.PI * 2;
+                while (x < -Math.PI) x += Math.PI * 2;
+                return x;
+            };
             avatars.forEach((entry) => {
-                if (!entry.isModel || !entry.mesh || entry.wallMount) return;
-                p.copy(entry.mesh.position).applyMatrix4(this.camera.matrixWorldInverse);
-                if (p.z < 0) entry.mesh.scale.x = Math.max(0.6, Math.cos(Math.atan2(p.x, -p.z)));
+                if (!entry.mesh) return;
+                if (entry.isModel) {
+                    if (entry.wallMount) return;
+                    p.copy(entry.mesh.position).applyMatrix4(this.camera.matrixWorldInverse);
+                    if (p.z < 0) entry.mesh.scale.x = Math.max(0.6, Math.cos(Math.atan2(p.x, -p.z)));
+                    return;
+                }
+                // Standing flat video/image avatars: smoothly turn on Y axis to face camera
+                if (entry.faceCamera && !entry.wallMount && entry.mesh.visible) {
+                    const pos = entry.mesh.position;
+                    const rotY = THREE.MathUtils.degToRad(typeof entry.worldRot === 'number' ? entry.worldRot : 0);
+                    const rotX = THREE.MathUtils.degToRad(typeof entry.worldRotX === 'number' ? entry.worldRotX : 0);
+                    const rotZ = THREE.MathUtils.degToRad(typeof entry.worldRotZ === 'number' ? entry.worldRotZ : 0);
+                    const baseFaceY = Math.atan2(-pos.x, -pos.z) + Math.PI + rotY;
+                    const deltaFromBase = Math.max(-maxTurnRad, Math.min(maxTurnRad, wrapPi((camFaceY + rotY) - baseFaceY)));
+                    const targetY = baseFaceY + deltaFromBase;
+                    if (typeof entry._smoothFaceY !== 'number') entry._smoothFaceY = baseFaceY;
+                    entry._smoothFaceY = entry._smoothFaceY + wrapPi(targetY - entry._smoothFaceY) * smoothFactor;
+                    entry.mesh.rotation.order = 'YXZ';
+                    entry.mesh.rotation.set(rotX, entry._smoothFaceY, rotZ);
+                }
             });
         }
 

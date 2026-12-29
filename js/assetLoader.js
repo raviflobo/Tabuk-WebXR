@@ -5,7 +5,7 @@
 (function () {
     /* Bump MEDIA_REV whenever panorama / poster files are replaced on disk.
        Cache Storage keys include this rev — bare ?v= on URLs is stripped for matching. */
-    const MEDIA_REV = '52';
+    const MEDIA_REV = '56';
     const CACHE_NAME = `tabuk-webxr-media-v${MEDIA_REV}`;
     const MEDIA_REV_STORAGE_KEY = 'tabuk-media-rev';
 
@@ -18,11 +18,12 @@
         { url: 'Videos/51_D_4k.mov', type: 'video', label: '51_D_4k.mov' },
         { url: 'Videos/Lift_4k.mov', type: 'video', label: 'Lift_4k.mov' },
         { url: 'Videos/welcome_360_4k.mov', type: 'video', label: 'welcome_360_4k.mov' },
-        { url: 'assets/images/CAM_20261123095205_0057_D.jpg', type: 'image', label: 'CAM_20261123095205_0057_D.jpg' },
+        { url: 'assets/images/Scene 1/Tabuk_0057_360_v5.jpg', type: 'image', label: 'Tabuk_0057_360_v5.jpg' },
         { url: 'assets/images/CAM_20261123095245_0059_D.JPG', type: 'image', label: 'CAM_20261123095245_0059_D.JPG' },
-        { url: 'assets/images/CAM_20261123095308_0060_D.JPG?v=10', type: 'image', label: 'CAM_20261123095308_0060_D.JPG' },
-        { url: 'assets/images/CAM_20261123095413_0062_D.JPG', type: 'image', label: 'CAM_20261123095413_0062_D.JPG' },
-        { url: 'assets/images/CAM_20261123095509_0063_D.JPG', type: 'image', label: 'CAM_20261123095509_0063_D.JPG' },
+        { url: 'assets/images/Scene 1/Office_CHRO_360.jpg', type: 'image', label: 'Office_CHRO_360.jpg' },
+        { url: 'assets/images/Scene 1/Who_We_Are_360_16384x8192.png', type: 'image', label: 'Who_We_Are_360_16384x8192.png' },
+        { url: 'assets/images/Scene 1/Tabuk_0062_360.jpg', type: 'image', label: 'Tabuk_0062_360.jpg' },
+        { url: 'assets/images/Scene 1/Tabuk_360_0063_VMW.jpg', type: 'image', label: 'Tabuk_360_0063_VMW.jpg' },
         { url: 'assets/images/CAM_20261123095600_0065_D.JPG?v=4', type: 'image', label: 'CAM_20261123095600_0065_D.JPG' },
         { url: 'assets/images/Scene 2/CAM_20261110093847_0007_D.JPG', type: 'image', label: 'CAM_20261110093847_0007_D.JPG' },
         { url: 'assets/images/Scene 2/CAM_20261110094114_0010_D.JPG', type: 'image', label: 'CAM_20261110094114_0010_D.JPG' },

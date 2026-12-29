@@ -2223,6 +2223,7 @@ class WebXRApp {
                 // destination portal's sphereYaw (e.g. CEO 65_D vs CHRO 0088_D).
                 target.hotspot.revealPitch = orient.lookPitch;
                 target.hotspot.revealYaw = orient.lookYaw;
+                if (typeof orient.lookFov === 'number') target.hotspot.revealFov = orient.lookFov;
             } else {
                 target.hotspot.lookPitch = orient.lookPitch;
                 target.hotspot.lookYaw = orient.lookYaw;
@@ -2234,6 +2235,7 @@ class WebXRApp {
                 if (target.kind === 'reveal') {
                     live.revealPitch = orient.lookPitch;
                     live.revealYaw = orient.lookYaw;
+                    if (typeof orient.lookFov === 'number') live.revealFov = orient.lookFov;
                 } else {
                     live.lookPitch = orient.lookPitch;
                     live.lookYaw = orient.lookYaw;
@@ -2272,7 +2274,7 @@ class WebXRApp {
                     'arrowScale', 'arrowYaw', 'arrowCount', 'arrowCurve', 'arrowSpacing',
                     'rot', 'rotX', 'rotY', 'rotZ',
                     'hrSpacing', 'hrLinkSpacing',
-                    'lookPitch', 'lookYaw', 'lookFov', 'sphereYaw', 'revealPitch', 'revealYaw',
+                    'lookPitch', 'lookYaw', 'lookFov', 'sphereYaw', 'revealPitch', 'revealYaw', 'revealFov',
                     'curveCut', 'curveSoft', 'curveRadius'
                 ].forEach((key) => {
                     if (typeof src[key] === 'number') out[key] = this._roundDevNum(src[key], 3);
@@ -2441,6 +2443,7 @@ class WebXRApp {
                                 id: portal.id,
                                 revealPitch: portal.revealPitch,
                                 revealYaw: portal.revealYaw,
+                                revealFov: portal.revealFov,
                                 sphereYaw: portal.sphereYaw
                             }
                             : {
@@ -4314,7 +4317,7 @@ class WebXRApp {
             // Screen 27 — 57_D hold the authored 360 look (portal arrival).
             // Do NOT aim at level2_kiosk hotspot pitch/yaw.
             const mainEntrance = find('follow_to_level2_reception');
-            mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.jpg?v=45';
+            mediaUrl = scene.bgImage || 'assets/images/Scene 1/Tabuk_0057_360_v5.jpg';
             if (mainEntrance && typeof mainEntrance.sphereYaw === 'number') {
                 sphereYaw = mainEntrance.sphereYaw;
             } else if (kiosk && typeof kiosk.sphereYaw === 'number') {
@@ -4350,7 +4353,7 @@ class WebXRApp {
         } else if (returnFromVmv && returnBack) {
             // Return-to-reception-back corridor 0062
             mediaUrl = returnBack.transitionImage
-                || 'assets/images/CAM_20261123095413_0062_D.JPG';
+                || 'assets/images/Scene 1/Tabuk_0062_360.jpg';
             sphereYaw = typeof returnBack.sphereYaw === 'number' ? returnBack.sphereYaw : 101;
             if (typeof returnBack.lookPitch === 'number') lookPitch = returnBack.lookPitch;
             if (typeof returnBack.lookYaw === 'number') lookYaw = returnBack.lookYaw;
@@ -4358,7 +4361,7 @@ class WebXRApp {
         } else if (liftArea) {
             // Near-lift 360 (0063) — navigation point rotation only
             const liftHs = nearLift || guides;
-            mediaUrl = (liftHs && liftHs.transitionImage) || 'assets/images/CAM_20261123095509_0063_D.JPG';
+            mediaUrl = (liftHs && liftHs.transitionImage) || 'assets/images/Scene 1/Tabuk_360_0063_VMW.jpg';
             sphereYaw = typeof (liftHs && liftHs.sphereYaw) === 'number' ? liftHs.sphereYaw : 0;
             if (liftHs && typeof liftHs.lookPitch === 'number') lookPitch = liftHs.lookPitch;
             if (liftHs && typeof liftHs.lookYaw === 'number') lookYaw = liftHs.lookYaw;
@@ -4376,7 +4379,7 @@ class WebXRApp {
             const inWhoWeAre = !!(gates.rightArrived || gates.right || vmvUnlocked);
             if (inWhoWeAre) {
                 // Returned from CHRO office → 60_D (Who We Are in former CHRO TV spot)
-                mediaUrl = chroArrow.returnImage || 'assets/images/CAM_20261123095308_0060_D.JPG?v=10';
+                mediaUrl = chroArrow.returnImage || 'assets/images/Scene 1/Who_We_Are_360_16384x8192.png';
                 sphereYaw = (whoPlay && typeof whoPlay.sphereYaw === 'number')
                     ? whoPlay.sphereYaw
                     : 155;
@@ -4420,6 +4423,7 @@ class WebXRApp {
                 else if (typeof chroArrow.pitch === 'number') lookPitch = chroArrow.pitch;
                 if (typeof chroArrow.revealYaw === 'number') lookYaw = chroArrow.revealYaw;
                 else if (typeof chroArrow.yaw === 'number') lookYaw = chroArrow.yaw;
+                if (typeof chroArrow.revealFov === 'number') lookFov = chroArrow.revealFov;
             } else if (ceoTv
                 && (gates.tip === 'ceo'
                     || typeof ceoTv.lookPitch === 'number'
@@ -4448,7 +4452,7 @@ class WebXRApp {
             && guides
         ) {
             if (chroArrived && chroArrow) {
-                mediaUrl = chroArrow.returnImage || 'assets/images/CAM_20261123095308_0060_D.JPG?v=10';
+                mediaUrl = chroArrow.returnImage || 'assets/images/Scene 1/Who_We_Are_360_16384x8192.png';
                 const whoPlay = find('reception_right_video');
                 sphereYaw = (whoPlay && typeof whoPlay.sphereYaw === 'number')
                     ? whoPlay.sphereYaw
@@ -4456,6 +4460,7 @@ class WebXRApp {
             }
             if (typeof guides.revealPitch === 'number') lookPitch = guides.revealPitch;
             if (typeof guides.revealYaw === 'number') lookYaw = guides.revealYaw;
+            if (typeof guides.revealFov === 'number') lookFov = guides.revealFov;
         }
 
         // Screen 03 — reception lobby (57_D) left arrow — default zoom FOV 66°
@@ -7753,9 +7758,7 @@ class WebXRApp {
                 if (overlay.id === 'level2_reception_tv') return step === 21;
                 // Level 1 last (57_D) — dedicated pins (do not reuse 65_D / 60_D / 0063 overlays)
                 if (mapSelect) {
-                    return overlay.id === 'ceo_welcome_tv_57d'
-                        || overlay.id === 'who_we_are_tv_57d'
-                        || overlay.id === 'vmv_board_tv_57d';
+                    return false;
                 }
                 return false;
             });
@@ -7798,33 +7801,20 @@ class WebXRApp {
                 return false;
             }
             if (overlay.id === 'chro_welcome_tv') {
-                // Show CHRO message on 60_D until CHRO video finishes
-                return this.receptionChroArrived
-                    && !this.receptionRightUnlocked
-                    && !this.receptionRightArrived
-                    && !this.receptionGuidesCorridorArrived
-                    && !this.receptionLiftAreaArrived
-                    && !this.receptionEntranceRightArrived
-                    && !this.receptionReturnFromVmv
-                    && !this.receptionLevel2Active;
+                // Hidden — Office_CHRO_360.jpg has the curved CHRO screen baked into the 360
+                return false;
             }
             if (overlay.id === 'who_we_are_tv') {
-                // Show Who We Are banner in the CHRO TV on 60_D after CHRO video finishes
-                return this.receptionChroArrived
-                    && (this.receptionRightUnlocked || this.receptionRightArrived)
-                    && !this.receptionGuidesCorridorArrived
-                    && !this.receptionLiftAreaArrived
-                    && !this.receptionEntranceRightArrived
-                    && !this.receptionReturnFromVmv
-                    && !this.receptionLevel2Active;
+                // Hidden — Who_We_Are_360_16384x8192.png has the screen baked into the 360
+                return false;
             }
             if (overlay.id === 'vmv_board_tv') {
-                // Lift-area 0063 only — never corridor / return / entrance / Level 2
-                return this._destinationNeedsVmvBoard();
+                // Hidden — Tabuk_360_0063_VMW.jpg has the VMV board baked into the 360
+                return false;
             }
             if (overlay.id === 'vmv_board_tv_corridor') {
-                // Guides corridor 0062 — while Follow-to-lift arrow is on screen
-                return this._destinationNeedsVmvCorridorBoard();
+                // Hidden — Tabuk_0062_360.jpg has the VMV board baked into the 360
+                return false;
             }
             if (overlay.id === 'level2_map_tv') {
                 // Only Level 1 screen 17 (57_D map) — never Level 2 tour / other reception steps
@@ -8597,7 +8587,7 @@ class WebXRApp {
             yaw = typeof hs.revealYaw === 'number'
                 ? hs.revealYaw
                 : (typeof hs.yaw === 'number' ? hs.yaw : hs.lookYaw);
-            pitch = 0;
+            pitch = typeof hs.revealPitch === 'number' ? hs.revealPitch : 0;
         }
         if (typeof yaw !== 'number') return;
         if (typeof pitch !== 'number') pitch = 0;
@@ -8626,12 +8616,16 @@ class WebXRApp {
             if (typeof this._resumeSceneGuideVideosAfterModal === 'function') {
                 this._resumeSceneGuideVideosAfterModal();
             }
-            this.viewer.animateCamera({
+            const camOpts = {
                 pitch,
                 yaw,
                 duration,
                 easing: 'out'
-            });
+            };
+            if (!opts.useHotspotPos && typeof hs.revealFov === 'number') {
+                camOpts.fov = hs.revealFov;
+            }
+            this.viewer.animateCamera(camOpts);
         }, delayMs);
     }
 
@@ -10427,30 +10421,12 @@ class WebXRApp {
         });
     }
 
-    /** Tip + VO on 60_D land — does not unlock another arrow. */
+    /** Tip on CHRO land — 3D guide avatar carries the audio (no overlapping MP3). */
     startChroIntroSequence() {
         this.stopCeoIntroAudio();
+        this.stopChroIntroAudio();
         this.showReceptionTip('And now, a personal welcome from our CHRO.', {
             showAvatar: false
-        });
-        this.stopChroIntroAudio();
-
-        const chroUrl = this.resolveMediaUrl('Audios/CHRO_Intro.mp3');
-        const audio = new Audio(chroUrl);
-        this._chroIntroAudio = audio;
-        audio.preload = 'auto';
-        audio.muted = !!this.isAudioMuted;
-        this._lipsyncClip(audio, chroUrl);
-
-        const finish = () => {
-            if (this._chroIntroAudio !== audio) return;
-            this._chroIntroAudio = null;
-        };
-
-        audio.addEventListener('ended', finish);
-        audio.addEventListener('error', finish);
-        audio.play().catch(() => {
-            // Autoplay may be blocked until a further gesture
         });
     }
 
@@ -10619,6 +10595,7 @@ class WebXRApp {
         this.stopCeoIntroAudio();
         this.stopChroIntroAudio();
         this.stopTipAvatar();
+        this._pauseSceneGuideVideosForModal();
 
         const valuesEntry = document.getElementById('values-entry-arrow');
         if (valuesEntry) valuesEntry.hidden = true;
@@ -10960,7 +10937,7 @@ class WebXRApp {
         const sphereYaw = (portal && typeof portal.sphereYaw === 'number')
             ? portal.sphereYaw
             : (kiosk && typeof kiosk.sphereYaw === 'number' ? kiosk.sphereYaw : sceneOrient.sphereYaw);
-        const mediaUrl = scene.bgImage || 'assets/images/CAM_20261123095205_0057_D.jpg?v=45';
+        const mediaUrl = scene.bgImage || 'assets/images/Scene 1/Tabuk_0057_360_v5.jpg';
 
         if (this.viewer && typeof this.viewer.preloadTexture === 'function') {
             this.viewer.preloadTexture(mediaUrl);
@@ -11505,6 +11482,7 @@ class WebXRApp {
             if (hotspot.openValuesExperience || hotspot.id === 'map_vmv_play') {
                 this.hideReceptionTip();
                 this.hideGuideCharacter(true);
+                this._pauseSceneGuideVideosForModal();
                 if (this.valuesExperience) this.valuesExperience.open({ start: 'vision' });
                 return;
             }

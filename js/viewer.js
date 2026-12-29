@@ -1347,7 +1347,7 @@ class PanoramaViewer {
         entry._posterHold = true;
         entry._videoPlaying = false;
         entry._videoIdleLoop = false;
-        try { video.playbackRate = 1; } catch (_) { /* ignore */ }
+        try { video.playbackRate = 0.9; } catch (_) { /* ignore */ }
         // Only seek when not already at the start — seek clears the decoded frame
         const nearStart = !(video.currentTime > 0.08);
         if (!nearStart) {

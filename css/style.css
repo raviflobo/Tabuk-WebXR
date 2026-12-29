@@ -513,13 +513,13 @@ html, body {
 }
 
 .hotspot-item.hotspot-monitor-play-white .hotspot-monitor-play .hotspot-play-icon {
-    width: 20px;
-    height: 20px;
-    transform: translateX(1.5px);
+    width: 24px;
+    height: 24px;
+    transform: translateX(2px);
     fill: #ffffff;
 }
 
-/* Visited interactive play markers — same blue circle, centered tick */
+/* Visited interactive play markers — keep same #3f7e38 green circle, centered tick */
 .hotspot-item.is-visited .hotspot-monitor-play,
 .hotspot-item.is-visited .hotspot-monitor-play-click,
 .hotspot-item.is-visited .hotspot-inner-circle {
@@ -527,8 +527,10 @@ html, body {
 }
 .hotspot-item.is-visited.hotspot-monitor-play-white .hotspot-monitor-play,
 .hotspot-item.is-visited.hotspot-monitor-play-white .hotspot-monitor-play-click {
-    background: var(--tabuk-blue);
-    box-shadow: 0 4px 16px rgba(56, 107, 183, 0.45);
+    background: #3f7e38;
+    box-shadow:
+        0 3px 10px rgba(63, 126, 56, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .hotspot-item.is-visited .hotspot-pulse-ring,
 .hotspot-item.is-visited .hotspot-pulse-ring-outer {
@@ -667,6 +669,9 @@ html, body {
 }
 
 .hotspot-item.hotspot-monitor-play-white.hotspot-monitor-has-plate .hotspot-monitor-play-click .hotspot-play-icon {
+    width: 24px;
+    height: 24px;
+    transform: translateX(2px);
     fill: #ffffff;
 }
 

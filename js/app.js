@@ -4379,7 +4379,7 @@ class WebXRApp {
             const inWhoWeAre = !!(gates.rightArrived || gates.right || vmvUnlocked);
             if (inWhoWeAre) {
                 // Returned from CHRO office → 60_D (Who We Are in former CHRO TV spot)
-                mediaUrl = chroArrow.returnImage || 'assets/images/Scene 1/Who_We_Are_360_16384x8192.png';
+                mediaUrl = chroArrow.returnImage || 'assets/images/Scene 1/Tabuk_CEO_Who_We_Are_360.jpg';
                 sphereYaw = (whoPlay && typeof whoPlay.sphereYaw === 'number')
                     ? whoPlay.sphereYaw
                     : 155;
@@ -4452,7 +4452,7 @@ class WebXRApp {
             && guides
         ) {
             if (chroArrived && chroArrow) {
-                mediaUrl = chroArrow.returnImage || 'assets/images/Scene 1/Who_We_Are_360_16384x8192.png';
+                mediaUrl = chroArrow.returnImage || 'assets/images/Scene 1/Tabuk_CEO_Who_We_Are_360.jpg';
                 const whoPlay = find('reception_right_video');
                 sphereYaw = (whoPlay && typeof whoPlay.sphereYaw === 'number')
                     ? whoPlay.sphereYaw
@@ -9812,7 +9812,7 @@ class WebXRApp {
         if (video) {
             video.pause();
             video.muted = true;
-            try { video.playbackRate = 1; } catch (_) { /* ignore */ }
+            try { video.playbackRate = 0.9; } catch (_) { /* ignore */ }
             try { video.currentTime = 0; } catch (_) { /* ignore */ }
         }
         this.stopCeoIntroAudio();
@@ -9884,7 +9884,7 @@ class WebXRApp {
             const tryPlayFull = () => {
                 if (!this._tipAvatarKeying) return;
                 this._tipAvatarIdleLoop = false;
-                try { video.playbackRate = 1; } catch (_) { /* ignore */ }
+                try { video.playbackRate = 0.9; } catch (_) { /* ignore */ }
                 video.muted = !!this.isAudioMuted;
                 const p = video.play();
                 if (p && typeof p.catch === 'function') {
@@ -9969,7 +9969,7 @@ class WebXRApp {
         if (video) {
             video.pause();
             video.muted = true;
-            try { video.playbackRate = 1; } catch (_) { /* ignore */ }
+            try { video.playbackRate = 0.9; } catch (_) { /* ignore */ }
             try { video.currentTime = 0; } catch (_) { /* ignore */ }
         }
         // Restore 360 guide audio if one is visible again
@@ -10244,7 +10244,7 @@ class WebXRApp {
                     return;
                 }
                 this._level2GuideIdleLoop = false;
-                try { video.playbackRate = 1; } catch (_) { /* ignore */ }
+                try { video.playbackRate = 0.9; } catch (_) { /* ignore */ }
                 // Only seek when not already near start — seek can wipe the decoded frame
                 if (video.currentTime > 0.08) {
                     try { video.currentTime = 0; } catch (_) { /* ignore */ }

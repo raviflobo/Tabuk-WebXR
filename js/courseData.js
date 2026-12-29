@@ -426,7 +426,7 @@ window.COURSE_DATA = {
                     stayInScene: true,
                     transitionImage: "assets/images/Scene 1/Office_CHRO_360.jpg",
                     // Return to Who We Are 360 after closing CHRO video
-                    returnImage: "assets/images/Scene 1/Who_We_Are_360_16384x8192.png",
+                    returnImage: "assets/images/Scene 1/Tabuk_CEO_Who_We_Are_360.jpg",
                     // Destination CHRO office sphere
                     sphereYaw: 101,
                     // Land facing the wall TV in CHRO office

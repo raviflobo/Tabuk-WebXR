@@ -56,6 +56,7 @@ HOTSPOT_NUM_KEYS = (
     "hrLinkSpacing",
     "lookPitch",
     "lookYaw",
+    "lookFov",
     "sphereYaw",
     "revealPitch",
     "revealYaw",
@@ -312,7 +313,7 @@ def merge_saved(existing: dict, payload: dict) -> dict:
     if "scene" in payload and isinstance(payload["scene"], dict):
         base_scene = dict(out.get("scene") or {})
         patch_scene = payload["scene"]
-        for key in ("initialPitch", "initialYaw", "sphereYaw"):
+        for key in ("initialPitch", "initialYaw", "initialFov", "sphereYaw"):
             if key in patch_scene and isinstance(patch_scene[key], (int, float)):
                 base_scene[key] = patch_scene[key]
         if "hotspots" in patch_scene:
@@ -377,7 +378,7 @@ def patch_course_data(payload: dict) -> dict:
         return result
     src = COURSE_DATA.read_text(encoding="utf-8")
     changed = False
-    for key in ("initialPitch", "initialYaw", "sphereYaw"):
+    for key in ("initialPitch", "initialYaw", "initialFov", "sphereYaw"):
         if key in scene and isinstance(scene[key], (int, float)):
             src, ok = replace_scene_scalar(src, scene_id, key, scene[key])
             if ok:

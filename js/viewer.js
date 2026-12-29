@@ -1041,10 +1041,10 @@ class PanoramaViewer {
             }
         }
 
-        const startFov = this.fov;
-        const endFov = typeof targetFov === 'number' ? targetFov : startFov;
-        // Milder step-forward zoom — large FOV swings read as the next sphere “jumping”
-        const peakFov = Math.max(this.minFov, Math.min(startFov, endFov) - 4);
+        const endFov = typeof targetFov === 'number' ? targetFov : this.fov;
+        // Start from the destination lookFov (never drag the previous screen's zoom in)
+        const startFov = endFov;
+        const peakFov = Math.max(this.minFov, endFov - 4);
         // First half: outgoing → env veil; second half: veil → next sphere
         const veilPeakAt = 0.48;
         const veilCap = Math.max(0, Math.min(1,

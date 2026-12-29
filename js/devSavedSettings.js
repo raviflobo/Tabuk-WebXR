@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-28T15:06:48.993Z",
-  "lastSection": "screen",
+  "savedAt": "2026-12-29T12:47:22.593Z",
+  "lastSection": "model",
   "scene": {
     "hotspots": [
       {
@@ -102,14 +102,14 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "video_welcome",
         "type": "modal",
-        "pitch": -3.0,
-        "yaw": 148.8,
-        "lookPitch": 0,
-        "lookYaw": 141,
-        "lookFov": 76.9,
+        "pitch": 3,
+        "yaw": 156,
+        "lookPitch": -1,
+        "lookYaw": 143,
         "sphereYaw": 101,
         "playOffsetY": 0,
-        "promptWidth": 300
+        "promptWidth": 300,
+        "lookFov": 85
       },
       {
         "id": "video_chro_welcome",
@@ -147,7 +147,7 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "reception_right_video",
         "type": "modal",
-        "pitch": -3.0,
+        "pitch": -3,
         "yaw": 192.5,
         "lookPitch": 1,
         "lookYaw": 196,
@@ -343,10 +343,10 @@ window.TABUK_DEV_SAVED = {
         "radius": 292,
         "worldHeight": 200,
         "worldWidth": 101,
-        "worldRot": -45,
+        "worldRot": -15,
         "worldRotX": 0,
         "worldRotZ": 0,
-        "modelScale": 1.05,
+        "modelScale": 1,
         "offsetX": -1,
         "offsetY": 0,
         "curveCut": 0,
@@ -357,16 +357,16 @@ window.TABUK_DEV_SAVED = {
       {
         "id": "ceo_guide_360",
         "type": "avatar",
-        "pitch": -40,
-        "yaw": 170.5,
-        "radius": 207,
-        "worldHeight": 200,
-        "worldWidth": 100,
-        "worldRot": 17,
-        "worldRotX": 0,
+        "pitch": -29,
+        "yaw": 193.5,
+        "radius": 323,
+        "worldHeight": 238,
+        "worldWidth": 94,
+        "worldRot": 5,
+        "worldRotX": -2,
         "worldRotZ": 0,
         "modelScale": 1,
-        "offsetX": 26,
+        "offsetX": 0,
         "offsetY": 0,
         "flipX": true,
         "curveCut": 54,
@@ -450,7 +450,7 @@ window.TABUK_DEV_SAVED = {
         "curveRadius": 29
       }
     ],
-    "initialPitch": 0,
+    "initialPitch": -1,
     "initialYaw": 126,
     "sphereYaw": 155,
     "screenOverlays": [
@@ -460,20 +460,20 @@ window.TABUK_DEV_SAVED = {
         "radius": 370,
         "corners": {
           "tl": {
-            "pitch": 25.4,
-            "yaw": 104
+            "pitch": 24.5,
+            "yaw": 105.9
           },
           "tr": {
-            "pitch": 19.4,
-            "yaw": 193.8
+            "pitch": 19.5,
+            "yaw": 192.3
           },
           "br": {
-            "pitch": -24.4,
-            "yaw": 194.6
+            "pitch": -20.8,
+            "yaw": 193.3
           },
           "bl": {
-            "pitch": -32.5,
-            "yaw": 102.6
+            "pitch": -26.9,
+            "yaw": 104.9
           }
         },
         "rot": 0,
@@ -738,7 +738,8 @@ window.TABUK_DEV_SAVED = {
         "tiltTop": 0,
         "tiltBottom": 0
       }
-    ]
+    ],
+    "initialFov": 77.5
   },
   "productAnatomyOpacity": 5,
   "anatomyHitAnchor": "tip",

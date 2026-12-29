@@ -2086,10 +2086,16 @@ class WebXRApp {
                 ? this.viewer.targetYaw : 0
         );
         yaw = ((yaw % 360) + 360) % 360;
+        const zoomEl = document.getElementById('dev-cam-zoom');
+        const fovFallback = this.viewer && typeof this.viewer.targetFov === 'number'
+            ? this.viewer.targetFov
+            : (this.viewer && typeof this.viewer.fov === 'number' ? this.viewer.fov : 95);
+        const lookFov = fromSlider(zoomEl, fovFallback);
         return {
             sphereYaw: this._roundDevNum(sphereYaw, 1),
             lookPitch: this._roundDevNum(pitch, 1),
-            lookYaw: this._roundDevNum(yaw, 1)
+            lookYaw: this._roundDevNum(yaw, 1),
+            lookFov: this._roundDevNum(lookFov, 1)
         };
     }
 
@@ -2221,6 +2227,7 @@ class WebXRApp {
                 target.hotspot.lookPitch = orient.lookPitch;
                 target.hotspot.lookYaw = orient.lookYaw;
                 target.hotspot.sphereYaw = orient.sphereYaw;
+                if (typeof orient.lookFov === 'number') target.hotspot.lookFov = orient.lookFov;
             }
             const live = this.hotspots ? this.hotspots.getHotspotById(target.hotspot.id) : null;
             if (live) {
@@ -2231,12 +2238,14 @@ class WebXRApp {
                     live.lookPitch = orient.lookPitch;
                     live.lookYaw = orient.lookYaw;
                     live.sphereYaw = orient.sphereYaw;
+                    if (typeof orient.lookFov === 'number') live.lookFov = orient.lookFov;
                 }
             }
         } else {
             target.scene.initialPitch = orient.lookPitch;
             target.scene.initialYaw = orient.lookYaw;
             target.scene.sphereYaw = orient.sphereYaw;
+            if (typeof orient.lookFov === 'number') target.scene.initialFov = orient.lookFov;
         }
         return { ...orient, target };
     }
@@ -2318,7 +2327,9 @@ class WebXRApp {
             initialYaw: liveScene && typeof liveScene.initialYaw === 'number'
                 ? liveScene.initialYaw : orientWrite.lookYaw,
             sphereYaw: liveScene && typeof liveScene.sphereYaw === 'number'
-                ? liveScene.sphereYaw : orientWrite.sphereYaw
+                ? liveScene.sphereYaw : orientWrite.sphereYaw,
+            initialFov: liveScene && typeof liveScene.initialFov === 'number'
+                ? liveScene.initialFov : orientWrite.lookFov
         };
 
         // Ensure portal / reveal look fields are present in hotspot snapshot for file patch
@@ -2436,6 +2447,7 @@ class WebXRApp {
                                 id: portal.id,
                                 lookPitch: portal.lookPitch,
                                 lookYaw: portal.lookYaw,
+                                lookFov: portal.lookFov,
                                 sphereYaw: portal.sphereYaw
                             })
                         : null;
@@ -2455,6 +2467,7 @@ class WebXRApp {
                     scene: {
                         initialPitch: full.scene.initialPitch,
                         initialYaw: full.scene.initialYaw,
+                        initialFov: full.scene.initialFov,
                         sphereYaw: full.scene.sphereYaw,
                         hotspots: []
                     }
@@ -2625,7 +2638,7 @@ class WebXRApp {
         const scenes = window.COURSE_DATA && window.COURSE_DATA.scenes;
         if (scenes && saved.sceneId && saved.scene && scenes[saved.sceneId]) {
             const target = scenes[saved.sceneId];
-            ['initialPitch', 'initialYaw', 'sphereYaw'].forEach((key) => {
+            ['initialPitch', 'initialYaw', 'initialFov', 'sphereYaw'].forEach((key) => {
                 if (typeof saved.scene[key] === 'number') target[key] = saved.scene[key];
             });
             if (Array.isArray(saved.scene.hotspots) && Array.isArray(target.hotspots)) {
@@ -4341,6 +4354,7 @@ class WebXRApp {
             sphereYaw = typeof returnBack.sphereYaw === 'number' ? returnBack.sphereYaw : 101;
             if (typeof returnBack.lookPitch === 'number') lookPitch = returnBack.lookPitch;
             if (typeof returnBack.lookYaw === 'number') lookYaw = returnBack.lookYaw;
+            if (typeof returnBack.lookFov === 'number') lookFov = returnBack.lookFov;
         } else if (liftArea) {
             // Near-lift 360 (0063) — navigation point rotation only
             const liftHs = nearLift || guides;
@@ -4371,6 +4385,7 @@ class WebXRApp {
                     else if (typeof whoPlay.pitch === 'number') lookPitch = whoPlay.pitch;
                     if (typeof whoPlay.lookYaw === 'number') lookYaw = whoPlay.lookYaw;
                     else if (typeof whoPlay.yaw === 'number') lookYaw = whoPlay.yaw;
+                    if (typeof whoPlay.lookFov === 'number') lookFov = whoPlay.lookFov;
                 }
             } else {
                 // CHRO office 360 (0088_D) — wall TV on the left
@@ -4388,9 +4403,11 @@ class WebXRApp {
                     else if (typeof chroTv.pitch === 'number') lookPitch = chroTv.pitch;
                     if (typeof chroTv.lookYaw === 'number') lookYaw = chroTv.lookYaw;
                     else if (typeof chroTv.yaw === 'number') lookYaw = chroTv.yaw;
+                    if (typeof chroTv.lookFov === 'number') lookFov = chroTv.lookFov;
                 } else {
                     if (typeof chroArrow.lookPitch === 'number') lookPitch = chroArrow.lookPitch;
                     if (typeof chroArrow.lookYaw === 'number') lookYaw = chroArrow.lookYaw;
+                    if (typeof chroArrow.lookFov === 'number') lookFov = chroArrow.lookFov;
                 }
             }
         } else if (leftArrived && left) {
@@ -4540,7 +4557,7 @@ class WebXRApp {
             } else {
                 this._applyReceptionFlowOrientation(sphereYaw, lookPitch, lookYaw, lookFov);
             }
-            if (mediaType === 'video' && typeof this.viewer.setMinZoom === 'function') {
+            if (mediaType === 'video' && typeof lookFov !== 'number' && typeof this.viewer.setMinZoom === 'function') {
                 this.viewer.setMinZoom();
             }
         };
@@ -7777,14 +7794,8 @@ class WebXRApp {
                 if (overlay.id === 'vmv_board_tv') return false;
             }
             if (overlay.id === 'ceo_welcome_tv') {
-                // Only on 65_D after left arrow (with CEO play)
-                return this.receptionLeftArrived
-                    && !this.receptionChroArrived
-                    && !this.receptionRightArrived
-                    && !this.receptionGuidesCorridorArrived
-                    && !this.receptionLiftAreaArrived
-                    && !this.receptionReturnFromVmv
-                    && !this.receptionLevel2Active;
+                // Temporarily hidden — show the updated 65_D artwork directly behind CEO play icon
+                return false;
             }
             if (overlay.id === 'chro_welcome_tv') {
                 // Show CHRO message on 60_D until CHRO video finishes
@@ -8879,6 +8890,12 @@ class WebXRApp {
         if (hotspot.id === 'enter_hq' || hotspot.arriveReceptionLeft) {
             gates.leftArrived = true;
         }
+        if (hotspot.arriveWhoWeAre) {
+            gates.right = true;
+            gates.rightArrived = true;
+            gates.guidesCorridor = false;
+            gates.liftArea = false;
+        }
         if (hotspot.id === 'video_chro_welcome' || hotspot.arriveReceptionChro) {
             gates.leftArrived = true;
             gates.chroArrived = true;
@@ -8956,7 +8973,27 @@ class WebXRApp {
             }
         }
 
-        // CHRO 60_D — land on the TV front view (same as Navigate screen 07), not doors
+        // CEO 65_D — land using saved CEO look + FOV (never Reception enter_hq's lookFov)
+        if (
+            hotspot
+            && this.currentSceneId === 'reception'
+            && (hotspot.id === 'enter_hq' || hotspot.arriveReceptionLeft)
+        ) {
+            const flow = this._resolveReceptionFlowMedia({
+                ...this._gatesAfterPortal(hotspot),
+                tip: 'ceo'
+            });
+            if (flow) {
+                return {
+                    pitch: flow.lookPitch,
+                    yaw: flow.lookYaw,
+                    sphereYaw: flow.sphereYaw,
+                    lookFov: flow.lookFov
+                };
+            }
+        }
+
+        // CHRO office (0088_D) — land on the TV front view + saved FOV
         if (
             hotspot
             && this.currentSceneId === 'reception'
@@ -8970,7 +9007,8 @@ class WebXRApp {
                 return {
                     pitch: flow.lookPitch,
                     yaw: flow.lookYaw,
-                    sphereYaw: flow.sphereYaw
+                    sphereYaw: flow.sphereYaw,
+                    lookFov: flow.lookFov
                 };
             }
         }
@@ -8986,7 +9024,8 @@ class WebXRApp {
                 return {
                     pitch: flow.lookPitch,
                     yaw: flow.lookYaw,
-                    sphereYaw: flow.sphereYaw
+                    sphereYaw: flow.sphereYaw,
+                    lookFov: flow.lookFov
                 };
             }
         }
@@ -9000,7 +9039,8 @@ class WebXRApp {
             return {
                 pitch: hotspot.lookPitch,
                 yaw: hotspot.lookYaw,
-                sphereYaw: typeof hotspot.sphereYaw === 'number' ? hotspot.sphereYaw : fallback.sphereYaw
+                sphereYaw: typeof hotspot.sphereYaw === 'number' ? hotspot.sphereYaw : fallback.sphereYaw,
+                lookFov: typeof hotspot.lookFov === 'number' ? hotspot.lookFov : null
             };
         }
 
@@ -9010,7 +9050,8 @@ class WebXRApp {
                 return {
                     pitch: flow.lookPitch,
                     yaw: flow.lookYaw,
-                    sphereYaw: flow.sphereYaw
+                    sphereYaw: flow.sphereYaw,
+                    lookFov: flow.lookFov
                 };
             }
         }
@@ -9277,9 +9318,9 @@ class WebXRApp {
         const lookPitch = destOrient.pitch;
         const lookYaw = destOrient.yaw;
         const sphereYaw = destOrient.sphereYaw;
-        const landFov = typeof hotspot.lookFov === 'number'
-            ? hotspot.lookFov
-            : this.viewer.maxFov;
+        const landFov = typeof destOrient.lookFov === 'number'
+            ? destOrient.lookFov
+            : (typeof hotspot.lookFov === 'number' ? hotspot.lookFov : this.viewer.maxFov);
         const imageUrl = (this.assets && typeof this.assets.getUrl === 'function')
             ? this.assets.getUrl(hotspot.transitionImage)
             : hotspot.transitionImage;
@@ -9346,7 +9387,6 @@ class WebXRApp {
             });
         };
 
-        this.viewer.setMinZoom();
         this.viewer.transitionSphere({
             mediaType: 'image',
             url: imageUrl,
@@ -9363,7 +9403,12 @@ class WebXRApp {
             // Keep next 360 + guide readable (old path blacked them out mid-zoom)
             veilStrength: 0.28,
             onDissolveProgress: progressHtmlCrossfade,
-            onSwapped: () => this.syncDevOrientationPanel()
+            onSwapped: () => {
+                if (typeof landFov === 'number' && typeof this.viewer.setFov === 'function') {
+                    this.viewer.setFov(landFov, true);
+                }
+                this.syncDevOrientationPanel();
+            }
         }).then(() => {
             endHtmlCrossfade();
             finish();

@@ -333,7 +333,8 @@ window.COURSE_DATA = {
                     // 14 VMV (0063 lift area) — stuck 360 full-body guide
                     id: "corridor_guide_360",
                     type: "avatar",
-                    video: "assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4",
+                    video: "assets/video/VMV_avatar.mp4",
+                    idleLoopSec: 2,
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "VMV guide (360)",
                     interactive: false,
@@ -365,7 +366,8 @@ window.COURSE_DATA = {
                     // 24 Move to Work in Action (57_D map select) — stuck 360 full-body guide
                     id: "map_select_guide_360",
                     type: "avatar",
-                    video: "assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4",
+                    video: "assets/video/CHRO_office_avatar.mp4",
+                    idleLoopSec: 2,
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "Work in Action guide (360)",
                     interactive: false,

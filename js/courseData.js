@@ -334,7 +334,7 @@ window.COURSE_DATA = {
                     id: "corridor_guide_360",
                     type: "avatar",
                     video: "assets/video/VMV_avatar.mp4",
-                    idleLoopSec: 2,
+                    idleLoopSec: 1,
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "VMV guide (360)",
                     interactive: false,

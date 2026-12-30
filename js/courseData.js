@@ -729,7 +729,7 @@ window.COURSE_DATA = {
                     promptIcon: "location",
                     hideLabel: true,
                     label: "DEV 57_D → 17 exterior play",
-                    prompt: "Select to move to Work in Action",
+                    prompt: "Select to move to<br>Work in Action",
                     pitch: -10,
                     yaw: 257,
                     playOffsetY: 0,

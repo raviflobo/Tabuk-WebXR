@@ -5,7 +5,7 @@
 (function () {
     /* Bump MEDIA_REV whenever panorama / poster files are replaced on disk.
        Cache Storage keys include this rev — bare ?v= on URLs is stripped for matching. */
-    const MEDIA_REV = '67';
+    const MEDIA_REV = '69';
     const CACHE_NAME = `tabuk-webxr-media-v${MEDIA_REV}`;
     const MEDIA_REV_STORAGE_KEY = 'tabuk-media-rev';
 

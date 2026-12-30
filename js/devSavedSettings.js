@@ -9,7 +9,7 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-30T09:02:27.650Z",
+  "savedAt": "2026-12-30T10:10:19.865Z",
   "lastSection": "orientation",
   "scene": {
     "hotspots": [
@@ -120,7 +120,7 @@ window.TABUK_DEV_SAVED = {
         "arrowScale": 1,
         "arrowYaw": 0,
         "revealPitch": 0,
-        "revealYaw": 239,
+        "revealYaw": 233,
         "sphereYaw": 101,
         "revealFov": 60
       },
@@ -344,11 +344,11 @@ window.TABUK_DEV_SAVED = {
         "id": "reception_guide_360",
         "type": "avatar",
         "pitch": -26.5,
-        "yaw": 80.5,
+        "yaw": 83.5,
         "radius": 292,
         "worldHeight": 200,
         "worldWidth": 115,
-        "worldRot": -15,
+        "worldRot": -8,
         "worldRotX": 0,
         "worldRotZ": 0,
         "modelScale": 1,

@@ -299,7 +299,8 @@ window.COURSE_DATA = {
                     // 07 Who We Are — stuck 360 full-body guide on 60_D (independent from CHRO office)
                     id: "who_guide_360",
                     type: "avatar",
-                    video: "assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4",
+                    video: "assets/video/WHO_WE_ARE_avatar.mp4",
+                    idleLoopSec: 2,
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "Who We Are guide (360)",
                     interactive: false,

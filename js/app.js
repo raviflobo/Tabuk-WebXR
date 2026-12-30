@@ -311,6 +311,7 @@ class WebXRApp {
                 this.viewer.preloadSceneAvatarVideo('assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4');
                 this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_avatar.mp4');
                 this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_office_avatar.mp4');
+                this.viewer.preloadSceneAvatarVideo('assets/video/WHO_WE_ARE_avatar.mp4');
             }
             // Prime static poster image into memory (keyed on first stick)
             const posterUrl = (this.assets && typeof this.assets.getUrl === 'function')
@@ -342,6 +343,7 @@ class WebXRApp {
             jobs.push(this.viewer.preloadSceneAvatarVideo('assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4'));
             jobs.push(this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_avatar.mp4'));
             jobs.push(this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_office_avatar.mp4'));
+            jobs.push(this.viewer.preloadSceneAvatarVideo('assets/video/WHO_WE_ARE_avatar.mp4'));
         }
         if (typeof this.viewer.preloadSceneAvatarsFromHotspots === 'function') {
             const list = scene
@@ -7583,6 +7585,7 @@ class WebXRApp {
                     return {
                         ...h,
                         halfBody: false,
+                        idleOnly: !this.receptionVmvEntryUnlocked,
                         hidden: !this.receptionChroArrived
                             || !this.receptionRightArrived
                             || !!this.receptionGuidesCorridorArrived
@@ -8239,6 +8242,7 @@ class WebXRApp {
                 this.viewer.preloadSceneAvatarVideo('assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4');
                 this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_avatar.mp4');
                 this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_office_avatar.mp4');
+                this.viewer.preloadSceneAvatarVideo('assets/video/WHO_WE_ARE_avatar.mp4');
             }
             this._warmSceneGuideAvatars(scene);
 
@@ -10816,14 +10820,6 @@ class WebXRApp {
         }
         if (!restoreScene) return;
 
-        // Closing the infographic unlocks Follow the arrow + bottom-right exit copy
-        this.receptionLevel2ProductDone = true;
-
-        const hotspotsLayer = document.getElementById('hotspots-layer');
-        const hud = document.getElementById('hud-layer');
-        if (hotspotsLayer) hotspotsLayer.style.visibility = '';
-        if (hud) hud.style.visibility = '';
-
         const scene = window.COURSE_DATA && window.COURSE_DATA.scenes[this.currentSceneId];
         if (scene && this.hotspots) {
             this.hotspots.setHotspots(this._buildHotspotList(scene));
@@ -11053,6 +11049,7 @@ class WebXRApp {
                 }
             }
         }
+        requestAnimationFrame(() => this._resumeSceneGuideVideosAfterModal());
 
         // Restore popup-open look first so the ease starts from here (not a snap)
         if (this.viewer && typeof keepPitch === 'number' && typeof keepYaw === 'number') {

@@ -5,7 +5,7 @@
 (function () {
     /* Bump MEDIA_REV whenever panorama / poster files are replaced on disk.
        Cache Storage keys include this rev — bare ?v= on URLs is stripped for matching. */
-    const MEDIA_REV = '65';
+    const MEDIA_REV = '66';
     const CACHE_NAME = `tabuk-webxr-media-v${MEDIA_REV}`;
     const MEDIA_REV_STORAGE_KEY = 'tabuk-media-rev';
 
@@ -137,6 +137,7 @@
         { url: 'assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4', type: 'video', label: 'GOOGLE_FLOW_SCENE_86af1000.mp4' },
         { url: 'assets/video/CHRO_avatar.mp4', type: 'video', label: 'CHRO_avatar.mp4' },
         { url: 'assets/video/CHRO_office_avatar.mp4', type: 'video', label: 'CHRO_office_avatar.mp4' },
+        { url: 'assets/video/WHO_WE_ARE_avatar.mp4', type: 'video', label: 'WHO_WE_ARE_avatar.mp4' },
         { url: 'assets/video/guide_character_poster.png?v=3', type: 'image', label: 'guide_character_poster.png' },
     ];
 

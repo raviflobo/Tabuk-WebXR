@@ -204,7 +204,7 @@ window.COURSE_DATA = {
                     // 04 Reception — guide stuck in 360 (half-body + bottom curve cut)
                     id: "reception_guide_360",
                     type: "avatar",
-                    video: "assets/video/guide_character.mp4?v=10",
+                    video: "assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4",
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "Reception guide (360)",
                     interactive: false,
@@ -232,7 +232,7 @@ window.COURSE_DATA = {
                     // 05 CEO Welcome — stuck 360 full-body guide (mirrored)
                     id: "ceo_guide_360",
                     type: "avatar",
-                    video: "assets/video/guide_character.mp4?v=10",
+                    video: "assets/video/CHRO_avatar.mp4",
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "CEO guide (360)",
                     interactive: false,
@@ -265,7 +265,8 @@ window.COURSE_DATA = {
                     // 06 CHRO Welcome — stuck 360 full-body guide
                     id: "chro_guide_360",
                     type: "avatar",
-                    video: "assets/video/guide_character.mp4?v=10",
+                    video: "assets/video/CHRO_office_avatar.mp4",
+                    idleLoopSec: 2,
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "CHRO guide (360)",
                     interactive: false,
@@ -298,7 +299,7 @@ window.COURSE_DATA = {
                     // 07 Who We Are — stuck 360 full-body guide on 60_D (independent from CHRO office)
                     id: "who_guide_360",
                     type: "avatar",
-                    video: "assets/video/guide_character.mp4?v=10",
+                    video: "assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4",
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "Who We Are guide (360)",
                     interactive: false,
@@ -331,7 +332,7 @@ window.COURSE_DATA = {
                     // 14 VMV (0063 lift area) — stuck 360 full-body guide
                     id: "corridor_guide_360",
                     type: "avatar",
-                    video: "assets/video/guide_character.mp4?v=10",
+                    video: "assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4",
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "VMV guide (360)",
                     interactive: false,
@@ -363,7 +364,7 @@ window.COURSE_DATA = {
                     // 24 Move to Work in Action (57_D map select) — stuck 360 full-body guide
                     id: "map_select_guide_360",
                     type: "avatar",
-                    video: "assets/video/guide_character.mp4?v=10",
+                    video: "assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4",
                     image: "assets/images/welcome_tip_avatar.png?v=4",
                     label: "Work in Action guide (360)",
                     interactive: false,
@@ -434,7 +435,7 @@ window.COURSE_DATA = {
                     lookYaw: 163.9,
                     // Front view while arrow is still on left reception (65_D) — screen 06
                     revealPitch: 0,
-                    revealYaw: 228,
+                    revealYaw: 239,
                     arriveReceptionChro: true,
                     revealFov: 60,
                 },
@@ -477,6 +478,29 @@ window.COURSE_DATA = {
                     lookPitch: -3,
                     lookYaw: 141,
                     arriveReceptionLeft: true
+                },
+                {
+                    // After CHRO — Follow the arrow → Who We Are 360 (60_D)
+                    id: "next_reception_right",
+                    type: "portal",
+                    icon: "arrow",
+                    label: "Discover who we are",
+                    prompt: "Follow the arrow to discover who we are.",
+                    pitch: -45,
+                    yaw: 157,
+                    arrowYaw: 0,
+                    promptOffsetY: 0,
+                    arrowScale: 1,
+                    stayInScene: true,
+                    transitionImage: "assets/images/Scene 1/Tabuk_CEO_Who_We_Are_360.jpg",
+                    sphereYaw: 155,
+                    lookPitch: -1,
+                    lookYaw: 186,
+                    lookFov: 90,
+                    arriveWhoWeAre: true,
+                    revealPitch: -13,
+                    revealYaw: 168,
+                    revealFov: 95,
                 },
                 {
                     // Play → Who We Are popup (centered on CHRO TV after CHRO video)

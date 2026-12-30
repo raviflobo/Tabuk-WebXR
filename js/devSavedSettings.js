@@ -9,8 +9,8 @@ window.TABUK_DEV_SAVED = {
     "blur": 0,
     "dim": 0
   },
-  "savedAt": "2026-12-29T15:06:31.203Z",
-  "lastSection": "model",
+  "savedAt": "2026-12-30T09:02:27.650Z",
+  "lastSection": "orientation",
   "scene": {
     "hotspots": [
       {
@@ -120,7 +120,7 @@ window.TABUK_DEV_SAVED = {
         "arrowScale": 1,
         "arrowYaw": 0,
         "revealPitch": 0,
-        "revealYaw": 228,
+        "revealYaw": 239,
         "sphereYaw": 101,
         "revealFov": 60
       },
@@ -453,6 +453,16 @@ window.TABUK_DEV_SAVED = {
         "curveCut": 0,
         "curveSoft": 10,
         "curveRadius": 29
+      },
+      {
+        "id": "next_reception_right",
+        "type": "portal",
+        "pitch": -45,
+        "yaw": 157,
+        "revealPitch": -13,
+        "revealYaw": 168,
+        "revealFov": 95,
+        "sphereYaw": 0
       }
     ],
     "initialPitch": -1,

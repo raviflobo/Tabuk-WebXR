@@ -5,7 +5,7 @@
 (function () {
     /* Bump MEDIA_REV whenever panorama / poster files are replaced on disk.
        Cache Storage keys include this rev — bare ?v= on URLs is stripped for matching. */
-    const MEDIA_REV = '57';
+    const MEDIA_REV = '65';
     const CACHE_NAME = `tabuk-webxr-media-v${MEDIA_REV}`;
     const MEDIA_REV_STORAGE_KEY = 'tabuk-media-rev';
 
@@ -134,7 +134,9 @@
         { url: 'assets/models/welcome_guide.glb', type: 'model', label: 'welcome_guide.glb' },
         { url: 'assets/video/Video1.mp4', type: 'video', label: 'Video1.mp4' },
         { url: 'assets/video/chro-video.mp4', type: 'video', label: 'chro-video.mp4' },
-        { url: 'assets/video/guide_character.mp4?v=10', type: 'video', label: 'guide_character.mp4' },
+        { url: 'assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4', type: 'video', label: 'GOOGLE_FLOW_SCENE_86af1000.mp4' },
+        { url: 'assets/video/CHRO_avatar.mp4', type: 'video', label: 'CHRO_avatar.mp4' },
+        { url: 'assets/video/CHRO_office_avatar.mp4', type: 'video', label: 'CHRO_office_avatar.mp4' },
         { url: 'assets/video/guide_character_poster.png?v=3', type: 'image', label: 'guide_character_poster.png' },
     ];
 

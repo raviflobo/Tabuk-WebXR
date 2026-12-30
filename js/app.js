@@ -308,7 +308,9 @@ class WebXRApp {
         // Decode-warm guide + stick first-frame poster so it is ready before any 360 switch
         if (this.viewer) {
             if (typeof this.viewer.preloadSceneAvatarVideo === 'function') {
-                this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=10');
+                this.viewer.preloadSceneAvatarVideo('assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4');
+                this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_avatar.mp4');
+                this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_office_avatar.mp4');
             }
             // Prime static poster image into memory (keyed on first stick)
             const posterUrl = (this.assets && typeof this.assets.getUrl === 'function')
@@ -337,7 +339,9 @@ class WebXRApp {
         if (!this.viewer) return Promise.resolve();
         const jobs = [];
         if (typeof this.viewer.preloadSceneAvatarVideo === 'function') {
-            jobs.push(this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=10'));
+            jobs.push(this.viewer.preloadSceneAvatarVideo('assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4'));
+            jobs.push(this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_avatar.mp4'));
+            jobs.push(this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_office_avatar.mp4'));
         }
         if (typeof this.viewer.preloadSceneAvatarsFromHotspots === 'function') {
             const list = scene
@@ -2188,10 +2192,14 @@ class WebXRApp {
             }
             // Screens 05–08 — must match _resolveReceptionFlowMedia (never scene.initial*)
             if (this.receptionChroArrived) {
-                // Screen 08 Who We Are play, or screen 07 CHRO TV
-                if (this.receptionRightArrived || this.receptionRightUnlocked) {
+                // Screen 08 Who We Are play, or CHRO Follow arrow, or screen 07 CHRO TV
+                if (this.receptionRightArrived) {
                     const hotspot = find('reception_right_video');
                     if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step: 8 };
+                }
+                if (this.receptionRightUnlocked && !this.receptionRightArrived) {
+                    const hotspot = find('next_reception_right');
+                    if (hotspot) return { kind: 'reveal', sceneId, scene, hotspot, step: 7 };
                 }
                 const hotspot = find('video_chro');
                 if (hotspot) return { kind: 'portal', sceneId, scene, hotspot, step: 7 };
@@ -4376,7 +4384,7 @@ class WebXRApp {
         } else if (chroArrived && chroArrow) {
             const whoPlay = find('reception_right_video');
             const chroTv = find('video_chro');
-            const inWhoWeAre = !!(gates.rightArrived || gates.right || vmvUnlocked);
+            const inWhoWeAre = !!(gates.rightArrived || vmvUnlocked);
             if (inWhoWeAre) {
                 // Returned from CHRO office → 60_D (Who We Are in former CHRO TV spot)
                 mediaUrl = chroArrow.returnImage || 'assets/images/Scene 1/Tabuk_CEO_Who_We_Are_360.jpg';
@@ -7431,10 +7439,10 @@ class WebXRApp {
                     };
                 }
                 if (h.id === 'reception_right_video') {
-                    // Who We Are play — only on 60_D after CHRO land (never lobby / corridor)
+                    // Who We Are play — only on 60_D after landing (never CHRO office / lobby / corridor)
                     return {
                         ...h,
-                        hidden: !this.receptionRightUnlocked
+                        hidden: !this.receptionRightArrived
                             || !this.receptionChroArrived
                             || this.receptionGuidesCorridorArrived
                             || this.receptionLiftAreaArrived
@@ -7443,9 +7451,20 @@ class WebXRApp {
                             || this.receptionLevel2Active
                     };
                 }
-                // Legacy right arrow removed — play hotspot is the Who We Are entry
+                // After CHRO video closes — Follow the arrow to discover who we are
                 if (h.id === 'next_reception_right') {
-                    return { ...h, hidden: true, locked: true };
+                    return {
+                        ...h,
+                        hidden: !this.receptionChroArrived
+                            || !this.receptionRightUnlocked
+                            || this.receptionRightArrived
+                            || this.receptionGuidesCorridorArrived
+                            || this.receptionLiftAreaArrived
+                            || this.receptionEntranceRightArrived
+                            || this.receptionReturnFromVmv
+                            || this.receptionLevel2Active,
+                        locked: false
+                    };
                 }
                 // After Who We Are — arrow into guide-us corridor (0062)
                 if (h.id === 'discover_what_guides') {
@@ -7533,6 +7552,7 @@ class WebXRApp {
                     return {
                         ...h,
                         halfBody: false,
+                        idleOnly: !this.receptionChroUnlocked,
                         hidden: !this.receptionLeftArrived
                             || !!this.receptionChroArrived
                             || !!this.receptionRightArrived
@@ -7548,8 +7568,8 @@ class WebXRApp {
                     return {
                         ...h,
                         halfBody: false,
+                        idleOnly: !this.receptionRightUnlocked,
                         hidden: !this.receptionChroArrived
-                            || !!this.receptionRightUnlocked
                             || !!this.receptionRightArrived
                             || !!this.receptionGuidesCorridorArrived
                             || !!this.receptionLiftAreaArrived
@@ -7558,13 +7578,13 @@ class WebXRApp {
                             || !!this.receptionLevel2Active
                     };
                 }
-                // 07 Who We Are — stuck 360 full-body guide on 60_D (after CHRO closes)
+                // 07 Who We Are — stuck 360 full-body guide on 60_D (after arrow lands on Who We Are)
                 if (h.id === 'who_guide_360') {
                     return {
                         ...h,
                         halfBody: false,
                         hidden: !this.receptionChroArrived
-                            || (!this.receptionRightUnlocked && !this.receptionRightArrived)
+                            || !this.receptionRightArrived
                             || !!this.receptionGuidesCorridorArrived
                             || !!this.receptionLiftAreaArrived
                             || !!this.receptionEntranceRightArrived
@@ -8216,7 +8236,9 @@ class WebXRApp {
             // Defer PLAYBACK only — stick first-frame poster under freeze for the zoom
             this.viewer._deferVideoAvatarReveal = true;
             if (typeof this.viewer.preloadSceneAvatarVideo === 'function') {
-                this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=10');
+                this.viewer.preloadSceneAvatarVideo('assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4');
+                this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_avatar.mp4');
+                this.viewer.preloadSceneAvatarVideo('assets/video/CHRO_office_avatar.mp4');
             }
             this._warmSceneGuideAvatars(scene);
 
@@ -8513,10 +8535,15 @@ class WebXRApp {
         }
 
         if (profile.id === 'chro') {
+            if (this.receptionRightUnlocked) {
+                this._videoModalLook = null;
+                this._resumeSceneGuideVideosAfterModal();
+                return;
+            }
             this.unlockReceptionRightHotspot();
             this.hideGuideCharacter(false);
             requestAnimationFrame(() => this._resumeSceneGuideVideosAfterModal());
-            // Stay on CHRO TV look — no pan to Who We Are
+            this._smoothLookToHotspotAfterVideo('next_reception_right');
             this._videoModalLook = null;
             return;
         }
@@ -8647,65 +8674,20 @@ class WebXRApp {
     unlockReceptionRightHotspot() {
         if (this.receptionRightUnlocked) return;
         this.receptionRightUnlocked = true;
-        // Who We Are play is the entry — no Follow-the-arrow step
-        this.receptionRightArrived = true;
         if (this.currentSceneId !== 'reception' || !this.hotspots) return;
 
         const scene = window.COURSE_DATA.scenes.reception;
-        const finishReturn = () => {
-            if (scene) {
-                this.hotspots.setHotspots(this._buildHotspotList(scene));
-                if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
-                    this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
-                }
-                requestAnimationFrame(() => {
-                    if (this.whoWeAreStandee && this.whoWeAreStandee.visible) {
-                        this.whoWeAreStandee.update();
-                    }
-                    // Start avatar playback + audio only after the transition completes
-                    if (this.viewer && typeof this.viewer.revealSceneVideoAvatars === 'function') {
-                        this.viewer.revealSceneVideoAvatars();
-                    }
-                });
+        if (scene) {
+            this.hotspots.setHotspots(this._buildHotspotList(scene));
+            if (this.viewer && typeof this.viewer.syncScreenOverlays === 'function') {
+                this.viewer.syncScreenOverlays(this._visibleScreenOverlays(scene));
             }
-            if (this.devPanelOpen) {
-                this.refreshDevHotspotList();
-                this.refreshDevScreenOverlayList();
-            }
-            this.syncDevOrientationPanel();
-            this.showReceptionTip(
-                'Discover our story and our presence across the region.<br><em>Click on play to discover who we are.</em>',
-                { showAvatar: false }
-            );
-            this._speakCinematicLine(
-                'Now that you have heard from our leaders, let\'s take a closer look at Tabuk. Click play to discover who we are.',
-                null,
-                { avatar: true }
-            );
-        };
-
-        // Use the exact same zoom/veil portal transition as every other 360 room
-        // (keeps CHRO TV + avatar glued during exit, swaps to Who We Are under peak
-        // veil, and starts the Who We Are avatar only after the transition settles).
-        const flow = this._resolveReceptionFlowMedia(this._receptionGatesSnapshot());
-        if (flow && flow.mediaUrl && typeof this._playPortalTransitionImage === 'function') {
-            // Reset flags during the exit phase so outgoing CHRO office stays visible
-            // until armNextSphereElements() flips them under the peak veil.
-            this.receptionRightUnlocked = false;
-            this.receptionRightArrived = false;
-            this._playPortalTransitionImage({
-                id: 'return_to_who_we_are',
-                type: 'portal',
-                stayInScene: true,
-                transitionImage: flow.mediaUrl,
-                sphereYaw: flow.sphereYaw,
-                lookPitch: flow.lookPitch,
-                lookYaw: flow.lookYaw,
-                arriveWhoWeAre: true
-            });
-            return;
         }
-        finishReturn();
+        if (this.devPanelOpen) {
+            this.refreshDevHotspotList();
+            this.refreshDevScreenOverlayList();
+        }
+        this.syncDevOrientationPanel();
     }
 
     revealReceptionLeftArrival() {
@@ -9025,6 +9007,23 @@ class WebXRApp {
         }
 
         // Authored arrival on the portal wins (e.g. Level 2 step lookPitch / lookYaw)
+        // Who We Are 60_D — land using saved Who We Are look + sphereYaw + FOV
+        if (
+            hotspot
+            && this.currentSceneId === 'reception'
+            && hotspot.arriveWhoWeAre
+        ) {
+            const flow = this._resolveReceptionFlowMedia(this._gatesAfterPortal(hotspot));
+            if (flow) {
+                return {
+                    pitch: flow.lookPitch,
+                    yaw: flow.lookYaw,
+                    sphereYaw: flow.sphereYaw,
+                    lookFov: flow.lookFov
+                };
+            }
+        }
+
         if (
             hotspot
             && typeof hotspot.lookPitch === 'number'
@@ -9289,7 +9288,7 @@ class WebXRApp {
         };
         // Decode-warm next guide while the dissolve runs (same clip for 04/05)
         if (this.viewer && typeof this.viewer.preloadSceneAvatarVideo === 'function') {
-            this.viewer.preloadSceneAvatarVideo('assets/video/guide_character.mp4?v=10');
+            this.viewer.preloadSceneAvatarVideo('assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4');
         }
         // Defer PLAYBACK only — first-frame poster must stay stuck through zoom in/out
         if (this.viewer) this.viewer._deferVideoAvatarReveal = true;
@@ -9766,7 +9765,7 @@ class WebXRApp {
     }
 
     _guideCharacterUrl() {
-        const path = 'assets/video/guide_character.mp4?v=10';
+        const path = 'assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4';
         return this.resolveMediaUrl ? this.resolveMediaUrl(path) : path;
     }
 
@@ -9878,7 +9877,7 @@ class WebXRApp {
             video.playsInline = true;
             video.volume = 1;
 
-            const LAST_LOOP_SEC = 1;
+            const LAST_LOOP_SEC = 4;
             const IDLE_RATE = 0.5;
 
             const tryPlayFull = () => {
@@ -10045,7 +10044,7 @@ class WebXRApp {
      */
     _seekLevel2GuideToIdle(video) {
         if (!video || !this._level2GuideKeying) return;
-        const LAST_LOOP_SEC = 1;
+        const LAST_LOOP_SEC = 4;
         const IDLE_RATE = 0.5;
         const dur = Number(video.duration);
         if (!Number.isFinite(dur) || dur <= 0) return;
@@ -10145,7 +10144,7 @@ class WebXRApp {
 
         // Warmed keyed poster from viewer cache
         if (this.viewer && typeof this.viewer._getWarmedAvatarPoster === 'function') {
-            const warmed = this.viewer._getWarmedAvatarPoster('assets/video/guide_character.mp4?v=10');
+            const warmed = this.viewer._getWarmedAvatarPoster('assets/video/GOOGLE_FLOW_SCENE_86af1000.mp4');
             if (warmed && paintSource(warmed)) return true;
         }
 
@@ -10232,7 +10231,7 @@ class WebXRApp {
             video.playsInline = true;
             video.volume = 1;
 
-            const LAST_LOOP_SEC = 1;
+            const LAST_LOOP_SEC = 4;
             const IDLE_RATE = 0.5;
 
             const tryPlayFull = () => {

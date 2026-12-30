@@ -1340,6 +1340,13 @@ class PanoramaViewer {
     _startVideoAvatarPlayback(entry) {
         if (!entry || !entry.isVideo || !entry.videoEl) return;
         const video = entry.videoEl;
+        if (entry.idleOnly) {
+            entry.mesh && (entry.mesh.visible = entry._wantVisible !== false);
+            entry._posterHold = false;
+            entry._videoPlaying = false;
+            this._restartVideoAvatarIdleLoop(entry);
+            return;
+        }
         if (!entry._hasPoster) {
             this._stickAvatarFirstFrame(entry, entry._videoSrc || entry._videoUrl);
         }
@@ -1819,6 +1826,8 @@ class PanoramaViewer {
             const match = existing.find((e) => !kept.has(e) && e.id === h.id && e.sig === sig);
             if (match) {
                 kept.add(match);
+                const wasIdleOnly = !!match.idleOnly;
+                match.idleOnly = !!h.idleOnly;
                 const wantVisible = match.isModel
                     ? (!!match.modelRoot && !h.hidden)
                     : !h.hidden;
@@ -1831,13 +1840,15 @@ class PanoramaViewer {
                     }
                 }
                 // Pause + mute when deferred or hidden; play only when revealed.
-                // If already speaking / idling, leave playback alone (e.g. CEO video
-                // close unlocks CHRO arrow without restarting the guide VO).
+                // If idleOnly just turned off (e.g. CEO video closed), play full video at 0.9x.
+                // Otherwise if already speaking / idling, leave playback alone.
                 if (match.isVideo && match.videoEl) {
                     if (match.mesh && match.mesh.visible && !this._deferVideoAvatarReveal) {
                         const alreadyLive = !!(match._videoPlaying || match._videoIdleLoop)
                             && !match.videoEl.paused;
-                        if (!alreadyLive) this._startVideoAvatarPlayback(match);
+                        if (!alreadyLive || (wasIdleOnly && !match.idleOnly)) {
+                            this._startVideoAvatarPlayback(match);
+                        }
                     } else {
                         match._videoPlaying = false;
                         match._posterHold = true;
@@ -1885,17 +1896,28 @@ class PanoramaViewer {
     _restartVideoAvatarIdleLoop(entry, { fromTimeupdate = false } = {}) {
         const video = entry && entry.videoEl;
         if (!video || !(entry.mesh && entry.mesh.visible)) return;
-        const LAST_LOOP_SEC = 1;
+        const LAST_LOOP_SEC = (typeof entry.idleLoopSec === 'number' && entry.idleLoopSec > 0) ? entry.idleLoopSec : 4;
         const IDLE_RATE = 0.5;
         const dur = Number(video.duration);
-        if (!Number.isFinite(dur) || dur <= 0) return;
+        if (!Number.isFinite(dur) || dur <= 0) {
+            if (!entry._idleMetaBound) {
+                entry._idleMetaBound = true;
+                video.addEventListener('loadedmetadata', () => {
+                    entry._idleMetaBound = false;
+                    if (entry._videoIdleLoop || entry.idleOnly) {
+                        this._restartVideoAvatarIdleLoop(entry);
+                    }
+                }, { once: true });
+            }
+            return;
+        }
         const start = Math.max(0, dur - LAST_LOOP_SEC);
         entry._videoIdleLoop = true;
 
         const playIdle = () => {
             if (!entry.videoEl || !(entry.mesh && entry.mesh.visible)) return;
             try { video.playbackRate = IDLE_RATE; } catch (_) { /* ignore */ }
-            video.muted = !!this._isAppAudioMuted();
+            video.muted = entry.idleOnly ? true : !!this._isAppAudioMuted();
             video.volume = 1;
             video.play().catch(() => {});
         };
@@ -1952,7 +1974,7 @@ class PanoramaViewer {
         list.forEach((entry) => {
             if (!entry || !entry.isVideo || !entry.videoEl) return;
             const on = !!(entry.mesh && entry.mesh.visible);
-            if (on && allowAudio && !entry._posterHold) {
+            if (on && allowAudio && !entry._posterHold && !entry.idleOnly) {
                 entry.videoEl.muted = false;
                 entry.videoEl.volume = 1;
                 // Never bare play() after ended — that restarts from 0
@@ -2192,7 +2214,9 @@ class PanoramaViewer {
             canvasCtx: ctx,
             canvasTex: texture,
             _videoLoopTimer: null,
-            _videoIdleLoop: false
+            _videoIdleLoop: false,
+            idleOnly: !!data.idleOnly,
+            idleLoopSec: typeof data.idleLoopSec === 'number' ? data.idleLoopSec : 4
         };
 
         this.scene.add(mesh);
